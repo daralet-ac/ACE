@@ -97,7 +97,7 @@ public static partial class LootGenerationFactory
                     ("dualWieldMissilePuzzleBox", new List<Skill>{ Skill.DualWield, Skill.Bow }),
                     ("dualWieldPuzzleBox", new List<Skill>{ Skill.DualWield }),
                     ("missilePuzzleBox", new List<Skill>{ Skill.Bow }),
-                    ("thieveryPuzzleBox", new List<Skill>{ Skill.Thievery })
+                    ("deceptionPuzzleBox", new List<Skill>{ Skill.Deception })
                 };
 
                 if (!TryApplyRandomMatchingMap(profile, sigilTrinket, effectId, puzzleCandidates, allowedSpecializedSkills))

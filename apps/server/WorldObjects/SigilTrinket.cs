@@ -101,14 +101,6 @@ public enum SigilTrinketDualWieldMissileEffect
     // PH4
 }
 
-public enum SigilTrinketThieveryEffect
-{
-    Treachery,
-    // PH2,
-    // PH3,
-    // PH4
-}
-
 public enum SigilTrinketPerceptionEffect
 {
     Exposure
@@ -117,10 +109,14 @@ public enum SigilTrinketPerceptionEffect
     // PH4
 }
 
+/// <summary>
+/// Avoidance is on Goggles, Treachery on Puzzle Boxes. Treachery was the Thievery puzzle box's effect 0 until stealth
+/// moved to Deception; existing boxes are converted by WorldObject.MigrateThieveryTreacheryTrinket().
+/// </summary>
 public enum SigilTrinketDeceptionEffect
 {
-    Avoidance
-    // PH2,
+    Avoidance,
+    Treachery
     // PH3,
     // PH4
 }
@@ -152,7 +148,6 @@ public class SigilTrinket : WorldObject
     public static readonly int MaxDualWieldEffectId = Enum.GetValues(typeof(SigilTrinketDualWieldEffect)).Cast<int>().Max();
     public static readonly int MaxMissileEffectId = Enum.GetValues(typeof(SigilTrinketMissileEffect)).Cast<int>().Max();
     public static readonly int MaxDualWieldMissileEffectId = Enum.GetValues(typeof(SigilTrinketDualWieldMissileEffect)).Cast<int>().Max();
-    public static readonly int MaxThieveryEffectId = Enum.GetValues(typeof(SigilTrinketThieveryEffect)).Cast<int>().Max();
     public static readonly int MaxPerceptionEffectId = Enum.GetValues(typeof(SigilTrinketPerceptionEffect)).Cast<int>().Max();
     public static readonly int MaxDeceptionEffectId = Enum.GetValues(typeof(SigilTrinketDeceptionEffect)).Cast<int>().Max();
     public static readonly int MaxPhysicalDefenseEffectId = Enum.GetValues(typeof(SigilTrinketPhysicalDefenseEffect)).Cast<int>().Max();
@@ -781,9 +776,7 @@ public class SigilTrinket : WorldObject
                 return ((SigilTrinketTwohandedCombatEffect)effectId).ToString();
             case Skill.DualWield:
                 return ((SigilTrinketDualWieldEffect)effectId).ToString();
-            case Skill.Thievery:
-                return ((SigilTrinketThieveryEffect)effectId).ToString();
-            case Skill.AssessPerson:
+            case Skill.Perception:
                 return ((SigilTrinketPerceptionEffect)effectId).ToString();
             case Skill.Deception:
                 return ((SigilTrinketDeceptionEffect)effectId).ToString();

@@ -13,6 +13,8 @@ public partial class DamageEvent
         SetBaseDamage();
         SetDamageModifiers();
 
+        _perceptionBonus = _playerAttacker?.RollPerceptionHitBonus(_defender) ?? PerceptionHitBonus.None;
+
         _criticalChance = GetCriticalChance();
 
         var roll = ThreadSafeRandom.Next(0.0f, 1.0f);
@@ -263,6 +265,7 @@ public partial class DamageEvent
 
         var criticalChance = WorldObject.GetWeaponCriticalChance(Weapon, _attacker, _attackSkill, _defender);
         criticalChance += GetPlayerSpecSkillCriticalChanceBonus();
+        criticalChance += _perceptionBonus.CritChance;
 
         return criticalChance;
     }
@@ -280,14 +283,15 @@ public partial class DamageEvent
         _playerAttacker?.CheckForSigilTrinketOnAttackEffects(
             _defender,
             this,
-            Skill.Thievery,
-            SigilTrinketThieveryEffect.Treachery,
+            Skill.Deception,
+            SigilTrinketDeceptionEffect.Treachery,
             true
         );
 
         _criticalDamageMod = 1.0f + WorldObject.GetWeaponCritDamageMod(Weapon, _attacker, _attackSkill, _defender);
         _criticalDamageMod += GetMaceSpecCriticalDamageBonus(_playerAttacker);
         _criticalDamageMod += GetStaffSpecCriticalDamageBonus(_playerAttacker);
+        _criticalDamageMod += _perceptionBonus.CritDamage;
         _criticalDamageMod *=
             1.0f
             + Jewel.GetJewelEffectMod(
@@ -416,7 +420,7 @@ public partial class DamageEvent
     }
 
     /// <summary>
-    /// SPEC BONUS - Perception - Up to 50% chance to defend against a critical hit, based on Perception vs the attacker's effective attack skill
+    /// SPEC BONUS - Perception - Up to 10% chance to defend against a critical hit, based on Perception vs the attacker's Deception
     /// </summary>
     private bool CheckForSpecPerceptionCriticalDefense()
     {
@@ -433,7 +437,8 @@ public partial class DamageEvent
 
         var criticalDefenseChance = SkillCheck.GetSkillRatioChance(
             _playerDefender.GetModdedPerceptionSkill(),
-            EffectiveAttackSkill
+            _attacker.GetModdedDeceptionSkill(),
+            PerceptionHitBonus.SpecializedCriticalDefenseMaxChance
         );
 
         return criticalDefenseChance > ThreadSafeRandom.Next(0f, 1f);

@@ -722,7 +722,6 @@ partial class Creature
             && (wo.ArmorRunMod ?? 0) == 0
             && (wo.ArmorTwohandedCombatMod ?? 0) == 0
             && (wo.ArmorDualWieldMod ?? 0) == 0
-            && (wo.ArmorThieveryMod ?? 0) == 0
             && (wo.ArmorPerceptionMod ?? 0) == 0
             && (wo.ArmorShieldMod ?? 0) == 0
             && (wo.ArmorDeceptionMod ?? 0) == 0
@@ -755,7 +754,6 @@ partial class Creature
                 { PropertyFloat.ArmorRunMod, 0 },
                 { PropertyFloat.ArmorDualWieldMod, 0 },
                 { PropertyFloat.ArmorTwohandedCombatMod, 0 },
-                { PropertyFloat.ArmorThieveryMod, 0 },
                 { PropertyFloat.ArmorPerceptionMod, 0 },
                 { PropertyFloat.ArmorDeceptionMod, 0 },
                 { PropertyFloat.ArmorShieldMod, 0 },
@@ -782,7 +780,6 @@ partial class Creature
         equippedItemsSkillModCache[PropertyFloat.ArmorRunMod] += (wo.ArmorRunMod ?? 0);
         equippedItemsSkillModCache[PropertyFloat.ArmorDualWieldMod] += (wo.ArmorDualWieldMod ?? 0);
         equippedItemsSkillModCache[PropertyFloat.ArmorTwohandedCombatMod] += (wo.ArmorTwohandedCombatMod ?? 0);
-        equippedItemsSkillModCache[PropertyFloat.ArmorThieveryMod] += (wo.ArmorThieveryMod ?? 0);
         equippedItemsSkillModCache[PropertyFloat.ArmorPerceptionMod] += (wo.ArmorPerceptionMod ?? 0);
         equippedItemsSkillModCache[PropertyFloat.ArmorDeceptionMod] += (wo.ArmorDeceptionMod ?? 0);
         equippedItemsSkillModCache[PropertyFloat.ArmorShieldMod] += (wo.ArmorShieldMod ?? 0);
@@ -815,7 +812,6 @@ partial class Creature
         equippedItemsSkillModCache[PropertyFloat.ArmorRunMod] -= (wo.ArmorRunMod ?? 0);
         equippedItemsSkillModCache[PropertyFloat.ArmorDualWieldMod] -= (wo.ArmorDualWieldMod ?? 0);
         equippedItemsSkillModCache[PropertyFloat.ArmorTwohandedCombatMod] -= (wo.ArmorTwohandedCombatMod ?? 0);
-        equippedItemsSkillModCache[PropertyFloat.ArmorThieveryMod] -= (wo.ArmorThieveryMod ?? 0);
         equippedItemsSkillModCache[PropertyFloat.ArmorPerceptionMod] -= (wo.ArmorPerceptionMod ?? 0);
         equippedItemsSkillModCache[PropertyFloat.ArmorDeceptionMod] -= (wo.ArmorDeceptionMod ?? 0);
         equippedItemsSkillModCache[PropertyFloat.ArmorShieldMod] -= (wo.ArmorShieldMod ?? 0);

@@ -39,6 +39,11 @@ public partial class DamageEvent
     private float _evasionMod;
     private bool _generalFailure;
     private float _armorPenetration;
+
+    /// <summary>
+    /// SKILL BONUS - Perception: rolled once per hit, before the critical hit roll (see PerceptionHitBonus)
+    /// </summary>
+    private PerceptionHitBonus _perceptionBonus = PerceptionHitBonus.None;
     private bool _invulnerable;
     private MitigationModifiers _mitigationModifiers;
     private bool _overpower;

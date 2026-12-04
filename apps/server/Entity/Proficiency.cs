@@ -34,8 +34,8 @@ public class Proficiency
             return;
         }
 
-        // Bandaid for Thievery skill (awards outrageous amounts of XP when succeeding difficult checks)
-        if (skill.Skill == Skill.Thievery)
+        // Bandaid for Lockpick skill (awards outrageous amounts of XP when succeeding difficult checks)
+        if (skill.Skill == Skill.Lockpick)
         {
             return;
         }

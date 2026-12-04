@@ -177,7 +177,6 @@ partial class Player
         AddStatsSheetMod(lines, "Shield", GetArmorShieldMod() ?? 0);
         AddStatsSheetMod(lines, "Perception", GetArmorPerceptionMod() ?? 0);
         AddStatsSheetMod(lines, "Deception", GetArmorDeceptionMod() ?? 0);
-        AddStatsSheetMod(lines, "Thievery", GetArmorThieveryMod() ?? 0);
         AddStatsSheetMod(lines, "Run", GetArmorRunMod() ?? 0);
 
         AddStatsSheetMod(lines, "Maximum Health", GetArmorHealthMod() ?? 0);

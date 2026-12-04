@@ -54,9 +54,9 @@ partial class SpellProjectile
     }
 
     /// <summary>
-    /// SPEC BONUS - Perception: Up to 50% chance to prevent a critical hit, based on Perception vs the caster's effective magic skill
+    /// SPEC BONUS - Perception: Up to 10% chance to prevent a critical hit, based on Perception vs the caster's Deception
     /// </summary>
-    private static bool CheckForPerceptionSpecCriticalDefense(Player targetPlayer, uint effectiveMagicSkill)
+    private static bool CheckForPerceptionSpecCriticalDefense(Player targetPlayer, uint casterDeceptionSkill)
     {
         var perception = targetPlayer.GetCreatureSkill(Skill.Perception);
         if (perception.AdvancementClass != SkillAdvancementClass.Specialized)
@@ -66,7 +66,8 @@ partial class SpellProjectile
 
         var criticalDefenseChance = SkillCheck.GetSkillRatioChance(
             targetPlayer.GetModdedPerceptionSkill(),
-            effectiveMagicSkill
+            casterDeceptionSkill,
+            PerceptionHitBonus.SpecializedCriticalDefenseMaxChance
         );
 
         if (!(criticalDefenseChance > ThreadSafeRandom.Next(0f, 1f)))

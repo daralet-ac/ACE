@@ -2071,22 +2071,6 @@ partial class WorldObject
         }
     }
 
-    public double? ArmorThieveryMod
-    {
-        get => GetProperty(PropertyFloat.ArmorThieveryMod);
-        set
-        {
-            if (!value.HasValue)
-            {
-                RemoveProperty(PropertyFloat.ArmorThieveryMod);
-            }
-            else
-            {
-                SetProperty(PropertyFloat.ArmorThieveryMod, value.Value);
-            }
-        }
-    }
-
     public double? ArmorAttackMod
     {
         get => GetProperty(PropertyFloat.ArmorAttackMod);
@@ -9171,22 +9155,6 @@ partial class WorldObject
             else
             {
                 SetProperty(PropertyFloat.BaseArmorPerceptionMod, value.Value);
-            }
-        }
-    }
-
-    public double? BaseArmorThieveryMod
-    {
-        get => (double?)GetProperty(PropertyFloat.BaseArmorThieveryMod);
-        set
-        {
-            if (!value.HasValue)
-            {
-                RemoveProperty(PropertyFloat.BaseArmorThieveryMod);
-            }
-            else
-            {
-                SetProperty(PropertyFloat.BaseArmorThieveryMod, value.Value);
             }
         }
     }

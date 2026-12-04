@@ -237,7 +237,7 @@ public class AppraiseInfo
                 {
                     PropertiesInt[PropertyInt.ResistLockpick] = (int)resistLockpick;
 
-                    var pickSkill = examiner.Skills[Skill.Thievery].Current;
+                    var pickSkill = examiner.Skills[Skill.Lockpick].Current;
 
                     var successChance = SkillCheck.GetSkillChance((int)pickSkill, (int)resistLockpick) * 100;
 
@@ -1002,7 +1002,6 @@ public class AppraiseInfo
         SetArmorModUseText(PropertyFloat.ArmorDualWieldMod, wo, "Bonus to Dual Wield Skill: +(ONE)%", (float)(playerWielder?.GetArmorDualWieldMod() ?? 0.0));
         SetArmorModUseText(PropertyFloat.ArmorTwohandedCombatMod, wo, "Bonus to Two-handed Combat Skill: +(ONE)%", (float)(playerWielder?.GetArmorTwohandedCombatMod() ?? 0.0));
         SetArmorModUseText(PropertyFloat.ArmorRunMod, wo, "Bonus to Run Skill: +(ONE)%", (float)(playerWielder?.GetArmorRunMod() ?? 0.0));
-        SetArmorModUseText(PropertyFloat.ArmorThieveryMod, wo, "Bonus to Thievery Skill: +(ONE)%", (float)(playerWielder?.GetArmorThieveryMod() ?? 0.0));
         SetArmorModUseText(PropertyFloat.ArmorShieldMod, wo, "Bonus to Shield Skill: +(ONE)%", (float)(playerWielder?.GetArmorShieldMod() ?? 0.0));
         SetArmorModUseText(PropertyFloat.ArmorPerceptionMod, wo, "Bonus to Perception Skill: +(ONE)%", (float)(playerWielder?.GetArmorPerceptionMod() ?? 0.0));
         SetArmorModUseText(PropertyFloat.ArmorDeceptionMod, wo, "Bonus to Deception Skill: +(ONE)%", (float)(playerWielder?.GetArmorDeceptionMod() ?? 0.0));

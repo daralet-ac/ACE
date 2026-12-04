@@ -408,6 +408,7 @@ partial class WorldObject
 
         // ward
         var wardPenetration = GetSpellWardPenetration(cast.DamageSource, cast.Weapon, cast.Spell);
+        wardPenetration = AddPerceptionWardPenetration(wardPenetration, cast.DamageSource, cast.Target);
         var wardMod = GetWardMod(cast.DamageSource, cast.Target, wardPenetration);
 
         tryBoost = Convert.ToInt32(tryBoost * wardMod);

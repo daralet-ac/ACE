@@ -912,7 +912,6 @@ public static partial class LootGenerationFactory
             wo.ArmorAttackMod = 0.0;
             wo.ArmorDualWieldMod = 0.0;
             wo.ArmorShieldMod = 0.0;
-            wo.ArmorThieveryMod = 0.0;
             wo.ArmorRunMod = 0.0;
             wo.ArmorStaminaMod = 0.0;
             wo.ArmorPerceptionMod = 0.0;
@@ -941,15 +940,7 @@ public static partial class LootGenerationFactory
 
                         break;
                     case 3:
-                        if (ThreadSafeRandom.Next(0, 1) == 0)
-                        {
-                            wo.ArmorThieveryMod = amount;
-                        }
-                        else
-                        {
-                            wo.ArmorRunMod = amount;
-                        }
-
+                        wo.ArmorRunMod = amount;
                         break;
                     case 4:
                         wo.ArmorStaminaRegenMod = amount;
@@ -1098,11 +1089,6 @@ public static partial class LootGenerationFactory
         if (wo.ArmorPerceptionMod != null)
         {
             wo.BaseArmorPerceptionMod = wo.ArmorPerceptionMod;
-        }
-
-        if (wo.ArmorThieveryMod != null)
-        {
-            wo.BaseArmorThieveryMod = wo.ArmorThieveryMod;
         }
 
         if (wo.ArmorHealthMod != null)

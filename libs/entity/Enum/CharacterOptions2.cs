@@ -37,7 +37,7 @@ public enum CharacterOptions2 : uint
     LockUI = 0x01000000,
     HearPKDeath = 0x02000000,
     NotUsed1 = 0x04000000, // AttemptToTaunt
-    NotUsed2 = 0x08000000, // AttemptToDeceive
+    NotUsed2 = 0x08000000, // formerly AttemptToDeceive (removed)
     NotUsed3 = 0x10000000, // SlashThurstToggle
     NotUsed4 = 0x20000000,
     NotUsed5 = 0x40000000,

@@ -94,20 +94,6 @@ public partial class Player : Creature, IPlayer
         }
     }
 
-    private bool? CachedAttemptToDeceive = null;
-    public bool IsAttemptingToDeceive
-    {
-        get
-        {
-            if (!CachedAttemptToDeceive.HasValue)
-            {
-                CachedAttemptToDeceive = GetCharacterOption(CharacterOption.AttemptToDeceive);
-            }
-
-            return CachedAttemptToDeceive ?? false;
-        }
-    }
-
     private bool? CachedSlashThrustToggle = null;
     public bool SlashThrustToggle
     {
@@ -417,7 +403,7 @@ public partial class Player : Creature, IPlayer
             skill = Skill.Perception;
 
             var currentSkill = (int)GetModdedPerceptionSkill();
-            var difficulty = (int)creature.GetCreatureSkill(Skill.Deception).Current;
+            var difficulty = (int)creature.GetModdedDeceptionSkill();
 
             if (
                 PropertyManager.GetBool("assess_creature_mod").Item

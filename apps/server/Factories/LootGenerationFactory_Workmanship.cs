@@ -426,7 +426,7 @@ public static partial class LootGenerationFactory
             ArmorWeightClass.Light => CountTrue(
                 (wo.ArmorAttackMod ?? 0) > 0,
                 (wo.ArmorDualWieldMod ?? 0) > 0 || (wo.ArmorShieldMod ?? 0) > 0,
-                (wo.ArmorThieveryMod ?? 0) > 0 || (wo.ArmorRunMod ?? 0) > 0,
+                (wo.ArmorRunMod ?? 0) > 0,
                 (wo.ArmorStaminaRegenMod ?? 0) > 0,
                 (wo.ArmorPerceptionMod ?? 0) > 0 || (wo.ArmorDeceptionMod ?? 0) > 0
             ),
@@ -464,7 +464,7 @@ public static partial class LootGenerationFactory
             ArmorWeightClass.Light => FilterPositive([
                 wo.ArmorAttackMod ?? 0,
                 Math.Max(wo.ArmorDualWieldMod ?? 0, wo.ArmorShieldMod ?? 0),
-                Math.Max(wo.ArmorThieveryMod ?? 0, wo.ArmorRunMod ?? 0),
+                wo.ArmorRunMod ?? 0,
                 wo.ArmorStaminaRegenMod ?? 0,
                 Math.Max(wo.ArmorPerceptionMod ?? 0, wo.ArmorDeceptionMod ?? 0),
             ]),

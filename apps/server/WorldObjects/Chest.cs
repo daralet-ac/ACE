@@ -326,7 +326,7 @@ public partial class Chest : Container, Lock
     /// Destroys and regenerates this chest's currently spawned treasure using whatever
     /// LootQualityMod is set at the moment of the call. Unlike Reset(), this does not
     /// close the chest or reapply DefaultLocked - callers use this to temporarily bias
-    /// loot quality (e.g. the Specialized Thievery lockpick bonus, a key carrying its
+    /// loot quality (e.g. the Specialized Lockpick bonus, a key carrying its
     /// own LootQualityMod) right as the chest is being unlocked, before the player has
     /// had a chance to open it - a full Reset() would immediately relock a
     /// DefaultLocked chest out from under them.
