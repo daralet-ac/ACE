@@ -27,7 +27,6 @@ partial class Creature
         { Skill.MagicDefense, SpellId.MagicDefenseBonus },
         { Skill.DualWield, SpellId.DualWieldBonus },
         { Skill.TwoHandedCombat, SpellId.TwoHandedCombatBonus },
-        { Skill.Thievery, SpellId.ThieveryBonus },
         { Skill.Shield, SpellId.ShieldBonus },
         { Skill.Perception, SpellId.PerceptionBonus },
         { Skill.Deception, SpellId.DeceptionBonus },
@@ -51,11 +50,18 @@ partial class Creature
     };
 
     /// <summary>
+    /// Bonus enchantments for gear mods that no longer exist, removed from anyone who still has one.
+    /// ThieveryBonus: the Thievery gear mod was removed when Thievery became Lockpick.
+    /// </summary>
+    public static readonly IReadOnlyList<SpellId> RetiredGearModBuffs = [SpellId.ThieveryBonus];
+
+    /// <summary>
     /// Every enchantment that UpdateArmorModBuffs() manages
     /// </summary>
     public static readonly IReadOnlySet<uint> GearModBuffSpellIds = GearSkillModBuffs
         .Values.Concat(GearAttackModBuffs.Values)
         .Concat(new[] { SpellId.Ardence, SpellId.Vim, SpellId.Volition })
+        .Concat(RetiredGearModBuffs)
         .Select(spellId => (uint)spellId)
         .ToHashSet();
 
@@ -72,7 +78,6 @@ partial class Creature
             Skill.MagicDefense => GetArmorMagicDefMod() ?? 0,
             Skill.DualWield => GetArmorDualWieldMod() ?? 0,
             Skill.TwoHandedCombat => GetArmorTwohandedCombatMod() ?? 0,
-            Skill.Thievery => GetArmorThieveryMod() ?? 0,
             Skill.Shield => GetArmorShieldMod() ?? 0,
             Skill.Perception => GetArmorPerceptionMod() ?? 0,
             Skill.Deception => GetArmorDeceptionMod() ?? 0,
@@ -147,6 +152,11 @@ partial class Creature
         UpdateGearModBuff(player, enchantments, SpellId.Ardence, GetArmorHealthMod() ?? 0);
         UpdateGearModBuff(player, enchantments, SpellId.Vim, GetArmorStaminaMod() ?? 0);
         UpdateGearModBuff(player, enchantments, SpellId.Volition, GetArmorManaMod() ?? 0);
+
+        foreach (var spellId in RetiredGearModBuffs)
+        {
+            UpdateGearModBuff(player, enchantments, spellId, 0);
+        }
     }
 
     /// <summary>

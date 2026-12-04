@@ -52,6 +52,7 @@ public partial class DamageEvent
 
         _armorPenetration = GetArmorPenetration();
         _armorPenetration += GetSpearSpecArmorPenetration(_playerAttacker);
+        _armorPenetration += _perceptionBonus.Penetration;
 
         _mitigationModifiers.Armor = GetArmorMod();
 

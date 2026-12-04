@@ -56,6 +56,11 @@ partial class SpellProjectile
         public CreatureSkill AttackSkill { get; init; }
 
         /// <summary>
+        /// SKILL BONUS - Perception: the caster's roll for this hit, set with AttackSkill (see PerceptionHitBonus)
+        /// </summary>
+        public PerceptionHitBonus PerceptionBonus { get; init; }
+
+        /// <summary>
         /// A player's spell (launched by a player, so reflected spells count) hitting a player
         /// </summary>
         public readonly bool IsPvp;
@@ -139,7 +144,11 @@ partial class SpellProjectile
             }
         }
 
-        hit = hit with { AttackSkill = hit.SourceCreature?.GetCreatureSkill(Spell.School) };
+        hit = hit with
+        {
+            AttackSkill = hit.SourceCreature?.GetCreatureSkill(Spell.School),
+            PerceptionBonus = hit.SourcePlayer?.RollPerceptionHitBonus(target) ?? PerceptionHitBonus.None,
+        };
 
         // critical hit
         var criticalChance = GetCriticalChance(hit);
@@ -300,6 +309,7 @@ partial class SpellProjectile
     {
         var criticalChance = GetWeaponMagicCritFrequency(hit.Weapon, hit.SourceCreature, hit.AttackSkill, hit.Target);
         criticalChance += CheckForWarSpecCriticalChanceBonus(hit.SourcePlayer, hit.Weapon);
+        criticalChance += hit.PerceptionBonus.CritChance;
 
         return CheckForRatingReprisalAutoCrit(hit.Target, hit.SourcePlayer, criticalChance);
     }
@@ -331,16 +341,7 @@ partial class SpellProjectile
 
         return hit.SourceCreature != null
             && hit.TargetPlayer != null
-            && CheckForPerceptionSpecCriticalDefense(
-                hit.TargetPlayer,
-                hit.Source.GetEffectiveMagicSkill(
-                    hit.Target,
-                    Spell,
-                    hit.ResistSource,
-                    WeaponSpellcraft,
-                    hit.WeaponAttackMod
-                )
-            );
+            && CheckForPerceptionSpecCriticalDefense(hit.TargetPlayer, hit.SourceCreature.GetModdedDeceptionSkill());
     }
 
     /// <summary>
@@ -349,6 +350,7 @@ partial class SpellProjectile
     private float GetTargetWardMod(in SpellHit hit)
     {
         var wardPenetration = GetSpellWardPenetration(hit.SourceCreature, hit.Weapon, Spell);
+        wardPenetration = wardPenetration with { Penetration = wardPenetration.Penetration + hit.PerceptionBonus.Penetration };
 
         var wardMod = GetWardMod(hit.SourceCreature, hit.Target, wardPenetration);
 
@@ -401,6 +403,7 @@ partial class SpellProjectile
                     hit.AttackSkill,
                     hit.Target
                 );
+                weaponCritDamageMod += hit.PerceptionBonus.CritDamage;
                 criticalDamageMod = 1.0f + weaponCritDamageMod;
             }
 
@@ -414,6 +417,7 @@ partial class SpellProjectile
 
         weaponCritDamageMod = GetWeaponCritDamageMod(hit.Weapon, hit.SourceCreature, hit.AttackSkill, hit.Target);
         weaponCritDamageMod += CheckForWarMagicSpecCriticalDamageBonus(hit.SourcePlayer, hit.Weapon);
+        weaponCritDamageMod += hit.PerceptionBonus.CritDamage;
 
         var jewelBludgeCritDamageMod =
             1.0f + Jewel.GetJewelEffectMod(hit.SourcePlayer, PropertyInt.GearBludgeon, "Bludgeon");

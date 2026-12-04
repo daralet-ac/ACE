@@ -262,6 +262,7 @@ partial class WorldObject
         var creature = this as Creature;
 
         var wardPenetration = GetSpellWardPenetration(creature, cast.Weapon, cast.Spell);
+        wardPenetration = AddPerceptionWardPenetration(wardPenetration, creature, cast.Target);
         var wardMod = GetWardMod(creature, cast.Target, wardPenetration);
 
         srcVitalChange = Convert.ToUInt32(srcVitalChange * wardMod);

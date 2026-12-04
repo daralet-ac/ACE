@@ -870,7 +870,6 @@ internal static class MarketListingFormatter
         AppendPropertyFloatIfPresent(snap, line3, PropertyFloat.ArmorManaRegenMod, "M.Regen", multiplyBy100: true, skipIfZero: true);
         AppendPropertyFloatIfPresent(snap, line3, PropertyFloat.ArmorShieldMod, "Shield", multiplyBy100: true, skipIfZero: true);
         AppendPropertyFloatIfPresent(snap, line3, PropertyFloat.ArmorPerceptionMod, "Perc", multiplyBy100: true, skipIfZero: true);
-        AppendPropertyFloatIfPresent(snap, line3, PropertyFloat.ArmorThieveryMod, "Thiev", multiplyBy100: true, skipIfZero: true);
         AppendPropertyFloatIfPresent(snap, line3, PropertyFloat.ArmorDeceptionMod, "Decep", multiplyBy100: true, skipIfZero: true);
         AddIndentedLine(lines, line3);
 
@@ -1302,7 +1301,6 @@ internal static class MarketListingFormatter
         AppendPropertyFloatIfPresent(obj, line3, PropertyFloat.ArmorManaRegenMod, "M.Regen", multiplyBy100: true, skipIfZero: true);
         AppendPropertyFloatIfPresent(obj, line3, PropertyFloat.ArmorShieldMod, "Shield", multiplyBy100: true, skipIfZero: true);
         AppendPropertyFloatIfPresent(obj, line3, PropertyFloat.ArmorPerceptionMod, "Perc", multiplyBy100: true, skipIfZero: true);
-        AppendPropertyFloatIfPresent(obj, line3, PropertyFloat.ArmorThieveryMod, "Thiev", multiplyBy100: true, skipIfZero: true);
         AppendPropertyFloatIfPresent(obj, line3, PropertyFloat.ArmorDeceptionMod, "Decep", multiplyBy100: true, skipIfZero: true);
         AddIndentedLine(lines, line3);
 

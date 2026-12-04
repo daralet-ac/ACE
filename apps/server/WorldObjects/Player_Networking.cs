@@ -117,6 +117,9 @@ partial class Player
         // former Tailors get Weaving alongside Leatherworking, before the client is sent the skill list
         MigrateTailoringSplit();
 
+        // Lockpick, Perception and Deception are reset and refunded once after the skill rework, before the client is sent the skill list
+        MigrateSkillRework();
+
         // SendSelf will trigger the entrance into portal space
         SendSelf();
 

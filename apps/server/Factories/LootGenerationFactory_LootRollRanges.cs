@@ -413,7 +413,6 @@ public static partial class LootGenerationFactory
             PropertyFloat.ArmorDualWieldMod => PropertyFloat.BaseArmorDualWieldMod,
             PropertyFloat.ArmorTwohandedCombatMod => PropertyFloat.BaseArmorTwohandedCombatMod,
             PropertyFloat.ArmorRunMod => PropertyFloat.BaseArmorRunMod,
-            PropertyFloat.ArmorThieveryMod => PropertyFloat.BaseArmorThieveryMod,
             PropertyFloat.ArmorShieldMod => PropertyFloat.BaseArmorShieldMod,
             PropertyFloat.ArmorPerceptionMod => PropertyFloat.BaseArmorPerceptionMod,
             PropertyFloat.ArmorDeceptionMod => PropertyFloat.BaseArmorDeceptionMod,
@@ -456,7 +455,7 @@ public static partial class LootGenerationFactory
             ArmorWeightClass.Light => CountTrue(
                 Rolled(PropertyFloat.ArmorAttackMod),
                 Rolled(PropertyFloat.ArmorDualWieldMod) || Rolled(PropertyFloat.ArmorShieldMod),
-                Rolled(PropertyFloat.ArmorThieveryMod) || Rolled(PropertyFloat.ArmorRunMod),
+                Rolled(PropertyFloat.ArmorRunMod),
                 Rolled(PropertyFloat.ArmorStaminaRegenMod),
                 Rolled(PropertyFloat.ArmorPerceptionMod) || Rolled(PropertyFloat.ArmorDeceptionMod)
             ),

@@ -41,7 +41,7 @@ public static class JewelryCantrips
         ////SpellId.CantripVoidMagicAptitude1,
         ////SpellId.CantripSummoningProwess1,
 
-        //SpellId.CANTRIPLOCKPICKPROWESS1,    // Thievery
+        //SpellId.CANTRIPLOCKPICKPROWESS1,    // Lockpick
         //SpellId.CANTRIPMONSTERATTUNEMENT1,
         //SpellId.CANTRIPARCANEPROWESS1,
         //SpellId.CANTRIPDECEPTIONPROWESS1,

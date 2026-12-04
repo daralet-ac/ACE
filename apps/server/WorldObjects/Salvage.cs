@@ -972,7 +972,7 @@ public class Salvage : Stackable
                             $"raising its Armor by {armorBonus} and reducing its Resource Penalty by {0.25 * armorSlots}%";
                     }
                     break;
-                // Leather - 5% Armor and 0.25% to Thievery and Deception | Cloth - 0.25% LifeMagic + 0.25% ManaCon and 0.25% Perception
+                // Leather - 5% Armor and 0.25% to Deception | Cloth - 0.25% LifeMagic + 0.25% ManaCon and 0.25% Perception
                 case ACE.Entity.Enum.MaterialType.Satin:
                     if (target.ArmorWeightClass == 1)
                     {
@@ -988,11 +988,10 @@ public class Salvage : Stackable
                         var armorBonus = (int)(target.BaseArmor * 0.05) < 1 ? 1 : (int)(target.BaseArmor * 0.05);
                         target.ArmorLevel += armorBonus;
 
-                        target.ArmorThieveryMod += (0.0025 * armorSlots);
                         target.ArmorDeceptionMod += (0.0025 * armorSlots);
 
                         successAmount =
-                            $"raising its Armor by {armorBonus} and its Thievery and Deception modifiers by {0.25 * armorSlots}%";
+                            $"raising its Armor by {armorBonus} and its Deception modifier by {0.25 * armorSlots}%";
                     }
                     break;
 
@@ -1637,11 +1636,6 @@ public class Salvage : Stackable
         if (target.ArmorPerceptionMod != null)
         {
             target.ArmorPerceptionMod = target.BaseArmorPerceptionMod == 0 ? null : target.BaseArmorPerceptionMod;
-        }
-
-        if (target.ArmorThieveryMod != null)
-        {
-            target.ArmorThieveryMod = target.BaseArmorThieveryMod == 0 ? null : target.BaseArmorThieveryMod;
         }
 
         if (target.WeaponWarMagicMod != null)

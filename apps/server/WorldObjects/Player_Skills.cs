@@ -1542,7 +1542,7 @@ partial class Player
 
         PlayerSkills.Add(Skill.Perception); // Perception
         PlayerSkills.Add(Skill.Deception);
-        PlayerSkills.Add(Skill.Thievery); // Thievery
+        PlayerSkills.Add(Skill.Lockpick);
 
         PlayerSkills.Add(Skill.Leadership);
         PlayerSkills.Add(Skill.Loyalty);
@@ -1594,7 +1594,7 @@ partial class Player
         Skill.Deception,
         Skill.Healing,
         Skill.Jump,
-        Skill.Thievery,
+        Skill.Lockpick,
         Skill.Run,
         Skill.Perception,
         Skill.Blacksmithing,

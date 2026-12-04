@@ -894,54 +894,6 @@ partial class Creature
                 );
             }
 
-            // If multiple player targets are nearby, check to see if the current target can force this monster to look for a new target
-            // Base chance to avoid monster aggro can be up to 25%, depending on monster perception and player deception.
-            // With Specialized Deception and the Smokescreen combat ability, it's possible for a player to receive 100% chance to avoid aggro.
-            if (visibleTargets.Count > 1 && player != null && player.IsAttemptingToDeceive)
-            {
-                var monsterPerception = GetCreatureSkill(Skill.Perception).Current;
-                var playerDeception = player.GetCreatureSkill(Skill.Deception).Current;
-
-                var skillCheck = SkillCheck.GetSkillChance(monsterPerception, playerDeception);
-                var chanceToDeceive = skillCheck * 0.25f;
-
-                // SPEC BONUS - Deception (chanceToDeceive value doubled)
-                if (
-                    player.GetCreatureSkill(Skill.Deception).AdvancementClass == SkillAdvancementClass.Specialized
-                    && visibleTargets.Count > 1
-                )
-                {
-                    chanceToDeceive *= 2;
-                }
-
-                // COMBAT ABILITY - Smokescreen (+50% to chanceToDeceive value, additively)
-                if (player is {SmokescreenIsActive: true})
-                {
-                    chanceToDeceive += 0.5f;
-                }
-
-                var rng = ThreadSafeRandom.Next(0.0f, 1.0f);
-                if (rng < chanceToDeceive)
-                {
-                    player.Session.Network.EnqueueSend(
-                        new GameMessageSystemChat(
-                            $"You successfully deceived {Name} into believing you aren't a threat! They don't attack you!",
-                            ChatMessageType.Broadcast
-                        )
-                    );
-                    FindNextTarget(false, player);
-                }
-                else
-                {
-                    player.Session.Network.EnqueueSend(
-                        new GameMessageSystemChat(
-                            $"Your failed to deceive {Name} into believing you aren't a threat! They attack you!",
-                            ChatMessageType.Broadcast
-                        )
-                    );
-                }
-            }
-
             if (AttackTarget != null && AttackTarget != prevAttackTarget)
             {
                 EmoteManager.OnNewEnemy(AttackTarget);

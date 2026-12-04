@@ -388,6 +388,13 @@ public enum PropertyBool : ushort
     /// </summary>
     HealkitBandaged = 189,
 
+    /// <summary>
+    /// The character has been through the skill rework (Thievery became Lockpick, stealth moved to Deception, and
+    /// Lockpick, Perception and Deception changed credit costs). Set on the first login after it, when those three
+    /// skills are reset with their credits and experience refunded.
+    /// </summary>
+    SkillReworkMigrated = 190,
+
     /* custom */
     LinkedPortalOneSummon = 9001,
     LinkedPortalTwoSummon = 9002,

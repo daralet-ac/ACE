@@ -304,7 +304,7 @@ public class CombatFocus : WorldObject
         SpellId.MagicResistanceSelf1,
         SpellId.MonsterAttunementSelf1, // Perception
         SpellId.DeceptionMasterySelf1,
-        SpellId.LockpickMasterySelf1, // Thievery
+        SpellId.LockpickMasterySelf1, // Lockpick
     };
 
     private static readonly List<SpellId> SorcererSpells = new List<SpellId>()
@@ -1229,7 +1229,7 @@ public class CombatFocus : WorldObject
                 name = "Deception";
                 break;
             case SpellId.LockpickMasterySelf1:
-                name = "Thievery";
+                name = "Lockpick";
                 break;
             case SpellId.SprintSelf1:
                 name = "Run";

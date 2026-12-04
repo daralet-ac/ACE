@@ -33,7 +33,7 @@ public enum Skill
     Deception,
     Healing,
     Jump,
-    Thievery,
+    Lockpick,
     Run,
     Awareness, /* Unimplemented */
     Weaving,
@@ -92,7 +92,7 @@ public enum NewSkillNames
     Deception,
     Healing,
     Jump,
-    Thievery,
+    Lockpick,
     Run,
     Awareness, /* Unimplemented */
     Weaving,
@@ -204,8 +204,8 @@ public static class SkillExtensions
                 return "Healing";
             case Skill.Jump:
                 return "Jump";
-            case Skill.Thievery:
-                return "Thievery";
+            case Skill.Lockpick:
+                return "Lockpick";
             case Skill.Run:
                 return "Run";
             case Skill.Awareness:
@@ -320,7 +320,7 @@ public static class SkillHelper
         Skill.Healing,
         Skill.Perception, // Perception
         Skill.Deception,
-        Skill.Thievery, // Thievery
+        Skill.Lockpick,
         Skill.Jump,
         Skill.Run,
         Skill.Leadership,

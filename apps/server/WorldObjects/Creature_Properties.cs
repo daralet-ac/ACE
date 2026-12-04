@@ -676,30 +676,19 @@ partial class Creature
         return moddedTwohandedCombatSkill;
     }
 
-    public double? GetArmorThieveryMod()
+    /// <summary>
+    /// Stealth's bonus from Coordination: 1% per 20 Coordination, the same rate as a weapon's secondary attribute
+    /// </summary>
+    public const float StealthCoordinationBonusPerPoint = 0.0005f;
+
+    /// <summary>
+    /// The skill used for Stealth: modded Deception, plus 1% per 20 Coordination
+    /// </summary>
+    public uint GetModdedStealthSkill()
     {
-        double? mod;
+        var coordinationBonus = 1.0f + Coordination.Current * StealthCoordinationBonusPerPoint;
 
-        if (ArmorThieveryMod is not null)
-        {
-            mod = ArmorThieveryMod;
-        }
-        else
-        {
-            mod = GetEquippedItemsSkillModSum(PropertyFloat.ArmorThieveryMod);
-        }
-
-        return mod;
-    }
-
-    public uint GetModdedThieverySkill()
-    {
-        var thieverySkill = GetCreatureSkill(Skill.Thievery); // Thievery
-        var armorThieverySkillMod = GetGearSkillModNotInCurrent(Skill.Thievery) + 1;
-        var tempThieverySkill = thieverySkill.Current * armorThieverySkillMod;
-        var moddedThieverySkill = (uint)tempThieverySkill;
-
-        return moddedThieverySkill;
+        return (uint)(GetModdedDeceptionSkill() * coordinationBonus);
     }
 
     public double? GetArmorShieldMod()

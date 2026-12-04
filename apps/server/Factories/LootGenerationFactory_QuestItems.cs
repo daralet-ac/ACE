@@ -407,17 +407,6 @@ public static partial class LootGenerationFactory
                 wo.SetProperty(PropertyFloat.ArmorStaminaRegenMod, final);
             }
 
-            if (wo.ArmorThieveryMod != null)
-            {
-                var baseStat = wo.ArmorThieveryMod.Value;
-                var bonusRange = armorModBonusRange;
-                var roll = GetDiminishingRoll(null, lootQuality);
-                var bonus = bonusRange * roll;
-                var final = baseStat + bonus;
-
-                wo.SetProperty(PropertyFloat.ArmorThieveryMod, final);
-            }
-
             if (wo.ArmorTwohandedCombatMod != null)
             {
                 var baseStat = wo.ArmorTwohandedCombatMod.Value;
@@ -534,7 +523,6 @@ public static partial class LootGenerationFactory
         (PropertyFloat.ArmorDualWieldMod, "Bonus to Dual Wield Skill"),
         (PropertyFloat.ArmorTwohandedCombatMod, "Bonus to Two-handed Combat Skill"),
         (PropertyFloat.ArmorRunMod, "Bonus to Run Skill"),
-        (PropertyFloat.ArmorThieveryMod, "Bonus to Thievery Skill"),
         (PropertyFloat.ArmorShieldMod, "Bonus to Shield Skill"),
         (PropertyFloat.ArmorPerceptionMod, "Bonus to Perception Skill"),
         (PropertyFloat.ArmorDeceptionMod, "Bonus to Deception Skill"),

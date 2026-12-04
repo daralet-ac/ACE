@@ -126,7 +126,7 @@ public static partial class LootGenerationFactory
         foreach (var stat in new[]
         {
             "ArmorWarMagicMod", "ArmorLifeMagicMod", "ArmorManaRegenMod", "ArmorManaConversionMod", "ArmorAttackMod",
-            "ArmorShieldMod", "ArmorDualWieldMod", "ArmorThieveryMod", "ArmorRunMod", "ArmorStaminaRegenMod",
+            "ArmorShieldMod", "ArmorDualWieldMod", "ArmorRunMod", "ArmorStaminaRegenMod",
             "ArmorPhysicalDefMod", "ArmorMagicDefMod", "ArmorTwohandedCombatMod", "ArmorHealthRegenMod",
             "ArmorPerceptionMod", "ArmorDeceptionMod",
         })

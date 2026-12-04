@@ -234,7 +234,7 @@ public class SigilTrinketEvent
                 );
                 break;
 
-            case (Skill.Thievery, SigilTrinketThieveryEffect.Treachery):
+            case (Skill.Deception, SigilTrinketDeceptionEffect.Treachery):
                 if (DamageEvent is null)
                 {
                     _log.Error("StartSigilTrinketEffect({SigilTrinket}) - DamageEvent is null for Puzzle Box of Treachery case.", sigilTrinket.Name);
@@ -737,7 +737,7 @@ public class SigilTrinketEvent
             case (Skill.Bow, SigilTrinketDualWieldMissileEffect.SwiftKiller):
                 return IsValidForSwiftKiller(sigilTrinket);
 
-            case (Skill.Thievery, SigilTrinketThieveryEffect.Treachery):
+            case (Skill.Deception, SigilTrinketDeceptionEffect.Treachery):
                 return IsValidForTreachery(sigilTrinket);
 
             case (Skill.PhysicalDefense, SigilTrinketPhysicalDefenseEffect.Evasion):
@@ -746,7 +746,7 @@ public class SigilTrinketEvent
             case (Skill.MagicDefense, SigilTrinketMagicDefenseEffect.Absorption):
                 return IsValidForAbsorption(sigilTrinket);
 
-            case (Skill.AssessPerson, SigilTrinketPerceptionEffect.Exposure):
+            case (Skill.Perception, SigilTrinketPerceptionEffect.Exposure):
                 return IsValidForExposure(sigilTrinket);
 
             case (Skill.Deception, SigilTrinketDeceptionEffect.Avoidance):
@@ -789,8 +789,10 @@ public class SigilTrinketEvent
             case (true, Skill.DualWield):
             case (true, Skill.Bow):
                 return (SigilTrinketDualWieldMissileEffect)sigilTrinket.SigilTrinketEffectId;
-            case (false, Skill.Thievery):
-                return (SigilTrinketThieveryEffect)sigilTrinket.SigilTrinketEffectId;
+            case (false, Skill.Perception):
+                return (SigilTrinketPerceptionEffect)sigilTrinket.SigilTrinketEffectId;
+            case (false, Skill.Deception):
+                return (SigilTrinketDeceptionEffect)sigilTrinket.SigilTrinketEffectId;
             case (false, Skill.PhysicalDefense):
                 return (SigilTrinketPhysicalDefenseEffect)sigilTrinket.SigilTrinketEffectId;
             case (false, Skill.MagicDefense):
@@ -975,8 +977,8 @@ public class SigilTrinketEvent
             return false;
         }
 
-        var validSkill = GetAllowedSkills(sigilTrinket).Contains(Skill.Thievery);
-        var validEffectId = sigilTrinket.SigilTrinketEffectId == (int)SigilTrinketThieveryEffect.Treachery;
+        var validSkill = GetAllowedSkills(sigilTrinket).Contains(Skill.Deception);
+        var validEffectId = sigilTrinket.SigilTrinketEffectId == (int)SigilTrinketDeceptionEffect.Treachery;
 
         if (DamageEvent.Weapon is null)
         {
@@ -1040,14 +1042,10 @@ public class SigilTrinketEvent
             return false;
         }
 
-        var validSkill = GetAllowedSkills(sigilTrinket).Contains(Skill.AssessPerson);
+        var validSkill = GetAllowedSkills(sigilTrinket).Contains(Skill.Perception);
         var validEffectId = sigilTrinket.SigilTrinketEffectId == (int)SigilTrinketPerceptionEffect.Exposure;
 
-        if (DamageEvent.Weapon is null)
-        {
-            return false;
-        }
-
+        // Exposure triggers from the Expose Weakness abilities, which have no DamageEvent
         return validSkill && validEffectId;
     }
 

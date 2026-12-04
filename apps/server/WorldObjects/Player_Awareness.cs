@@ -59,19 +59,19 @@ partial class Player
             return;
         }
 
-        var thieverySkill = GetCreatureSkill(Skill.Thievery);
-        if (thieverySkill.AdvancementClass < SkillAdvancementClass.Trained)
+        var deceptionSkill = GetCreatureSkill(Skill.Deception);
+        if (deceptionSkill.AdvancementClass < SkillAdvancementClass.Trained)
         {
             Session.Network.EnqueueSend(
-                new GameMessageSystemChat("You are not trained in thievery!", ChatMessageType.Broadcast)
+                new GameMessageSystemChat("You are not trained in deception!", ChatMessageType.Broadcast)
             );
             return;
         }
 
-        if (GetModdedThieverySkill() < EnterStealthDifficulty)
+        if (GetModdedStealthSkill() < EnterStealthDifficulty)
         {
             Session.Network.EnqueueSend(
-                new GameMessageSystemChat("Not skilled enough in Thievery to use.", ChatMessageType.Broadcast)
+                new GameMessageSystemChat("Not skilled enough in Deception to use.", ChatMessageType.Broadcast)
             );
             return;
         }
@@ -285,13 +285,14 @@ partial class Player
             return false;
         }
 
-        var thieverySkill = GetCreatureSkill(Skill.Thievery);
-        var isSpecialized = thieverySkill.AdvancementClass == SkillAdvancementClass.Specialized;
+        var deceptionSkill = GetCreatureSkill(Skill.Deception);
+        var isSpecialized = deceptionSkill.AdvancementClass == SkillAdvancementClass.Specialized;
 
         // movement only matters against creatures, not traps
         var detectionMod = creature != null ? GetStealthMovementDetectionMod() : 1.0;
 
-        var result = TestStealthInternal(difficulty, out var detectionChance, detectionMod);
+        // LOCKPICK - a stealthed player avoids setting off traps with Lockpick instead of Deception
+        var result = TestStealthInternal(difficulty, out var detectionChance, detectionMod, isTrap: creature == null);
 
         if (result != StealthTestResult.Success)
         {
@@ -392,29 +393,30 @@ partial class Player
         Success
     }
 
-    private StealthTestResult TestStealthInternal(uint difficulty, out double detectionChance, double detectionMod = 1.0)
+    /// <summary>
+    /// Rolls the stealth skill (or, against a trap, Lockpick) against difficulty.
+    /// No skill experience is awarded: these checks run constantly, and awarded far too much when they were Thievery's.
+    /// </summary>
+    private StealthTestResult TestStealthInternal(uint difficulty, out double detectionChance, double detectionMod = 1.0, bool isTrap = false)
     {
         detectionChance = 1.0;
 
-        var thieverySkill = GetCreatureSkill(Skill.Thievery); // Thievery
-        if (thieverySkill.AdvancementClass < SkillAdvancementClass.Trained)
+        var stealthSkill = GetCreatureSkill(isTrap ? Skill.Lockpick : Skill.Deception);
+        if (stealthSkill.AdvancementClass < SkillAdvancementClass.Trained)
         {
             return StealthTestResult.Untrained;
         }
 
-        var moddedThieverySkill = GetModdedThieverySkill();
+        var effectiveSkill = isTrap ? stealthSkill.Current : GetModdedStealthSkill();
 
-        detectionChance = (1.0 - SkillCheck.GetSkillChance(moddedThieverySkill, difficulty)) * detectionMod;
+        detectionChance = (1.0 - SkillCheck.GetSkillChance(effectiveSkill, difficulty)) * detectionMod;
 
         var chance = 1.0 - detectionChance;
 
         var roll = ThreadSafeRandom.Next(0.0f, 1.0f);
 
-        //Console.WriteLine($"playerEffectiveSkill: {moddedThieverySkill}, difficulty: {difficulty}, chance: {chance}, roll: {roll}");
-
         if (chance > roll)
         {
-            Proficiency.OnSuccessUse(this, thieverySkill, difficulty);
             return StealthTestResult.Success;
         }
         else if (Time.GetUnixTime() < LastVanishActivated + 5)
@@ -460,7 +462,7 @@ partial class Player
             return 0.0;
         }
 
-        var moddedThieverySkill = GetModdedThieverySkill();
+        var stealthSkill = GetModdedStealthSkill();
         var movementDetectionMod = GetStealthMovementDetectionMod();
         var undetectedChance = 1.0;
 
@@ -481,7 +483,7 @@ partial class Player
 
             var difficulty = GetStealthDifficulty(creature, distSq);
 
-            var detectionChance = (1.0 - SkillCheck.GetSkillChance(moddedThieverySkill, difficulty)) * movementDetectionMod;
+            var detectionChance = (1.0 - SkillCheck.GetSkillChance(stealthSkill, difficulty)) * movementDetectionMod;
 
             undetectedChance *= 1.0 - detectionChance;
         });
@@ -582,7 +584,7 @@ partial class Player
         if (monster != null && IsAttemptingToPerceiveThreats && NextThreatTableTime < Time.GetUnixTime())
         {
             var playerPerception = GetModdedPerceptionSkill();
-            var targetDeceptionHalved = Convert.ToUInt32(monster.GetCreatureSkill(Skill.Deception).Current * 0.5);
+            var targetDeceptionHalved = Convert.ToUInt32(monster.GetModdedDeceptionSkill() * 0.5);
 
             var skillCheck = SkillCheck.GetSkillChance(playerPerception, targetDeceptionHalved);
 

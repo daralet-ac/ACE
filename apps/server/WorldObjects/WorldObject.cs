@@ -147,6 +147,7 @@ public abstract partial class WorldObject : IActor
         Guid = guid;
 
         InitializePropertyDictionaries();
+        MigrateSkillReworkItem();
         SetEphemeralValues();
         InitializeGenerator();
         InitializeHeartbeats();
@@ -166,6 +167,7 @@ public abstract partial class WorldObject : IActor
         biotaOriginatedFromDatabase = true;
 
         InitializePropertyDictionaries();
+        MigrateSkillReworkItem();
         SetEphemeralValues();
         InitializeGenerator();
         InitializeHeartbeats();

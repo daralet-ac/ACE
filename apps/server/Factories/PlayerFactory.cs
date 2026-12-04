@@ -514,6 +514,9 @@ public static class PlayerFactory
 
         player.Instantiation = new Position(instantiation);
 
+        // a new character bought its skills at the reworked costs, so the skill rework reset must not refund them
+        player.SetProperty(PropertyBool.SkillReworkMigrated, true);
+
         if (!player.IsOlthoiPlayer)
         {
             player.Sanctuary = new Position(player.Location);

@@ -180,8 +180,8 @@ public enum CharacterOption
     [CharacterOptions2(CharacterOptions2.NotUsed1)] // AttemptToTaunt
     AttemptToTaunt = 0x37,
 
-    [CharacterOptions2(CharacterOptions2.NotUsed2)] // AttemptToDeceive
-    AttemptToDeceive = 0x38,
+    // 0x38 (CharacterOptions2.NotUsed2) was AttemptToDeceive, removed with the Deceive ability.
+    // Characters that had it switched on may still have the bit set; nothing reads it.
 
     [CharacterOptions2(CharacterOptions2.NotUsed3)] // SlashThrustToggle
     SlashThrustToggle = 0x39,

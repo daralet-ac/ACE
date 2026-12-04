@@ -161,6 +161,22 @@ partial class WorldObject
     }
 
     /// <summary>
+    /// SKILL BONUS - Perception: a player's harm or drain rolls Perception against the target's Deception once per cast,
+    /// for the ward penetration part of PerceptionHitBonus (these spells can't critically hit)
+    /// </summary>
+    internal static WardPenetration AddPerceptionWardPenetration(WardPenetration wardPenetration, Creature caster, WorldObject target)
+    {
+        if (caster is not Player player)
+        {
+            return wardPenetration;
+        }
+
+        var bonus = player.RollPerceptionHitBonus(target);
+
+        return wardPenetration with { Penetration = wardPenetration.Penetration + bonus.Penetration };
+    }
+
+    /// <summary>
     /// SPEC BONUS - War Magic (Orb): +10% ward penetration (additively).
     /// </summary>
     private static float CheckForWarSpecWardPenBonus(Player sourcePlayer, WorldObject weapon)

@@ -1116,11 +1116,15 @@ partial class Creature
     }
 
     /// <summary>
+    /// The most a specialized Deception attacker's chance to sneak attack from the front can be
+    /// </summary>
+    public const float DeceptionFrontSneakAttackMaxChance = 0.15f;
+
+    /// <summary>
     /// Deal 25% increased damage when attacking an enemy from behind (180 degress).
     /// <list type="bullet">
-    /// <item>Spec - Perception: Up to 50% chance to avoid sneak attack.</item>
-    /// <item>Spec - Deception: Up to 50% chance to sneak attack from the front.</item>
-    /// <item>Spec - Thievery: Increased angle to land sneak attacks to up to 270 degrees.</item>
+    /// <item>Spec - Perception: Up to 25% chance to avoid sneak attack (Perception vs. the attacker's Deception).</item>
+    /// <item>Spec - Deception: Increased angle to land sneak attacks to up to 270 degrees, and up to 15% chance to sneak attack from the front (Deception vs. the target's Perception).</item>
     /// <item>Ability - Backstab: your next sneak attack within the activation window deals 100% more damage instead of the normal bonus.</item>
     /// </list>
     /// </summary>
@@ -1132,13 +1136,13 @@ partial class Creature
             return 1.0f;
         }
 
-        // SPEC BONUS - Perception: Up to 25% chance to avoid sneak attacks
-        var attackerThievery = GetCreatureSkill(Skill.Thievery);
-        var targetPerception = creatureTarget.GetCreatureSkill(Skill.Perception); // Perception
+        var attackerDeception = GetCreatureSkill(Skill.Deception);
+        var targetPerception = creatureTarget.GetCreatureSkill(Skill.Perception);
 
+        // SPEC BONUS - Perception: Up to 25% chance to avoid sneak attacks
         if (targetPerception.AdvancementClass == SkillAdvancementClass.Specialized)
         {
-            var skillCheck = SkillCheck.GetSkillChance(creatureTarget.GetModdedPerceptionSkill(), GetModdedThieverySkill());
+            var skillCheck = SkillCheck.GetSkillChance(creatureTarget.GetModdedPerceptionSkill(), GetModdedDeceptionSkill());
 
             if (Math.Min(skillCheck, 0.25f) > ThreadSafeRandom.Next(0.0f, 1.0f))
             {
@@ -1149,22 +1153,22 @@ partial class Creature
         var angle = creatureTarget.GetAngle(this);
         var behind = Math.Abs(angle) > 90.0f;
 
-        // SPEC BONUS - Thievery: Increase sneak attack angle to up to 270 degrees.
-        if (attackerThievery.AdvancementClass == SkillAdvancementClass.Specialized)
+        if (attackerDeception.AdvancementClass == SkillAdvancementClass.Specialized)
         {
-            var skillCheck = SkillCheck.GetSkillChance(GetModdedThieverySkill(), creatureTarget.GetModdedPerceptionSkill());
+            // SPEC BONUS - Deception: Increase sneak attack angle to up to 270 degrees.
+            var skillCheck = SkillCheck.GetSkillChance(GetModdedDeceptionSkill(), creatureTarget.GetModdedPerceptionSkill());
             var bonusAngle = 45.0f * skillCheck;
 
             behind = Math.Abs(angle) > (90.0f - bonusAngle);
-        }
 
-        // SPEC BONUS - Deception: Up to 50% chance to sneak attack from the front.
-        var deception = GetCreatureSkill(Skill.Deception);
-        if (deception.AdvancementClass == SkillAdvancementClass.Specialized)
-        {
-            var chance = SkillCheck.GetSkillRatioChance(GetModdedDeceptionSkill(), GetEffectiveAttackSkill());
+            // SPEC BONUS - Deception: Up to 15% chance to sneak attack from the front.
+            var frontChance = SkillCheck.GetSkillRatioChance(
+                GetModdedDeceptionSkill(),
+                creatureTarget.GetModdedPerceptionSkill(),
+                DeceptionFrontSneakAttackMaxChance
+            );
 
-            if (chance >= ThreadSafeRandom.Next(0f, 1f))
+            if (frontChance >= ThreadSafeRandom.Next(0f, 1f))
             {
                 behind = true;
             }

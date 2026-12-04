@@ -592,7 +592,7 @@ partial class Player
     /// <summary>
     /// Vanish's former effect, now folded into Smokescreen: attempts to slip away from anyone
     /// currently attacking the player, entering stealth if every attacker is fooled.
-    /// Silently does nothing if the player is already stealthed or untrained in Thievery,
+    /// Silently does nothing if the player is already stealthed or untrained in Deception,
     /// since Smokescreen's threat-reduction effect above still applies either way.
     /// </summary>
     private void TryVanishFromSmokescreen()
@@ -602,9 +602,9 @@ partial class Player
             return;
         }
 
-        var thieverySkill = GetCreatureSkill(Skill.Thievery);
+        var deceptionSkill = GetCreatureSkill(Skill.Deception);
 
-        if (thieverySkill.AdvancementClass < SkillAdvancementClass.Trained)
+        if (deceptionSkill.AdvancementClass < SkillAdvancementClass.Trained)
         {
             return;
         }
@@ -658,9 +658,9 @@ partial class Player
         // Check each monster individually
         foreach (var target in attackingMonsters)
         {
-            var playerThieverySkill = GetModdedThieverySkill();
+            var playerStealthSkill = GetModdedStealthSkill();
             var monsterPerception = target.GetModdedPerceptionSkill();
-            var skillCheck = SkillCheck.GetSkillChance(playerThieverySkill, monsterPerception);
+            var skillCheck = SkillCheck.GetSkillChance(playerStealthSkill, monsterPerception);
             var roll = ThreadSafeRandom.Next(0.0f, 1.0f);
 
             if (roll > skillCheck)

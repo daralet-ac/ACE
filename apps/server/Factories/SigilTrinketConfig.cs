@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ACE.Server.WorldObjects;
 
 namespace ACE.Server.Factories;
 
@@ -401,10 +402,10 @@ The level of the debuff is equal to the level of the cast spell.",
             )
         };
 
-    public static IReadOnlyDictionary<int, SigilStatConfig> ThieveryPuzzleBox { get; } =
+    public static IReadOnlyDictionary<int, SigilStatConfig> DeceptionPuzzleBox { get; } =
         new Dictionary<int, SigilStatConfig>
         {
-            [0] = new SigilStatConfig(
+            [(int)SigilTrinketDeceptionEffect.Treachery] = new SigilStatConfig(
                 "green",
                 "green",
                 " of Treachery",
@@ -502,7 +503,7 @@ The level of the debuff is equal to the level of the cast spell.",
         MapLookup["dualWieldPuzzleBox"] = DualWieldPuzzleBox;
         MapLookup["missilePuzzleBox"] = MissilePuzzleBox;
         MapLookup["dualWieldMissilePuzzleBox"] = DualWieldMissilePuzzleBox;
-        MapLookup["thieveryPuzzleBox"] = ThieveryPuzzleBox;
+        MapLookup["deceptionPuzzleBox"] = DeceptionPuzzleBox;
         MapLookup["physicalDefensePocketWatch"] = PhysicalDefensePocketWatch;
         MapLookup["magicDefenseTop"] = MagicDefenseTop;
         MapLookup["perceptionGoggles"] = PerceptionGoggles;
