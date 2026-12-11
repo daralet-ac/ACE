@@ -10,6 +10,27 @@ namespace ACE.Server.Commands.DeveloperCommands;
 
 public class God
 {
+    /// <summary>
+    /// GodState pieces (split on '=') before the skills: the flag, the date, level and skill credits, total and unassigned XP, 6 attributes (4 each) and 3 vitals (5 each).
+    /// </summary>
+    public const int GodStateFixedPieces = 49;
+
+    /// <summary>
+    /// GodState pieces per saved skill: skill, ranks, advancement class, XP spent, init level.
+    /// </summary>
+    public const int GodStatePiecesPerSkill = 5;
+
+    /// <summary>
+    /// Whether a GodState string split on '=' has the right shape: the fixed pieces, a whole number of skills, and the empty piece after the last '='.
+    /// The skill count isn't fixed, because it's however many valid skills the character has, and it changes whenever a skill is added.
+    /// </summary>
+    public static bool IsValidGodStateLength(int length)
+    {
+        var skillPieces = length - GodStateFixedPieces - 1;
+
+        return skillPieces > 0 && skillPieces % GodStatePiecesPerSkill == 0;
+    }
+
     // god
     [CommandHandler(
         "god",
@@ -119,12 +140,8 @@ public class God
                 }
             }
 
-            var correctLength = 205;
-
             // Check string is correctly formatted before altering stats
-            // correctly formatted return string should have 240 entries
-            // if the construction of the string changes - this will need to be updated to match
-            if (returnState.Split("=").Length != correctLength)
+            if (!God.IsValidGodStateLength(returnState.Split("=").Length))
             {
                 ChatPacket.SendServerMessage(
                     session,

@@ -41,14 +41,13 @@ public class Ungod
             {
                 var returnStringArr = returnString.Split("=");
 
-                var correctLength = 205;
+                var correctLength = returnStringArr.Length;
 
-                // correctly formatted return string should have 240 entries
-                // if the construction of the string changes - this will need to be updated to match
-                if (returnStringArr.Length != correctLength)
+                // if the construction of the string changes, God.GodStateFixedPieces and God.GodStatePiecesPerSkill need to match
+                if (!God.IsValidGodStateLength(correctLength))
                 {
                     Console.WriteLine(
-                        $"The returnString ({returnStringArr.Length} vs {correctLength}) was not set to the correct length while {currentPlayer.Name} was attempting to return to normal from godmode."
+                        $"The returnString ({returnStringArr.Length} pieces) was not set to the correct length while {currentPlayer.Name} was attempting to return to normal from godmode."
                     );
                     ChatPacket.SendServerMessage(
                         session,
@@ -273,12 +272,8 @@ public class Ungod
                 }
             }
 
-            var correctLength = 205;
-
             // Check string is correctly formatted before altering stats
-            // correctly formatted return string should have 240 entries
-            // if the construction of the string changes - this will need to be updated to match
-            if (returnState.Split("=").Length != correctLength)
+            if (!God.IsValidGodStateLength(returnState.Split("=").Length))
             {
                 ChatPacket.SendServerMessage(
                     session,
