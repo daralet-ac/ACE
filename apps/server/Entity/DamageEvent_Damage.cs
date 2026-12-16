@@ -119,6 +119,7 @@ public partial class DamageEvent
         _damageModifiers.PierceRating = GetRatingPierceResistanceBonus();
         _damageModifiers.LevelScaling = LevelScaling.GetMonsterHealthDamageScalar(_attacker, _defender);
         _damageModifiers.Ammo = GetAmmoEffectMod(Weapon, _playerAttacker);
+        _damageModifiers.WeaponTreatment = ACE.Server.WorldObjects.WeaponTreatment.GetPhysicalDamageMod(Weapon);
 
         if (!_pkBattle)
         {

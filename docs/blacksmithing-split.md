@@ -1,0 +1,156 @@
+# Blacksmithing split and armor treatments (design)
+
+Status: design only, nothing built. It builds on [profession-crafts.md](profession-crafts.md), which is not released yet, so its crafts can still change without a migration.
+
+## Goal
+
+Every trade skill owns one kind of gear, and every craft asks the player to choose something.
+
+| | Light | Cloth | Heavy |
+|---|---|---|---|
+| **Armor** | Leatherworking | Weaving | **Armorsmithing** (new) |
+
+| | Melee and thrown | Missile launchers | Casters |
+|---|---|---|---|
+| **Weapons** | **Weaponsmithing** (was Blacksmithing) | Woodworking | Spellcrafting |
+
+Jewelcrafting keeps jewelry. Cooking and Alchemy keep consumables.
+
+## The skill split
+
+**Weaponsmithing** keeps skill ID 28. That was retail Weapon Tinkering, so the Weapon Tinkering augmentation, cantrips and current Blacksmiths' XP stay with it.
+- It tinkers melee weapons and thrown weapons (`WeenieType.Missile`). Thrown weapons stay here because they use melee-style damage and Strength.
+- It makes Sharpening Stones and Weight Stones.
+
+**Armorsmithing** gets a new skill ID.
+- It tinkers heavy armor (`ArmorWeightClass` 4) and does the heavy-armor imbues.
+- It makes Armor Reinforcement and Tempering Compound (below).
+
+Setup follows the Tailoring split ([leatherworking-weaving.md](leatherworking-weaving.md)):
+- **Skill ID: 17** (retail Spellcraft, never implemented and referenced nowhere in the server). Retail's Arms and Armor Repair was 26, which Weaving already has. 25 (Awareness) was rejected: `SkillTable.AddRetiredSkills` injects a stub for it at load, so a real dat entry would collide. It needs a portal.dat SkillTable entry with costs 1000/1000, trainer-only like every trade skill.
+- **Trainers (Hebian-to):** the Master Weaponsmith goes in Hebian-to's Weaponsmith building and the Master Armorsmith in its Armorsmith building. The current Blacksmithing master (Chen, 1010008) already stands in one of them and becomes that skill's master. The other master is a new NPC. Both give the Smithing Hammer on training, and give another to a trained player who has lost it.
+- **Migration:** a character with Blacksmithing Trained or Specialized gets Armorsmithing at the same class and XP on first login, tracked by a new `PropertyBool`. Their `TradeSkill` count goes up by one (capped at 2), and they keep all their trade skills as a grandfathered case.
+- **Augmentation:** the Weapon Tinkering augmentation specializes both skills, the same way the Armor Tinkering augmentation covers Leatherworking and Weaving.
+- **Everything else that names Blacksmithing:**
+  - code: `TinkeringSkills`, `IsTradeSkill`, `AugSpecSkills`, the can't-raise message in `Player_Skills`, `Salvage.CheckTinkerType`, imbue skill routing, `BankCategory`;
+  - content: Recipe Books, a Gem of Forgetfulness for the new skill;
+  - website: planner, tinkering calculator, skill guide.
+- **Shared tool:** both skills use the Smithing Hammer. Recipes pick the skill, and the server allows one recipe per (tool, salvage) pair, so the metals are split between Armorsmithing's two crafts and the stones go to Weaponsmithing:
+  - Armor Reinforcement: iron, steel, bronze, copper (the plate metals)
+  - Tempering Compound: brass, gold, silver, pyreal (the alloys and precious metals)
+  - Sharpening Stone: granite, sandstone, obsidian. Weight Stone: alabaster, marble, serpentine.
+
+## Two slots per item: one permanent modification and one timed treatment
+
+Each piece of gear has two craft slots:
+
+1. **Modification: permanent, one per item.** This is the item's build choice. Applying a different one asks first, then replaces it. The old one is lost.
+2. **Treatment: lasts 1 hour, one per item.** This is the situational choice. Applying a different one asks first, then replaces it. Applying the same one refreshes the hour.
+
+This is what limits stacking. An item can never carry two modifications or two treatments, so every item involves two decisions:
+- A melee weapon picks a speed or damage style and a damage type.
+- A proc weapon picks physical damage (stone) or spell damage (oil).
+- Armor picks armor, ward or resource cost, and which damage types to cover this hour.
+
+Modifications create demand whenever players upgrade gear. Treatments create demand every hour.
+
+### Weapons
+
+| Gear | Modification (permanent, choose one) | Treatment (1 hour, choose one) |
+|---|---|---|
+| Melee | Balanced Grip or Weighted Grip (Woodworking) | Sharpening or Weight Stone (Weaponsmithing) |
+| Melee with a proc spell | Balanced or Weighted Grip | a stone **or** Arcane Oil (Spellcrafting) |
+| Thrown | Balanced or Weighted Grip | Sharpening Stone (Weaponsmithing) |
+| Missile launcher | Balanced or Weighted Grip | Arcane Oil if it has a proc; the arrows themselves take Ammo Sharpening |
+| Caster | Lacquer (Woodworking) | Arcane Oil (Spellcrafting) |
+
+Changes from the profession-crafts branch:
+- **The Hafts become Balanced Grip and Weighted Grip, and fit melee, thrown and missile launchers.** "Haft" only describes melee weapons; every weapon has a grip. On missile weapons and thrown weapons the speed multiplier goes on the attack animation and the damage on missile damage, the same way as in `Player_Melee`.
+- **The Grips and Lacquer become permanent.** A Grip changes how the weapon is built, so it makes more sense as a lasting change than as something that wears off.
+  - The two Grips already share a slot. Now that slot is permanent.
+  - Today Weighted gives less DPS than Balanced: 1.15 ÷ 1.111 ≈ ×1.035 against ×1.05. To make them an even trade, raise Weighted to about +17% damage at −10% speed, which is about ×1.05 DPS. Then Balanced means more, smaller hits and Weighted means fewer, bigger hits.
+- **Stones and oil share one treatment slot.** Today a weapon can carry a stone and an oil at the same time.
+- Ammo Sharpening is unchanged. It's applied to ammunition, not to the launcher.
+
+### Armor
+
+| Gear | Modification (permanent, choose one per piece) | Treatment (1 hour, choose one per piece) |
+|---|---|---|
+| Any armor | Armor Padding (Leatherworking), Armor Reinforcement (Armorsmithing) or Arcane Weave (Weaving): what exists today | Tempering Compound, Hide Dubbin or Fur Lining (below) |
+
+The modifications are what exists today: one per item, `ArmorCraftApplied`.
+
+## Armor treatments
+
+| Skill | Treatment | 1 hour | Salvage |
+|---|---|---|---|
+| Armorsmithing | Tempering Compound | +X% armor vs Slashing, Piercing, Bludgeoning | brass, gold, silver, pyreal salvage, on the Smithing Hammer |
+| Leatherworking | Hide Dubbin | +X% armor vs Acid, Cold | leather (Rough/Cured/Supple/Fine), on the Tanning Kit |
+| Weaving | Fur Lining | +X% armor vs Fire, Lightning | fur (Coarse/plain/Thick/Lustrous), on the Furrier's Kit |
+
+("Insulated Armor Lining" is taken: recipe 10011, a Frigid Shard that adds Frigid Resistance. Hence Fur Lining.)
+
+- Any treatment fits any armor, whatever its weight class. A heavy-armor wearer buying Hide Dubbin is the cross-trade we want.
+- **Strength:** X starts at 10% of the armor's base protection level for each type: `ArmorModVsSlash` and so on, before tinkers and banes. Armorsmithing covers three physical types, which come up most, to balance its having only one other craft.
+- **Quality:** the same four tiers as the other crafts (wield cap 125/200/230/270, workmanship 1-3/4-5/6-7/8-10, 5/10/15/20 units, difficulty 1/50/100/150).
+- **Worn gear:** treatments go on worn armor. This works because protection is read from the armor on every hit (`Monster_Melee` reads `ArmorModVsSlash` from the item), so nothing is cached the way resource penalty is. It's stored as an expiring property, like the weapon treatments: one kind and one expiration time per item.
+- **Using it on yourself:** applies the treatment to every worn armor piece that has an armor level and doesn't already carry a different treatment. It asks first, listing how many pieces it will cover and how many items it will use. It uses one item per piece, so treating a full suit costs the same as treating each piece by hand.
+- **Appraisal** shows the treatment and the time left. Changing a worn item's properties needs an object update to the client, or the client falls out of sync: the same lesson as the cooldown desync.
+- **Stacking with Alchemy:** Alchemy's trophy protection potions raise the player's own resistance. Treatments raise the armor's protection against a damage type. Retail let protections and banes stack, so these stack too. Each slot is still one choice.
+
+Weapon treatments (stones, oil) should also be usable on a wielded weapon, for the same reason.
+
+## Material plan: creature parts for hourly crafts, salvage for permanent ones
+
+Hourly treatments and consumables are made from creature parts. Permanent modifications are made from salvage. Crafts that get bought every hour need a large supply that tinkering doesn't also want. Salvage is scarcer and tinkering competes for it, which is fine for something bought once per item.
+
+| Profession | Creature part | Makes (hourly or consumable) | Salvage makes (permanent) |
+|---|---|---|---|
+| Cooking | Meat (exists) | Food | none |
+| Alchemy | Bones (exists) | Potions | none |
+| Leatherworking | Hides → leather (exists) | Hide Dubbin | Armor Padding, from leather salvage instead of tanned hides |
+| Weaving | Hides → fur (exists) | Woven Bandages, Fur Lining | Arcane Weave |
+| Armorsmithing | Chitin / Scales (olthoi, armoredillos, reedsharks, niffis) | Tempering Compound | Armor Reinforcement (all 8 metals again) |
+| Weaponsmithing | Construct Shards (golems, crystals, statues and other animated constructs) | Sharpening and Weight Stones (no longer made from stone salvage) | none: Woodworking's Grips cover weapons |
+| Spellcrafting | Ectoplasm (spirits, wisps, elementals) | Arcane Oil (no longer made from gem salvage) | none |
+| Woodworking | Sinew / Feathers (beasts, birds) | Ammo, Ammo Sharpening | Balanced or Weighted Grip, Lacquer |
+| Jewelcrafting | none needed: gems already drop from salvaging and loot | none | Jewels |
+
+This replaces the metal split above: the metals all go back to Reinforcement, and Tempering is made from Chitin.
+
+- The new parts are generic drops by creature type, like Beast Hide: one line of items per profession in 4 qualities, with wide drop pools. They are not species trophies. Trophies like Lugian Sinew, Ectoplasm and Niffis Pearl already feed Cooking and Alchemy's trophy essences, and the professions shouldn't compete for the same drops.
+### Which creatures drop which part (approved)
+
+Today `CreateAnimalParts` ignores the creature: any death that rolls Animal Parts gets a random hide, meat or bone of its tier. Phase 3 works the new families into that same AnimalParts code rather than adding separate drop tables. `LootGenerationContext` gets the dying creature's `CreatureType`, a map from `CreatureType` to families replaces the fixed hide/meat/bone table in `AnimalPartsWcids`, and the roll picks one of the creature's families. Whether a creature drops parts at all, and how often, still comes from its death treasure profile, as now. Quality still comes from the tier, as now (Tattered/plain/Sturdy/Rugged and so on).
+
+| Family | Profession | Creature types |
+|---|---|---|
+| Meat | Cooking | Tusker, Auroch, Cow, Mattekar, Ursuin, Rabbit (all kinds), Rat, Monouga, Shreth, Gromnie, Armoredillo, Reedshark, Shallows Shark, Burun, Chicken, Penguin, Niffis, Mukkir |
+| Bones | Alchemy | Undead, Skeleton, plus every Meat creature |
+| Beast Hide (→ leather or fur) | Leatherworking, Weaving | Tusker, Auroch, Cow, Mattekar, Ursuin, Rabbit, Rat, Monouga, Shreth, Gromnie, Burun, Mukkir, Margul |
+| Chitin / Scales | Armorsmithing | Olthoi (all three types), Armoredillo, Reedshark, Shallows Shark, Niffis, Grievver, Chittick, Phyntos Wasp, Mite, Sclavus, Slithis, Remoran, Thrungus |
+| Construct Shards | Weaponsmithing | Golem, Crystal, Rockslide, Statue, Idol, Gear Knight, Enchanted Arms |
+| Ectoplasm | Spellcrafting | Ghost, Shadow, Apparition, Energy, Wisp, every Elemental (Fire, Frost, Lightning, Acid, plain) |
+| Sinew / Feathers | Woodworking | Tusker, Auroch, Mattekar, Shreth, Monouga, Ursuin, Burun (sinew); Chicken, Penguin, Zefir, Fiun (feathers) |
+
+- **No generated loot for the shard and ectoplasm creatures.** Golems, crystals, statues and the other constructs, and spirits, wisps and elementals, lose their generated loot; their death treasure becomes the parts-only profile (Animal Parts profile 19). Golems keep their hearts and pyreal motes. Undead and Virindi keep their generated loot and drop no Ectoplasm.
+- Humanoids (Drudge, Banderling, Mosswart, Lugian, Tumerok, Human and the like) drop no animal parts. They drop found recipes instead ([found-recipes.md](found-recipes.md)).
+- A creature in several rows rolls among its families equally. For example, a Tusker rolls meat, bones, hide or sinew.
+- Creature types not listed keep today's random hide, meat or bone until they're placed.
+
+ they drop normal generated loot today. That loot is removed from every golem. They keep their hearts and pyreal motes and add Construct Shards, which is enough for now.
+- **Selling parts:** the hide, meat and bones vendors are removed. A new Animal Parts vendor that buys every creature part stands in every town: near the trophy vendor in the capitals, with spots for the other towns still to be picked.
+
+## Phases
+
+Each phase is tested in-game before the next. The test plan is [crafting-test-plan.md](crafting-test-plan.md).
+
+1. **Two slots for weapons** (on feature/profession-crafts, which hasn't shipped). The Hafts become permanent Balanced and Weighted Grips that fit melee, thrown and missile weapons. Lacquer becomes permanent. Stones and Arcane Oil share the 1-hour treatment slot.
+2. **The Blacksmithing split.** Skill 17 Armorsmithing, Weaponsmithing on 28, migration, Hebian-to trainers, and the portal.dat SkillTable.
+3. **Creature parts and armor treatments.** The new part drops, golem loot, the single Animal Parts vendor, and Tempering Compound, Hide Dubbin and Fur Lining.
+4. **The found-recipe system,** with the retail food and alchemy bundles ([found-recipes.md](found-recipes.md)).
+5. **Unique crafts,** built in batches.
+
+## Open questions
+
+1. **The +X% value** of armor treatments: 10% is a guess and needs a combat check against `docs/combat-balance-model.py`.

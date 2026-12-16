@@ -129,6 +129,12 @@ partial class Creature
             }
         }
 
+        // Lacquer (Woodworking) on the caster
+        if (castItem != null && spell.School != MagicSchool.PortalMagic)
+        {
+            baseCost = (uint)Math.Round(baseCost * WeaponTreatment.GetManaCostMod(castItem));
+        }
+
         if (debugTrace != null)
         {
             debugTrace.CostAfterResourceAndItem = baseCost;

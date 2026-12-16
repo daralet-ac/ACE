@@ -1324,10 +1324,32 @@ public enum PropertyInt : ushort
     RecipeBookSkill = 540,
 
     /// <summary>
-    /// On an armor patch: the highest wield requirement of armor it can be applied to (Poor 125, normal 200, Quality 230,
-    /// Exquisite 270). Every patch adds 10% of the armor's base armor level.
+    /// On a profession craft (Armor Padding, Armor Reinforcement, Arcane Weave, sharpening and weight stones, Arcane Oil):
+    /// the highest wield requirement of the armor or weapon it can be applied to (Poor 125, normal 200, Quality 230,
+    /// Exquisite 270).
     /// </summary>
-    ArmorPatchMaxWieldReq = 541,
+    CraftMaxWieldReq = 541,
+
+    /// <summary>
+    /// Which armor craft this is (ArmorCraftKind: Padding, Reinforcement, Weave). On an Armor Patch it picks the effect;
+    /// on armor it records which craft was applied. Missing means Padding (patches made before the crafts were split).
+    /// </summary>
+    ArmorCraftKind = 542,
+
+    /// <summary>
+    /// On armor: the ward level an Arcane Weave added, kept apart from BaseWard so reverting tinkers keeps it.
+    /// </summary>
+    WardPatchAmount = 543,
+
+    /// <summary>
+    /// On a weapon craft item: which one it is (WeaponTreatmentKind: stones, Arcane Oil, Grips, Lacquer).
+    /// </summary>
+    WeaponTreatmentKind = 544,
+
+    /// <summary>
+    /// On a weapon: its permanent modification (WeaponTreatmentKind: Balanced Grip, Weighted Grip or Lacquer). One per weapon.
+    /// </summary>
+    WeaponModificationKind = 545,
 
     PCAPRecordedAutonomousMovement = 8007,
     PCAPRecordedMaxVelocityEstimated = 8030,

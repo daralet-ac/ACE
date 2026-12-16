@@ -232,7 +232,7 @@ public enum PropertyBool : ushort
     BossKillXpReward = 137,
 
     [AssessmentProperty]
-    ArmorPatchApplied = 138,
+    ArmorCraftApplied = 138,
 
     [AssessmentProperty]
     UseLegacyThreatSystem = 139,

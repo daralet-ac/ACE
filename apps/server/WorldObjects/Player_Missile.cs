@@ -250,7 +250,8 @@ partial class Player
 
         // launch and reload animations are sped up or slowed down
         // so the full attack takes the weapon's time per hit
-        var animSpeed = GetMissileAnimSpeed(motionStance, aimLevel, target as Creature);
+        // Balanced / Weighted Grip (Woodworking) on the launcher or the thrown weapon
+        var animSpeed = GetMissileAnimSpeed(motionStance, aimLevel, target as Creature) * WeaponTreatment.GetAttackSpeedMod(weapon);
 
         var launchTime = EnqueueMotionPersist(actionChain, aimLevel, animSpeed);
 

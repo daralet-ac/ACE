@@ -7324,18 +7324,53 @@ partial class WorldObject
         }
     }
 
-    public bool? ArmorPatchApplied
+    /// <summary>
+    /// The armor has an Armor Padding, Armor Reinforcement or Arcane Weave, and can't take another.
+    /// </summary>
+    public bool? ArmorCraftApplied
     {
-        get => GetProperty(PropertyBool.ArmorPatchApplied);
+        get => GetProperty(PropertyBool.ArmorCraftApplied);
         set
         {
             if (!value.HasValue)
             {
-                RemoveProperty(PropertyBool.ArmorPatchApplied);
+                RemoveProperty(PropertyBool.ArmorCraftApplied);
             }
             else
             {
-                SetProperty(PropertyBool.ArmorPatchApplied, value.Value);
+                SetProperty(PropertyBool.ArmorCraftApplied, value.Value);
+            }
+        }
+    }
+
+    public int? WardPatchAmount
+    {
+        get => GetProperty(PropertyInt.WardPatchAmount);
+        set
+        {
+            if (!value.HasValue)
+            {
+                RemoveProperty(PropertyInt.WardPatchAmount);
+            }
+            else
+            {
+                SetProperty(PropertyInt.WardPatchAmount, value.Value);
+            }
+        }
+    }
+
+    public double? ArmorResourcePenaltyPatch
+    {
+        get => GetProperty(PropertyFloat.ArmorResourcePenaltyPatch);
+        set
+        {
+            if (!value.HasValue)
+            {
+                RemoveProperty(PropertyFloat.ArmorResourcePenaltyPatch);
+            }
+            else
+            {
+                SetProperty(PropertyFloat.ArmorResourcePenaltyPatch, value.Value);
             }
         }
     }

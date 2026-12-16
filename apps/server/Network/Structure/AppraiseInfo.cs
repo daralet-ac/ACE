@@ -976,6 +976,7 @@ public class AppraiseInfo
 
         // Ammo
         SetAmmoEffectUseText(wo);
+        SetWeaponTreatmentUseText(wo);
 
         SetWeaponWarMagicUseText();
         SetWeaponLifeMagicUseText();
@@ -1583,23 +1584,24 @@ public class AppraiseInfo
     private void SetArmorResourcePenaltyUseText(WorldObject wo)
     {
         if (!PropertiesFloat.TryGetValue(PropertyFloat.ArmorResourcePenalty, out var armoResourcePenalty) ||
-            !(armoResourcePenalty >= 0.001))
+            !(Math.Abs(armoResourcePenalty) >= 0.001))
         {
             return;
         }
 
+        // Armor Padding can take the penalty below zero, which makes it a reduction
+        var label = armoResourcePenalty < 0 ? "Reduction to Stamina/Mana usage" : "Penalty to Stamina/Mana usage";
         var wielder = (Creature)wo.Wielder;
 
         if (wielder != null)
         {
             var totalArmorResourcePenalty = wielder.GetArmorResourcePenalty();
             _extraPropertiesText +=
-                $"Penalty to Stamina/Mana usage: {Math.Round((armoResourcePenalty) * 100, 1)}%  ({Math.Round((double)(totalArmorResourcePenalty * 100), 2)}%)\n";
+                $"{label}: {Math.Round(Math.Abs(armoResourcePenalty) * 100, 1)}%  (total penalty {Math.Round((double)(totalArmorResourcePenalty * 100), 2)}%)\n";
         }
         else
         {
-            _extraPropertiesText +=
-                $"Penalty to Stamina/Mana usage: {Math.Round((armoResourcePenalty) * 100, 1)}%\n";
+            _extraPropertiesText += $"{label}: {Math.Round(Math.Abs(armoResourcePenalty) * 100, 1)}%\n";
         }
 
         _hasExtraPropertiesText = true;
@@ -1784,6 +1786,22 @@ public class AppraiseInfo
             _extraPropertiesText += $"Bonus to Attack Skill: +{Math.Round(weaponMod, 1)}%\n";
         }
 
+        _hasExtraPropertiesText = true;
+    }
+
+    /// <summary>
+    /// Sharpening/weight stones and Arcane Oil still on the weapon, with the time left
+    /// </summary>
+    private void SetWeaponTreatmentUseText(WorldObject wo)
+    {
+        var text = WeaponTreatment.GetAppraisalText(wo);
+
+        if (text.Length == 0)
+        {
+            return;
+        }
+
+        _extraPropertiesText += text;
         _hasExtraPropertiesText = true;
     }
 

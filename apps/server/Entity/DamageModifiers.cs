@@ -50,6 +50,12 @@ internal struct DamageModifiers
     public float SteadyStrike;
 
     public float Ammo;
+
+    /// <summary>
+    /// Sharpening or weight stone on the melee weapon (WeaponTreatment)
+    /// </summary>
+    public float WeaponTreatment;
+
     public float LevelScaling;
 
     /// <summary>
@@ -74,6 +80,7 @@ internal struct DamageModifiers
             * Relentless
             * SteadyStrike
             * Ammo
+            * WeaponTreatment
             * LevelScaling;
     }
 }
