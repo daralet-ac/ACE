@@ -25,7 +25,7 @@ The resource cost penalty is `PropertyFloat.ArmorResourcePenalty`. It raises bot
 - One per armor slot, as before. The quality sets the highest wield requirement the craft fits, from `PropertyInt.CraftMaxWieldReq` (541, was `ArmorPatchMaxWieldReq`): Poor 125, normal 200, Quality 230, Exquisite 270. The armor's requirement is its attribute requirement, or its tier's requirement if it has none.
 - Percentages are of the untinkered value (`BaseArmor`, `BaseWard`), rounded, and never less than 1. The resource penalty change is 1% × armor slots.
 - The armor has to be unequipped, since the equipped-item cache holds its resource penalty.
-- What the craft added is kept apart, so reverting tinkers keeps it: `ArmorPatchAmount` (Int 400) for armor level, `WardPatchAmount` (Int 543) for ward, and `ArmorResourcePenaltyPatch` (Float 20060) for the penalty.
+- What the craft added is kept apart, so reverting tinkers keeps it: `ArmorPatchAmount` (Int 400) for armor level, `WardPatchAmount` (Int 543) for ward, and `ArmorResourcePenaltyPatch` (Float 209) for the penalty.
 - Appraisal shows a negative penalty as "Reduction to Stamina/Mana usage".
 
 ## Weapon treatments (`WeaponTreatment.cs`, WeenieType WeaponTreatment 97)
@@ -34,7 +34,7 @@ The resource cost penalty is `PropertyFloat.ArmorResourcePenalty`. It raises bot
 
 A weapon has two slots, and each holds one craft at a time (see [blacksmithing-split.md](blacksmithing-split.md)):
 
-- **Treatment (1 hour): a stone or Arcane Oil.** Stones set `PropertyFloat.WeaponStoneExpiration` (20061) and Arcane Oil sets `ArcaneOilExpiration` (20062), to now + 1 hour (unix time, real time). Applying one clears the other. Using the same kind again asks, then starts the hour over; using the other kind asks, then replaces it.
+- **Treatment (1 hour): a stone or Arcane Oil.** Stones set `PropertyFloat.WeaponStoneExpiration` (210) and Arcane Oil sets `ArcaneOilExpiration` (211), to now + 1 hour (unix time, real time). Applying one clears the other. Using the same kind again asks, then starts the hour over; using the other kind asks, then replaces it.
 - **Modification (permanent): a Grip or Lacquer.** It's stored as `PropertyInt.WeaponModificationKind` (545). Fitting a different one asks, then replaces it (the old one is lost); fitting the same one is refused.
 - Stones fit melee and thrown weapons (`WeenieType.Missile`), matched to the damage type, and multiply physical damage by 1.05 (`DamageModifiers.WeaponTreatment`). Arcane Oil fits casters and any melee, thrown or missile weapon with a proc spell, and multiplies spell projectile damage by 1.05 when the spell came from that caster or that weapon's proc (`SpellDamageModifiers.ArcaneOil`, read from `hit.Weapon`).
 - Grips fit melee, thrown and missile weapons. The speed multiplier goes on the swing animation in `Player_Melee` and on the launch and reload animations in `Player_Missile`. The Weighted Grip's ×1.17 damage goes on `DamageModifiers.WeaponTreatment` with the stone, where `DamageEvent.Weapon` is the melee weapon, the launcher, or the wielded thrown stack. At ×0.90 speed that is about the same damage over time as a Balanced Grip (×1.053 vs ×1.05), in fewer, bigger hits.
