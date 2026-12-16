@@ -26,7 +26,48 @@ public class RecipeBookTests
         [1654] = "Verdalim Plant",
         [1655] = "Crushed Verdalim Plant",
         [4751] = "Mortar and Pestle",
+        [1052565] = "Furrier's Kit",
+        [1052557] = "Coarse Fur",
+        [1052558] = "Fur",
+        [1052559] = "Thick Fur",
+        [1052560] = "Lustrous Fur",
+        [1052561] = "Poor Woven Bandage",
+        [1052562] = "Woven Bandage",
+        [1052563] = "Quality Woven Bandage",
+        [1052564] = "Exquisite Woven Bandage",
+        [1052580] = "Poor Arcane Weave",
+        [1052581] = "Arcane Weave",
+        [628] = "Crude Healing Kit",
+        [629] = "Crude Stamina Kit",
+        [630] = "Crude Mana Kit",
+        [631] = "Plain Healing Kit",
+        [632] = "Plain Stamina Kit",
+        [633] = "Plain Mana Kit",
+        [634] = "Good Healing Kit",
+        [635] = "Good Stamina Kit",
+        [636] = "Good Mana Kit",
+        [1059040] = "Salvage Wk1",
+        [1059042] = "Salvage Wk3",
+        [1059043] = "Salvage Wk4",
+        [1059044] = "Salvage Wk5",
+        [1059080] = "Salvage Wk1",
+        [1059083] = "Salvage Wk4",
     };
+
+    private static readonly Dictionary<uint, RecipeBookService.SalvageInfo> SalvageStacks = new()
+    {
+        [1059040] = new("Linen", 1),
+        [1059042] = new("Linen", 3),
+        [1059043] = new("Linen", 4),
+        [1059044] = new("Linen", 5),
+        [1059080] = new("Wool", 1),
+        [1059083] = new("Wool", 4),
+    };
+
+    private static RecipeBookService.SalvageInfo SalvageOf(uint wcid)
+    {
+        return SalvageStacks.TryGetValue(wcid, out var info) ? info : null;
+    }
 
     private static string Name(uint wcid)
     {
@@ -119,34 +160,34 @@ public class RecipeBookTests
     {
         var steak = Recipe(1053942, (uint)Skill.Cooking, 30, 1053942, (5795, 1053940));
         Assert.AreEqual(
-            "Pepper Steak - Skill 30\nPepper on Monster Steaks (Bundle)",
+            "PEPPER STEAK\nSkill 30\nPepper on Monster Steaks (Bundle)",
             RecipeBookService.FormatEntry(steak, "Pepper Steak", Skill.Cooking, Name)
         );
 
         var hide = Recipe(10012, 0, 0, 1052553, (1052552, 1052500));
         Assert.AreEqual(
-            "Rough Leather - no skill check\nTanning Kit on Tattered Beast Hide",
+            "ROUGH LEATHER\nNo skill needed\nTanning Kit on Tattered Beast Hide",
             RecipeBookService.FormatEntry(hide, "Rough Leather", Skill.Leatherworking, Name)
         );
 
         // a recipe that uses up several of the target says how many
         var patch = Recipe(10016, (uint)Skill.Leatherworking, 1, 1052540, (1052553, 1052552)) with { SourceAmount = 5 };
         Assert.AreEqual(
-            "Poor Armor Reinforcement - Skill 1\nRough Leather x5 on Tanning Kit",
+            "POOR ARMOR REINFORCEMENT\nSkill 1\n5 Rough Leather on Tanning Kit",
             RecipeBookService.FormatEntry(patch, "Poor Armor Reinforcement", Skill.Leatherworking, Name)
         );
 
         var tanning = Recipe(10012, (uint)Skill.Leatherworking, 1, 1052553, (1052552, 1052500)) with { TargetAmount = 3 };
         StringAssert.EndsWith(
             RecipeBookService.FormatEntry(tanning, "Rough Leather", Skill.Leatherworking, Name),
-            "\nTanning Kit on Tattered Beast Hide x3"
+            "\nTanning Kit on 3 Tattered Beast Hide"
         );
 
         // a recipe from another skill names that skill
         var weaving = Recipe(10020, 26, 50, 1052553, (1052552, 1052500));
         StringAssert.StartsWith(
             RecipeBookService.FormatEntry(weaving, "X", Skill.Leatherworking, Name),
-            "X - Weaving 50\n"
+            "X\nWeaving 50\n"
         );
     }
 
@@ -173,7 +214,7 @@ public class RecipeBookTests
 
         Assert.AreEqual(1, entries.Count);
         Assert.AreEqual(
-            "Frigid Shard - Skill 100\nFrigid Shard on Chainmail Basinet or Leather Bracers\nYou apply the Insulated Armor Lining to the armor.",
+            "FRIGID SHARD\nSkill 100\nFrigid Shard on Chainmail Basinet or Leather Bracers\nYou apply the Insulated Armor Lining to the armor.",
             entries[0]
         );
     }
@@ -197,9 +238,125 @@ public class RecipeBookTests
         );
 
         Assert.AreEqual(3, entries.Count);
-        StringAssert.Contains(entries[0], "no skill check");
+        StringAssert.Contains(entries[0], "No skill needed");
         StringAssert.Contains(entries[1], "Skill 30");
         StringAssert.Contains(entries[2], "Skill 100");
+    }
+
+    [TestMethod]
+    public void FormatNameList_MergesSharedWords()
+    {
+        Assert.AreEqual("Crude Healing, Stamina or Mana Kit", RecipeBookService.FormatNameList(new uint[] { 628, 629, 630 }, Name));
+        Assert.AreEqual("Coarse or Thick Fur", RecipeBookService.FormatNameList(new uint[] { 1052557, 1052559 }, Name));
+        Assert.AreEqual(
+            "Crude or Plain Kits (Healing, Stamina or Mana)",
+            RecipeBookService.FormatNameList(new uint[] { 628, 629, 630, 631, 632, 633 }, Name)
+        );
+    }
+
+    [TestMethod]
+    public void SplitTier_ReadsTheQualityPrefix()
+    {
+        Assert.AreEqual((0, "Woven Bandage"), RecipeBookService.SplitTier("Poor Woven Bandage"));
+        Assert.AreEqual((1, "Woven Bandage"), RecipeBookService.SplitTier("Woven Bandage"));
+        Assert.AreEqual((2, "Woven Bandage"), RecipeBookService.SplitTier("Quality Woven Bandage"));
+        Assert.AreEqual((3, "Woven Bandage"), RecipeBookService.SplitTier("Exquisite Woven Bandage"));
+        Assert.AreEqual((1, "Quality"), RecipeBookService.SplitTier("Quality"));
+    }
+
+    [TestMethod]
+    public void BuildEntries_GroupsTiersIntoOneEntry()
+    {
+        var weaving = (uint)Skill.Weaving;
+        var recipes = new List<RecipeBookService.RecipeInfo>
+        {
+            Recipe(10023, weaving, 150, 1052564, (1052560, 1052565)) with { SourceAmount = 20 },
+            Recipe(10020, weaving, 1, 1052561, (1052557, 1052565)) with { SourceAmount = 5 },
+            Recipe(10021, weaving, 50, 1052562, (1052558, 1052565)) with { SourceAmount = 10 },
+            Recipe(10022, weaving, 100, 1052563, (1052559, 1052565)) with { SourceAmount = 15 },
+        };
+
+        var entries = RecipeBookService.BuildEntries(recipes, Skill.Weaving, new HashSet<uint>(), new HashSet<uint>(), Name);
+
+        Assert.AreEqual(1, entries.Count);
+        Assert.AreEqual(
+            "WOVEN BANDAGE\nFur on Furrier's Kit\n"
+                + "Skill 1: Poor, 5 Coarse Fur\nSkill 50: Plain, 10 Fur\nSkill 100: Quality, 15 Thick Fur\nSkill 150: Exquisite, 20 Lustrous Fur",
+            entries[0]
+        );
+    }
+
+    [TestMethod]
+    public void BuildEntries_BandagesOnKitsShareTheKitKinds()
+    {
+        RecipeBookService.RecipeInfo Bind(uint id, uint bandage, string bandageName, params uint[] kits)
+        {
+            return new RecipeBookService.RecipeInfo(
+                id,
+                0,
+                0,
+                0,
+                0,
+                $"You bind the {bandageName} into the kit, making it 10% more effective.",
+                kits.Select(k => new RecipeBookService.RecipeRow(bandage, k)).ToList()
+            );
+        }
+
+        var recipes = new List<RecipeBookService.RecipeInfo>
+        {
+            Bind(10024, 1052561, "Poor Woven Bandage", 628, 629, 630),
+            Bind(10025, 1052562, "Woven Bandage", 631, 632, 633),
+            Bind(10026, 1052562, "Woven Bandage", 634, 635, 636),
+        };
+
+        var all = new HashSet<uint> { 10024, 10025, 10026 };
+        var entries = RecipeBookService.BuildEntries(recipes, Skill.Weaving, all, new HashSet<uint>(), Name);
+
+        Assert.AreEqual(1, entries.Count);
+        Assert.AreEqual(
+            "APPLYING WOVEN BANDAGE\nNo skill needed\nOn Healing, Stamina or Mana Kits:\n"
+                + "Poor: Crude kits\nPlain: Plain or Good kits\n"
+                + "You bind the Woven Bandage into the kit, making it 10% more effective.",
+            entries[0]
+        );
+    }
+
+    [TestMethod]
+    public void BuildEntries_NamesSalvageByMaterialAndWorkmanship()
+    {
+        var weaving = (uint)Skill.Weaving;
+        var recipes = new List<RecipeBookService.RecipeInfo>
+        {
+            Recipe(10418, weaving, 1, 1052580, (1059040, 1052565), (1059042, 1052565), (1059080, 1052565)) with { SourceAmount = 5 },
+            Recipe(10419, weaving, 50, 1052581, (1059043, 1052565), (1059044, 1052565), (1059083, 1052565)) with { SourceAmount = 10 },
+        };
+
+        var entries = RecipeBookService.BuildEntries(recipes, Skill.Weaving, new HashSet<uint>(), new HashSet<uint>(), Name, SalvageOf);
+
+        Assert.AreEqual(1, entries.Count);
+        Assert.AreEqual(
+            "ARCANE WEAVE\nSalvage on Furrier's Kit\n(Linen or Wool)\nSkill 1: Poor, 5 of Wk 1-3\nSkill 50: Plain, 10 of Wk 4-5",
+            entries[0]
+        );
+
+        // on its own, a salvage recipe still names the material
+        Assert.AreEqual(
+            "5 units of Linen or Wool salvage, Wk 1-3",
+            RecipeBookService.DescribeItems(new uint[] { 1059040, 1059042, 1059080 }, 5, Name, SalvageOf)
+        );
+    }
+
+    [TestMethod]
+    public void BuildEntries_OneTierAloneStaysASingleEntry()
+    {
+        var recipes = new List<RecipeBookService.RecipeInfo>
+        {
+            Recipe(10020, (uint)Skill.Weaving, 1, 1052561, (1052557, 1052565)) with { SourceAmount = 5 },
+        };
+
+        var entries = RecipeBookService.BuildEntries(recipes, Skill.Weaving, new HashSet<uint>(), new HashSet<uint>(), Name);
+
+        Assert.AreEqual("POOR WOVEN BANDAGE\nSkill 1\n5 Coarse Fur on Furrier's Kit", entries[0]);
     }
 
     [TestMethod]
