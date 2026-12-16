@@ -810,7 +810,7 @@ Weapon Tinkering Gem of Forgetfulness
 - [ ] A character without Blacksmithing gets nothing.
 - [ ] The Weapon Tinkering augmentation specializes both skills.
 - [x] The Gems of Forgetfulness work for both skills: each one's prompt names its skill, and on yes the skill goes to untrained and the TradeSkill count goes down by one.
-- [ ] Known bug, older than this branch: a gem used on a trade skill says "You have succeeded in untraining" twice, and with a stack of gems it uses two. `SkillAlterationDevice` has no `return` after the trade-skill branch.
+- [x] A gem used on a trade skill says "You have succeeded in untraining" once. (Fixed on fix/gift-side-packs: the trade-skill branch ran the general untrain too. Skill gems don't stack, so it never used two.)
 
 ### Tinkering routing
 Long Sword, Throwing Axe, Platemail Hauberk, Iron salvage, Steel salvage, and Sunstone for the heavy-armor imbue (Armor Tempering).
@@ -871,7 +871,7 @@ Talk to them with `/use Mei` and `/use Chen` (a developer command; the AC client
 - [x] Each trains its skill after the yes/no prompt ("Armorsmithing trained.", "Weaponsmithing trained.") and then gives the Smithing Hammer and its own Recipe Book.
 - [ ] Replacing a lost Smithing Hammer. (Not seen: +Trader carries two hammers.)
 - [x] A migrated character who talks to Mei gets the Armorsmith's Recipe Book, and gets nothing more once they have it.
-- [ ] Known bug, older than this branch: NPC gifts fail ("tries to give you …") whenever the main pack is full, even with room in side packs. `Container.GetFreeInventorySlots` checks `MerchandiseItemTypes == 0`, which is false for an ordinary pack (null), so no side pack is counted.
+- [x] NPC gifts go into a side pack when the main pack is full (+Trader, main pack 102/102: Mei's book and hammer went into a side pack). Fixed on fix/gift-side-packs: `Container.GetFreeInventorySlots` treated an ordinary pack's missing MerchandiseItemTypes (null) as specialized, so no side pack was counted, and gifts said "tries to give you …". Gifts also skip specialized packs that can't hold the item.
 
 ### Contracts (Crafting skill tasks)
 - [x] The contract table in 30115 renames 344 to "Crafting skill: Weaponsmithing" and 348 to "Crafting skill: Leatherworking", and adds 376 "Crafting skill: Armorsmithing" (Mei) and 377 "Crafting skill: Weaving" (Rashida). They use the same flags as the other crafting contracts (start: HornOfHometownComplete, done: TwoTradeSkillsLearned).

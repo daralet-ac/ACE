@@ -280,6 +280,19 @@ public partial class Container : WorldObject
         return (itemType & containerValidTypes) != 0;
     }
 
+    /// <summary>
+    /// True for a pack that takes any item: one with no type limit. An ordinary pack has no MerchandiseItemTypes at all
+    /// (null), so this has to treat null like 0. Specialized packs (salvage, ammo and so on) are false.
+    /// </summary>
+    public static bool HoldsAnyItemType(int? merchandiseItemTypes)
+    {
+        return (merchandiseItemTypes ?? 0) == 0;
+    }
+
+    /// <summary>
+    /// Free slots in this container, and with includeSidePacks, in its side packs that take any item.
+    /// Specialized packs aren't counted, since most items can't go in them.
+    /// </summary>
     public int GetFreeInventorySlots(bool includeSidePacks = true)
     {
         var freeSlots = (ItemCapacity ?? 0) - CountPackItems();
@@ -288,7 +301,7 @@ public partial class Container : WorldObject
         {
             foreach (var sidePack in Inventory.Values.OfType<Container>())
             {
-                if (sidePack.MerchandiseItemTypes == 0)
+                if (HoldsAnyItemType(sidePack.MerchandiseItemTypes))
                 {
                     freeSlots += (sidePack.ItemCapacity ?? 0) - sidePack.CountPackItems();
                 }
@@ -676,6 +689,11 @@ public partial class Container : WorldObject
 
                     foreach (var sidePack in containers)
                     {
+                        if (!sidePack.CanHoldItemType(worldObject))
+                        {
+                            continue;
+                        }
+
                         if (sidePack.TryAddToInventory(worldObject, out container, placementPosition, true))
                         {
                             if (this is not Player playerOwner || playerOwner.Session == null)
