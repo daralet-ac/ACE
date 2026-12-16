@@ -17,12 +17,12 @@ namespace ACE.Server.WorldObjects;
 public enum WeaponTreatmentKind
 {
     /// <summary>
-    /// Treatment (Blacksmithing): slashing and piercing melee and thrown weapons
+    /// Treatment (Weaponsmithing): slashing and piercing melee and thrown weapons
     /// </summary>
     SharpeningStone = 1,
 
     /// <summary>
-    /// Treatment (Blacksmithing): bludgeoning melee and thrown weapons
+    /// Treatment (Weaponsmithing): bludgeoning melee and thrown weapons
     /// </summary>
     WeightStone = 2,
 

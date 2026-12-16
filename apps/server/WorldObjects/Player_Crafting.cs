@@ -124,7 +124,8 @@ partial class Player
     {
         Skill.Leatherworking,
         Skill.Weaving,
-        Skill.Blacksmithing,
+        Skill.Weaponsmithing,
+        Skill.Armorsmithing,
         Skill.Jewelcrafting,
         Skill.Spellcrafting,
         Skill.Woodworking

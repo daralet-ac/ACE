@@ -143,16 +143,25 @@ public class AugmentationDevice : WorldObject
             playerSkill.Ranks = (ushort)specRank;
             player.Session.Network.EnqueueSend(new GameMessagePrivateUpdateSkill(player, playerSkill));
 
-            // the Armor Tinkering augmentation specializes Weaving too, if the player has it
-            if (type == AugmentationType.ArmorTinkering)
+            // the Armor Tinkering augmentation specializes Weaving too, and the Weapon Tinkering augmentation
+            // Armorsmithing, if the player has it trained
+            var companion = type switch
             {
-                var weaving = player.GetCreatureSkill(Skill.Weaving);
-                if (weaving.AdvancementClass == SkillAdvancementClass.Trained)
+                AugmentationType.ArmorTinkering => Skill.Weaving,
+                AugmentationType.WeaponTinkering => Skill.Armorsmithing,
+                _ => Skill.None,
+            };
+
+            if (companion != Skill.None)
+            {
+                var companionSkill = player.GetCreatureSkill(companion);
+                if (companionSkill.AdvancementClass == SkillAdvancementClass.Trained)
                 {
-                    weaving.AdvancementClass = SkillAdvancementClass.Specialized;
-                    weaving.InitLevel = 10;
-                    weaving.Ranks = (ushort)Player.CalcSkillRank(SkillAdvancementClass.Specialized, weaving.ExperienceSpent);
-                    player.Session.Network.EnqueueSend(new GameMessagePrivateUpdateSkill(player, weaving));
+                    companionSkill.AdvancementClass = SkillAdvancementClass.Specialized;
+                    companionSkill.InitLevel = 10;
+                    companionSkill.Ranks = (ushort)
+                        Player.CalcSkillRank(SkillAdvancementClass.Specialized, companionSkill.ExperienceSpent);
+                    player.Session.Network.EnqueueSend(new GameMessagePrivateUpdateSkill(player, companionSkill));
                 }
             }
         }

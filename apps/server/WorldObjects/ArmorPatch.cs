@@ -22,7 +22,7 @@ public enum ArmorCraftKind
     Padding = 1,
 
     /// <summary>
-    /// Blacksmithing
+    /// Armorsmithing
     /// </summary>
     Reinforcement = 2,
 
@@ -41,7 +41,7 @@ public enum ArmorCraftKind
 public readonly record struct ArmorCraftEffect(int ArmorLevel, int WardLevel, double ResourcePenalty);
 
 /// <summary>
-/// Armor Padding (Leatherworking), Armor Reinforcement (Blacksmithing) and Arcane Weave (Weaving).
+/// Armor Padding (Leatherworking), Armor Reinforcement (Armorsmithing) and Arcane Weave (Weaving).
 /// </summary>
 public class ArmorPatch : Stackable
 {

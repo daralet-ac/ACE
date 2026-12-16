@@ -395,6 +395,20 @@ public enum PropertyBool : ushort
     /// </summary>
     SkillReworkMigrated = 190,
 
+    /// <summary>
+    /// The character has been through the Blacksmithing split (Blacksmithing became Weaponsmithing, and Armorsmithing was
+    /// added). Set on the first login after the split, so a former Blacksmith is given Armorsmithing at their Blacksmithing
+    /// level exactly once.
+    /// </summary>
+    BlacksmithingSplitMigrated = 191,
+
+    /// <summary>
+    /// Daralet: whether this character has been given the crafting-skill contracts added after launch (Armorsmithing and
+    /// Weaving, from the Blacksmithing and Tailoring splits). Contracts are normally given when their start flag
+    /// (HornOfHometownComplete) is stamped, so characters who already had it get them once, on login.
+    /// </summary>
+    SplitCraftContractsGiven = 192,
+
     /* custom */
     LinkedPortalOneSummon = 9001,
     LinkedPortalTwoSummon = 9002,

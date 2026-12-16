@@ -218,6 +218,9 @@ public static class BankCategories
         { "animals", BankCategory.Animal },
         { "blacksmithing", BankCategory.Blacksmithing },
         { "blacksmith", BankCategory.Blacksmithing },
+        { "weaponsmithing", BankCategory.Blacksmithing },
+        { "armorsmithing", BankCategory.Blacksmithing },
+        { "smithing", BankCategory.Blacksmithing },
         { "tailoring", BankCategory.Tailoring },
         { "tailor", BankCategory.Tailoring },
         { "leatherworking", BankCategory.Tailoring },
@@ -604,7 +607,7 @@ public static class BankCategories
 
         return skill switch
         {
-            Skill.Blacksmithing => BankCategory.Blacksmithing,
+            Skill.Weaponsmithing or Skill.Armorsmithing => BankCategory.Blacksmithing,
             Skill.Leatherworking or Skill.Weaving => BankCategory.Tailoring,
             Skill.Spellcrafting => BankCategory.Spellcrafting,
             Skill.Woodworking => BankCategory.Woodworking,

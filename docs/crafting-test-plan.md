@@ -777,17 +777,26 @@ Plain Sharpening Stone
 
 ## Phase 2: Blacksmithing split
 
-### Dat (iteration 30114, `0E000004.bin`)
-- [ ] Build the iteration in Dat Builder. The skill list shows Weaponsmithing (old Blacksmithing icon) and Armorsmithing (retail Armor Tinkering icon), with the new descriptions.
+### Dat (iterations 30114 to 30116)
+- [x] 30114 (`0E000004.bin`, the skill table): built from 30113 with the dat-editor and put in the server's Dats folder (the 30113 original is in `backup\client_portal_30113.dat`).
+- [x] 30115 (`0E00001D.bin`, the contract table): built from 30114 (the original is in `backup\client_portal_30114.dat`).
+- [x] 30116 (`0E000004.bin` again): Weaponsmithing's icon goes back to retail Weapon Tinkering's `0x0600209D` (the sword without the shield under it), replacing the custom Blacksmithing icon `0x06037755`. Nothing else in the skill table changed. Built from 30115 (the original is in `backup\client_portal_30115.dat`). `ITERATION_PORTAL` is 30116 in Config.js.
+- [x] The client is patched on login (DDD sent `0x0E000004` for 30113 → 30114, `0x0E00001D` for 30114 → 30115, and `0x0E000004` for 30115 → 30116).
+- [ ] The skill list shows Weaponsmithing (retail Weapon Tinkering icon, `0x0600209D`) and Armorsmithing (retail Armor Tinkering icon, `0x0600209A`), with the new descriptions. (The character panel ignores injected clicks, so check by eye.)
 - [ ] Leatherworking's description says "armor padding".
-- [ ] The server starts with the new dat and doesn't log skill table errors.
+- [x] The server starts with the new dat and doesn't log skill table errors.
 
 ### Skills and migration
-Blacksmithing Gem of Forgetfulness, Weapon Tinkering Gem of Forgetfulness. New gems for Weaponsmithing and Armorsmithing will get WCIDs in Phase 2.
+Weaponsmithing Gem of Forgetfulness (was the Blacksmithing gem), Armorsmithing Gem of Forgetfulness, Weapon Tinkering Gem of Forgetfulness. The Prismatic Golem sells both smithing gems.
 
-Blacksmithing Gem of Forgetfulness
+Weaponsmithing Gem of Forgetfulness
 ```
 /ci 1053544
+```
+
+Armorsmithing Gem of Forgetfulness
+```
+/ci 1053560
 ```
 
 Weapon Tinkering Gem of Forgetfulness
@@ -795,15 +804,16 @@ Weapon Tinkering Gem of Forgetfulness
 /ci 22349
 ```
 
-- [ ] A character with Blacksmithing Trained logs in and has Weaponsmithing Trained and Armorsmithing Trained with the same XP. The same goes for Specialized.
-- [ ] Their trade skill count goes up by one (capped at 2), and they keep all their trade skills even past the cap.
-- [ ] The migration runs once: logging in again changes nothing.
+- [x] A character with Blacksmithing Trained logs in and has Weaponsmithing Trained and Armorsmithing Trained with the same XP (+Trader: 20 ranks, 10,000 XP on both). Specialized is covered by the unit tests.
+- [x] Their trade skill count goes up by one (capped at 2), and they keep all their trade skills even past the cap (+Trader stayed at 2 with Weaving, Leatherworking and both smithing skills).
+- [x] The migration runs once: logging in again changes nothing.
 - [ ] A character without Blacksmithing gets nothing.
 - [ ] The Weapon Tinkering augmentation specializes both skills.
-- [ ] The Gems of Forgetfulness work for both skills.
+- [x] The Gems of Forgetfulness work for both skills: each one's prompt names its skill, and on yes the skill goes to untrained and the TradeSkill count goes down by one.
+- [ ] Known bug, older than this branch: a gem used on a trade skill says "You have succeeded in untraining" twice, and with a stack of gems it uses two. `SkillAlterationDevice` has no `return` after the trade-skill branch.
 
 ### Tinkering routing
-Long Sword, Throwing Axe, Platemail Hauberk, Iron salvage, Steel salvage. Imbue salvage for the heavy-armor imbue test gets listed when Phase 2 is built.
+Long Sword, Throwing Axe, Platemail Hauberk, Iron salvage, Steel salvage, and Sunstone for the heavy-armor imbue (Armor Tempering).
 
 Long Sword
 ```
@@ -830,17 +840,44 @@ Wk8 Steel
 /ci 1059647 100
 ```
 
-- [ ] Weaponsmithing tinkers melee and thrown weapons. Armorsmithing tinkers heavy armor and does heavy-armor imbues.
-- [ ] Each refuses the other's items.
-- [ ] Recipes and Recipe Books list the right skill. Armor Reinforcement is Armorsmithing; stones are Weaponsmithing.
+Wk8 Sunstone
+```
+/ci 1059417 100
+```
+
+Weaponsmith's Recipe Book
+```
+/ci 1053993
+```
+
+Armorsmith's Recipe Book
+```
+/ci 1053998
+```
+
+- [x] Weaponsmithing tinkers melee and thrown weapons. Armorsmithing tinkers heavy armor and does heavy-armor imbues. (Iron on the Long Sword and Throwing Axe gave Weaponsmithing XP; Iron and Sunstone on the Platemail Hauberk gave Armorsmithing XP. The "Continue?" prompt names the skill.)
+- [x] Each refuses items that are not theirs (Iron on a Shortbow: "does not pass the requirements"). Metals have no wrong target between the two smithing skills: the target picks the skill.
+- [x] Recipes and Recipe Books list the right skill. The Armorsmith's book lists Armor Reinforcement (4 tiers); the Weaponsmith's book lists Sharpening and Weight Stones (4 tiers each).
 
 ### Trainers (Hebian-to)
 ```
 /telepoi Hebian-to
 ```
 
-- [ ] The Master Weaponsmith is in the Weaponsmith building and the Master Armorsmith in the Armorsmith building.
-- [ ] Each trains its skill, gives the Smithing Hammer, and replaces a lost one.
+Talk to them with `/use Mei` and `/use Chen` (a developer command; the AC client won't let injected clicks use an NPC).
+
+- [x] Chen, the Tinker (Master Weaponsmith) is in the Weaponsmith building, and sends you to Mei for heavy armor.
+- [x] Mei, the Armorsmith stands in the Armorer's hallway, inside the building, near Rayyib al-Afij, and sends you to Chen for weapons.
+- [x] Each trains its skill after the yes/no prompt ("Armorsmithing trained.", "Weaponsmithing trained.") and then gives the Smithing Hammer and its own Recipe Book.
+- [ ] Replacing a lost Smithing Hammer. (Not seen: +Trader carries two hammers.)
+- [x] A migrated character who talks to Mei gets the Armorsmith's Recipe Book, and gets nothing more once they have it.
+- [ ] Known bug, older than this branch: NPC gifts fail ("tries to give you …") whenever the main pack is full, even with room in side packs. `Container.GetFreeInventorySlots` checks `MerchandiseItemTypes == 0`, which is false for an ordinary pack (null), so no side pack is counted.
+
+### Contracts (Crafting skill tasks)
+- [x] The contract table in 30115 renames 344 to "Crafting skill: Weaponsmithing" and 348 to "Crafting skill: Leatherworking", and adds 376 "Crafting skill: Armorsmithing" (Mei) and 377 "Crafting skill: Weaving" (Rashida). They use the same flags as the other crafting contracts (start: HornOfHometownComplete, done: TwoTradeSkillsLearned).
+- [x] A character already past the Horn of Hometown gets 376 and 377 on their next login (a "New Tasks" popup; tested on +Trader). PropertyBool 192 records it, so it happens once.
+- [ ] A new character who finishes the Horn of Hometown gets all nine crafting contracts together.
+- [ ] The two new tasks show the trainer's location in the contract panel.
 
 ## Phase 3: creature parts, armor treatments, vendors
 

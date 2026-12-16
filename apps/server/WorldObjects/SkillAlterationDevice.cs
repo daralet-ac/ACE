@@ -362,7 +362,8 @@ public class SkillAlterationDevice : WorldObject
                     case Skill.Weaving:
                     case Skill.Jewelcrafting:
                     case Skill.Spellcrafting:
-                    case Skill.Blacksmithing:
+                    case Skill.Weaponsmithing:
+                    case Skill.Armorsmithing:
                     case Skill.Salvaging:
 
                     // removed skills

@@ -45,7 +45,8 @@ public class LeaderboardRepository
     // ACE.Entity.Enum.Skill values, confirmed against the real enum (not counted by hand).
     private static readonly (string Name, int SkillId)[] TradeSkills =
     {
-        ("Blacksmithing", 28),
+        ("Weaponsmithing", 28),
+        ("Armorsmithing", 17),
         ("Leatherworking", 29),
         ("Weaving", 26),
         ("Spellcrafting", 30),

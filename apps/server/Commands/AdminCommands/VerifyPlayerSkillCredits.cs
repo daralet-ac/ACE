@@ -140,7 +140,8 @@ public class VerifyPlayerSkillCredits
                         case Skill.Weaving:
                         case Skill.Jewelcrafting:
                         case Skill.Spellcrafting:
-                        case Skill.Blacksmithing:
+                        case Skill.Weaponsmithing:
+                        case Skill.Armorsmithing:
                         case Skill.Salvaging:
                             continue;
                     }

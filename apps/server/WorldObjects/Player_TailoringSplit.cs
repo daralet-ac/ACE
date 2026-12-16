@@ -45,9 +45,9 @@ partial class Player
         ChangesDetected = true;
 
         _log.Information(
-            "[TAILORING SPLIT] {Player} (0x{Guid}) had Tailoring ({Class}), given Weaving at the same level",
+            "[TAILORING SPLIT] {Player} (0x{Guid:X8}) had Tailoring ({Class}), given Weaving at the same level",
             Name,
-            Guid,
+            Guid.Full,
             leatherworking.AdvancementClass
         );
     }

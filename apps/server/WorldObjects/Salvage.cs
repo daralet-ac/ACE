@@ -274,6 +274,10 @@ public class Salvage : Stackable
             {
                 tinkeringSkill = GetOffensiveImbuingSkill(target);
             }
+            else
+            {
+                tinkeringSkill = GetTinkeringSkill(tinkeringSkill, target.ArmorWeightClass);
+            }
 
             var skill = player.GetCreatureSkill(tinkeringSkill);
 
@@ -529,10 +533,15 @@ public class Salvage : Stackable
                 || target.WeenieType == WeenieType.MissileLauncher;
         }
 
-        if (tinkeringSkill == Skill.Blacksmithing && (
+        // Weaponsmithing tinkers melee and thrown weapons; Armorsmithing tinkers Heavy armor.
+        if (tinkeringSkill == Skill.Weaponsmithing && (
             target.ItemType == ItemType.MeleeWeapon
-            || target.WeenieType == WeenieType.Missile
-            || target.ArmorWeightClass == 4))
+            || target.WeenieType == WeenieType.Missile))
+        {
+            return true;
+        }
+
+        if (tinkeringSkill == Skill.Armorsmithing && target.ArmorWeightClass == (int)ACE.Entity.Enum.ArmorWeightClass.Heavy)
         {
             return true;
         }
@@ -2017,15 +2026,15 @@ public class Salvage : Stackable
         { ACE.Entity.Enum.MaterialType.Silk, Skill.Weaving },
         { ACE.Entity.Enum.MaterialType.Velvet, Skill.Weaving },
         { ACE.Entity.Enum.MaterialType.Wool, Skill.Weaving },
-        // Blacksmithing
-        { ACE.Entity.Enum.MaterialType.Brass, Skill.Blacksmithing },
-        { ACE.Entity.Enum.MaterialType.Bronze, Skill.Blacksmithing },
-        { ACE.Entity.Enum.MaterialType.Copper, Skill.Blacksmithing },
-        { ACE.Entity.Enum.MaterialType.Gold, Skill.Blacksmithing },
-        { ACE.Entity.Enum.MaterialType.Iron, Skill.Blacksmithing },
-        { ACE.Entity.Enum.MaterialType.Pyreal, Skill.Blacksmithing },
-        { ACE.Entity.Enum.MaterialType.Silver, Skill.Blacksmithing },
-        { ACE.Entity.Enum.MaterialType.Steel, Skill.Blacksmithing },
+        // Weaponsmithing on weapons, Armorsmithing on Heavy armor (GetTinkeringSkill)
+        { ACE.Entity.Enum.MaterialType.Brass, Skill.Weaponsmithing },
+        { ACE.Entity.Enum.MaterialType.Bronze, Skill.Weaponsmithing },
+        { ACE.Entity.Enum.MaterialType.Copper, Skill.Weaponsmithing },
+        { ACE.Entity.Enum.MaterialType.Gold, Skill.Weaponsmithing },
+        { ACE.Entity.Enum.MaterialType.Iron, Skill.Weaponsmithing },
+        { ACE.Entity.Enum.MaterialType.Pyreal, Skill.Weaponsmithing },
+        { ACE.Entity.Enum.MaterialType.Silver, Skill.Weaponsmithing },
+        { ACE.Entity.Enum.MaterialType.Steel, Skill.Weaponsmithing },
         // Stoneworking
         /*
         {ACE.Entity.Enum.MaterialType.Alabaster, "Stoneworking"},
@@ -2058,6 +2067,20 @@ public class Salvage : Stackable
         material == ACE.Entity.Enum.MaterialType.RedGarnet ||
         material == ACE.Entity.Enum.MaterialType.WhiteSapphire;
 
+    /// <summary>
+    /// The skill a non-imbue salvage tinkers with on this target. TinkeringTarget gives each material one skill; the
+    /// metals are listed as Weaponsmithing, and on Heavy armor they're Armorsmithing's.
+    /// </summary>
+    public static Skill GetTinkeringSkill(Skill materialSkill, int? targetArmorWeightClass)
+    {
+        if (materialSkill == Skill.Weaponsmithing && targetArmorWeightClass == (int)ACE.Entity.Enum.ArmorWeightClass.Heavy)
+        {
+            return Skill.Armorsmithing;
+        }
+
+        return materialSkill;
+    }
+
     private static Skill GetOffensiveImbuingSkill(WorldObject target)
     {
         if (target.WeenieType == WeenieType.Caster)
@@ -2066,7 +2089,7 @@ public class Salvage : Stackable
         }
         if (target.WeenieType is WeenieType.MeleeWeapon or WeenieType.Missile)
         {
-            return Skill.Blacksmithing;
+            return Skill.Weaponsmithing;
         }
         if (target.WeenieType == WeenieType.MissileLauncher)
         {
@@ -2076,7 +2099,7 @@ public class Salvage : Stackable
         {
             return target.ArmorWeightClass switch
             {
-                (int)ACE.Entity.Enum.ArmorWeightClass.Heavy => Skill.Blacksmithing,
+                (int)ACE.Entity.Enum.ArmorWeightClass.Heavy => Skill.Armorsmithing,
                 (int)ACE.Entity.Enum.ArmorWeightClass.Cloth => Skill.Weaving,
                 _ => Skill.Leatherworking,
             };

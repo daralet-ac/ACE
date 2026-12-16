@@ -117,6 +117,9 @@ partial class Player
         // former Tailors get Weaving alongside Leatherworking, before the client is sent the skill list
         MigrateTailoringSplit();
 
+        // former Blacksmiths get Armorsmithing alongside Weaponsmithing, before the client is sent the skill list
+        MigrateBlacksmithingSplit();
+
         // Lockpick, Perception and Deception are reset and refunded once after the skill rework, before the client is sent the skill list
         MigrateSkillRework();
 
@@ -177,6 +180,7 @@ partial class Player
         HandleAllegianceOnLogin();
         HandleHouseOnLogin();
         ContractManager.HandleContractsOnLogin();
+        GiveSplitCraftContracts();
 
         // retail appeared to send the squelch list very early,
         // even before the CreatePlayer, but doing it here

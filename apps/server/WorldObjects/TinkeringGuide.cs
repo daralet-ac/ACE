@@ -18,7 +18,7 @@ public static class TinkeringGuide
 
     private static readonly Dictionary<MT, Effect> Effects = new()
     {
-        // Blacksmithing
+        // Metals: Weaponsmithing's book shows the weapon half, Armorsmithing's the armor half (ForSkill)
         [MT.Brass] = new("Brass", "Weapon: +1% Physical Defense. Armor: +0.25% Physical Defense and Shield per slot."),
         [MT.Bronze] = new(
             "Bronze",
@@ -113,7 +113,8 @@ public static class TinkeringGuide
     /// </summary>
     private static readonly Dictionary<Skill, (string Items, bool Weapons, bool Armor)> ImbueTargets = new()
     {
-        [Skill.Blacksmithing] = ("melee weapons, thrown weapons and heavy armor", true, true),
+        [Skill.Weaponsmithing] = ("melee and thrown weapons", true, false),
+        [Skill.Armorsmithing] = ("heavy armor", false, true),
         [Skill.Woodworking] = ("bows, crossbows and atlatls", true, false),
         [Skill.Spellcrafting] = ("wands, orbs and staves", true, false),
         [Skill.Leatherworking] = ("light armor", false, true),
@@ -133,9 +134,12 @@ public static class TinkeringGuide
     {
         var blocks = new List<string>();
 
+        // the metals are listed as Weaponsmithing's, and are Armorsmithing's on Heavy armor (Salvage.GetTinkeringSkill)
+        var materialSkill = skill == Skill.Armorsmithing ? Skill.Weaponsmithing : skill;
+
         var materials = Salvage
-            .TinkeringTarget.Where(t => t.Value == skill && t.Key.HasValue && Effects.ContainsKey(t.Key.Value))
-            .Select(t => Effects[t.Key.Value])
+            .TinkeringTarget.Where(t => t.Value == materialSkill && t.Key.HasValue && Effects.ContainsKey(t.Key.Value))
+            .Select(t => ForSkill(Effects[t.Key.Value], skill))
             .ToList();
 
         ImbueTargets.TryGetValue(skill, out var imbueTargets);
@@ -159,6 +163,29 @@ public static class TinkeringGuide
         }
 
         return blocks;
+    }
+
+    /// <summary>
+    /// A metal's text covers weapons and armor ("Weapon: ... Armor: ..."); each smithing book keeps its own half.
+    /// </summary>
+    private static Effect ForSkill(Effect effect, Skill skill)
+    {
+        const string weapon = "Weapon: ";
+        const string armor = " Armor: ";
+
+        var armorAt = effect.Text.IndexOf(armor);
+
+        if (!effect.Text.StartsWith(weapon) || armorAt < 0)
+        {
+            return effect;
+        }
+
+        return skill switch
+        {
+            Skill.Weaponsmithing => effect with { Text = effect.Text[weapon.Length..armorAt] },
+            Skill.Armorsmithing => effect with { Text = effect.Text[(armorAt + armor.Length)..] },
+            _ => effect,
+        };
     }
 
     private static string GetImbueBlock(string items, bool weapons, bool armor)
