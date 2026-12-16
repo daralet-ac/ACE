@@ -949,7 +949,8 @@ public static class DefaultPropertyManager
         ("monster_spell_damage_multiplier", new Property<double>(1.0, "scales damage for monster spells")),
         ("heal_spell_multiplier", new Property<double>(1.0, "scales the health restored by heal spells")),
         ("town_events_base_threshold", new Property<double>(150, "(non-retail function) The unrest a town needs before it can be attacked (TownEventManager). Each town's threshold is rolled between this and double it, after every attack, then lowered 5% for each guard supply level. A change counts at once, keeping each town's roll")),
-        ("creature_part_bonus_chance", new Property<double>(0.5, "(non-retail function) The chance, 0 to 1, that a creature with a creature part family but normal loot (Olthoi, mites, penguins, tuskers and so on) also drops one part of its tier on death. Creatures on a parts-only treasure (animals, golems, crystals, spirits) don't get this extra roll")));
+        ("creature_part_bonus_chance", new Property<double>(0.5, "(non-retail function) The chance, 0 to 1, that a creature with a creature part family but normal loot (Olthoi, mites, penguins, tuskers and so on) also drops one part of its tier on death. Creatures on a parts-only treasure (animals, golems, crystals, spirits) don't get this extra roll")),
+        ("armor_treatment_bonus", new Property<double>(0.10, "(non-retail function) How much an armor treatment (Tempering Compound, Hide Dubbin, Fur Lining) raises a piece's protection against its damage types, as a share of the piece's own ArmorModVs value: 0.10 turns 1.0 into 1.1. Read on every hit, so a change counts at once")));
 
     public static readonly ReadOnlyDictionary<string, Property<string>> DefaultStringProperties = DictOf(
         ("content_folder", new Property<string>("Content", "for content creators to live edit weenies. defaults to Content folder found in same directory as ACE.Server.dll")),

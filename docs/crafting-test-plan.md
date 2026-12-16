@@ -899,15 +899,57 @@ Test creatures: Copper Golem 194, Fragment 6040 (crystal), Water Wisp 1986, Olth
 - [ ] The Tanning Kit, Furrier's Kit, Smithing Hammer and Spellcrafter's Mortar still target the parts (they are Useless items now).
 
 ### Armor treatments
-Spawn the armor above. Treatment and part WCIDs get added when Phase 3 is built.
+Spawn the armor above. The treatments are 1052624-1052635 (Poor, plain, Quality, Exquisite of each). Their protection bonus is the server property `armor_treatment_bonus` (default 0.10).
+
+Poor Tempering Compound
+```
+/ci 1052624 5
+```
+
+Exquisite Tempering Compound
+```
+/ci 1052627 5
+```
+
+Poor Hide Dubbin
+```
+/ci 1052628 5
+```
+
+Poor Fur Lining
+```
+/ci 1052632 5
+```
+
+Chitin, for the Tempering recipe (10 makes a plain Tempering Compound)
+```
+/ci 1052601 10
+```
+
+Cured Leather, for the Hide Dubbin recipe on the Tanning Kit
+```
+/ci 1052554 10
+```
+
+Fur, for the Fur Lining recipe (use the Furrier's Kit on it)
+```
+/ci 1052558 10
+```
+
+Leather salvage Wk 4, for Armor Padding on the Tanning Kit
+```
+/ci 1059523 10
+```
+
+- [x] Recipes: Smithing Hammer on Chitin → Tempering Compound (Armorsmithing); Cured Leather on the Tanning Kit → Hide Dubbin (Leatherworking); Furrier's Kit on Fur → Fur Lining (Weaving), while Fur on the Kit still makes Woven Bandages; Tanning Kit on leather salvage → Armor Padding. Tested 2026-12-16 with fresh tools (tools made before the TargetType change can't target the parts).
 
 - [ ] Tempering Compound, Hide Dubbin and Fur Lining each raise the armor's protection against their damage types by the set %, for 1 hour. Check with appraisal and with damage taken.
-- [ ] They work on worn armor.
-- [ ] Used on yourself, a treatment asks with the piece count. On yes it treats every worn piece that qualifies and uses one item per piece. With too few items it treats as many as it can, or refuses; check that this matches the design.
-- [ ] One treatment per piece: a second kind asks and replaces; the same kind refreshes.
-- [ ] Appraisal shows the treatment and time left. The client updates without relogging.
+- [x] They work on worn armor. (Hide Dubbin on the worn hauberk.)
+- [x] Used on yourself, a treatment asks with the piece count. On yes it treats every worn piece that qualifies and uses one item per piece. With too few items it treats as many as it has and says how many pieces were left out. Pieces under another kind of treatment are skipped, not replaced. Tested: 3 worn pieces with one dubbined → "Treat 2 worn pieces"; one item for two pieces → "enough for 1 of the 2"; none eligible → a refusal naming the wield cap and other treatments.
+- [x] One treatment per piece: a second kind asks and replaces; the same kind refreshes. (No on the refresh prompt used nothing.)
+- [ ] Appraisal shows the treatment and time left (not checked: /examine doesn't open the appraisal panel, and the panel ignores injected clicks). The client updates without relogging.
 - [ ] Treatments stack with Alchemy protection potions.
-- [ ] Armor Padding is made from leather salvage. Tempering Compound is made from Chitin, Sharpening Stones from Crystal Splinters, Weight Stones from Golem Rubble, Arcane Oil from Spirit Residue, and Reinforcement takes all 8 metals again.
+- [ ] Armor Padding is made from leather salvage. Tempering Compound is made from Chitin, Sharpening Stones from Crystal Splinters, Weight Stones from Golem Rubble, Arcane Oil from Spirit Residue, and Reinforcement takes all 8 metals again. (Padding, Tempering, stones and oil done; the 8 metals not checked.)
 - [x] Part recipes (3a): 10 Crystal Splinters + Smithing Hammer → Sharpening Stone; 10 Golem Rubble + Hammer → Weight Stone; Faint Spirit Residue + Spellcrafter's Mortar → Poor Arcane Oil. Tested with `/usewith`.
 
 ## Phase 4: found recipes

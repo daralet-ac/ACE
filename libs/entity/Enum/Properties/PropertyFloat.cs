@@ -371,6 +371,12 @@ public enum PropertyFloat : ushort
     /// </summary>
     ArcaneOilExpiration = 211,
 
+    /// <summary>
+    /// On armor: when its Tempering Compound, Hide Dubbin or Fur Lining wears off (unix time). The kind is in
+    /// PropertyInt.ArmorTreatmentKind. Saved.
+    /// </summary>
+    ArmorTreatmentExpiration = 212,
+
     PCAPRecordedWorkmanship = 8004,
     PCAPRecordedVelocityX = 8010,
     PCAPRecordedVelocityY = 8011,

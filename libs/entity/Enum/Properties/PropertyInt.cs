@@ -1351,6 +1351,12 @@ public enum PropertyInt : ushort
     /// </summary>
     WeaponModificationKind = 545,
 
+    /// <summary>
+    /// On an armor treatment item, and on armor while one lasts: which one (ArmorTreatmentKind: Tempering Compound,
+    /// Hide Dubbin, Fur Lining). The time it wears off is PropertyFloat.ArmorTreatmentExpiration.
+    /// </summary>
+    ArmorTreatmentKind = 546,
+
     PCAPRecordedAutonomousMovement = 8007,
     PCAPRecordedMaxVelocityEstimated = 8030,
     PCAPRecordedPlacement = 8041,

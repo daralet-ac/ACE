@@ -193,6 +193,8 @@ public static class WorldObjectFactory
                 return new SalvageRefinery(weenie, guid);
             case WeenieType.WeaponTreatment:
                 return new WeaponTreatment(weenie, guid);
+            case WeenieType.ArmorTreatment:
+                return new ArmorTreatment(weenie, guid);
             case WeenieType.WeaponRelic:
                 return new WeaponRelic(weenie, guid);
             default:
@@ -360,6 +362,8 @@ public static class WorldObjectFactory
                 return new SalvageRefinery(biota);
             case WeenieType.WeaponTreatment:
                 return new WeaponTreatment(biota);
+            case WeenieType.ArmorTreatment:
+                return new ArmorTreatment(biota);
             case WeenieType.WeaponRelic:
                 return new WeaponRelic(biota);
             default:

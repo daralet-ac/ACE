@@ -36,8 +36,7 @@ Setup follows the Tailoring split ([leatherworking-weaving.md](leatherworking-we
   - content: Recipe Books, a Gem of Forgetfulness for the new skill;
   - website: planner, tinkering calculator, skill guide.
 - **Shared tool:** both skills use the Smithing Hammer. Recipes pick the skill, and the server allows one recipe per (tool, salvage) pair, so the metals are split between Armorsmithing's two crafts and the stones go to Weaponsmithing:
-  - Armor Reinforcement: iron, steel, bronze, copper (the plate metals)
-  - Tempering Compound: brass, gold, silver, pyreal (the alloys and precious metals)
+  - Armor Reinforcement: all 8 metals (Tempering Compound is made from Chitin instead, see below)
   - Sharpening Stone: granite, sandstone, obsidian. Weight Stone: alabaster, marble, serpentine.
 
 ## Two slots per item: one permanent modification and one timed treatment
@@ -82,11 +81,13 @@ The modifications are what exists today: one per item, `ArmorCraftApplied`.
 
 ## Armor treatments
 
-| Skill | Treatment | 1 hour | Salvage |
-|---|---|---|---|
-| Armorsmithing | Tempering Compound | +X% armor vs Slashing, Piercing, Bludgeoning | brass, gold, silver, pyreal salvage, on the Smithing Hammer |
-| Leatherworking | Hide Dubbin | +X% armor vs Acid, Cold | leather (Rough/Cured/Supple/Fine), on the Tanning Kit |
-| Weaving | Fur Lining | +X% armor vs Fire, Lightning | fur (Coarse/plain/Thick/Lustrous), on the Furrier's Kit |
+| Skill | Treatment | 1 hour | Made from | WCIDs |
+|---|---|---|---|---|
+| Armorsmithing | Tempering Compound | +X% armor vs Slashing, Piercing, Bludgeoning | the Smithing Hammer used on Chitin (Brittle/plain/Hardened/Flawless), recipes 10442-10445 | 1052624-27 |
+| Leatherworking | Hide Dubbin | +X% armor vs Acid, Cold | leather (Rough/Cured/Supple/Fine) used on the Tanning Kit, recipes 10438-10441 | 1052628-31 |
+| Weaving | Fur Lining | +X% armor vs Fire, Lightning | the Furrier's Kit used on fur (Coarse/plain/Thick/Lustrous), recipes 10446-10449 | 1052632-35 |
+
+Built in Phase 3b. Armor Padding (10016-10019) moved to the Tanning Kit used on leather salvage, so leather on the kit makes Hide Dubbin. Fur on the Furrier's Kit still makes Woven Bandages.
 
 ("Insulated Armor Lining" is taken: recipe 10011, a Frigid Shard that adds Frigid Resistance. Hence Fur Lining.)
 

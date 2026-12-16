@@ -101,5 +101,6 @@ public enum WeenieType : uint
     // Append new types here only - sequential enum, no explicit values, renumbering would break live data.
     BezelFragment,
     SalvageRefinery,
-    WeaponTreatment
+    WeaponTreatment,
+    ArmorTreatment
 }
