@@ -189,9 +189,9 @@ public partial class MarketRepository
 
     // MaterialType (PropertyInt.MaterialType) -> which item category the salvage can actually be
     // applied to, derived from Salvage.CheckTinkerType's real eligibility gates (not the tinkering
-    // skill/discipline — a material can be eligible for more than one target, e.g. Blacksmithing
-    // metals work on both weapons and Heavy armor per Salvage.cs's Blacksmithing branch):
-    //  - Blacksmithing metals (Brass/Bronze/Copper/Gold/Iron/Pyreal/Silver/Steel): MeleeWeapon,
+    // skill/discipline — a material can be eligible for more than one target, e.g. the smithing
+    // metals work on weapons (Weaponsmithing) and on Heavy armor (Armorsmithing) per Salvage.GetTinkeringSkill):
+    //  - Smithing metals (Brass/Bronze/Copper/Gold/Iron/Pyreal/Silver/Steel): MeleeWeapon,
     //    MissileWeapon, or ArmorWeightClass==Heavy -> targets Weapon AND Armor.
     //  - Leatherworking hides (Leather/ArmoredilloHide/GromnieHide/ReedSharkHide) on Light armor, Weaving fabrics (Linen/Satin/Silk/
     //    Velvet/Wool) on Cloth armor -> targets Armor only.
@@ -201,7 +201,7 @@ public partial class MarketRepository
     //  - Jewelcrafting gems: ItemType.Jewelry only -> targets Jewelry only.
     private static readonly HashSet<int> SalvageWeaponTargetMaterials = new()
     {
-        // Blacksmithing
+        // Weaponsmithing metals
         57, 58, 59, 60, 61, 62, 63, 64,
         // Woodworking
         72, 73, 74, 75, 76, 77,
@@ -211,7 +211,7 @@ public partial class MarketRepository
 
     private static readonly HashSet<int> SalvageArmorTargetMaterials = new()
     {
-        // Blacksmithing (Heavy armor only)
+        // Armorsmithing metals (Heavy armor only)
         57, 58, 59, 60, 61, 62, 63, 64,
         // Leatherworking hides (Light armor) and Weaving fabrics (Cloth armor)
         52, 53, 54, 55, 4, 5, 6, 7, 8,
@@ -463,9 +463,9 @@ public partial class MarketRepository
         [1] = "Axe", [2] = "Bow", [3] = "Crossbow", [4] = "Dagger", [5] = "Mace",
         [6] = "Physical Defense", [7] = "Missile Defense", [8] = "Sling", [9] = "Spear", [10] = "Staff",
         [11] = "Sword", [12] = "Thrown Weapon", [13] = "Unarmed Combat", [14] = "Arcane Lore", [15] = "Magic Defense",
-        [16] = "Mana Conversion", [17] = "Spellcraft", [18] = "Jewelcrafting", [19] = "Assess Person", [20] = "Deception",
+        [16] = "Mana Conversion", [17] = "Armorsmithing", [18] = "Jewelcrafting", [19] = "Assess Person", [20] = "Deception",
         [21] = "Healing", [22] = "Jump", [23] = "Thievery", [24] = "Run", [25] = "Awareness",
-        [26] = "Weaving", [27] = "Perception", [28] = "Blacksmithing", [29] = "Leatherworking", [30] = "Spellcrafting",
+        [26] = "Weaving", [27] = "Perception", [28] = "Weaponsmithing", [29] = "Leatherworking", [30] = "Spellcrafting",
         [31] = "Creature Enchantment", [32] = "Portal Magic", [33] = "Life Magic", [34] = "War Magic", [35] = "Leadership",
         [36] = "Loyalty", [37] = "Woodworking", [38] = "Alchemy", [39] = "Cooking", [40] = "Salvaging",
         [41] = "Two Handed Combat", [42] = "Gearcraft", [43] = "Void Magic", [44] = "Martial Weapons", [45] = "Light Weapons",

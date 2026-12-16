@@ -285,7 +285,7 @@ public static class AugTypeHelper
             case AugmentationType.MagicItemTinkering:
                 return Skill.Spellcrafting;
             case AugmentationType.WeaponTinkering:
-                return Skill.Blacksmithing;
+                return Skill.Weaponsmithing;
             default:
                 return Skill.None;
         }

@@ -1,6 +1,6 @@
 # Blacksmithing split and armor treatments (design)
 
-Status: design only, nothing built. It builds on [profession-crafts.md](profession-crafts.md), which is not released yet, so its crafts can still change without a migration.
+Status: Phase 1 built and tested in game. Phase 2 (the skill split) is built on feature/blacksmithing-split in daralet-ACE, world-db and the dat-editor (portal iteration 30116: the skill table with the retail Weapon Tinkering and Armor Tinkering icons, and the Armorsmithing and Weaving contracts; Mei, the Armorsmith 1010085, Armorsmith's Recipe Book 1053998, Armorsmithing Gem of Forgetfulness 1053560) and is mostly tested in game; see crafting-test-plan.md for what's left. It builds on [profession-crafts.md](profession-crafts.md), which is not released yet, so its crafts can still change without a migration.
 
 ## Goal
 
@@ -28,7 +28,7 @@ Jewelcrafting keeps jewelry. Cooking and Alchemy keep consumables.
 
 Setup follows the Tailoring split ([leatherworking-weaving.md](leatherworking-weaving.md)):
 - **Skill ID: 17** (retail Spellcraft, never implemented and referenced nowhere in the server). Retail's Arms and Armor Repair was 26, which Weaving already has. 25 (Awareness) was rejected: `SkillTable.AddRetiredSkills` injects a stub for it at load, so a real dat entry would collide. It needs a portal.dat SkillTable entry with costs 1000/1000, trainer-only like every trade skill.
-- **Trainers (Hebian-to):** the Master Weaponsmith goes in Hebian-to's Weaponsmith building and the Master Armorsmith in its Armorsmith building. The current Blacksmithing master (Chen, 1010008) already stands in one of them and becomes that skill's master. The other master is a new NPC. Both give the Smithing Hammer on training, and give another to a trained player who has lost it.
+- **Trainers (Hebian-to):** Chen, the Tinker (1010008) already stands in the Weaponsmith building and becomes the Master Weaponsmith. The new Mei, the Armorsmith (1010085) stands beside Rayyib al-Afij the Armorer and is the Master Armorsmith. Each points players to the other. Both give the Smithing Hammer on training, and give another to a trained player who has lost it.
 - **Migration:** a character with Blacksmithing Trained or Specialized gets Armorsmithing at the same class and XP on first login, tracked by a new `PropertyBool`. Their `TradeSkill` count goes up by one (capped at 2), and they keep all their trade skills as a grandfathered case.
 - **Augmentation:** the Weapon Tinkering augmentation specializes both skills, the same way the Armor Tinkering augmentation covers Leatherworking and Weaving.
 - **Everything else that names Blacksmithing:**

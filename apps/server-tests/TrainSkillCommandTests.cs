@@ -10,8 +10,8 @@ public class TrainSkillCommandTests
     [TestMethod]
     public void TryParseSkill_TakesTheEnumName()
     {
-        Assert.IsTrue(TrainSkill.TryParseSkill("Blacksmithing", out var skill));
-        Assert.AreEqual(Skill.Blacksmithing, skill);
+        Assert.IsTrue(TrainSkill.TryParseSkill("Weaponsmithing", out var skill));
+        Assert.AreEqual(Skill.Weaponsmithing, skill);
     }
 
     [TestMethod]

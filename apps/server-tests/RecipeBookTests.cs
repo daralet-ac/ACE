@@ -426,11 +426,22 @@ public class RecipeBookTests
     [TestMethod]
     public void TinkeringGuide_ListsEachSkillsSalvage()
     {
-        var blacksmithing = string.Join("\n", TinkeringGuide.GetBlocks(Skill.Blacksmithing));
-        StringAssert.Contains(blacksmithing, "Iron\n");
-        StringAssert.Contains(blacksmithing, "Steel\n");
-        StringAssert.Contains(blacksmithing, "Aquamarine: Cold Rending (weapons only)");
-        Assert.IsFalse(blacksmithing.Contains("Moonstone"));
+        // the metals are in both smithing books: the weapon half for Weaponsmithing, the armor half for Armorsmithing
+        var weaponsmithing = string.Join("\n", TinkeringGuide.GetBlocks(Skill.Weaponsmithing));
+        StringAssert.Contains(weaponsmithing, "Iron\n+7.5% Damage but +5% Weapon Time.");
+        StringAssert.Contains(weaponsmithing, "Steel\n");
+        StringAssert.Contains(weaponsmithing, "imbues melee and thrown weapons");
+        StringAssert.Contains(weaponsmithing, "Aquamarine: Cold Rending");
+        Assert.IsFalse(weaponsmithing.Contains("Resource Penalty"));
+        Assert.IsFalse(weaponsmithing.Contains("Armor Tempering"));
+        Assert.IsFalse(weaponsmithing.Contains("Moonstone"));
+
+        var armorsmithing = string.Join("\n", TinkeringGuide.GetBlocks(Skill.Armorsmithing));
+        StringAssert.Contains(armorsmithing, "Iron\n+7.5% Armor but +0.25% Resource Penalty per slot.");
+        StringAssert.Contains(armorsmithing, "imbues heavy armor");
+        StringAssert.Contains(armorsmithing, "Sunstone: Armor Tempering");
+        Assert.IsFalse(armorsmithing.Contains("Weapon Time"));
+        Assert.IsFalse(armorsmithing.Contains("Aquamarine"));
 
         var spellcrafting = string.Join("\n", TinkeringGuide.GetBlocks(Skill.Spellcrafting));
         StringAssert.Contains(spellcrafting, "Green Garnet\n");
@@ -468,7 +479,7 @@ public class RecipeBookTests
         // a description in some book, so a new material can't be silently missing from the books
         var allText = string.Join(
             "\n",
-            new[] { Skill.Blacksmithing, Skill.Leatherworking, Skill.Woodworking, Skill.Spellcrafting, Skill.Jewelcrafting, Skill.Weaving }
+            new[] { Skill.Weaponsmithing, Skill.Armorsmithing, Skill.Leatherworking, Skill.Woodworking, Skill.Spellcrafting, Skill.Jewelcrafting, Skill.Weaving }
                 .SelectMany(TinkeringGuide.GetBlocks)
         );
 

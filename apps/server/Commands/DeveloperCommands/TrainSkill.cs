@@ -20,7 +20,7 @@ public class TrainSkill
         CommandHandlerFlag.RequiresWorld,
         1,
         "Trains one of your skills, free of skill credits",
-        "<skill name>, e.g. /trainskill Blacksmithing or /trainskill melee defense"
+        "<skill name>, e.g. /trainskill Weaponsmithing or /trainskill melee defense"
     )]
     public static void HandleTrainSkill(Session session, params string[] parameters)
     {
@@ -55,7 +55,7 @@ public class TrainSkill
 
     /// <summary>
     /// Finds a skill by its enum name or its display name, ignoring case and spaces:
-    /// "Blacksmithing", "melee defense" and "PhysicalDefense" all work.
+    /// "Weaponsmithing", "melee defense" and "PhysicalDefense" all work.
     /// </summary>
     public static bool TryParseSkill(string text, out Skill skill)
     {
@@ -98,7 +98,7 @@ public class TrainSkill
         {
             CommandHandlerHelper.WriteOutputInfo(
                 session,
-                $"\"{text}\" isn't a skill. Use its name, e.g. Blacksmithing, Weaving or Melee Defense."
+                $"\"{text}\" isn't a skill. Use its name, e.g. Weaponsmithing, Weaving or Melee Defense."
             );
             return;
         }

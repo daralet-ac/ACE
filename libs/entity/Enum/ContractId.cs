@@ -346,11 +346,11 @@ public enum ContractId : uint
     Contract_341_Town_Attunement__Zaikhal,
     Contract_342_Portal_Magic,
     Contract_343_Crafting_Skill__Alchemy,
-    Contract_344_Crafting_Skill__Blacksmithing,
+    Contract_344_Crafting_Skill__Weaponsmithing,
     Contract_345_Crafting_Skill__Cooking,
     Contract_346_Crafting_Skill__Jewelcrafting,
     Contract_347_Crafting_Skill__Spellcrafting,
-    Contract_348_Crafting_Skill__Tailoring,
+    Contract_348_Crafting_Skill__Leatherworking,
     Contract_349_Crafting_Skill__Woodworking,
     Contract_350_Ability__Aegis,
     Contract_351_Ability__Backstab,
@@ -364,5 +364,7 @@ public enum ContractId : uint
     Contract_359_Ability__Riposte,
     Contract_360_Ability__Smokescreen,
     Contract_361_Ability__Steady_Strike,
-    Contract_362_Sigil_Slot__Blue
+    Contract_362_Sigil_Slot__Blue,
+    Contract_376_Crafting_Skill__Armorsmithing = 376,
+    Contract_377_Crafting_Skill__Weaving = 377,
 }

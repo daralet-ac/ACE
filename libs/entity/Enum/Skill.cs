@@ -27,7 +27,7 @@ public enum Skill
     ArcaneLore,
     MagicDefense,
     ManaConversion,
-    Spellcraft, /* Unimplemented */
+    Armorsmithing,
     Jewelcrafting,
     AssessPerson,
     Deception,
@@ -38,7 +38,7 @@ public enum Skill
     Awareness, /* Unimplemented */
     Weaving,
     Perception,
-    Blacksmithing,
+    Weaponsmithing,
     Leatherworking,
     Spellcrafting,
     CreatureEnchantment,
@@ -86,7 +86,7 @@ public enum NewSkillNames
     ArcaneLore,
     MagicDefense,
     ManaConversion,
-    Spellcraft, /* Unimplemented */
+    Armorsmithing,
     Jewelcrafting,
     AssessPerson,
     Deception,
@@ -97,7 +97,7 @@ public enum NewSkillNames
     Awareness, /* Unimplemented */
     Weaving,
     Perception,
-    Blacksmithing,
+    Weaponsmithing,
     Leatherworking,
     Spellcrafting,
     CreatureEnchantment,
@@ -192,8 +192,8 @@ public static class SkillExtensions
                 return "Magic Defense";
             case Skill.ManaConversion:
                 return "Mana Conversion";
-            case Skill.Spellcraft:
-                return "Spellcraft";
+            case Skill.Armorsmithing:
+                return "Armorsmithing";
             case Skill.Jewelcrafting:
                 return "Jewelcrafting";
             case Skill.AssessPerson:
@@ -214,8 +214,8 @@ public static class SkillExtensions
                 return "Weaving";
             case Skill.Perception:
                 return "Perception";
-            case Skill.Blacksmithing:
-                return "Blacksmithing";
+            case Skill.Weaponsmithing:
+                return "Weaponsmithing";
             case Skill.Leatherworking:
                 return "Leatherworking";
             case Skill.Spellcrafting:
@@ -328,7 +328,8 @@ public static class SkillHelper
         Skill.Woodworking, // Woodworking
         Skill.Alchemy,
         Skill.Cooking,
-        Skill.Blacksmithing, // Blacksmithing
+        Skill.Weaponsmithing, // Weaponsmithing (ID 28, was Blacksmithing)
+        Skill.Armorsmithing, // Armorsmithing (ID 17, was the unused Spellcraft)
         Skill.Leatherworking, // Leatherworking (ID 29, was Tailoring)
         Skill.Weaving, // Weaving (ID 26, was the unused ArmsAndArmorRepair)
         Skill.Spellcrafting, // Spellcrafting

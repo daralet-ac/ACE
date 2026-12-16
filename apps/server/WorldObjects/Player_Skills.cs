@@ -132,11 +132,21 @@ partial class Player
                     );
                     Session.Network.EnqueueSend(new GameMessagePrivateUpdateSkill(this, creatureSkill));
                     return false;
-                case Skill.Blacksmithing:
+                case Skill.Weaponsmithing:
                     Session.Network.EnqueueSend(
                         new GameMessageSystemChat(
                             cannotRaiseMsg
-                            + " You gain experience towards it when performing Blacksmithing recipes. You may also purchase training from a Blacksmith, Weaponsmith, or Armorer.",
+                            + " You gain experience towards it when tinkering melee and thrown weapons and performing Weaponsmithing recipes. You may also purchase training from a Weaponsmith.",
+                            ChatMessageType.Advancement
+                        )
+                    );
+                    Session.Network.EnqueueSend(new GameMessagePrivateUpdateSkill(this, creatureSkill));
+                    return false;
+                case Skill.Armorsmithing:
+                    Session.Network.EnqueueSend(
+                        new GameMessageSystemChat(
+                            cannotRaiseMsg
+                            + " You gain experience towards it when tinkering Heavy armor and performing Armorsmithing recipes. You may also purchase training from an Armorsmith.",
                             ChatMessageType.Advancement
                         )
                     );
@@ -866,7 +876,8 @@ partial class Player
         Skill.Weaving,
         Skill.Jewelcrafting,
         Skill.Spellcrafting,
-        Skill.Blacksmithing,
+        Skill.Weaponsmithing,
+        Skill.Armorsmithing,
         Skill.Salvaging
     };
 
@@ -928,7 +939,9 @@ partial class Player
                 playerHasAugmentation = AugmentationSpecializeMagicItemTinkering > 0;
                 break;
 
-            case Skill.Blacksmithing:
+            // the Weapon Tinkering augmentation covers both smithing trades
+            case Skill.Weaponsmithing:
+            case Skill.Armorsmithing:
                 playerHasAugmentation = AugmentationSpecializeWeaponTinkering > 0;
                 break;
 
@@ -1512,7 +1525,8 @@ partial class Player
             || skill == Skill.Woodworking
             || skill == Skill.Spellcrafting
             || skill == Skill.Jewelcrafting
-            || skill == Skill.Blacksmithing
+            || skill == Skill.Weaponsmithing
+            || skill == Skill.Armorsmithing
         )
         {
             return true;
@@ -1553,7 +1567,8 @@ partial class Player
         PlayerSkills.Add(Skill.Alchemy);
         PlayerSkills.Add(Skill.Cooking);
         PlayerSkills.Add(Skill.Woodworking); // Woodworking
-        PlayerSkills.Add(Skill.Blacksmithing); // Blacksmithing
+        PlayerSkills.Add(Skill.Weaponsmithing); // Weaponsmithing (was Blacksmithing)
+        PlayerSkills.Add(Skill.Armorsmithing); // Armorsmithing
         PlayerSkills.Add(Skill.Leatherworking); // Leatherworking (was Tailoring)
         PlayerSkills.Add(Skill.Weaving); // Weaving
         PlayerSkills.Add(Skill.Spellcrafting); // Spellcrafting
@@ -1597,7 +1612,8 @@ partial class Player
         Skill.Lockpick,
         Skill.Run,
         Skill.Perception,
-        Skill.Blacksmithing,
+        Skill.Weaponsmithing,
+        Skill.Armorsmithing,
         Skill.Leatherworking,
         Skill.Weaving,
         Skill.Spellcrafting,
