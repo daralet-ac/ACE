@@ -6,6 +6,7 @@ using ACE.Database;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
+using ACE.Server.Managers;
 
 namespace ACE.Server.WorldObjects;
 
@@ -37,11 +38,29 @@ public static class RecipeBookService
     /// </summary>
     private const int MaxNamesListed = 3;
 
+    /// <summary>
+    /// Salvage materials listed by name before a list is shortened ("any of 41 kinds (e.g. Agate, Amber, Amethyst)").
+    /// </summary>
+    private const int MaxSalvageKindsListed = 8;
+
     private const int MaxEffectLength = 200;
+
+    private const string NoSkill = "No skill needed";
+
+    /// <summary>
+    /// Tier names, from a recipe result's name prefix: Poor, none (plain), Quality, Exquisite.
+    /// </summary>
+    private static readonly string[] TierNames = { "Poor", "Plain", "Quality", "Exquisite" };
 
     private const string EntryGap = "\n\n";
 
     internal sealed record RecipeRow(uint SourceWcid, uint TargetWcid);
+
+    /// <summary>
+    /// A salvage stack's material ("Linen") and workmanship. Salvage stacks are all named "Salvage Wk1" and so on, so the
+    /// books name them by these instead.
+    /// </summary>
+    internal sealed record SalvageInfo(string Material, int Workmanship);
 
     internal sealed record RecipeInfo(
         uint Id,
@@ -161,15 +180,12 @@ public static class RecipeBookService
         }
         else
         {
-            sb.Append(
-                $"The {recipeCount} {skillName} recipe{(recipeCount == 1 ? "" : "s")}, from easiest to hardest. "
-                    + $"Each lists what it makes, the {skillName} skill it needs, and what to use it on: use the first item on the second."
-            );
+            sb.Append("Easiest first. To make one, use the first item on the second.");
         }
 
         if (hasTinkering)
         {
-            sb.Append("\n\nTinkering with salvage is described at the back of this book.");
+            sb.Append("\n\nTinkering with salvage is at the back of this book.");
         }
 
         return sb.ToString();
@@ -216,7 +232,7 @@ public static class RecipeBookService
             })
             .ToList();
 
-        var entries = BuildEntries(recipes, skill, includeIds, excludeIds, GetWeenieName);
+        var entries = BuildEntries(recipes, skill, includeIds, excludeIds, GetWeenieName, GetSalvageInfo);
 
         lock (EntryCache)
         {
@@ -233,24 +249,88 @@ public static class RecipeBookService
         return weenie?.GetName() ?? $"Unknown Item ({wcid})";
     }
 
+    private static SalvageInfo GetSalvageInfo(uint wcid)
+    {
+        var weenie = DatabaseManager.World.GetCachedWeenie(wcid);
+        if (weenie == null)
+        {
+            return null;
+        }
+
+        var material = weenie.GetProperty(PropertyInt.MaterialType);
+        var workmanship = weenie.GetProperty(PropertyInt.ItemWorkmanship);
+        var name = weenie.GetName();
+
+        if (material is null or 0 || workmanship is null || name == null || !name.StartsWith("Salvage", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        return new SalvageInfo(RecipeManager.GetMaterialName((MaterialType)material.Value), workmanship.Value);
+    }
+
     /// <summary>
-    /// Picks the book's recipes and formats them, easiest first.
+    /// Picks the book's recipes and formats them, easiest first. Recipes that make the Poor, plain, Quality and
+    /// Exquisite versions of one item (or use them, like bandages on kits) share one entry with a line per tier.
     /// </summary>
     internal static List<string> BuildEntries(
         List<RecipeInfo> recipes,
         Skill skill,
         HashSet<uint> includeIds,
         HashSet<uint> excludeIds,
-        Func<uint, string> getName
+        Func<uint, string> getName,
+        Func<uint, SalvageInfo> getSalvage = null
     )
     {
-        return recipes
-            .Where(r => IsListed(r, skill, includeIds, excludeIds))
-            .Select(r => (Recipe: r, Title: GetTitle(r, getName)))
-            .OrderBy(r => GetRequiredSkill(r.Recipe))
-            .ThenBy(r => r.Title, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(r => r.Recipe.Id)
-            .Select(r => FormatEntry(r.Recipe, r.Title, skill, getName))
+        getSalvage ??= _ => null;
+
+        var listed = recipes.Where(r => IsListed(r, skill, includeIds, excludeIds)).ToList();
+
+        var blocks = new List<(uint Skill, string SortName, uint Id, string Text)>();
+        var grouped = new HashSet<RecipeInfo>();
+
+        var tierGroups = listed
+            .Select(r => (Recipe: r, TierName: GetTierName(r, getName)))
+            .Where(x => x.TierName != null)
+            .Select(x =>
+            {
+                var (tier, baseName) = SplitTier(x.TierName);
+                return (x.Recipe, x.TierName, Tier: tier, BaseName: baseName);
+            })
+            .GroupBy(x => (Base: x.BaseName.ToLowerInvariant(), x.Recipe.Skill, IsApply: x.Recipe.SuccessWcid == 0))
+            .Where(g => g.Select(x => x.Tier).Distinct().Count() > 1);
+
+        foreach (var group in tierGroups)
+        {
+            var members = group.Select(x => new TierMember(x.Recipe, x.Tier, x.TierName)).ToList();
+            var baseName = group.First().BaseName;
+
+            foreach (var member in members)
+            {
+                grouped.Add(member.Recipe);
+            }
+
+            blocks.Add(
+                (
+                    members.Min(m => GetRequiredSkill(m.Recipe)),
+                    baseName,
+                    members.Min(m => m.Recipe.Id),
+                    FormatTierGroup(members, baseName, group.Key.IsApply, skill, getName, getSalvage)
+                )
+            );
+        }
+
+        foreach (var recipe in listed.Where(r => !grouped.Contains(r)))
+        {
+            var title = GetTitle(recipe, getName);
+            blocks.Add((GetRequiredSkill(recipe), title, recipe.Id, FormatEntry(recipe, title, skill, getName, getSalvage)));
+        }
+
+        return blocks
+            .OrderBy(b => b.Skill)
+            .ThenBy(b => b.SortName, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(b => b.Id)
+            .Select(b => b.Text)
             .ToList();
     }
 
@@ -283,6 +363,21 @@ public static class RecipeBookService
         return recipe.Skill > 0 && recipe.Difficulty > 0 ? recipe.Difficulty : 0;
     }
 
+    /// <summary>
+    /// "Skill 50" for the book's own skill, "Weaving 50" for another skill, or null when there's no skill check.
+    /// </summary>
+    internal static string GetSkillLabel(RecipeInfo recipe, Skill bookSkill)
+    {
+        if (GetRequiredSkill(recipe) == 0)
+        {
+            return null;
+        }
+
+        return recipe.Skill == (uint)bookSkill
+            ? $"Skill {recipe.Difficulty}"
+            : $"{GetSkillName((Skill)recipe.Skill)} {recipe.Difficulty}";
+    }
+
     private static string GetTitle(RecipeInfo recipe, Func<uint, string> getName)
     {
         if (recipe.SuccessWcid != 0)
@@ -294,51 +389,124 @@ public static class RecipeBookService
         return FormatNameList(recipe.Rows.Select(r => r.SourceWcid), getName);
     }
 
-    internal static string FormatEntry(RecipeInfo recipe, string title, Skill bookSkill, Func<uint, string> getName)
+    /// <summary>
+    /// The name a recipe's tier is read from: what it makes, or for a recipe with no result (a bandage bound into a
+    /// kit), the one item it's used with.
+    /// </summary>
+    private static string GetTierName(RecipeInfo recipe, Func<uint, string> getName)
     {
+        if (recipe.SuccessWcid != 0)
+        {
+            return getName(recipe.SuccessWcid);
+        }
+
+        var names = recipe.Rows.Select(r => getName(r.SourceWcid)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+        return names.Count == 1 ? names[0] : null;
+    }
+
+    /// <summary>
+    /// "Poor Woven Bandage" is tier 0 of "Woven Bandage", "Woven Bandage" tier 1, "Quality …" 2 and "Exquisite …" 3.
+    /// </summary>
+    internal static (int Tier, string BaseName) SplitTier(string name)
+    {
+        for (var tier = 0; tier < TierNames.Length; tier++)
+        {
+            var prefix = TierNames[tier] + " ";
+
+            if (tier != 1 && name.Length > prefix.Length && name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            {
+                return (tier, name[prefix.Length..]);
+            }
+        }
+
+        return (1, name);
+    }
+
+    internal static string FormatEntry(
+        RecipeInfo recipe,
+        string title,
+        Skill bookSkill,
+        Func<uint, string> getName,
+        Func<uint, SalvageInfo> getSalvage = null
+    )
+    {
+        getSalvage ??= _ => null;
+
         var sb = new StringBuilder();
 
-        sb.Append(title);
-        sb.Append(" - ");
+        sb.Append(title.ToUpperInvariant());
+        sb.Append('\n');
+        sb.Append(GetSkillLabel(recipe, bookSkill) ?? NoSkill);
 
-        if (GetRequiredSkill(recipe) == 0)
-        {
-            sb.Append("no skill check");
-        }
-        else if (recipe.Skill == (uint)bookSkill)
-        {
-            sb.Append($"Skill {recipe.Difficulty}");
-        }
-        else
-        {
-            sb.Append($"{GetSkillName((Skill)recipe.Skill)} {recipe.Difficulty}");
-        }
-
-        var sources = FormatNameList(recipe.Rows.Select(r => r.SourceWcid), getName);
-        var targets = FormatNameList(recipe.Rows.Select(r => r.TargetWcid), getName);
-
-        // recipes that use up several of an item, like 10 Cured Leather for one Armor Reinforcement
-        if (recipe.SourceAmount > 1)
-        {
-            sources += $" x{recipe.SourceAmount}";
-        }
-
-        if (recipe.TargetAmount > 1)
-        {
-            targets += $" x{recipe.TargetAmount}";
-        }
+        var sources = DescribeItems(recipe.Rows.Select(r => r.SourceWcid), recipe.SourceAmount, getName, getSalvage);
+        var targets = DescribeItems(recipe.Rows.Select(r => r.TargetWcid), recipe.TargetAmount, getName, getSalvage);
 
         sb.Append($"\n{sources} on {targets}");
 
-        // some messages are just "." placeholders
-        if (recipe.SuccessWcid == 0 && recipe.SuccessMessage != null && recipe.SuccessMessage.Any(char.IsLetter))
+        var effect = GetEffect(recipe, null, null);
+        if (effect != null)
         {
-            var effect = recipe.SuccessMessage.Trim();
-            if (effect.Length > MaxEffectLength)
-            {
-                effect = effect[..(MaxEffectLength - 3)].TrimEnd() + "...";
-            }
+            sb.Append($"\n{effect}");
+        }
 
+        return sb.ToString();
+    }
+
+    internal sealed record TierMember(RecipeInfo Recipe, int Tier, string TierName);
+
+    private static string FormatTierGroup(
+        List<TierMember> members,
+        string baseName,
+        bool isApply,
+        Skill bookSkill,
+        Func<uint, string> getName,
+        Func<uint, SalvageInfo> getSalvage
+    )
+    {
+        var sb = new StringBuilder();
+
+        sb.Append(isApply ? $"APPLYING {baseName.ToUpperInvariant()}" : baseName.ToUpperInvariant());
+
+        // the skill goes on its own line when every tier needs the same, otherwise at the start of each tier's line
+        var labels = members.Select(m => GetSkillLabel(m.Recipe, bookSkill)).Distinct().ToList();
+        var sharedLabel = labels.Count == 1;
+
+        if (sharedLabel)
+        {
+            sb.Append('\n');
+            sb.Append(labels[0] ?? NoSkill);
+        }
+
+        var lines = members
+            .GroupBy(m => (m.Tier, Label: GetSkillLabel(m.Recipe, bookSkill)))
+            .OrderBy(g => g.Key.Tier)
+            .ThenBy(g => g.Min(m => GetRequiredSkill(m.Recipe)))
+            .Select(g => (g.Key.Tier, g.Key.Label, Recipes: g.Select(m => m.Recipe).ToList()))
+            .ToList();
+
+        string Prefix(int tier, string label)
+        {
+            return sharedLabel ? $"{TierNames[tier]}: " : $"{label ?? NoSkill}: {TierNames[tier]}, ";
+        }
+
+        if (isApply)
+        {
+            AppendApplyLines(sb, lines, Prefix, getName, getSalvage);
+        }
+        else
+        {
+            AppendCraftLines(sb, members, lines, Prefix, getName, getSalvage);
+        }
+
+        var effects = members
+            .Select(m => GetEffect(m.Recipe, m.TierName, baseName))
+            .Where(e => e != null)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        foreach (var effect in effects)
+        {
             sb.Append($"\n{effect}");
         }
 
@@ -346,8 +514,341 @@ public static class RecipeBookService
     }
 
     /// <summary>
+    /// A tier group that makes things: the tool and the material once ("Fur on Furrier's Kit"), then each tier's amount.
+    /// </summary>
+    private static void AppendCraftLines(
+        StringBuilder sb,
+        List<TierMember> members,
+        List<(int Tier, string Label, List<RecipeInfo> Recipes)> lines,
+        Func<int, string, string> prefix,
+        Func<uint, string> getName,
+        Func<uint, SalvageInfo> getSalvage
+    )
+    {
+        static string SetKey(IEnumerable<uint> wcids)
+        {
+            return string.Join(",", wcids.Distinct().OrderBy(w => w));
+        }
+
+        var sameTarget = members.Select(m => SetKey(m.Recipe.Rows.Select(r => r.TargetWcid))).Distinct().Count() == 1;
+        var sameSource = members.Select(m => SetKey(m.Recipe.Rows.Select(r => r.SourceWcid))).Distinct().Count() == 1;
+
+        if (!sameTarget && !sameSource)
+        {
+            foreach (var line in lines)
+            {
+                var recipe = line.Recipes[0];
+                var sources = DescribeItems(line.Recipes.SelectMany(r => r.Rows.Select(x => x.SourceWcid)), recipe.SourceAmount, getName, getSalvage);
+                var targets = DescribeItems(line.Recipes.SelectMany(r => r.Rows.Select(x => x.TargetWcid)), recipe.TargetAmount, getName, getSalvage);
+
+                sb.Append($"\n{prefix(line.Tier, line.Label)}{sources} on {targets}{GetMakes(recipe)}");
+            }
+
+            return;
+        }
+
+        // the tool is the side every tier shares; the material is the side that changes
+        var toolIsTarget = sameTarget;
+
+        IEnumerable<uint> Tools(RecipeInfo r)
+        {
+            return toolIsTarget ? r.Rows.Select(x => x.TargetWcid) : r.Rows.Select(x => x.SourceWcid);
+        }
+
+        IEnumerable<uint> Materials(RecipeInfo r)
+        {
+            return toolIsTarget ? r.Rows.Select(x => x.SourceWcid) : r.Rows.Select(x => x.TargetWcid);
+        }
+
+        var tool = FormatNameList(Tools(members[0].Recipe), getName);
+
+        var allMaterials = members.SelectMany(m => Materials(m.Recipe)).Distinct().ToList();
+        var salvage = allMaterials.Select(getSalvage).ToList();
+        var isSalvage = salvage.All(s => s != null);
+
+        var materialWord = isSalvage
+            ? "Salvage"
+            : GetCommonLastWord(allMaterials.Select(getName).ToList()) ?? "Materials";
+
+        sb.Append(toolIsTarget ? $"\n{materialWord} on {tool}" : $"\n{tool} on {materialWord}");
+
+        if (isSalvage)
+        {
+            var kinds = salvage.Select(s => s.Material).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            sb.Append($"\n({FormatList(kinds, MaxSalvageKindsListed, "kinds")})");
+        }
+
+        foreach (var line in lines)
+        {
+            var recipe = line.Recipes[0];
+            var amount = toolIsTarget ? recipe.SourceAmount : recipe.TargetAmount;
+            var wcids = line.Recipes.SelectMany(Materials).ToList();
+
+            var text = isSalvage
+                ? (amount > 1 ? $"{amount} of " : "") + FormatWorkmanship(wcids.Select(getSalvage))
+                : FormatAmount(amount, FormatNameList(wcids, getName));
+
+            sb.Append($"\n{prefix(line.Tier, line.Label)}{text}{GetMakes(recipe)}");
+        }
+    }
+
+    /// <summary>
+    /// A tier group that's used on something, like bandages on kits: what each tier goes on, with the kinds of target
+    /// pulled out when every tier takes the same ones ("On Healing, Stamina or Mana Kits:", then "Poor: Crude kits").
+    /// </summary>
+    private static void AppendApplyLines(
+        StringBuilder sb,
+        List<(int Tier, string Label, List<RecipeInfo> Recipes)> lines,
+        Func<int, string, string> prefix,
+        Func<uint, string> getName,
+        Func<uint, SalvageInfo> getSalvage
+    )
+    {
+        var lineTargets = lines
+            .Select(l => l.Recipes.SelectMany(r => r.Rows.Select(x => getName(x.TargetWcid))).Distinct(StringComparer.OrdinalIgnoreCase).ToList())
+            .ToList();
+
+        var allTargets = lineTargets.SelectMany(t => t).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+        static List<string> FirstWords(List<string> names)
+        {
+            return names.Select(n => n.Split(' ')[0]).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        // every tier takes every kind (each line is its firsts times all the middles)
+        if (
+            TryFactorNames(allTargets, out _, out var middles, out var last)
+            && middles.All(m => m.Length > 0)
+            && lineTargets.All(t => t.Count == FirstWords(t).Count * middles.Count)
+        )
+        {
+            sb.Append($"\nOn {JoinOr(middles)} {Plural(last)}:");
+
+            for (var i = 0; i < lines.Count; i++)
+            {
+                var firsts = FirstWords(lineTargets[i]);
+                sb.Append($"\n{prefix(lines[i].Tier, lines[i].Label)}{JoinOr(firsts)} {Plural(last).ToLowerInvariant()}");
+            }
+
+            return;
+        }
+
+        foreach (var line in lines)
+        {
+            var recipe = line.Recipes[0];
+            var targets = DescribeItems(line.Recipes.SelectMany(r => r.Rows.Select(x => x.TargetWcid)), recipe.TargetAmount, getName, getSalvage);
+            sb.Append($"\n{prefix(line.Tier, line.Label)}{targets}");
+        }
+    }
+
+    /// <summary>
+    /// The recipe's message, for recipes with no result item (it explains what the recipe does). In a tier group the
+    /// tier's item name is replaced by the plain name, so the tiers can share one line.
+    /// </summary>
+    private static string GetEffect(RecipeInfo recipe, string tierName, string baseName)
+    {
+        // some messages are just "." placeholders
+        if (recipe.SuccessWcid != 0 || recipe.SuccessMessage == null || !recipe.SuccessMessage.Any(char.IsLetter))
+        {
+            return null;
+        }
+
+        var effect = recipe.SuccessMessage.Trim();
+
+        if (tierName != null && baseName != null)
+        {
+            effect = effect.Replace(tierName, baseName, StringComparison.OrdinalIgnoreCase);
+        }
+
+        if (effect.Length > MaxEffectLength)
+        {
+            effect = effect[..(MaxEffectLength - 3)].TrimEnd() + "...";
+        }
+
+        return effect;
+    }
+
+    private static string GetMakes(RecipeInfo recipe)
+    {
+        return recipe.SuccessWcid != 0 && recipe.SuccessAmount > 1 ? $", makes {recipe.SuccessAmount}" : "";
+    }
+
+    private static string FormatAmount(uint amount, string names)
+    {
+        return amount > 1 ? $"{amount} {names}" : names;
+    }
+
+    /// <summary>
+    /// Names a set of items, with salvage named by its material and workmanship ("Linen or Wool salvage, Wk 1-3")
+    /// instead of the stack's own name, and an amount in front when the recipe uses several.
+    /// </summary>
+    internal static string DescribeItems(
+        IEnumerable<uint> wcids,
+        uint amount,
+        Func<uint, string> getName,
+        Func<uint, SalvageInfo> getSalvage
+    )
+    {
+        var distinct = wcids.Distinct().ToList();
+        var salvage = distinct.Select(w => (Wcid: w, Info: getSalvage(w))).ToList();
+
+        var parts = new List<string>();
+
+        var others = salvage.Where(s => s.Info == null).Select(s => s.Wcid).ToList();
+        if (others.Count > 0)
+        {
+            parts.Add(FormatAmount(amount, FormatNameList(others, getName)));
+        }
+
+        var salvageInfo = salvage.Where(s => s.Info != null).Select(s => s.Info).ToList();
+        if (salvageInfo.Count > 0)
+        {
+            var kinds = salvageInfo.Select(s => s.Material).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            var text = $"{FormatList(kinds, MaxSalvageKindsListed, "kinds")} salvage, {FormatWorkmanship(salvageInfo)}";
+
+            parts.Add(amount > 1 ? $"{amount} units of {text}" : text);
+        }
+
+        return string.Join(" or ", parts);
+    }
+
+    /// <summary>
+    /// "Wk 4" or "Wk 1-3".
+    /// </summary>
+    private static string FormatWorkmanship(IEnumerable<SalvageInfo> salvage)
+    {
+        var levels = salvage.Where(s => s != null).Select(s => s.Workmanship).ToList();
+
+        if (levels.Count == 0)
+        {
+            return "";
+        }
+
+        var min = levels.Min();
+        var max = levels.Max();
+
+        return min == max ? $"Wk {min}" : $"Wk {min}-{max}";
+    }
+
+    /// <summary>
+    /// The last word every name shares ("Fur" for Coarse Fur, Fur and Thick Fur), or null.
+    /// </summary>
+    private static string GetCommonLastWord(List<string> names)
+    {
+        if (names.Count == 0)
+        {
+            return null;
+        }
+
+        var last = names[0].Split(' ', StringSplitOptions.RemoveEmptyEntries).LastOrDefault();
+
+        if (last == null)
+        {
+            return null;
+        }
+
+        return names.All(n => n.Split(' ', StringSplitOptions.RemoveEmptyEntries).LastOrDefault()?.Equals(last, StringComparison.OrdinalIgnoreCase) == true)
+            ? last
+            : null;
+    }
+
+    /// <summary>
+    /// Splits names like "Crude Healing Kit, Crude Mana Kit, Plain Healing Kit, Plain Mana Kit" into firsts (Crude,
+    /// Plain), middles (Healing, Mana) and the shared last word (Kit), when the names are exactly every first with every
+    /// middle. A middle is empty for two-word names ("Leather Bracers", "Scalemail Bracers").
+    /// </summary>
+    internal static bool TryFactorNames(IReadOnlyList<string> names, out List<string> firsts, out List<string> middles, out string last)
+    {
+        firsts = null;
+        middles = null;
+        last = null;
+
+        var distinct = names.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (distinct.Count < 2)
+        {
+            return false;
+        }
+
+        var parts = distinct.Select(n => n.Split(' ', StringSplitOptions.RemoveEmptyEntries)).ToList();
+        if (parts.Any(p => p.Length < 2))
+        {
+            return false;
+        }
+
+        var lastWord = parts[0][^1];
+        if (parts.Any(p => !p[^1].Equals(lastWord, StringComparison.OrdinalIgnoreCase)))
+        {
+            return false;
+        }
+
+        var firstWords = parts.Select(p => p[0]).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var middleWords = parts.Select(p => string.Join(" ", p[1..^1])).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+        if (firstWords.Count * middleWords.Count != distinct.Count)
+        {
+            return false;
+        }
+
+        var set = distinct.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var first in firstWords)
+        {
+            foreach (var middle in middleWords)
+            {
+                var name = middle.Length == 0 ? $"{first} {lastWord}" : $"{first} {middle} {lastWord}";
+                if (!set.Contains(name))
+                {
+                    return false;
+                }
+            }
+        }
+
+        firsts = firstWords;
+        middles = middleWords;
+        last = lastWord;
+        return true;
+    }
+
+    private static string Plural(string word)
+    {
+        return word.EndsWith("s", StringComparison.OrdinalIgnoreCase) ? word : word + "s";
+    }
+
+    /// <summary>
+    /// "A", "A or B", "A, B or C".
+    /// </summary>
+    private static string JoinOr(IReadOnlyList<string> names)
+    {
+        if (names.Count == 0)
+        {
+            return "";
+        }
+
+        if (names.Count == 1)
+        {
+            return names[0];
+        }
+
+        return string.Join(", ", names.Take(names.Count - 1)) + " or " + names[^1];
+    }
+
+    /// <summary>
+    /// JoinOr, or "any of 12 {noun} (e.g. A, B, C)" past maxListed.
+    /// </summary>
+    private static string FormatList(List<string> names, int maxListed, string noun)
+    {
+        if (names.Count > maxListed)
+        {
+            return $"any of {names.Count} {noun} (e.g. {string.Join(", ", names.Take(MaxNamesListed))})";
+        }
+
+        return JoinOr(names);
+    }
+
+    /// <summary>
     /// "A", "A or B", "A, B or C", or "any of 12 items (e.g. A, B, C)", with duplicate names (items that share a name)
-    /// listed once.
+    /// listed once. Names that share their words are merged: "Crude Healing, Stamina or Mana Kit", "Rough or Cured
+    /// Leather".
     /// </summary>
     internal static string FormatNameList(IEnumerable<uint> wcids, Func<uint, string> getName)
     {
@@ -358,17 +859,32 @@ public static class RecipeBookService
             return "";
         }
 
-        if (names.Count > MaxNamesListed)
-        {
-            return $"any of {names.Count} items (e.g. {string.Join(", ", names.Take(MaxNamesListed))})";
-        }
-
         if (names.Count == 1)
         {
             return names[0];
         }
 
-        return string.Join(", ", names.Take(names.Count - 1)) + " or " + names[^1];
+        if (
+            TryFactorNames(names, out var firsts, out var middles, out var last)
+            && firsts.Count <= MaxNamesListed
+            && middles.Count <= MaxNamesListed
+        )
+        {
+            if (middles.Count == 1)
+            {
+                var middle = middles[0].Length > 0 ? $" {middles[0]}" : "";
+                return $"{JoinOr(firsts)}{middle} {last}";
+            }
+
+            if (firsts.Count == 1)
+            {
+                return $"{firsts[0]} {JoinOr(middles)} {last}";
+            }
+
+            return $"{JoinOr(firsts)} {Plural(last)} ({JoinOr(middles)})";
+        }
+
+        return FormatList(names, MaxNamesListed, "items");
     }
 
     /// <summary>
