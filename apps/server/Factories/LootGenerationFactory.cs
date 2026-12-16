@@ -1475,7 +1475,7 @@ public static partial class LootGenerationFactory
 
     // new methods
 
-    public static TreasureRoll RollWcid(TreasureDeath treasureDeath, TreasureItemCategory category)
+    public static TreasureRoll RollWcid(TreasureDeath treasureDeath, TreasureItemCategory category, LootGenerationContext context = null)
     {
         var treasureDeathExtended = treasureDeath as TreasureDeathExtended;
 
@@ -1742,7 +1742,14 @@ public static partial class LootGenerationFactory
 
             case TreasureItemType_Orig.AnimalParts:
 
-                treasureRoll.Wcid = AnimalPartsWcids.Roll(treasureDeath.Tier);
+                treasureRoll.Wcid = AnimalPartsWcids.Roll(treasureDeath.Tier, context?.CreatureType);
+
+                // humanoids drop no parts
+                if (treasureRoll.Wcid == WeenieClassName.undef)
+                {
+                    treasureRoll = null;
+                }
+
                 break;
 
             case TreasureItemType_Orig.SigilTrinketWarrior:
@@ -1857,7 +1864,7 @@ public static partial class LootGenerationFactory
 
    public static WorldObject CreateRandomLootObjects_New(TreasureDeath treasureDeath, TreasureItemCategory category, LootGenerationContext context)
     {
-        var treasureRoll = RollWcid(treasureDeath, category);
+        var treasureRoll = RollWcid(treasureDeath, category, context);
 
         if (treasureRoll == null)
         {

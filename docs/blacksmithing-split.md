@@ -110,10 +110,10 @@ Hourly treatments and consumables are made from creature parts. Permanent modifi
 | Alchemy | Bones (exists) | Potions | none |
 | Leatherworking | Hides → leather (exists) | Hide Dubbin | Armor Padding, from leather salvage instead of tanned hides |
 | Weaving | Hides → fur (exists) | Woven Bandages, Fur Lining | Arcane Weave |
-| Armorsmithing | Chitin / Scales (olthoi, armoredillos, reedsharks, niffis) | Tempering Compound | Armor Reinforcement (all 8 metals again) |
-| Weaponsmithing | Construct Shards (golems, crystals, statues and other animated constructs) | Sharpening and Weight Stones (no longer made from stone salvage) | none: Woodworking's Grips cover weapons |
-| Spellcrafting | Ectoplasm (spirits, wisps, elementals) | Arcane Oil (no longer made from gem salvage) | none |
-| Woodworking | Sinew / Feathers (beasts, birds) | Ammo, Ammo Sharpening | Balanced or Weighted Grip, Lacquer |
+| Armorsmithing | Chitin (olthoi, armoredillos, reedsharks, niffis) | Tempering Compound | Armor Reinforcement (all 8 metals again) |
+| Weaponsmithing | Crystal Splinters (crystals, statues, idols) and Golem Rubble (golems, rockslides, Gear Knights, Enchanted Arms) | Sharpening Stones from Crystal Splinters, Weight Stones from Golem Rubble (no longer made from stone salvage) | none: Woodworking's Grips cover weapons |
+| Spellcrafting | Spirit Residue (ghosts, wisps, elementals) | Arcane Oil (no longer made from gem salvage) | none |
+| Woodworking | Beast Sinew (beasts) and Feathers (birds) | none yet: they drop and sell; later Barbed Arrowheads and Flight Feathers (found recipes). Ammo Sharpening needs no material | Balanced or Weighted Grip, Lacquer |
 | Jewelcrafting | none needed: gems already drop from salvaging and loot | none | Jewels |
 
 This replaces the metal split above: the metals all go back to Reinforcement, and Tempering is made from Chitin.
@@ -128,17 +128,31 @@ Today `CreateAnimalParts` ignores the creature: any death that rolls Animal Part
 | Meat | Cooking | Tusker, Auroch, Cow, Mattekar, Ursuin, Rabbit (all kinds), Rat, Monouga, Shreth, Gromnie, Armoredillo, Reedshark, Shallows Shark, Burun, Chicken, Penguin, Niffis, Mukkir |
 | Bones | Alchemy | Undead, Skeleton, plus every Meat creature |
 | Beast Hide (→ leather or fur) | Leatherworking, Weaving | Tusker, Auroch, Cow, Mattekar, Ursuin, Rabbit, Rat, Monouga, Shreth, Gromnie, Burun, Mukkir, Margul |
-| Chitin / Scales | Armorsmithing | Olthoi (all three types), Armoredillo, Reedshark, Shallows Shark, Niffis, Grievver, Chittick, Phyntos Wasp, Mite, Sclavus, Slithis, Remoran, Thrungus |
-| Construct Shards | Weaponsmithing | Golem, Crystal, Rockslide, Statue, Idol, Gear Knight, Enchanted Arms |
-| Ectoplasm | Spellcrafting | Ghost, Shadow, Apparition, Energy, Wisp, every Elemental (Fire, Frost, Lightning, Acid, plain) |
-| Sinew / Feathers | Woodworking | Tusker, Auroch, Mattekar, Shreth, Monouga, Ursuin, Burun (sinew); Chicken, Penguin, Zefir, Fiun (feathers) |
+| Chitin | Armorsmithing | Olthoi (all three types), Armoredillo, Reedshark, Shallows Shark, Niffis, Grievver, Chittick, Phyntos Wasp, Mite, Sclavus, Slithis, Remoran, Thrungus |
+| Crystal Splinter | Weaponsmithing | Crystal, Statue, Idol |
+| Golem Rubble | Weaponsmithing | Golem, Rockslide, Gear Knight, Enchanted Arms |
+| Spirit Residue | Spellcrafting | Ghost, Apparition, Energy, Wisp, every Elemental (Fire, Frost, Lightning, Acid, plain) |
+| Beast Sinew | Woodworking | Tusker, Auroch, Mattekar, Shreth, Monouga, Ursuin, Burun |
+| Feathers | Woodworking | Chicken, Penguin, Zefir, Fiun |
 
-- **No generated loot for the shard and ectoplasm creatures.** Golems, crystals, statues and the other constructs, and spirits, wisps and elementals, lose their generated loot; their death treasure becomes the parts-only profile (Animal Parts profile 19). Golems keep their hearts and pyreal motes. Undead and Virindi keep their generated loot and drop no Ectoplasm.
+- **No generated loot for the Crystal Splinter, Golem Rubble and Spirit Residue creatures.** Golems, crystals, statues and the other constructs, and ghosts, wisps and elementals, lose their generated loot; the server swaps their death treasure for the parts-only profile at death (treasure 10037: 1-3 parts of the creature's tier), so no weenies change. Golems keep their hearts and pyreal motes. Undead, Virindi and Shadows keep their generated loot and drop no Spirit Residue. (The names Ectoplasm and Lugian Sinew belong to existing trophies, hence Spirit Residue and Beast Sinew.)
 - Humanoids (Drudge, Banderling, Mosswart, Lugian, Tumerok, Human and the like) drop no animal parts. They drop found recipes instead ([found-recipes.md](found-recipes.md)).
-- A creature in several rows rolls among its families equally. For example, a Tusker rolls meat, bones, hide or sinew.
+- A creature in several rows rolls among its families equally. For example, a Tusker rolls meat, bones, hide or Beast Sinew.
 - Creature types not listed keep today's random hide, meat or bone until they're placed.
+- **A bonus part for placed creatures that keep their loot.** Olthoi, mites, wasps, penguins, tuskers with normal loot and the like also roll one part of their tier on death, at the chance in the server property `creature_part_bonus_chance` (default 0.5). Creatures already on a parts-only treasure don't get it.
 
-- **Selling parts:** the hide, meat and bones vendors are removed. A new Animal Parts vendor that buys every creature part stands in every town: near the trophy vendor in the capitals, with spots for the other towns still to be picked.
+The new part items, four qualities each (low, normal, high, top), are 1052600-1052623:
+
+| WCIDs | Items |
+|---|---|
+| 1052600-1052603 | Brittle Chitin, Chitin, Hardened Chitin, Flawless Chitin |
+| 1052604-1052607 | Cloudy Crystal Splinter, Crystal Splinter, Clear Crystal Splinter, Flawless Crystal Splinter |
+| 1052608-1052611 | Crumbling Golem Rubble, Golem Rubble, Dense Golem Rubble, Heavy Golem Rubble |
+| 1052612-1052615 | Faint Spirit Residue, Spirit Residue, Potent Spirit Residue, Pure Spirit Residue |
+| 1052616-1052619 | Frayed Beast Sinew, Beast Sinew, Tough Beast Sinew, Supple Beast Sinew |
+| 1052620-1052623 | Ragged Feather, Feather, Sleek Feather, Immaculate Feather |
+
+- **Selling parts:** every creature part is ItemType Useless, like trophies, and sells to the Trophy Collector (3920) at 25, 50, 100 or 200 pyreals by quality (the old exchange rate). Parts have no TrophyQuality, so the bank still files them as animal parts and trophy packs and essences ignore them. The Leather Trader, Ivory Trader and Butcher (1010070-1010081, currency shops that traded parts for Boxed Trade Notes) are removed: 77 placements and 9 generator rows. The Tanning Kit, Furrier's Kit, Smithing Hammer and Spellcrafter's Mortar target Misc and Useless items (TargetType 1152). The Leather Crafter and Ivory Crafter trophy crafters stay. The Trophy Collector stands only in the three capitals, by design.
 
 ## Phases
 
@@ -146,7 +160,9 @@ Each phase is tested in-game before the next. The test plan is [crafting-test-pl
 
 1. **Two slots for weapons** (on feature/profession-crafts, which hasn't shipped). The Hafts become permanent Balanced and Weighted Grips that fit melee, thrown and missile weapons. Lacquer becomes permanent. Stones and Arcane Oil share the 1-hour treatment slot.
 2. **The Blacksmithing split.** Skill 17 Armorsmithing, Weaponsmithing on 28, migration, Hebian-to trainers, and the portal.dat SkillTable.
-3. **Creature parts and armor treatments.** The new part drops, golem loot, the single Animal Parts vendor, and Tempering Compound, Hide Dubbin and Fur Lining.
+3. **Creature parts and armor treatments**, in two parts, each tested and merged on its own:
+   - **3a, creature parts:** the new part families, drops by creature type, the loot changes, the single Animal Parts vendor, and moving recipes onto the new materials (Sharpening Stones from Crystal Splinters, Weight Stones from Golem Rubble, Arcane Oil from Spirit Residue; Reinforcement already took all 8 metals, since the metal split was never built). Beast Sinew and Feathers only drop and sell for now; their recipes come with the found-recipe arrow crafts (Barbed Arrowheads, Flight Feathers).
+   - **3b, armor treatments:** Tempering Compound (from Chitin), Hide Dubbin and Fur Lining. Their strength starts at 10% of base protection and is a server property, so it can be tuned without a rebuild.
 4. **The found-recipe system,** with the retail food and alchemy bundles ([found-recipes.md](found-recipes.md)).
 5. **Unique crafts,** built in batches.
 
