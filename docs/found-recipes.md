@@ -1,0 +1,183 @@
+# Found recipes (design)
+
+Status: design only, nothing built. Related: [profession-crafts.md](profession-crafts.md), [blacksmithing-split.md](blacksmithing-split.md) (the modification and treatment slots, and the material plan).
+
+## Idea
+
+Recipe items drop from humanoids and chests. Using one teaches the player a recipe for good. Most are **unique crafts** that can't be learned any other way. Some are **Improved** versions of a basic craft. For the crafts that are items (not Cooking or Alchemy), the recipe also rolls a quality, so two players who learn the same recipe can have slightly different versions.
+
+Found recipes are rare, spread across tiers, and every profession has several.
+
+## The recipe item
+
+- **Name:** each profession has its own word for it:
+  - Recipe: Cooking
+  - Formula: Alchemy
+  - Pattern: Leatherworking, Weaving
+  - Schematic: Armorsmithing, Weaponsmithing
+  - Design: Woodworking, Jewelcrafting
+  - Arcanum: Spellcrafting
+- **Drops:** from humanoid creatures and chests, through loot generation, from a pool for each tier. The item's tier decides which recipes can drop. The starting rate is 1 in 300 humanoid kills at the creature's tier; chests get better odds.
+- **Rolls at drop:** which recipe it teaches, a quality from 1 to 100, and sometimes a trait (below).
+- **Learning:** using it needs the skill trained, and the item is consumed. It stamps a quest `LearnedRecipe_<recipe item WCID>`, and the stamp's count holds the quality (`QuestManager.SetQuestCompletions`). No new table is needed. One recipe item can unlock several recipes (a bundle, see Cooking and Alchemy): it lists their IDs, the same way Recipe Books list includes (PropertyString 60).
+- **Forgetting:** a Gem of Forgetfulness for the skill also clears every `LearnedRecipe_` stamp of that skill.
+- **Already known:** the item shows the quality the player has and asks before replacing it. Recipe items can be traded but learned recipes can't, so well-rolled recipes become something to trade.
+- **Recipe Book:** pages are already generated each time the book is opened (`RecipeBookService`), so the book adds a "Learned recipes" section with the player's own versions and their numbers.
+
+## How the variation works
+
+### Item crafts: grades
+
+Crafted items stack up to 500, and two stacks with different stats can't merge. So the quality roll picks one of a few **grades**, and each grade is its own WCID:
+
+| Roll | Grade |
+|---|---|
+| 1–40 | Fine |
+| 41–70 | Superior |
+| 71–90 | Masterwork |
+| 91–100 | Legendary |
+
+- **Improved versions are narrow.** The whole Fine→Legendary range is about one step above the basic craft. Example: Sharpening Stone is +5%; Improved is +6 / 6.5 / 7 / 7.5%.
+- **A bad roll is still worth learning,** and a Legendary should feel good without being mandatory.
+- The recipe's success WCID is the Fine grade, and the grades follow in order. The server adds the player's grade to it when crafting.
+
+### Cooking and Alchemy: yield, not stats
+
+Meat and bones feed chains of follow-on recipes, so stat grades would multiply WCIDs across every chain. Cooking and Alchemy have no Improved versions. Their found recipes are uniques that are only unlocked. The quality roll instead changes **yield**: how many items one craft makes, or how many ingredients it uses. That needs no extra WCIDs, only a multiplier on the recipe's `success_Amount`.
+
+### Traits (any profession, rare)
+
+A recipe can roll one extra trait:
+- **Bountiful:** +1 per craft.
+- **Thrifty:** costs fewer units.
+- **Enduring:** a treatment lasts 90 minutes instead of 60.
+
+Traits make two recipes with the same quality different from each other.
+
+## Unique crafts
+
+They follow the slot rules: modifications are permanent with one per item, treatments last an hour with one per item. A unique competes for a slot with the basic crafts, so learning one adds a choice and doesn't add more stacking. Tiers are rough: early, mid, late.
+
+### Cooking and Alchemy: every retail recipe is gated, in bundles
+
+Every retail food and alchemy end product needs a found recipe. Weaker recipes come in big bundles and stronger ones in small bundles. The most powerful get a recipe each. Rule of thumb: **the more a recipe does, the fewer recipes it unlocks with it.**
+
+A bundle gates its whole chain. Its intermediate steps (batters, doughs, crucibles) are learned along with the dishes, so nobody makes ingredients that lead nowhere.
+
+**Not gated:**
+- Daralet's own baseline: steaks, Osseus potions, campfire and trophy essences, and the ingredients they use (Hot Sauce, Brine, Health/Stamina/Mana Oil).
+- Retail dyes and dye pots, which the Recipe Books already list.
+- Quest and holiday items: Jack o' Lanterns, Gromnie toothbrushes and pastes, skill puzzles, diamond-infused ingots, cured sinew.
+
+#### Cooking bundles
+
+| Recipe | Tier | Unlocks (retail dishes) | Niche |
+|---|---|---|---|
+| Common Fare | early | about 40 basics: breads, fried foods, kebabs, rice dishes, sushi, pickles, coleslaw, kimchi, toast, cheese, sandwiches, juice, applesauce | Small instant restore of one vital |
+| Home Cooking | early | stews, noodles, pies, pizza, cakes, cookies, soups, and their Healing and Mana versions | Instant restore plus a small heal or mana over time |
+| Sweets | mid | chocolate, candy bars, hot chocolate, ice cream, nanner dishes, peppermint, gingerbread, eggnog | Stamina restore and a short stamina regeneration bonus |
+| Hearty Cooking | mid | every Hearty dish | Larger restores of the Home Cooking dishes |
+| Field Rations | mid | Simple and Elaborate Field Rations | Large instant restore, short cooldown: the food you eat in a fight |
+| Cooling Fare | mid | Cold Milk, ice creams that give protection | 1-hour Fire protection food |
+| Fiery Fare | mid | Flaming Kimchi, Hot Kimchi | 1-hour Cold protection food |
+| Feast (new) | mid | Feast | A 1-hour food shared with the fellowship members near you when you eat it |
+| Trail Jerky (new) | mid | Trail Jerky | A 1-hour food that lasts through death |
+| Olthoi Egg Cookery | late | the four Olthoi Eggs | 1-hour ward against one element (Acid, Fire, Cold, Lightning) |
+| One recipe per Olthoi Cake | late | Olthoi Toast, Olthoi Cake, Chocolate Olthoi Cake, Olthoi Carrot Cake, Olthoi Pumpkin Pie, and their Healing, Mana and Hearty versions | The strongest 1-hour foods |
+
+All 1-hour foods share one food slot (eating another replaces it), so the bundles are choices, not stacking.
+
+#### Alchemy bundles
+
+| Recipe | Tier | Unlocks (retail) | Niche |
+|---|---|---|---|
+| Trade Elixirs | early–mid | Health, Mana, Stamina Elixir | Large instant restore |
+| Gems of Protection, one per level (Lesser, plain, Improved, Greater) | early–late | all 11 gems of that level: Blade, Pierce, Bludgeon, Acid, Fire, Cold, Lightning, Armor, Regeneration, Rejuvenation, Mana Renewal | Cast-on-others protection gems: support buffs for fellowship members |
+| One recipe per Dispel strength | mid–late | Dispel, Strong, Concentrated, Condensed Dispel Potion | Remove harmful magic from yourself |
+| Volatile Flask (new) | mid | Volatile Flask | A thrown bomb that does elemental damage |
+| Fortifying Tonic (new) | late | Fortifying Tonic | 1-hour reduction to critical damage taken |
+
+The quality roll on a Cooking or Alchemy recipe sets its yield for everything in the bundle.
+
+### Leatherworking
+
+| Craft | Slot | Tier | Effect |
+|---|---|---|---|
+| Improved Armor Padding | modification | mid | Padding with a slightly larger armor and resource cost bonus |
+| Featherweight Padding | modification | mid | −X% armor burden instead of armor (an alternative to Padding) |
+| Stalker's Dubbin | treatment | mid | +Deception (stealth) while worn |
+| Hunter's Wraps | treatment | late | +X% armor against one creature type (a slayer treatment) |
+
+### Weaving
+
+| Craft | Slot | Tier | Effect |
+|---|---|---|---|
+| Improved Arcane Weave | modification | mid | Slightly more ward |
+| Spellweave | modification | late | −X% mana cost on a robe or cloth armor (an alternative to Weave) |
+| Gossamer Lining | treatment | mid | Covers every damage type, at a lower % than the single treatments |
+| Mender's Bandage | kit | early–mid | A stronger kit bandage that also adds a small heal over time |
+
+### Armorsmithing
+
+| Craft | Slot | Tier | Effect |
+|---|---|---|---|
+| Improved Reinforcement | modification | mid | Slightly more armor |
+| Shield Boss | modification (shields) | mid | +X% shield armor, or a better chance to block |
+| Bulwark Plating | modification | late | A large armor bonus, but more burden and resource cost |
+| Spiked Plating | treatment | mid | Reflects X% of melee damage taken |
+| Quenched Steel | treatment | late | −X% critical damage taken |
+
+### Weaponsmithing
+
+| Craft | Slot | Tier | Effect |
+|---|---|---|---|
+| Improved Sharpening and Weight Stones | treatment | mid | A slightly larger damage bonus |
+| Serrated Edge | treatment | mid | A chance to make the target bleed (damage over time) |
+| Rending Stone | treatment | late | 1-hour armor rending against one damage type |
+| Slayer's Edge | treatment | late | +X% damage against one creature type |
+| Honed Edge | treatment | early–mid | +X% critical chance |
+
+### Woodworking
+
+| Craft | Slot | Tier | Effect |
+|---|---|---|---|
+| Improved Grips | modification | mid | A slightly larger speed or damage bonus |
+| Composite Limbs | modification (launchers) | late | More range and missile damage, but slower (an alternative to Grips) |
+| Barbed Arrowheads | ammo | mid | Ammunition that makes the target bleed |
+| Flight Feathers | ammo | early–mid | Ammunition that flies straighter and further |
+
+### Spellcrafting
+
+| Craft | Slot | Tier | Effect |
+|---|---|---|---|
+| Improved Arcane Oil | treatment | mid | A slightly larger spell damage bonus |
+| Volatile Oil | treatment | late | Spells also splash a small amount of elemental damage nearby |
+| Siphon Oil | treatment | mid | X% of spell damage is returned as mana |
+| Spell Etching | modification | late | +X% proc chance on a weapon with a proc spell |
+| Focusing Lens | modification (casters) | late | +X% spell critical chance (an alternative to Lacquer) |
+
+### Jewelcrafting
+
+| Craft | Slot | Tier | Effect |
+|---|---|---|---|
+| Resonant Cut | jewel carving | mid | Raises the lowest quality the carved jewel can have |
+| Jeweler's Polish | treatment (jewelry) | mid | +X to one rating for 1 hour |
+| Twin Setting | modification (jewelry) | late, very rare | One more jewel socket |
+| Gemcutter's Loupe | tool | mid | Better chance of gems when salvaging |
+
+## Server work
+
+1. **Recipe item:** a new WeenieType with `PropertyInt LearnedRecipeId`. Quality and trait are rolled when the loot is generated. Using it does the stamp and replace logic above.
+2. **Learned-only recipes:** `RecipeManager` refuses a recipe whose ID is in any recipe item's list unless the player has that item's stamp. The map from recipe ID to recipe item is built at startup from the recipe-item weenies, so no recipe columns are needed.
+3. **Grades and yield:** on success, an item craft adds the player's grade to the success WCID, and a Cooking or Alchemy craft multiplies `success_Amount` by its yield.
+4. **Loot:** the found-recipe drop chance and tier pools are hooked into `LootGenerationFactory` for humanoids and chests.
+5. **Recipe Book:** a "Learned recipes" section in `RecipeBookService`.
+6. **Gem of Forgetfulness:** clears the skill's `LearnedRecipe_` stamps.
+
+## Decided
+
+- Drop rate starts at 1 in 300 humanoid kills at the creature's tier.
+- A Gem of Forgetfulness wipes that skill's learned recipes.
+- No "Crafted by" inscription for now.
+- All retail food and alchemy end products are gated, in bundles sized by power.
+- Every "X%" is set when its effect is built, and checked then against `docs/combat-balance-model.py`. Effects that need their own code (bleed, reflection, slayer, splash and so on) are built in batches.

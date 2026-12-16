@@ -463,6 +463,7 @@ partial class SpellProjectile
             Spellcraft = GetProcSpellcraftDamageMod(hit),
             LandblockScaling = hit.DamageSource.GetLandblockLethalitySpellMod(),
             Backstab = backstabDamageMultiplier,
+            ArcaneOil = WeaponTreatment.GetSpellDamageMod(hit.Weapon),
         };
     }
 

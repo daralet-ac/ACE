@@ -575,6 +575,24 @@ public enum PropertyFloat : ushort
     /// the time since. Saved.
     /// </summary>
     RestedXpTimestamp = 20059,
+
+    /// <summary>
+    /// On armor: the change its armor craft made to ArmorResourcePenalty (negative for Padding), kept apart from
+    /// BaseArmorResourcePenalty so reverting tinkers keeps it.
+    /// </summary>
+    ArmorResourcePenaltyPatch = 20060,
+
+    /// <summary>
+    /// On a melee or thrown weapon: when its sharpening or weight stone wears off (unix time).
+    /// Shares the weapon's treatment slot with ArcaneOilExpiration. Saved.
+    /// </summary>
+    WeaponStoneExpiration = 20061,
+
+    /// <summary>
+    /// On a caster or a weapon with a proc spell: when its Arcane Oil wears off (unix time).
+    /// Shares the weapon's treatment slot with WeaponStoneExpiration. Saved.
+    /// </summary>
+    ArcaneOilExpiration = 20062,
 }
 
 public static class PropertyFloatExtensions

@@ -554,7 +554,10 @@ partial class Player
             animSpeedMod += 0.25f;
         }
 
-        var animSpeed = baseSpeed * animSpeedMod;
+        // Balanced / Weighted Grip (Woodworking)
+        var gripSpeedMod = WeaponTreatment.GetAttackSpeedMod(GetEquippedWeapon());
+
+        var animSpeed = baseSpeed * animSpeedMod * gripSpeedMod;
 
         var animLength = baseAnimLength / animSpeed;
         //Console.WriteLine($"AnimSpeed: {animSpeed}, AnimLength: {animLength}");

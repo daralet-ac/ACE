@@ -77,6 +77,11 @@ internal struct SpellDamageModifiers
     public float Backstab;
 
     /// <summary>
+    /// Arcane Oil on the caster, or on the weapon whose proc cast the spell (WeaponTreatment)
+    /// </summary>
+    public float ArcaneOil;
+
+    /// <summary>
     /// Returns baseDamage with every modifier applied
     /// </summary>
     public readonly float Apply(float baseDamage)
@@ -98,6 +103,7 @@ internal struct SpellDamageModifiers
             * LevelScaling
             * DamageMultiplier
             * Spellcraft
+            * ArcaneOil
             * LandblockScaling
             * Backstab;
     }

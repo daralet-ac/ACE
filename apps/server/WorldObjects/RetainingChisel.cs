@@ -1,4 +1,5 @@
 using System;
+using ACE.Database;
 using ACE.Entity;
 using ACE.Entity.Enum;
 using ACE.Entity.Models;
@@ -26,6 +27,14 @@ public class RetainingChisel : WorldObject
 
     public override void HandleActionUseOnTarget(Player player, WorldObject target)
     {
+        // The Tanning Kit and Furrier's Kit were first made with this weenie type by mistake, and the kits players
+        // already hold keep it. A tool with a recipe for the target crafts instead of retaining.
+        if (DatabaseManager.World.GetCachedCookbook(WeenieClassId, target.WeenieClassId) != null)
+        {
+            RecipeManager.UseObjectOnTarget(player, this, target);
+            return;
+        }
+
         UseObjectOnTarget(player, this, target);
     }
 

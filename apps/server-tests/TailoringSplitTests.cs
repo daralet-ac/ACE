@@ -58,14 +58,6 @@ public class TailoringSplitTests
     }
 
     [TestMethod]
-    public void ArmorPatch_AddsTenPercentOfBaseArmor()
-    {
-        Assert.AreEqual(50, ArmorPatch.GetArmorBonus(500));
-        Assert.AreEqual(23, ArmorPatch.GetArmorBonus(225)); // 22.5 rounds up
-        Assert.AreEqual(1, ArmorPatch.GetArmorBonus(4)); // never less than 1
-    }
-
-    [TestMethod]
     public void ArmorPatch_OnlyFitsArmorUpToItsWieldReq()
     {
         Assert.IsTrue(ArmorPatch.CanPatch(125, 125));

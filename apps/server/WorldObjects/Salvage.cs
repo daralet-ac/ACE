@@ -1545,7 +1545,14 @@ public class Salvage : Stackable
     {
         if (target.WardLevel != null)
         {
-            target.WardLevel = target.BaseWard == 0 ? null : target.BaseWard;
+            if (target.WardPatchAmount != null)
+            {
+                target.WardLevel = (target.BaseWard ?? 0) + target.WardPatchAmount;
+            }
+            else
+            {
+                target.WardLevel = target.BaseWard == 0 ? null : target.BaseWard;
+            }
         }
 
         if (target.ArmorLevel != null)
@@ -1669,7 +1676,11 @@ public class Salvage : Stackable
             target.ArmorManaMod = target.BaseArmorManaMod == 0 ? null : target.BaseArmorManaMod;
         }
 
-        if (target.ArmorResourcePenalty != null)
+        if (target.ArmorResourcePenaltyPatch != null)
+        {
+            target.ArmorResourcePenalty = (target.BaseArmorResourcePenalty ?? 0) + target.ArmorResourcePenaltyPatch;
+        }
+        else if (target.ArmorResourcePenalty != null)
         {
             target.ArmorResourcePenalty =
                 target.BaseArmorResourcePenalty == 0 ? null : target.BaseArmorResourcePenalty;

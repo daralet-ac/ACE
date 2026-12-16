@@ -191,6 +191,8 @@ public static class WorldObjectFactory
                 return new ScribingTable(weenie, guid);
             case WeenieType.SalvageRefinery:
                 return new SalvageRefinery(weenie, guid);
+            case WeenieType.WeaponTreatment:
+                return new WeaponTreatment(weenie, guid);
             case WeenieType.WeaponRelic:
                 return new WeaponRelic(weenie, guid);
             default:
@@ -356,6 +358,8 @@ public static class WorldObjectFactory
                 return new ScribingTable(biota);
             case WeenieType.SalvageRefinery:
                 return new SalvageRefinery(biota);
+            case WeenieType.WeaponTreatment:
+                return new WeaponTreatment(biota);
             case WeenieType.WeaponRelic:
                 return new WeaponRelic(biota);
             default:

@@ -191,6 +191,9 @@ public class Confirmation_CraftInteration : Confirmation
             case WeenieType.ArmorPatch:
                 ArmorPatch.UseObjectOnTarget(player, source, target, true);
                 break;
+            case WeenieType.WeaponTreatment:
+                WeaponTreatment.UseObjectOnTarget(player, source, target, true);
+                break;
             case WeenieType.TailoringKit:
                 TailoringKit.UseObjectOnTarget(player, source, target, true);
                 break;
