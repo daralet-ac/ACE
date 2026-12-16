@@ -1,5 +1,4 @@
-﻿using System.Globalization;
-using ACE.Entity.Enum;
+﻿using ACE.Entity.Enum;
 using ACE.Server.Commands.Handlers;
 using ACE.Server.Network;
 
@@ -12,44 +11,49 @@ public class UseObjectWith
         AccessLevel.Developer,
         CommandHandlerFlag.RequiresWorld,
         1,
-        "Uses specified object on last appraised object",
-        "guid"
+        "Uses one item on another, as if you double-clicked the first and clicked the second",
+        "<item> on <target>, or <guid> to use it on the last appraised object\n"
+            + "Items are a guid (0x80001490) or a name of something you carry, e.g. /usewith Tanning Kit on Tattered Beast Hide"
     )]
     public static void HandleUseWithTarget(Session session, params string[] parameters)
     {
-        uint guid;
-        if (parameters[0].StartsWith("0x"))
+        var text = string.Join(" ", parameters);
+
+        if (ItemLookup.TrySplit(text, "on", out var sourceText, out var targetText))
         {
-            var hex = parameters[0][2..];
-            if (!uint.TryParse(hex, NumberStyles.HexNumber, CultureInfo.CurrentCulture, out guid))
+            var source = ItemLookup.Find(session, sourceText);
+            if (source == null)
             {
-                CommandHandlerHelper.WriteOutputInfo(session, $"Invalid guid {parameters[0]}");
                 return;
             }
-        }
-        else if (!uint.TryParse(parameters[0], out guid))
-        {
-            CommandHandlerHelper.WriteOutputInfo(session, $"Invalid guid {parameters[0]}");
+
+            var target = ItemLookup.Find(session, targetText);
+            if (target == null)
+            {
+                return;
+            }
+
+            CommandHandlerHelper.WriteOutputInfo(
+                session,
+                $"Using {ItemLookup.Describe(source)} on {ItemLookup.Describe(target)}."
+            );
+            session.Player.HandleActionUseWithTarget(source.Guid.Full, target.Guid.Full);
             return;
         }
 
-        //var spell = new Spell(spellId);
+        if (!ItemLookup.TryParseGuid(parameters[0], out var guid))
+        {
+            CommandHandlerHelper.WriteOutputInfo(session, $"Invalid guid {parameters[0]}. To use an item by name: /usewith <item> on <target>");
+            return;
+        }
 
-        //if (spell.NotFound)
-        //{
-        //    CommandHandlerHelper.WriteOutputInfo(session, $"Spell {spellId} not found");
-        //    return;
-        //}
+        var lastAppraised = CommandHandlerHelper.GetLastAppraisedObject(session);
 
-        var target = CommandHandlerHelper.GetLastAppraisedObject(session);
-
-        if (target == null)
+        if (lastAppraised == null)
         {
             return;
         }
 
-        //session.Player.TryCastSpell(spell, target, tryResist: false);
-
-        session.Player.HandleActionUseWithTarget(guid, target.Guid.Full);
+        session.Player.HandleActionUseWithTarget(guid, lastAppraised.Guid.Full);
     }
 }
