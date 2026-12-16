@@ -1,6 +1,6 @@
 # Blacksmithing split and armor treatments (design)
 
-Status: Phase 1 built and tested in game. Phase 2 (the skill split) is built on feature/blacksmithing-split in daralet-ACE, world-db and the dat-editor (portal iteration 30116: the skill table with the retail Weapon Tinkering and Armor Tinkering icons, and the Armorsmithing and Weaving contracts; Mei, the Armorsmith 1010085, Armorsmith's Recipe Book 1053998, Armorsmithing Gem of Forgetfulness 1053560) and is mostly tested in game; see crafting-test-plan.md for what's left. It builds on [profession-crafts.md](profession-crafts.md), which is not released yet, so its crafts can still change without a migration.
+Status: Phase 1 built and tested in game. Phase 2 (the skill split) is merged in daralet-ACE, world-db and the dat-editor (portal iteration 30116: the skill table with the retail Weapon Tinkering and Armor Tinkering icons, and the Armorsmithing and Weaving contracts; Mei, the Armorsmith 1010085, Armorsmith's Recipe Book 1053998, Armorsmithing Gem of Forgetfulness 1053560) and tested in game; crafting-test-plan.md lists the few checks left. It builds on [profession-crafts.md](profession-crafts.md), which is not released yet, so its crafts can still change without a migration.
 
 ## Goal
 
@@ -138,7 +138,6 @@ Today `CreateAnimalParts` ignores the creature: any death that rolls Animal Part
 - A creature in several rows rolls among its families equally. For example, a Tusker rolls meat, bones, hide or sinew.
 - Creature types not listed keep today's random hide, meat or bone until they're placed.
 
- they drop normal generated loot today. That loot is removed from every golem. They keep their hearts and pyreal motes and add Construct Shards, which is enough for now.
 - **Selling parts:** the hide, meat and bones vendors are removed. A new Animal Parts vendor that buys every creature part stands in every town: near the trophy vendor in the capitals, with spots for the other towns still to be picked.
 
 ## Phases

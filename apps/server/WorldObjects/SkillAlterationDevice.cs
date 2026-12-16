@@ -298,6 +298,7 @@ public class SkillAlterationDevice : WorldObject
                 {
                     var untrainable = Player.IsSkillUntrainable(skill.Skill, (HeritageGroup)player.Heritage);
 
+                    // trade skills cost no skill credits, so nothing is refunded; this path is the whole untrain
                     if (player.IsTradeSkill(skill.Skill))
                     {
                         if (player.UntrainSkill(skill.Skill, 0))
@@ -316,7 +317,7 @@ public class SkillAlterationDevice : WorldObject
                             player.TryConsumeFromInventoryWithNetworking(this, 1);
                         }
                     }
-                    if (player.UntrainSkill(skill.Skill, skillBase.TrainedCost))
+                    else if (player.UntrainSkill(skill.Skill, skillBase.TrainedCost))
                     {
                         var updateSkill = new GameMessagePrivateUpdateSkill(player, skill);
                         var availableSkillCredits = new GameMessagePrivateUpdatePropertyInt(
