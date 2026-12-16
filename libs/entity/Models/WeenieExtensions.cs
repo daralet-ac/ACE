@@ -209,6 +209,7 @@ public static class WeenieExtensions
             case WeenieType.SpellTransference:
             case WeenieType.ArmorPatch:
             case WeenieType.WeaponTreatment:
+            case WeenieType.ArmorTreatment:
             case WeenieType.UpgradeKit:
             case WeenieType.TrophySolvent:
             case WeenieType.BezelTool:

@@ -151,7 +151,11 @@ public class Confirmation_CraftInteration : Confirmation
 
         // inventory only?
         var source = player.FindObject(SourceGuid.Full, Player.SearchLocations.LocationsICanMove);
-        var target = player.FindObject(TargetGuid.Full, Player.SearchLocations.LocationsICanMove);
+        // an armor treatment used on yourself targets the player
+        var target =
+            TargetGuid == player.Guid
+                ? player
+                : player.FindObject(TargetGuid.Full, Player.SearchLocations.LocationsICanMove);
 
         if (source == null || target == null)
         {
@@ -193,6 +197,9 @@ public class Confirmation_CraftInteration : Confirmation
                 break;
             case WeenieType.WeaponTreatment:
                 WeaponTreatment.UseObjectOnTarget(player, source, target, true);
+                break;
+            case WeenieType.ArmorTreatment:
+                ArmorTreatment.UseObjectOnTarget(player, source, target, true);
                 break;
             case WeenieType.TailoringKit:
                 TailoringKit.UseObjectOnTarget(player, source, target, true);

@@ -151,6 +151,9 @@ public class Creature_BodyPart
         // Console.WriteLine("Bane: " + armorBane);
         var effectiveRL = (float)(resistance + armorBane);
 
+        // an armor treatment (Tempering Compound, Hide Dubbin, Fur Lining) raises the piece's own protection
+        effectiveRL += (float)ArmorTreatment.GetResistanceBonus(armor, damageType, resistance);
+
 
         // jewelrating: direct below 1.0, diminishing returns above 1.0, hard cap at 1.5
         var jewelBaneRating = ArmorProfile.GetJewelBaneRating(armor, damageType);
