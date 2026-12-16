@@ -267,7 +267,7 @@ public class WeaponTreatment : Stackable
                 return null;
             }
 
-            return $"The {target.NameWithMaterial} has a {GetName(current.Value)}. The {source.Name} replaces it, and the {GetName(current.Value)} is lost. Continue?";
+            return $"The {target.NameWithMaterial} has a {GetName(current.Value)}. The {source.Name} replaces it, and the {GetName(current.Value)} is lost.";
         }
 
         var (active, secondsLeft) = GetActiveTreatment(target, now);
@@ -280,10 +280,10 @@ public class WeaponTreatment : Stackable
         // both stones count as the same treatment, so a sharpening stone refreshes a sharpening stone
         if (GetExpirationProperty(active.Value) == GetExpirationProperty(kind))
         {
-            return $"The {target.NameWithMaterial} is still treated for {FormatTime(secondsLeft)}. Using the {source.Name} starts its hour again. Continue?";
+            return $"The {target.NameWithMaterial} is still treated for {FormatTime(secondsLeft)}. Using the {source.Name} starts its hour again.";
         }
 
-        return $"The {target.NameWithMaterial} has {GetName(active.Value)} for {FormatTime(secondsLeft)} more. The {source.Name} replaces it. Continue?";
+        return $"The {target.NameWithMaterial} has {GetName(active.Value)} for {FormatTime(secondsLeft)} more. The {source.Name} replaces it.";
     }
 
     public static void UseObjectOnTarget(Player player, WorldObject source, WorldObject target, bool confirmed = false)
@@ -294,7 +294,8 @@ public class WeaponTreatment : Stackable
             return;
         }
 
-        if (!RecipeManager.VerifyUse(player, source, target, true))
+        // a wielded weapon can be treated too: its damage, speed and spell cost are read from it on every use
+        if (!RecipeManager.VerifyUse(player, source, target))
         {
             player.SendUseDoneEvent(WeenieError.YouDoNotPassCraftingRequirements);
             return;

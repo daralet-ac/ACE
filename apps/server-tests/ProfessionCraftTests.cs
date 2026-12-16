@@ -199,6 +199,32 @@ public class ProfessionCraftTests
     }
 
     [TestMethod]
+    public void ConfirmQuestion_LeavesContinueToTheClient()
+    {
+        // the client's confirmation dialog adds "Continue?" itself
+        var sword = CreateWeapon(WeenieType.MeleeWeapon, DamageType.Slash);
+        sword.SetProperty(PropertyDataId.ProcSpell, 1234);
+        var stone = CreateWeapon(WeenieType.MeleeWeapon, DamageType.Undef);
+        var now = 1_000_000.0;
+
+        WeaponTreatment.Apply(sword, WeaponTreatmentKind.SharpeningStone, now);
+        WeaponTreatment.Apply(sword, WeaponTreatmentKind.BalancedGrip, now);
+
+        var questions = new[]
+        {
+            WeaponTreatment.GetConfirmQuestion(WeaponTreatmentKind.SharpeningStone, stone, sword, now),
+            WeaponTreatment.GetConfirmQuestion(WeaponTreatmentKind.ArcaneOil, stone, sword, now),
+            WeaponTreatment.GetConfirmQuestion(WeaponTreatmentKind.WeightedGrip, stone, sword, now),
+        };
+
+        foreach (var question in questions)
+        {
+            Assert.IsNotNull(question);
+            Assert.IsFalse(question.Contains("Continue?"), question);
+        }
+    }
+
+    [TestMethod]
     public void ActiveTreatments_RaiseDamageByFivePercent()
     {
         var sword = CreateWeapon(WeenieType.MeleeWeapon, DamageType.Slash);
