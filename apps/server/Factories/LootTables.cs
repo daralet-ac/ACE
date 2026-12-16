@@ -1285,6 +1285,12 @@ public static class LootTables
         new int[] { 1052500, 1052501, 1052502, 1052503 }, // Hide
         new int[] { 1052504, 1052505, 1052506, 1052507 }, // Bones
         new int[] { 1052508, 1052509, 1052510, 1052511 }, // Meat
+        new int[] { 1052600, 1052601, 1052602, 1052603 }, // Chitin
+        new int[] { 1052604, 1052605, 1052606, 1052607 }, // Crystal Splinter
+        new int[] { 1052608, 1052609, 1052610, 1052611 }, // Golem Rubble
+        new int[] { 1052612, 1052613, 1052614, 1052615 }, // Spirit Residue
+        new int[] { 1052616, 1052617, 1052618, 1052619 }, // Beast Sinew
+        new int[] { 1052620, 1052621, 1052622, 1052623 }, // Feather
     };
 
     // Level 8 spell components

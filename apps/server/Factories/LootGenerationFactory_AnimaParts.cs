@@ -1,28 +1,21 @@
 using ACE.Common;
 using ACE.Database.Models.World;
+using ACE.Server.Factories.Tables.Wcids;
 using ACE.Server.WorldObjects;
 
 namespace ACE.Server.Factories;
 
 public static partial class LootGenerationFactory
 {
+    /// <summary>
+    /// The legacy loot system's animal parts. It has no creature, so it rolls hide, meat or bone like an unplaced creature.
+    /// </summary>
     private static WorldObject CreateAnimalParts(TreasureDeath profile)
     {
-        WorldObject wo;
-
         var amount = ThreadSafeRandom.Next(1, 2);
-        var tier = profile.Tier;
 
-        var quality = tier / 2;
-
-        var animalPartsMatrixIndex = tier - 1;
-        var upperLimit = LootTables.AnimalPartsLootMatrix[animalPartsMatrixIndex].Length - 1;
-        var chance = ThreadSafeRandom.Next(0, upperLimit);
-
-        var id = (uint)LootTables.AnimalPartsLootMatrix[animalPartsMatrixIndex][chance];
-
-        wo = WorldObjectFactory.CreateNewWorldObject(id);
-        wo.SetStackSize(amount);
+        var wo = WorldObjectFactory.CreateNewWorldObject((uint)AnimalPartsWcids.Roll(profile.Tier));
+        wo?.SetStackSize(amount);
 
         return wo;
     }

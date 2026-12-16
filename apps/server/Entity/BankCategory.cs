@@ -617,8 +617,9 @@ public static class BankCategories
     }
 
     /// <summary>
-    /// Animal parts are the hides, bones and meat in LootTables.AnimalPartsLootMatrix.
-    /// kind: 0 hide, 1 bone, 2 meat. quality: 0 (tattered, cracked, gristly) up to 3 (rugged, pristine, choice).
+    /// Animal parts are the creature parts in LootTables.AnimalPartsLootMatrix.
+    /// kind: 0 hide, 1 bone, 2 meat, 3 chitin, 4 crystal splinter, 5 golem rubble, 6 spirit residue, 7 beast sinew, 8 feather.
+    /// quality: 0 (tattered, cracked, gristly and so on) up to 3 (rugged, pristine, choice and so on).
     /// </summary>
     public static bool TryGetAnimalPart(uint weenieClassId, out int kind, out int quality)
     {

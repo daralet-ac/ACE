@@ -13,6 +13,7 @@ using ACE.Server.Entity;
 using ACE.Server.Entity.Actions;
 using ACE.Server.Factories;
 using ACE.Server.Factories.Tables;
+using ACE.Server.Factories.Tables.Wcids;
 using ACE.Server.Managers;
 using ACE.Server.Network.GameEvent.Events;
 using ACE.Server.Network.GameMessages.Messages;
@@ -1016,17 +1017,28 @@ partial class Creature
                 _deathTreasureTier = Tier.Value;
             }
 
-            LootGenerationContext context = null;
-
-            if (UnstableLoot)
+            // the creature type picks which creature parts an Animal Parts roll drops
+            var context = new LootGenerationContext
             {
-                context = new LootGenerationContext
-                {
-                    UnstableLoot = true
-                };
-            }
+                UnstableLoot = UnstableLoot,
+                CreatureType = CreatureType
+            };
 
             var deathTreasure = DeathTreasure;
+
+            // crystals, golems and spirits drop only their creature parts
+            var partsOnly = AnimalPartsWcids.IsPartsOnly(CreatureType);
+
+            if (partsOnly)
+            {
+                var partsTreasure = LootGenerationFactory.GetTweakedDeathTreasureProfile(AnimalPartsWcids.PartsOnlyDeathTreasure, this);
+
+                if (partsTreasure != null)
+                {
+                    partsTreasure.Tier = _deathTreasureTier;
+                    deathTreasure = partsTreasure;
+                }
+            }
 
             // FrigidBonus increases lootqualitymod.
             // Strong diminishing returns, cap of 0.5 at FrigidBonus = 5.0
@@ -1038,6 +1050,24 @@ partial class Creature
             }
 
             var items = LootGenerationFactory.CreateRandomLootObjects(deathTreasure, context);
+
+            // creatures with a part family but normal loot (olthoi, mites, penguins...) may drop one part on top
+            if (!partsOnly && deathTreasure.ItemTreasureTypeSelectionChances != AnimalPartsWcids.PartsItemProfile
+                && AnimalPartsWcids.GetsBonusPart(CreatureType)
+                && ThreadSafeRandom.Next(0.0f, 1.0f) < PropertyManager.GetDouble("creature_part_bonus_chance").Item)
+            {
+                var bonusPart = AnimalPartsWcids.Roll(deathTreasure.Tier, CreatureType);
+
+                if (bonusPart != ACE.Server.Factories.Enum.WeenieClassName.undef)
+                {
+                    var part = WorldObjectFactory.CreateNewWorldObject((uint)bonusPart);
+
+                    if (part != null)
+                    {
+                        items.Add(part);
+                    }
+                }
+            }
 
             for (var i = items.Count - 1; i >= 0; i--)
             {

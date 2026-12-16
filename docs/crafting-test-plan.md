@@ -884,15 +884,19 @@ Talk to them with `/use Mei` and `/use Chen` (a developer command; the AC client
 ### Drops
 Spawn creatures with `/create <wcid>` or kill them in the field. Their WCIDs per creature type get listed when Phase 3 is built.
 
+Test creatures: Copper Golem 194, Fragment 6040 (crystal), Water Wisp 1986, Olthoi Worker 3, Male Tusker 11, Cutthroat 11502 (human), Shadow 1758. Wisps leave a "Treasure of" pile, not a corpse. `/modifydouble creature_part_bonus_chance 1` makes the bonus part certain for one kill each; set it back to 0.5 after.
+
 - [ ] Each creature type drops only its families (see the table in blacksmithing-split.md), at the tier's quality. Kill at least 20 of each of a few types and tally.
-- [ ] Humanoids drop no animal parts.
-- [ ] Golems and the other constructs, spirits, wisps and elementals drop no generated loot. Golems still drop hearts and pyreal motes. Constructs drop Construct Shards, and spirits, wisps and elementals drop Ectoplasm.
-- [ ] Undead and Virindi still drop generated loot and no Ectoplasm.
+- [x] Humanoids drop no animal parts. (Cutthroat: 5 loot items, no parts, bonus at 100%.)
+- [x] Golems and the other constructs, ghosts, wisps and elementals drop no generated loot. Golems still drop hearts and pyreal motes. Crystals, statues and idols drop Crystal Splinters, golems and the other constructs drop Golem Rubble, and ghosts, wisps and elementals drop Spirit Residue. (Copper Golem: 3 Golem Rubble + Pyreal Mote. Fragment: 3 Crystal Splinters. Water Wisp: 1 Faint Spirit Residue.)
+- [x] Undead, Virindi and Shadows still drop generated loot and no Spirit Residue. (Shadow: 5 loot items, no residue, bonus at 100%.)
+- [x] Animals and Olthoi drop their normal loot plus the bonus part. (Olthoi Worker: 5 items + Hardened Chitin. Male Tusker: 5 items + Beast Hide.)
+- [ ] Stacks of Meat, Chitin, Golem Rubble and Spirit Residue read as the same word in plural ("3 Golem Rubble", not "Golem Rubbles"). PluralName was added after the first test; recheck in a corpse.
 
 ### Vendors
-- [ ] The old hide, meat and bones buyers no longer buy them.
-- [ ] The Animal Parts vendor in each town buys every part family and every quality, at the intended prices.
-- [ ] Capitals: the vendor stands near the trophy vendor.
+- [ ] The Leather Trader, Ivory Trader and Butcher are gone from every town (Cragstone, Hebian-to, Zaikhal, Al-Arqas and the rest). The Leather Crafter and Ivory Crafter are still there.
+- [ ] The Trophy Collector buys every part family and quality: 25, 50, 100 and 200 pyreals. Parts still bank under Animal parts, not Trophies.
+- [ ] The Tanning Kit, Furrier's Kit, Smithing Hammer and Spellcrafter's Mortar still target the parts (they are Useless items now).
 
 ### Armor treatments
 Spawn the armor above. Treatment and part WCIDs get added when Phase 3 is built.
@@ -903,7 +907,8 @@ Spawn the armor above. Treatment and part WCIDs get added when Phase 3 is built.
 - [ ] One treatment per piece: a second kind asks and replaces; the same kind refreshes.
 - [ ] Appraisal shows the treatment and time left. The client updates without relogging.
 - [ ] Treatments stack with Alchemy protection potions.
-- [ ] Armor Padding is made from leather salvage. Tempering Compound is made from Chitin, stones from Construct Shards, Arcane Oil from Ectoplasm, and Reinforcement takes all 8 metals again.
+- [ ] Armor Padding is made from leather salvage. Tempering Compound is made from Chitin, Sharpening Stones from Crystal Splinters, Weight Stones from Golem Rubble, Arcane Oil from Spirit Residue, and Reinforcement takes all 8 metals again.
+- [x] Part recipes (3a): 10 Crystal Splinters + Smithing Hammer → Sharpening Stone; 10 Golem Rubble + Hammer → Weight Stone; Faint Spirit Residue + Spellcrafter's Mortar → Poor Arcane Oil. Tested with `/usewith`.
 
 ## Phase 4: found recipes
 
