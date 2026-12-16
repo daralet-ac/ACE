@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
 using ACE.Entity.Enum;
 using ACE.Server.Entity;
 using ACE.Server.Entity.Actions;
@@ -16,6 +18,11 @@ public class ConfirmationManager
         new ConcurrentDictionary<ConfirmationType, Confirmation>();
 
     private readonly ILogger _log = Log.ForContext<ConfirmationManager>();
+
+    /// <summary>
+    /// Questions answered with /confirm, by context id. The client answers them again when the dialog closes.
+    /// </summary>
+    private ConcurrentDictionary<uint, byte> closedFromChat = new ConcurrentDictionary<uint, byte>();
 
     private const double confirmationTimeout = 60;
 
@@ -100,12 +107,44 @@ public class ConfirmationManager
     }
 
     /// <summary>
+    /// Answers every open question as if the player had clicked yes or no, then closes the dialog on the client.
+    /// For the developer /confirm command, so questions can be answered from chat.
+    /// </summary>
+    /// <returns>The kinds of question that were answered.</returns>
+    public List<ConfirmationType> AnswerAll(bool response)
+    {
+        var answered = new List<ConfirmationType>();
+
+        foreach (var confirm in confirmations.Values.ToList())
+        {
+            if (HandleResponse(confirm.ConfirmationType, confirm.ContextId, response))
+            {
+                answered.Add(confirm.ConfirmationType);
+
+                // closing the dialog makes the client answer it too; that answer is expected, not an error
+                closedFromChat.TryAdd(confirm.ContextId, 0);
+
+                Player.Session.Network.EnqueueSend(
+                    new GameEventConfirmationDone(Player.Session, confirm.ConfirmationType, confirm.ContextId)
+                );
+            }
+        }
+
+        return answered;
+    }
+
+    /// <summary>
     /// The client has responded to a confirmation box
     /// </summary>
     public bool HandleResponse(ConfirmationType confirmType, uint contextId, bool response, bool timeout = false)
     {
         if (!confirmations.TryRemove(confirmType, out var confirm))
         {
+            if (closedFromChat.TryRemove(contextId, out _))
+            {
+                return false;
+            }
+
             switch (confirmType)
             {
                 case ConfirmationType.SwearAllegiance:
