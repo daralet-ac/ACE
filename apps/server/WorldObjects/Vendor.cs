@@ -2163,135 +2163,140 @@ public class Vendor : Creature
         }
     }
 
+    /// <summary>
+    /// The shop tier of each town's vendors. A vendor's town is matched without spaces, case or punctuation, so
+    /// "WaiJhou" finds Wai Jhou.
+    /// </summary>
+    private static readonly Dictionary<string, int> TownShopTiers = BuildTownShopTiers();
+
+    /// <summary>
+    /// The starter outposts' vendors stock lower-quality random items
+    /// </summary>
+    private static readonly HashSet<string> StarterOutposts = new HashSet<string>(
+        new[]
+        {
+            "South Holtburg Outpost",
+            "West Holtburg Outpost",
+            "Southeast Shoushi Outpost",
+            "West Shoushi Outpost",
+            "East Yaraq Outpost",
+            "North Yaraq Outpost",
+        }.Select(NormalizeTownName)
+    );
+
+    private static Dictionary<string, int> BuildTownShopTiers()
+    {
+        var towns = new (int tier, string[] names)[]
+        {
+            (
+                1,
+                new[]
+                {
+                    "South Holtburg Outpost",
+                    "West Holtburg Outpost",
+                    "Southeast Shoushi Outpost",
+                    "West Shoushi Outpost",
+                    "East Yaraq Outpost",
+                    "North Yaraq Outpost",
+                    "Holtburg",
+                    "Shoushi",
+                    "Yaraq",
+                }
+            ),
+            (2, new[] { "Cragstone", "Glenden Wood", "Arwic", "Hebian-to", "Sawato", "Tou-Tou", "Zaikhal", "Al-Arqas", "Tufa" }),
+            (3, new[] { "Rithwic", "Eastham", "Lytelthorpe", "Yanshi", "Lin", "Nanto", "Al-Jalima", "Samsur", "Uziz" }),
+            (
+                4,
+                new[]
+                {
+                    "Dryreach",
+                    "Baishi",
+                    "Mayoi",
+                    "Xarabydun",
+                    "Underground City",
+                    "Khayyaban",
+                    "Lost Wish Mountains",
+                    "Plateau",
+                    "Danby's Outpost",
+                }
+            ),
+            (5, new[] { "Qalaba'r", "Kara", "Stonehold", "Colier", "Crater", "Bandit Castle", "Neydisa Castle", "Beach Fort" }),
+            (6, new[] { "Mountain Retreat", "Linvak Tukal", "Bluespire", "Greenspire", "Ahurenga", "Redspire" }),
+            (7, new[] { "Fort Tethana", "Wai Jhou", "Ayan Baqur", "Candeth Keep", "Timaru" }),
+        };
+
+        var tiers = new Dictionary<string, int>();
+
+        foreach (var (tier, names) in towns)
+        {
+            foreach (var name in names)
+            {
+                tiers[NormalizeTownName(name)] = tier;
+            }
+        }
+
+        return tiers;
+    }
+
+    public static string NormalizeTownName(string townName)
+    {
+        return Town.GetSimplifiedTownString(townName ?? "").ToLowerInvariant();
+    }
+
+    /// <summary>
+    /// The shop tier a vendor's town gives, or 0 when its town isn't one of the shop towns
+    /// </summary>
+    public static int GetTownShopTier(string townName)
+    {
+        return TownShopTiers.TryGetValue(NormalizeTownName(townName), out var tier) ? tier : 0;
+    }
+
     private void SetShopTier()
     {
         ShopTier = Tier ?? 0;
 
         var townName = GetProperty(PropertyString.TownName);
 
-        switch (townName)
+        if (ShopTier == 0)
         {
-            case "South Holtburg Outpost":
-            case "West Holtburg Outpost":
-            case "Southeast Shoushi Outpost":
-            case "West Shoushi Outpost":
-            case "East Yaraq Outpost":
-            case "North Yaraq Outpost":
-                if (ShopTier == 0)
-                {
-                    ShopTier = 1;
-                }
+            ShopTier = GetTownShopTier(townName);
+        }
 
-                ShopQualityMod = -0.5f;
-                IsStarterOutpostVendor = true;
-                break;
-            case "Holtburg":
-            case "Shoushi":
-            case "Yaraq":
-                if (ShopTier == 0)
-                {
-                    ShopTier = 1;
-                }
+        // a vendor in no shop town (an outpost, a camp, a wanderer) takes the nearest town's tier, as its random items do
+        if (ShopTier == 0 && Location != null)
+        {
+            ShopTier = (int)Town.GetTownTier(Town.GetNearestTown(this)) + 1;
+        }
 
-                ShopQualityMod = 0.0f;
-                break;
-            case "Cragstone":
-            case "Glenden Wood":
-            case "Arwic":
-            case "Hebian-to":
-            case "Sawato":
-            case "Tou-Tou":
-            case "Zaikhal":
-            case "Al-Arqas":
-            case "Tufa":
-                if (ShopTier == 0)
-                {
-                    ShopTier = 2;
-                }
+        var isStarterOutpost = StarterOutposts.Contains(NormalizeTownName(townName));
 
-                ShopQualityMod = 0.0f;
-                break;
-            case "Rithwic":
-            case "Eastham":
-            case "Lytelthorpe":
-            case "Yanshi":
-            case "Lin":
-            case "Nanto":
-            case "Al-Jalima":
-            case "Samsur":
-            case "Uziz":
-                if (ShopTier == 0)
-                {
-                    ShopTier = 3;
-                }
+        ShopQualityMod = isStarterOutpost ? -0.5f : 0.0f;
 
-                ShopQualityMod = 0.0f;
-                break;
-            case "Dryreach":
-            case "Baishi":
-            case "Mayoi":
-            case "Xarabydun":
-            case "Underground City":
-            case "Khayyaban":
-            case "Lost Wish Mountains":
-            case "Plateau":
-            case "Danby's Outpost":
-                if (ShopTier == 0)
-                {
-                    ShopTier = 4;
-                }
-
-                ShopQualityMod = 0.0f;
-                break;
-            case "Qalaba'r":
-            case "Kara":
-            case "Stonehold":
-            case "Colier":
-            case "Crater":
-            case "Bandit Castle":
-            case "Neydisa Castle":
-            case "Beach Fort":
-                if (ShopTier == 0)
-                {
-                    ShopTier = 5;
-                }
-
-                ShopQualityMod = 0.0f;
-                break;
-            case "Mountain Retreat":
-            case "Linvak Tukal":
-            case "Bluespire":
-            case "Greenspire":
-            case "Ahurenga":
-            case "Redspire":
-                if (ShopTier == 0)
-                {
-                    ShopTier = 6;
-                }
-
-                ShopQualityMod = 0.0f;
-                break;
-            case "Fort Tethana":
-            case "Wai Jhou":
-            case "Ayan Baqur":
-            case "Candeth Keep":
-            case "Timaru":
-                if (ShopTier == 0)
-                {
-                    ShopTier = 7;
-                }
-
-                ShopQualityMod = 0.0f;
-                break;
-            //case "Martine's Retreat":
-            //case "Oolutanga's Refuge":
-            //case "MacNiall's Freehold":
-            //case "Kryst":
+        if (isStarterOutpost)
+        {
+            IsStarterOutpostVendor = true;
         }
 
         // Lets a vendor's own LootQualityMod property (otherwise unused on Vendor) bias its
         // random-restock item quality on top of whatever the town-based lookup above set.
         ShopQualityMod += (float)(LootQualityMod ?? 0.0);
+    }
+
+    /// <summary>
+    /// Whether a vendor of a shop tier stocks an item of its vendor type's list. A shop sells list items one tier
+    /// below its own; an item marked for one tier only sells at that tier. No town reaches the list's top tier, on
+    /// purpose: that stock is for vendors given a higher Tier.
+    /// </summary>
+    public static bool SellsDefaultItemTier(int shopTier, int itemTier, bool onlyThisTier)
+    {
+        var listTier = shopTier - 1;
+
+        if (onlyThisTier)
+        {
+            return itemTier == listTier;
+        }
+
+        return itemTier <= listTier;
     }
 
     private void LoadDefaultItems(
@@ -2308,15 +2313,12 @@ public class Vendor : Creature
                 continue;
             }
 
-            if (onlyThisTier && itemTier != ShopTier - 1)
+            if (!SellsDefaultItemTier(ShopTier, itemTier, onlyThisTier))
             {
                 continue;
             }
 
-            if (ShopTier - 1 >= itemTier)
-            {
-                LoadInventoryItem(itemsForSale, itemWcid, itemPaletteTemplate, (float)itemShade, itemStackSize);
-            }
+            LoadInventoryItem(itemsForSale, itemWcid, itemPaletteTemplate, (float)itemShade, itemStackSize);
         }
     }
 
