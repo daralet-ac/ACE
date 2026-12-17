@@ -233,4 +233,43 @@ public class FoundRecipeTests
         Assert.IsTrue(all.IndexOf("Learned recipes") < all.IndexOf("Steak"));
         Assert.AreEqual(0, RecipeBookService.FormatLearnedBlocks(new List<(string, LearnedRecipe)>()).Count);
     }
+
+    [TestMethod]
+    public void TraitOnly_DoesNotGate_ButGivesItsTrait()
+    {
+        var padding = new FoundRecipeInfo
+        {
+            Wcid = 1068000,
+            Name = "Pattern: Armor Padding",
+            Skill = Skill.Leatherworking,
+            TraitOnly = true,
+            RecipeIds = new HashSet<uint> { 300, 301, 100 },
+        };
+        FoundRecipeRegistry.Load(new[] { HomeCooking, padding });
+
+        LearnedRecipe? None(uint wcid) => null;
+        LearnedRecipe? Pad(uint wcid) => wcid == padding.Wcid ? new LearnedRecipe(0, 30, 0) : null;
+
+        Assert.IsTrue(FoundRecipeRegistry.CanMake(300, None), "a trait-only recipe leaves its craft open");
+        Assert.AreEqual(new LearnedRecipe(0, 30, 0), FoundRecipeRegistry.GetCombined(300, Pad));
+
+        // a recipe that is also gated still needs its gate, and the refusal names only the gate
+        Assert.IsFalse(FoundRecipeRegistry.CanMake(100, Pad));
+        StringAssert.Contains(FoundRecipeRegistry.GetRefusal(100), "Home Cooking");
+        Assert.IsFalse(FoundRecipeRegistry.GetRefusal(100).Contains("Padding"));
+    }
+
+    [TestMethod]
+    public void QualityCeiling_ByDropTier()
+    {
+        Assert.AreEqual(30, FoundRecipe.GetQualityCeiling(1, 10));
+        Assert.AreEqual(80, FoundRecipe.GetQualityCeiling(6, 10));
+        Assert.AreEqual(100, FoundRecipe.GetQualityCeiling(8, 10));
+        Assert.AreEqual(100, FoundRecipe.GetQualityCeiling(1, 0), "step 0 is no ceiling");
+
+        Assert.AreEqual(30, FoundRecipe.RollQuality(1.0, 30));
+        Assert.AreEqual(8, FoundRecipe.RollQuality(0.5, 30)); // 30 * 0.25 = 7.5, rounded up
+        Assert.AreEqual(1, FoundRecipe.RollQuality(0.0, 30));
+        Assert.AreEqual(FoundRecipe.RollQuality(0.7), FoundRecipe.RollQuality(0.7, 100));
+    }
 }

@@ -213,6 +213,53 @@ Cleanup (2026-12-17, feature/crafting-cleanup):
 - **Stamps:** the ten Flag stamps that needed a skill (3834-3843: Jewelcrafting, Alchemy, Cooking, Woodworking, Leadership) need none now.
 - **Siraluun crafts stay as they are:** the claws only drop from Siraluun, which never spawn (no archetype settings), so nothing else drops them. The hairpins, scissors, hairgel and brushes come back with the Siraluun.
 
+## Phase 5 build plan (decided 2026-12-17)
+
+The unique crafts above were written before seven-tier crafting (`profession-crafts.md`) and the ammo crafts (`ammo-crafting.md`). These decisions update them.
+
+- **Improved crafts become trait recipes.** A found recipe for a basic craft (for example "Pattern: Armor Padding") teaches no new item and no stronger effect: it gives the player a trait (Bountiful, Thrifty or Deft) on that basic craft, at every grade. The item made is the same as anyone's, so it stacks and trades freely, and the basic crafts keep their value. Trait recipes don't gate their craft: everyone can still make it. This replaces Improved Armor Padding, Arcane Weave, Reinforcement, Sharpening and Weight Stones, Grips and Arcane Oil, and every basic craft can get one.
+- **Unique crafts come in all seven grades.** One found recipe teaches the craft at every grade; each grade needs that tier's material and passes that grade's difficulty, and its wield cap is the grade's, as with the basic crafts. Twin Setting is graded too: its grade limits which gear it fits, and a jewel can't exceed the item's workmanship anyway. It raises the item's socket limit by one (to 3 on jewelry, two-handed weapons, launchers and casters, 2 elsewhere), which Bezel Fragments then fill. Crafts that aren't graded are single items: Gemcutter's Loupe, and the Phase 4 carry-overs (Feast, Trail Jerky, Volatile Flask, Fortifying Tonic) unless their batch decides otherwise.
+- **No early, mid and late.** Grades and the quality ceiling already scale a craft's power, so the found recipes of graded crafts and trait recipes drop at every tier. Only single items keep a minimum drop tier, set in their batch. The Phase 4 Cooking and Alchemy bundles keep their tier ranges.
+- **Quality ceiling by drop tier.** A dropped copy's quality is `ceiling × roll²`, with the ceiling `100 − 10 × (8 − tier)` of the creature or chest that dropped it (tier 1: 30, tier 8: 100), so good copies can't be farmed in low areas. A server property holds the ceilings. Copies made with `/ci` keep the full range; copies already dropped keep their quality.
+
+| Drop tier | Ceiling | Common | Superior | Exquisite | Masterwork |
+|---|---|---|---|---|---|
+| 1 | 30 | 100% | – | – | – |
+| 2 | 40 | 100% | – | – | – |
+| 3 | 50 | 89% | 11% | – | – |
+| 4 | 60 | 82% | 18% | – | – |
+| 5 | 70 | 76% | 24% | – | – |
+| 6 | 80 | 71% | 23% | 7% | – |
+| 7 | 90 | 67% | 22% | 12% | – |
+| 8 | 100 | 63% | 20% | 11% | 5% |
+
+- **Barbed Arrowheads and Flight Feathers** fit into the ammo crafts (Long Sticks, arrowhead tiers, elemental oils); how is decided in their batch.
+
+**Batches**, each tested and merged on its own:
+
+1. **Framework:** found-recipe icons and drop pools for the six other skills, trait recipes (the server change: a found recipe that adds traits without gating its recipes), the quality ceiling.
+2. **Cooking and Alchemy carry-overs:** Feast, Trail Jerky, Volatile Flask, Fortifying Tonic.
+3. **New combat effects,** grouped by shared code: bleed (Serrated Edge, Barbed Arrowheads); creature-type bonuses (Slayer's Edge, Hunter's Wraps); critical chance and critical damage taken (Honed Edge, Quenched Steel, Focusing Lens); reflection and splash (Spiked Plating, Volatile Oil); the rest (Featherweight Padding, Stalker's Dubbin, Spellweave, Gossamer Lining, Mender's Bandage, Shield Boss, Bulwark Plating, Rending Stone, Composite Limbs, Flight Feathers, Siphon Oil, Spell Etching); then jewelry (Resonant Cut, Jeweler's Polish, Twin Setting, Gemcutter's Loupe).
+
+Still to decide: each craft's materials and numbers, in its batch.
+
+**Batch 1, built (2026-12-17, feature/phase-5-unique-crafts):**
+
+- **Trait recipes:** PropertyBool 193 `FoundRecipeTraitOnly` marks a found recipe whose recipes stay open; `FoundRecipeRegistry.CanMake` and the refusal only count found recipes without it, and `GetCombined` (the traits) counts all of them. Sixteen trait recipes, 1052761-1052776, each listing every grade of one basic craft and dropping at tiers 1-8:
+
+| Skill | Found recipes |
+|---|---|
+| Leatherworking | Pattern: Armor Padding, Hide Dubbin, Tanning (leather from hides) |
+| Weaving | Pattern: Woven Bandage, Arcane Weave, Fur Lining, Fur Dressing (fur from hides) |
+| Armorsmithing | Schematic: Armor Reinforcement, Tempering Compound |
+| Weaponsmithing | Schematic: Sharpening Stone, Weight Stone |
+| Woodworking | Design: Balanced Grip, Weighted Grip, Lacquer, Arrowheads (stick bundles and every arrowhead, 10450-10556) |
+| Spellcrafting | Arcanum: Arcane Oil |
+
+  Jewelcrafting has no trait recipe: jewel carving is server code (`Jewel.cs`), not a recipe.
+- **Quality ceiling:** `FoundRecipeRegistry.CreateDrop` re-rolls the copy with `FoundRecipe.RollQualityForTier`; server property `found_recipe_quality_tier_step` (long, 10; 0 for no ceiling).
+- **Icons:** portal dat 30119 adds the parchments of the other seven skills, four bands each (Common, Superior, Exquisite, Masterwork): Armorsmithing 0x060D70B2-B5, Weaving B6-B9, Weaponsmithing BA-BD, Leatherworking BE-C1, Spellcrafting C2-C5, Woodworking C6-C9, Jewelcrafting CA-CD (for its later batch). Made by `.claude/handoff/icons/compose4.ps1`.
+
 ## Server work
 
 1. **Recipe item:** a new WeenieType with `PropertyInt LearnedRecipeId`. Quality and trait are rolled when the item is made. Using it merges the trait into the stamp, as above.

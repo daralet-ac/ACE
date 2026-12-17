@@ -9,6 +9,7 @@ using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
 using ACE.Server.Network.GameMessages.Messages;
+using ACE.Server.Managers;
 
 namespace ACE.Server.WorldObjects;
 
@@ -102,6 +103,11 @@ public class FoundRecipeInfo
     public Skill Skill { get; init; }
     public int MinTier { get; init; } = 1;
     public int MaxTier { get; init; } = 8;
+
+    /// <summary>
+    /// Only teaches traits: its recipes need no found recipe, and learning it improves them
+    /// </summary>
+    public bool TraitOnly { get; init; }
     public HashSet<uint> RecipeIds { get; init; } = new();
 }
 
@@ -234,7 +240,33 @@ public class FoundRecipe : WorldObject
     /// </summary>
     public static int RollQuality(double roll)
     {
-        return Math.Clamp((int)Math.Ceiling(MaxQuality * roll * roll), MinQuality, MaxQuality);
+        return RollQuality(roll, MaxQuality);
+    }
+
+    /// <summary>
+    /// The quality under a ceiling: the same squared roll, scaled so the best result is the ceiling
+    /// </summary>
+    public static int RollQuality(double roll, int ceiling)
+    {
+        return Math.Clamp((int)Math.Ceiling(Math.Clamp(ceiling, MinQuality, MaxQuality) * roll * roll), MinQuality, MaxQuality);
+    }
+
+    /// <summary>
+    /// The best quality a found recipe dropped at this loot tier can have: 100 at tier 8, step lower for each tier below
+    /// </summary>
+    public static int GetQualityCeiling(int tier, long step)
+    {
+        return Math.Clamp(MaxQuality - (int)Math.Max(0, step) * (8 - Math.Clamp(tier, 1, 8)), MinQuality, MaxQuality);
+    }
+
+    /// <summary>
+    /// Rolls this copy's quality again under the ceiling of the tier it dropped at
+    /// </summary>
+    public void RollQualityForTier(int tier)
+    {
+        var step = PropertyManager.GetLong("found_recipe_quality_tier_step").Item;
+        Quality = RollQuality(ThreadSafeRandom.Next(0.0f, 1.0f), GetQualityCeiling(tier, step));
+        SetQualityIcon();
     }
 
     public static FoundRecipeBand GetBand(int quality)
@@ -269,6 +301,9 @@ public class FoundRecipe : WorldObject
             FoundRecipeBand.Superior => GetProperty(PropertyDataId.FoundRecipeSuperiorIcon),
             _ => null,
         };
+
+        // a Common copy shows the weenie's own parchment
+        icon ??= DatabaseManager.World.GetCachedWeenie(WeenieClassId)?.GetProperty(PropertyDataId.Icon);
 
         if (icon != null)
         {
@@ -604,6 +639,7 @@ public static class FoundRecipeRegistry
                     MinTier = weenie.GetProperty(PropertyInt.FoundRecipeMinTier) ?? 1,
                     MaxTier = weenie.GetProperty(PropertyInt.FoundRecipeMaxTier) ?? 8,
                     RecipeIds = FoundRecipe.ParseRecipeIds(weenie.GetProperty(PropertyString.FoundRecipeRecipes)),
+                    TraitOnly = weenie.GetProperty(PropertyBool.FoundRecipeTraitOnly) ?? false,
                 }
             );
         }
@@ -652,11 +688,21 @@ public static class FoundRecipeRegistry
     }
 
     /// <summary>
-    /// True if the recipe needs no found recipe, or the player knows one that teaches it
+    /// The found recipes a player must know one of to make this recipe: every teacher except trait-only ones
+    /// </summary>
+    public static List<FoundRecipeInfo> GetGates(uint recipeId)
+    {
+        return GetTeachers(recipeId).Where(t => !t.TraitOnly).ToList();
+    }
+
+    /// <summary>
+    /// True if the recipe needs no found recipe, or the player knows one that teaches it. Trait-only found recipes don't
+    /// gate: a recipe they alone teach is open to everyone.
     /// </summary>
     public static bool CanMake(uint recipeId, Func<uint, LearnedRecipe?> learnedOf)
     {
-        return GetTeachers(recipeId).Count == 0 || GetCombined(recipeId, learnedOf) != null;
+        var gates = GetGates(recipeId);
+        return gates.Count == 0 || gates.Any(g => learnedOf(g.Wcid) != null);
     }
 
     public static bool CanMake(Player player, uint recipeId)
@@ -669,7 +715,7 @@ public static class FoundRecipeRegistry
     /// </summary>
     public static string GetRefusal(uint recipeId)
     {
-        var names = GetTeachers(recipeId).Select(t => t.Name).Distinct().OrderBy(n => n).ToList();
+        var names = GetGates(recipeId).Select(t => t.Name).Distinct().OrderBy(n => n).ToList();
 
         var list = names.Count switch
         {
@@ -699,7 +745,20 @@ public static class FoundRecipeRegistry
     {
         var info = RollDrop(tier, count => ThreadSafeRandom.Next(0, count - 1));
 
-        return info == null ? null : Factories.WorldObjectFactory.CreateNewWorldObject(info.Wcid);
+        if (info == null)
+        {
+            return null;
+        }
+
+        var wo = Factories.WorldObjectFactory.CreateNewWorldObject(info.Wcid);
+
+        // a drop's quality is capped by its tier, so good copies come from high areas
+        if (wo is FoundRecipe recipe)
+        {
+            recipe.RollQualityForTier(tier);
+        }
+
+        return wo;
     }
 
     /// <summary>
