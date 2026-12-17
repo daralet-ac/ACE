@@ -137,6 +137,9 @@ public partial class RecipeManager
             return;
         }
 
+        // a learned Deft found recipe removes part of the chance to fail
+        percentSuccess = FoundRecipe.ApplyDeft(percentSuccess.Value, FoundRecipeRegistry.GetCombined(player, recipe.Id));
+
         var isScouringStone = source.WeenieClassId == 1054003; // Scouring Stone
 
         var showDialog =
@@ -1483,6 +1486,21 @@ public partial class RecipeManager
         var destroyTarget = ThreadSafeRandom.Next(0.0f, 1.0f) < destroyTargetChance;
         var destroySource = ThreadSafeRandom.Next(0.0f, 1.0f) < destroySourceChance;
 
+        // learned found recipes: Thrifty may keep an ingredient, Bountiful may make one more
+        var learned = success ? FoundRecipeRegistry.GetCombined(player, recipe.Id) : null;
+
+        if (destroyTarget && FoundRecipe.SavedByThrift(learned, ThreadSafeRandom.Next(0.0f, 1.0f)))
+        {
+            destroyTarget = false;
+            player.Session.Network.EnqueueSend(new GameMessageSystemChat($"Thrifty: you keep the {target.Name}.", ChatMessageType.Craft));
+        }
+
+        if (destroySource && FoundRecipe.SavedByThrift(learned, ThreadSafeRandom.Next(0.0f, 1.0f)))
+        {
+            destroySource = false;
+            player.Session.Network.EnqueueSend(new GameMessageSystemChat($"Thrifty: you keep the {source.Name}.", ChatMessageType.Craft));
+        }
+
         var createItem = success ? recipe.SuccessWCID : recipe.FailWCID;
         var createAmount = success ? recipe.SuccessAmount : recipe.FailAmount;
 
@@ -1526,11 +1544,10 @@ public partial class RecipeManager
 
         if (createItem > 0)
         {
-            // a learned found recipe makes more of a Cooking or Alchemy item
-            if (success)
+            // Bountiful: a chance of one more, for items that stack
+            if (learned != null && (DatabaseManager.World.GetCachedWeenie(createItem)?.GetProperty(PropertyInt.MaxStackSize) ?? 1) > 1)
             {
-                var stackable = (DatabaseManager.World.GetCachedWeenie(createItem)?.GetProperty(PropertyInt.MaxStackSize) ?? 1) > 1;
-                createAmount = FoundRecipeRegistry.GetYield(player, recipe.Id, createAmount, stackable);
+                createAmount = FoundRecipe.ApplyBountiful(createAmount, learned, ThreadSafeRandom.Next(0.0f, 1.0f));
             }
 
             result = CreateItem(player, createItem, createAmount, trophyQuality);

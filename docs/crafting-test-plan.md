@@ -960,17 +960,17 @@ Recipe items: 1052636-1052648 Cooking ("Recipe: X"), 1052649-1052657 Alchemy ("F
 In-game results 2026-12-16 (+Trader, Home Cooking 1052637):
 
 - [x] Found recipes drop from humanoids at the creature's tier: at chance 1, a tier-1 Drudge Skulker corpse held Formula: Lesser Gems of Protection. Chests not checked in game.
-- [ ] Each recipe item shows which recipe it teaches, its quality, and any trait. Quality rolls on creation (copies got 98 and 50); the appraisal panel itself not checked: /examine doesn't open it.
+- [ ] Each recipe item shows which recipe it teaches, its quality and band, and its trait ("Teaches: Bountiful 60 (30% chance of one more)"). Quality rolls on creation (copies got 98 and 50); the appraisal panel itself not checked: /examine doesn't open it.
 - [x] Learning one needs the skill trained (untrained: refused, item kept), consumes the item ("You learn Recipe: Home Cooking (quality 50)"), and adds it to the "Learned recipes" section of that skill's Recipe Book (shown after the introduction).
-- [x] Learning a recipe already known asks ("You already know Recipe: Home Cooking at quality 50. This one is quality 98, and replaces it."). On yes, the new quality replaces the old one.
+- [x] Learning another copy adds its trait, or raises that trait if better. A copy that adds nothing is refused and kept. 2026-12-17: Thrifty 54 learned ("27% chance an ingredient isn't used up"), Thrifty 23 refused ("You already know Recipe: Home Cooking with Thrifty 54. This one teaches nothing new; keep it to trade."), then Deft 95 ("48% less chance to fail") and Bountiful 44 added; the stamp saved as all three. Recipe Book listing not looked at.
+- [x] Copies made before traits get a trait, the current description and the current icons when they load (2026-12-17: old q95/q92 copies showed gold, q11/q18/q24 plain). Old learned stamps (trait * 1000 + quality) still count as known, with no trait (unit tested).
+- [x] The parchment shows the quality band: Common 1-40 plain, Superior 41-70 bronze, Exquisite 71-90 silver, Masterwork 91-100 gold (dat 30117, metallic). Seen in the pack 2026-12-17: plain, bronze (54/64/66/67) and gold (92/95); a silver (78) rolled but was not looked at. Qualities roll squared: 16 of 21 test copies were Common.
 - [ ] Recipe items can be traded; learned recipes can't.
 - [x] A Gem of Forgetfulness for the skill wipes its learned recipes when the skill ends untrained ("You forget the 1 found recipe you knew for Cooking"); specialized to trained keeps them.
 
 ### Crafting
 - [x] A learned-only recipe refuses a character who hasn't learned it: "You don't know how to make that yet. It's taught by a found recipe: Recipe: Home Cooking."
-- [ ] Item crafts make the player's grade (Fine / Superior / Masterwork / Legendary), and stacks of the same grade merge.
-- [x] Cooking and Alchemy crafts make more with quality: quality 50 made 2 stews once; quality 98 made 2 stews in 5 of 5 crafts.
-- [ ] Each trait works: Bountiful +1, Thrifty fewer units, Enduring 90 minutes.
+- [x] Each trait works at half its quality, all at once (2026-12-17, Home Cooking with Bountiful 44, Thrifty 54, Deft 95; 17 Apple Pie crafts read from the [CRAFTING] log): Thrifty kept 9 of 28 ingredients ("Thrifty: you keep the Apple."); Bountiful made 2 pies in 2 of 14 successes; at Cooking 13 vs difficulty 20, 5 of 8 crafts succeeded (45% base, 71% with Deft). The craft dialog's number not seen: the character has the success dialog off.
 
 ### Bundles
 - [ ] Each retail food and alchemy end product needs its bundle. Ungated: Daralet steaks, Osseus potions, trophy essences and their ingredients, dyes, quest and holiday items.

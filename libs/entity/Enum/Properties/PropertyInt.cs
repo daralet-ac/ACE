@@ -1358,12 +1358,12 @@ public enum PropertyInt : ushort
     ArmorTreatmentKind = 546,
 
     /// <summary>
-    /// On a found recipe: the quality it was rolled with, 1 to 100. For Cooking and Alchemy it sets the yield.
+    /// On a found recipe: the quality it was rolled with, 1 to 100. Its trait works at half of it, and its parchment shows its band.
     /// </summary>
     FoundRecipeQuality = 547,
 
     /// <summary>
-    /// On a found recipe: its rare trait (FoundRecipeTrait: Bountiful, Thrifty, Enduring), or 0 for none.
+    /// On a found recipe: the trait it teaches (FoundRecipeTrait: Bountiful, Thrifty or Deft).
     /// </summary>
     FoundRecipeTrait = 548,
 
