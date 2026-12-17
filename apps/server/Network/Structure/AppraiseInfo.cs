@@ -1794,7 +1794,7 @@ public class AppraiseInfo
     /// </summary>
     private void SetWeaponTreatmentUseText(WorldObject wo)
     {
-        var text = WeaponTreatment.GetAppraisalText(wo) + ArmorTreatment.GetAppraisalText(wo);
+        var text = WeaponTreatment.GetAppraisalText(wo) + ArmorTreatment.GetAppraisalText(wo) + FoundRecipe.GetAppraisalText(wo);
 
         if (text.Length == 0)
         {

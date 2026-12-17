@@ -549,6 +549,25 @@ public class QuestManager
     }
 
     /// <summary>
+    /// Sets a quest's count to a stored value, ignoring the quest table's MaxSolves.
+    /// For stamps that hold data rather than a count, like a learned recipe's quality (LearnedRecipe_<wcid>).
+    /// </summary>
+    public void SetQuestValue(string questFormat, int value)
+    {
+        var questName = GetQuestName(questFormat);
+
+        var quest = GetOrCreateQuest(questName, out _);
+
+        quest.LastTimeCompleted = (uint)Time.GetUnixTime();
+        quest.NumTimesCompleted = value;
+
+        if (Creature is Player player)
+        {
+            SaveQuest(player, quest);
+        }
+    }
+
+    /// <summary>
     /// Returns TRUE if player can solve this quest now
     /// </summary>
     public bool CanSolve(string questFormat)

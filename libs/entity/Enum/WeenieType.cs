@@ -102,5 +102,6 @@ public enum WeenieType : uint
     BezelFragment,
     SalvageRefinery,
     WeaponTreatment,
-    ArmorTreatment
+    ArmorTreatment,
+    FoundRecipe
 }

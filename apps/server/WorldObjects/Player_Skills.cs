@@ -479,6 +479,12 @@ partial class Player
             }
         }
 
+        // an untrained skill forgets its found recipes (the Gem of Forgetfulness)
+        if (creatureSkill.AdvancementClass < SkillAdvancementClass.Trained)
+        {
+            ForgetFoundRecipes(skill);
+        }
+
         return true;
     }
 
@@ -1373,7 +1379,31 @@ partial class Player
             Session.Network.EnqueueSend(updateSkill, new GameMessageSystemChat(msg, ChatMessageType.Broadcast));
         }
 
+        // an untrained skill forgets its found recipes (the Gem of Forgetfulness)
+        if (creatureSkill.AdvancementClass < SkillAdvancementClass.Trained)
+        {
+            ForgetFoundRecipes(skill);
+        }
+
         return true;
+    }
+
+    /// <summary>
+    /// Forgets the found recipes of a skill, and says so when there were any
+    /// </summary>
+    private void ForgetFoundRecipes(Skill skill)
+    {
+        var forgotten = FoundRecipeRegistry.Forget(this, skill);
+
+        if (forgotten > 0)
+        {
+            Session.Network.EnqueueSend(
+                new GameMessageSystemChat(
+                    $"You forget the {forgotten} found recipe{(forgotten == 1 ? "" : "s")} you knew for {skill.ToSentence()}.",
+                    ChatMessageType.Broadcast
+                )
+            );
+        }
     }
 
     public void NoContribSkillXp(Player player, Skill skill, uint amount, bool reduce)

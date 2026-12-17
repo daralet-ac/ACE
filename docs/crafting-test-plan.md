@@ -955,19 +955,21 @@ Leather salvage Wk 4, for Armor Padding on the Tanning Kit
 ## Phase 4: found recipes
 
 ### Drops and learning
-Recipe item WCIDs get added when Phase 4 is built.
+Recipe items: 1052636-1052648 Cooking ("Recipe: X"), 1052649-1052657 Alchemy ("Formula: X"). Test commands: `/use <guid or name>` learns, `/usewith Cooking Pot on Chicken Piece` tries a Home Cooking recipe (51), `/modifydouble found_recipe_humanoid_chance 1` forces drops (restore 0.0033333333).
 
-- [ ] Found recipes drop from humanoids at about 1 in 300 kills at the creature's tier, and from chests at better odds. Use a debug rate to test, then the real one.
-- [ ] Each recipe item shows which recipe it teaches, its quality (and grade), and any trait.
-- [ ] Learning one needs the skill trained, consumes the item, and adds it to the "Learned recipes" section of that skill's Recipe Book.
-- [ ] Learning a recipe already known asks, showing the current and new quality. On yes, the new quality replaces the old one.
+In-game results 2026-12-16 (+Trader, Home Cooking 1052637):
+
+- [x] Found recipes drop from humanoids at the creature's tier: at chance 1, a tier-1 Drudge Skulker corpse held Formula: Lesser Gems of Protection. Chests not checked in game.
+- [ ] Each recipe item shows which recipe it teaches, its quality, and any trait. Quality rolls on creation (copies got 98 and 50); the appraisal panel itself not checked: /examine doesn't open it.
+- [x] Learning one needs the skill trained (untrained: refused, item kept), consumes the item ("You learn Recipe: Home Cooking (quality 50)"), and adds it to the "Learned recipes" section of that skill's Recipe Book (shown after the introduction).
+- [x] Learning a recipe already known asks ("You already know Recipe: Home Cooking at quality 50. This one is quality 98, and replaces it."). On yes, the new quality replaces the old one.
 - [ ] Recipe items can be traded; learned recipes can't.
-- [ ] A Gem of Forgetfulness for the skill wipes its learned recipes.
+- [x] A Gem of Forgetfulness for the skill wipes its learned recipes when the skill ends untrained ("You forget the 1 found recipe you knew for Cooking"); specialized to trained keeps them.
 
 ### Crafting
-- [ ] A learned-only recipe refuses a character who hasn't learned it, with a clear message.
+- [x] A learned-only recipe refuses a character who hasn't learned it: "You don't know how to make that yet. It's taught by a found recipe: Recipe: Home Cooking."
 - [ ] Item crafts make the player's grade (Fine / Superior / Masterwork / Legendary), and stacks of the same grade merge.
-- [ ] Cooking and Alchemy crafts make the bundle's yield.
+- [x] Cooking and Alchemy crafts make more with quality: quality 50 made 2 stews once; quality 98 made 2 stews in 5 of 5 crafts.
 - [ ] Each trait works: Bountiful +1, Thrifty fewer units, Enduring 90 minutes.
 
 ### Bundles

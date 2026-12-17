@@ -1357,6 +1357,31 @@ public enum PropertyInt : ushort
     /// </summary>
     ArmorTreatmentKind = 546,
 
+    /// <summary>
+    /// On a found recipe: the quality it was rolled with, 1 to 100. For Cooking and Alchemy it sets the yield.
+    /// </summary>
+    FoundRecipeQuality = 547,
+
+    /// <summary>
+    /// On a found recipe: its rare trait (FoundRecipeTrait: Bountiful, Thrifty, Enduring), or 0 for none.
+    /// </summary>
+    FoundRecipeTrait = 548,
+
+    /// <summary>
+    /// On a found recipe: the skill needed to learn it, and whose Gem of Forgetfulness wipes it.
+    /// </summary>
+    FoundRecipeSkill = 549,
+
+    /// <summary>
+    /// On a found recipe: the lowest loot tier it drops at.
+    /// </summary>
+    FoundRecipeMinTier = 550,
+
+    /// <summary>
+    /// On a found recipe: the highest loot tier it drops at.
+    /// </summary>
+    FoundRecipeMaxTier = 551,
+
     PCAPRecordedAutonomousMovement = 8007,
     PCAPRecordedMaxVelocityEstimated = 8030,
     PCAPRecordedPlacement = 8041,

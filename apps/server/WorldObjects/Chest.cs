@@ -384,6 +384,16 @@ public partial class Chest : Container, Lock
             {
                 Generator_Generate(Tier, player ?? playerOpener);
 
+                // a treasure chest may hold a found recipe of its tier
+                if (Tier != null && ThreadSafeRandom.Next(0.0f, 1.0f) < PropertyManager.GetDouble("found_recipe_chest_chance").Item)
+                {
+                    var foundRecipe = FoundRecipeRegistry.CreateDrop(Tier.Value);
+
+                    if (foundRecipe != null && !TryAddToInventory(foundRecipe))
+                    {
+                        foundRecipe.Destroy();
+                    }
+                }
             }
         }
 

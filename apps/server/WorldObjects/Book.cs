@@ -130,7 +130,7 @@ public sealed class Book : WorldObject
         var authorID = (ScribeIID.HasValue) ? (uint)ScribeIID : 0xFFFFFFFF;
 
         // a recipe book's pages are generated as it's opened (stored pages first)
-        var pages = RecipeBookService.GetPages(this);
+        var pages = RecipeBookService.GetPages(this, worldObject as Player);
         maxPages = Math.Max(maxPages, pages.Count);
 
         var ignoreAuthor = IgnoreAuthor ?? false;

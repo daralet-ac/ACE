@@ -107,6 +107,14 @@ public static class AnimalPartsWcids
     ];
 
     /// <summary>
+    /// True for the humanoid creature types: they drop found recipes, not animal parts
+    /// </summary>
+    public static bool IsHumanoid(CreatureType? creatureType)
+    {
+        return creatureType != null && Humanoids.Contains(creatureType.Value);
+    }
+
+    /// <summary>
     /// Creatures that aren't placed yet (and parts rolled with no creature) keep the old random hide, meat or bone.
     /// </summary>
     private static readonly AnimalPartFamily[] DefaultFamilies = [AnimalPartFamily.Hide, AnimalPartFamily.Meat, AnimalPartFamily.Bones];

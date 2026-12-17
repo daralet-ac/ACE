@@ -53,7 +53,7 @@ partial class Player
             var authorID = (book.ScribeIID.HasValue) ? (uint)book.ScribeIID : 0xFFFFFFFF;
 
             // a recipe book's pages are generated as it's opened (stored pages first)
-            var pages = RecipeBookService.GetPages(book);
+            var pages = RecipeBookService.GetPages(book, this);
             maxPages = System.Math.Max(maxPages, pages.Count);
 
             var ignoreAuthor = book.IgnoreAuthor ?? false;
@@ -106,7 +106,7 @@ partial class Player
         if (book != null)
         {
             var page = RecipeBookService.IsRecipeBook(book)
-                ? RecipeBookService.GetPages(book).ElementAtOrDefault(pageNum)
+                ? RecipeBookService.GetPages(book, this).ElementAtOrDefault(pageNum)
                 : book.GetPage(pageNum);
 
             if (page != null)
