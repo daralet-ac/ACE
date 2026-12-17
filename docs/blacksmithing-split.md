@@ -167,7 +167,7 @@ Each phase is tested in-game before the next. The test plan is [crafting-test-pl
    - **3a, creature parts:** the new part families, drops by creature type, the loot changes, the single Animal Parts vendor, and moving recipes onto the new materials (Sharpening Stones from Crystal Splinters, Weight Stones from Golem Rubble, Arcane Oil from Spirit Residue; Reinforcement already took all 8 metals, since the metal split was never built). Beast Sinew and Feathers only drop and sell for now; their recipes come with the found-recipe arrow crafts (Barbed Arrowheads, Flight Feathers).
    - **3b, armor treatments:** Tempering Compound (from Chitin), Hide Dubbin and Fur Lining. Their strength starts at 10% of base protection and is a server property, so it can be tuned without a rebuild.
 4. **The found-recipe system,** with the retail food and alchemy bundles ([found-recipes.md](found-recipes.md)).
-5. **Unique crafts,** built in batches.
+5. **Unique crafts,** built in batches; see "Phase 5 build plan" in [found-recipes.md](found-recipes.md).
 
 ## Open questions
 

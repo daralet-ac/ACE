@@ -847,6 +847,7 @@ public static class DefaultPropertyManager
         ("arena_elo_k", new Property<long>(50, "(non-retail function) the K-factor of arena ratings: the most points a rated duel can be worth")),
         ("arena_queue_level_band", new Property<long>(0, "(non-retail function) how many levels apart the arena queue lets two players be, for players who don't ask for a band of their own with /arena queue <levels>. 0 for any level")),
         ("arena_time_limit_minutes", new Property<long>(20, "(non-retail function) how many minutes a duel in the arena lasts at most. A duel that runs out of time is a draw")),
+        ("found_recipe_quality_tier_step", new Property<long>(10, "(non-retail function) How much lower a dropped found recipe's best quality is for each tier below 8: its quality is (100 - step * (8 - tier)) times a squared roll, so with 10 a tier 1 drop is at most 30 and a tier 8 drop up to 100. 0 for no ceiling")),
         ("bank_pack_expansion_capacity", new Property<long>(100, "how many items a plain pack or Trophy Pack holds while it is in the bank, when bank_pack_expansion is on (at most 255; a pack's capacity is one byte)")),
         ("char_delete_time", new Property<long>(3600, "the amount of time in seconds a deleted character can be restored")),
         ("chat_requires_account_time_seconds", new Property<long>(0,"the amount of time in seconds an account is required to have existed for for global chat privileges")),

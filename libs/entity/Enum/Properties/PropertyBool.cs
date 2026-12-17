@@ -409,6 +409,11 @@ public enum PropertyBool : ushort
     /// </summary>
     SplitCraftContractsGiven = 192,
 
+    /// <summary>
+    /// On a found recipe: it only teaches traits. Its recipes stay open to everyone, and learning it gives its trait on them.
+    /// </summary>
+    FoundRecipeTraitOnly = 193,
+
     /* custom */
     LinkedPortalOneSummon = 9001,
     LinkedPortalTwoSummon = 9002,
