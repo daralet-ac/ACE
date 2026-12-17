@@ -113,6 +113,21 @@ public enum PropertyDataId : ushort
     /// cleared the next time they switch.
     /// </summary>
     ItemStyleDefaultClothingBase = 68,
+
+    /// <summary>
+    /// On a found recipe: its icon at Superior quality (41 to 70). The weenie's own Icon is Common (1 to 40).
+    /// </summary>
+    FoundRecipeSuperiorIcon = 69,
+
+    /// <summary>
+    /// On a found recipe: its icon at Exquisite quality (71 to 90).
+    /// </summary>
+    FoundRecipeExquisiteIcon = 70,
+
+    /// <summary>
+    /// On a found recipe: its icon at Masterwork quality (91 to 100).
+    /// </summary>
+    FoundRecipeMasterworkIcon = 71,
     PCAPRecordedWeenieHeader = 8001,
     PCAPRecordedWeenieHeader2 = 8002,
     PCAPRecordedObjectDesc = 8003,

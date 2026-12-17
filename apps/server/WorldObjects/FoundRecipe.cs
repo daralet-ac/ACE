@@ -8,39 +8,89 @@ using ACE.Entity;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
-using ACE.Server.Entity;
-using ACE.Server.Managers;
 using ACE.Server.Network.GameMessages.Messages;
 
 namespace ACE.Server.WorldObjects;
 
 /// <summary>
-/// A found recipe's rare extra, rolled when the item is made
+/// What a found recipe teaches on top of the recipes themselves. Every copy rolls one; its quality sets the strength:
+/// half of the quality, as a percent (quality 60 is 30%).
 /// </summary>
 public enum FoundRecipeTrait
 {
     None = 0,
 
     /// <summary>
-    /// One more item per craft
+    /// A chance to make one more item
     /// </summary>
     Bountiful = 1,
 
     /// <summary>
-    /// Costs fewer units (item crafts, Phase 5)
+    /// A chance that an ingredient isn't used up
     /// </summary>
     Thrifty = 2,
 
     /// <summary>
-    /// A treatment lasts 90 minutes instead of 60 (item crafts, Phase 5)
+    /// Removes part of the chance to fail
     /// </summary>
-    Enduring = 3,
+    Deft = 3,
 }
 
 /// <summary>
-/// What a player knows of a found recipe: the quality and trait of the copy they learned
+/// A found recipe's quality band, shown by its parchment: Common 1-40, Superior 41-70, Exquisite 71-90, Masterwork 91-100
 /// </summary>
-public readonly record struct LearnedRecipe(int Quality, FoundRecipeTrait Trait);
+public enum FoundRecipeBand
+{
+    Common,
+    Superior,
+    Exquisite,
+    Masterwork,
+}
+
+/// <summary>
+/// What a player knows of a found recipe: the best quality they've learned in each trait, 0 for none.
+/// Every trait they've learned applies.
+/// </summary>
+public readonly record struct LearnedRecipe(int Bountiful, int Thrifty, int Deft)
+{
+    public static readonly FoundRecipeTrait[] Traits = { FoundRecipeTrait.Bountiful, FoundRecipeTrait.Thrifty, FoundRecipeTrait.Deft };
+
+    public bool IsEmpty => Bountiful == 0 && Thrifty == 0 && Deft == 0;
+
+    public int Get(FoundRecipeTrait trait)
+    {
+        return trait switch
+        {
+            FoundRecipeTrait.Bountiful => Bountiful,
+            FoundRecipeTrait.Thrifty => Thrifty,
+            FoundRecipeTrait.Deft => Deft,
+            _ => 0,
+        };
+    }
+
+    public LearnedRecipe With(FoundRecipeTrait trait, int quality)
+    {
+        return trait switch
+        {
+            FoundRecipeTrait.Bountiful => this with { Bountiful = quality },
+            FoundRecipeTrait.Thrifty => this with { Thrifty = quality },
+            FoundRecipeTrait.Deft => this with { Deft = quality },
+            _ => this,
+        };
+    }
+
+    /// <summary>
+    /// The best of both, trait by trait
+    /// </summary>
+    public LearnedRecipe Merge(LearnedRecipe other)
+    {
+        return new LearnedRecipe(
+            Math.Max(Bountiful, other.Bountiful),
+            Math.Max(Thrifty, other.Thrifty),
+            Math.Max(Deft, other.Deft)
+        );
+    }
+}
 
 /// <summary>
 /// A found recipe as the world database defines it
@@ -57,7 +107,8 @@ public class FoundRecipeInfo
 
 /// <summary>
 /// A recipe item that drops from humanoids and chests. Using it teaches its recipes for good: the player gets a quest stamp
-/// LearnedRecipe_&lt;wcid&gt; whose count holds the quality and trait. Until then, the recipes it teaches refuse the player.
+/// LearnedRecipe_&lt;wcid&gt; whose count holds the quality of each trait they've learned from it. Until then, the recipes
+/// it teaches refuse the player.
 /// </summary>
 public class FoundRecipe : WorldObject
 {
@@ -108,9 +159,15 @@ public class FoundRecipe : WorldObject
 
         if (Quality == null)
         {
-            Quality = ThreadSafeRandom.Next(MinQuality, MaxQuality);
-            Trait = RollTrait(ThreadSafeRandom.Next(0.0f, 1.0f), ThreadSafeRandom.Next(1, 3), PropertyManager.GetDouble("found_recipe_trait_chance").Item);
+            Quality = RollQuality(ThreadSafeRandom.Next(0.0f, 1.0f));
         }
+
+        if (Trait == FoundRecipeTrait.None)
+        {
+            Trait = (FoundRecipeTrait)ThreadSafeRandom.Next(1, 3);
+        }
+
+        SetQualityIcon();
     }
 
     /// <summary>
@@ -120,13 +177,111 @@ public class FoundRecipe : WorldObject
         : base(biota)
     {
         SetEphemeralValues();
+
+        // copies made before every copy had a trait get one now
+        if (Trait == FoundRecipeTrait.None)
+        {
+            Trait = (FoundRecipeTrait)ThreadSafeRandom.Next(1, 3);
+        }
+
+        RefreshFromWeenie();
+        SetQualityIcon();
+    }
+
+    /// <summary>
+    /// A copy keeps the text and icons it was made with, so an older copy takes the current ones from its weenie
+    /// </summary>
+    private void RefreshFromWeenie()
+    {
+        var weenie = DatabaseManager.World.GetCachedWeenie(WeenieClassId);
+
+        if (weenie == null)
+        {
+            return;
+        }
+
+        var use = weenie.GetProperty(PropertyString.Use);
+
+        if (use != null && use != GetProperty(PropertyString.Use))
+        {
+            SetProperty(PropertyString.Use, use);
+        }
+
+        foreach (
+            var did in new[]
+            {
+                PropertyDataId.Icon,
+                PropertyDataId.FoundRecipeSuperiorIcon,
+                PropertyDataId.FoundRecipeExquisiteIcon,
+                PropertyDataId.FoundRecipeMasterworkIcon,
+            }
+        )
+        {
+            var value = weenie.GetProperty(did);
+
+            if (value != null && value != GetProperty(did))
+            {
+                SetProperty(did, value.Value);
+            }
+        }
     }
 
     private void SetEphemeralValues() { }
 
-    public static FoundRecipeTrait RollTrait(double roll, int which, double chance)
+    /// <summary>
+    /// The quality from a 0-1 roll, squared like loot rolls so high qualities are rare:
+    /// Common 63%, Superior 20%, Exquisite 11%, Masterwork 5%
+    /// </summary>
+    public static int RollQuality(double roll)
     {
-        return roll < chance ? (FoundRecipeTrait)Math.Clamp(which, 1, 3) : FoundRecipeTrait.None;
+        return Math.Clamp((int)Math.Ceiling(MaxQuality * roll * roll), MinQuality, MaxQuality);
+    }
+
+    public static FoundRecipeBand GetBand(int quality)
+    {
+        if (quality >= 91)
+        {
+            return FoundRecipeBand.Masterwork;
+        }
+
+        if (quality >= 71)
+        {
+            return FoundRecipeBand.Exquisite;
+        }
+
+        if (quality >= 41)
+        {
+            return FoundRecipeBand.Superior;
+        }
+
+        return FoundRecipeBand.Common;
+    }
+
+    /// <summary>
+    /// The parchment shows the quality band: Common is the weenie's own icon, the others come from its DIDs
+    /// </summary>
+    private void SetQualityIcon()
+    {
+        var icon = GetBand(Quality ?? MinQuality) switch
+        {
+            FoundRecipeBand.Masterwork => GetProperty(PropertyDataId.FoundRecipeMasterworkIcon),
+            FoundRecipeBand.Exquisite => GetProperty(PropertyDataId.FoundRecipeExquisiteIcon),
+            FoundRecipeBand.Superior => GetProperty(PropertyDataId.FoundRecipeSuperiorIcon),
+            _ => null,
+        };
+
+        if (icon != null)
+        {
+            IconId = icon.Value;
+        }
+    }
+
+    /// <summary>
+    /// A trait's strength at this quality, 0 to 0.5: half the quality as a percent
+    /// </summary>
+    public static double GetStrength(int quality)
+    {
+        return Math.Clamp(quality, 0, MaxQuality) / 200.0;
     }
 
     public static string QuestName(uint wcid)
@@ -135,13 +290,24 @@ public class FoundRecipe : WorldObject
     }
 
     /// <summary>
-    /// The stamp's count: trait in the thousands, quality below
+    /// Marks a stamp in the trait format. Stamps without it are from before traits: trait * 1000 + quality.
     /// </summary>
-    public static int Encode(int quality, FoundRecipeTrait trait)
+    public const int StampFormat = 1 << 21;
+
+    /// <summary>
+    /// The stamp's count: each trait's quality in 7 bits (Bountiful, then Thrifty, then Deft), plus StampFormat
+    /// </summary>
+    public static int Encode(LearnedRecipe learned)
     {
-        return (int)trait * 1000 + Math.Clamp(quality, MinQuality, MaxQuality);
+        static int Q(int q) => Math.Clamp(q, 0, MaxQuality);
+
+        return StampFormat | Q(learned.Bountiful) | Q(learned.Thrifty) << 7 | Q(learned.Deft) << 14;
     }
 
+    /// <summary>
+    /// What a stamp says the player knows: null if they don't know it. Knowing it with no trait yet is possible
+    /// (stamps from before traits), and still opens its recipes.
+    /// </summary>
     public static LearnedRecipe? Decode(int value)
     {
         if (value <= 0)
@@ -149,36 +315,80 @@ public class FoundRecipe : WorldObject
             return null;
         }
 
-        return new LearnedRecipe(Math.Clamp(value % 1000, MinQuality, MaxQuality), (FoundRecipeTrait)(value / 1000));
-    }
+        if ((value & StampFormat) == 0)
+        {
+            // before traits: the old quality carries over to the old trait (Bountiful or Thrifty), otherwise no trait
+            var oldTrait = (FoundRecipeTrait)(value / 1000);
+            var oldQuality = Math.Clamp(value % 1000, 0, MaxQuality);
 
-    public static string Describe(LearnedRecipe learned)
-    {
-        return learned.Trait == FoundRecipeTrait.None
-            ? $"quality {learned.Quality}"
-            : $"quality {learned.Quality}, {learned.Trait}";
+            return oldTrait is FoundRecipeTrait.Bountiful or FoundRecipeTrait.Thrifty
+                ? default(LearnedRecipe).With(oldTrait, oldQuality)
+                : default(LearnedRecipe);
+        }
+
+        static int Q(int v) => Math.Min(v & 0x7F, MaxQuality);
+
+        return new LearnedRecipe(Q(value), Q(value >> 7), Q(value >> 14));
     }
 
     /// <summary>
-    /// How many items a Cooking or Alchemy craft makes: the recipe's amount times 1 + quality/100, the fraction rolled
-    /// (quality 60 makes 1, and a second 60% of the time), plus one for Bountiful.
+    /// One trait and its effect: "Bountiful 60 (30% chance of one more)"
     /// </summary>
-    public static uint GetYield(uint amount, LearnedRecipe learned, double roll)
+    public static string Describe(FoundRecipeTrait trait, int quality)
     {
-        var exact = amount * (1.0 + learned.Quality / 100.0);
-        var made = (uint)Math.Floor(exact);
+        var percent = (int)Math.Round(GetStrength(quality) * 100);
 
-        if (roll < exact - made)
+        return trait switch
         {
-            made++;
+            FoundRecipeTrait.Bountiful => $"Bountiful {quality} ({percent}% chance of one more)",
+            FoundRecipeTrait.Thrifty => $"Thrifty {quality} ({percent}% chance an ingredient isn't used up)",
+            FoundRecipeTrait.Deft => $"Deft {quality} ({percent}% less chance to fail)",
+            _ => "",
+        };
+    }
+
+    /// <summary>
+    /// Every trait the player knows, short: "Bountiful 60, Deft 12"
+    /// </summary>
+    public static string Describe(LearnedRecipe learned)
+    {
+        var parts = LearnedRecipe.Traits.Where(t => learned.Get(t) > 0).Select(t => $"{t} {learned.Get(t)}").ToList();
+
+        return parts.Count == 0 ? "no trait yet" : string.Join(", ", parts);
+    }
+
+    /// <summary>
+    /// Deft: removes its share of the chance to fail
+    /// </summary>
+    public static double ApplyDeft(double successChance, LearnedRecipe? learned)
+    {
+        if (learned == null || learned.Value.Deft == 0 || successChance >= 1.0)
+        {
+            return successChance;
         }
 
-        if (learned.Trait == FoundRecipeTrait.Bountiful)
+        return successChance + (1.0 - successChance) * GetStrength(learned.Value.Deft);
+    }
+
+    /// <summary>
+    /// Bountiful: one more item when the roll is under its strength
+    /// </summary>
+    public static uint ApplyBountiful(uint amount, LearnedRecipe? learned, double roll)
+    {
+        if (amount == 0 || learned == null || roll >= GetStrength(learned.Value.Bountiful))
         {
-            made++;
+            return amount;
         }
 
-        return made;
+        return amount + 1;
+    }
+
+    /// <summary>
+    /// Thrifty: an ingredient that would be used up is kept when the roll is under its strength
+    /// </summary>
+    public static bool SavedByThrift(LearnedRecipe? learned, double roll)
+    {
+        return learned != null && roll < GetStrength(learned.Value.Thrifty);
     }
 
     /// <summary>
@@ -213,12 +423,22 @@ public class FoundRecipe : WorldObject
         return ids;
     }
 
-    public override void ActOnUse(WorldObject activator)
+    /// <summary>
+    /// What learning this copy would leave the player knowing, or null when it adds nothing
+    /// </summary>
+    public static LearnedRecipe? Learn(LearnedRecipe? known, FoundRecipeTrait trait, int quality)
     {
-        ActOnUse(activator, false);
+        var current = known ?? default;
+
+        if (trait == FoundRecipeTrait.None || current.Get(trait) >= quality)
+        {
+            return null;
+        }
+
+        return current.With(trait, quality);
     }
 
-    public void ActOnUse(WorldObject activator, bool confirmed)
+    public override void ActOnUse(WorldObject activator)
     {
         if (activator is not Player player)
         {
@@ -247,19 +467,18 @@ public class FoundRecipe : WorldObject
             return;
         }
 
-        var learned = new LearnedRecipe(Quality ?? MinQuality, Trait);
+        var quality = Quality ?? MinQuality;
         var known = FoundRecipeRegistry.GetLearned(player, WeenieClassId);
+        var learned = Learn(known, Trait, quality);
 
-        if (known != null && !confirmed)
+        if (learned == null)
         {
-            var question = $"You already know {Name} at {Describe(known.Value)}. This one is {Describe(learned)}, and replaces it.";
-            var confirm = new Confirmation_Custom(player.Guid, () => ActOnUse(activator, true));
-
-            if (!player.ConfirmationManager.EnqueueSend(confirm, question))
-            {
-                player.SendWeenieError(WeenieError.ConfirmationInProgress);
-            }
-
+            player.Session.Network.EnqueueSend(
+                new GameMessageSystemChat(
+                    $"You already know {Name} with {Trait} {known?.Get(Trait) ?? 0}. This one teaches nothing new; keep it to trade.",
+                    ChatMessageType.Craft
+                )
+            );
             return;
         }
 
@@ -268,15 +487,18 @@ public class FoundRecipe : WorldObject
             return;
         }
 
-        player.QuestManager.SetQuestValue(QuestName(WeenieClassId), Encode(learned.Quality, learned.Trait));
+        player.QuestManager.SetQuestValue(QuestName(WeenieClassId), Encode(learned.Value));
 
         player.Session.Network.EnqueueSend(
-            new GameMessageSystemChat($"You learn {Name} ({Describe(learned)}). The {skillName} Recipe Book lists what you know.", ChatMessageType.Craft)
+            new GameMessageSystemChat(
+                $"You learn {Name}: {Describe(Trait, quality)}. The {skillName} Recipe Book lists what you know.",
+                ChatMessageType.Craft
+            )
         );
     }
 
     /// <summary>
-    /// The appraisal line: the quality and trait this copy teaches
+    /// The appraisal lines: the quality, its band, and the trait it teaches
     /// </summary>
     public static string GetAppraisalText(WorldObject wo)
     {
@@ -286,25 +508,14 @@ public class FoundRecipe : WorldObject
         }
 
         var sb = new StringBuilder();
-        sb.Append($"Quality: {recipe.Quality} of {MaxQuality}\n");
+        sb.Append($"Quality: {recipe.Quality} of {MaxQuality} ({GetBand(recipe.Quality.Value)})\n");
 
         if (recipe.Trait != FoundRecipeTrait.None)
         {
-            sb.Append($"Trait: {recipe.Trait} ({GetTraitText(recipe.Trait)})\n");
+            sb.Append($"Teaches: {Describe(recipe.Trait, recipe.Quality.Value)}\n");
         }
 
         return sb.ToString();
-    }
-
-    public static string GetTraitText(FoundRecipeTrait trait)
-    {
-        return trait switch
-        {
-            FoundRecipeTrait.Bountiful => "one more per craft",
-            FoundRecipeTrait.Thrifty => "costs fewer units",
-            FoundRecipeTrait.Enduring => "treatments last 90 minutes",
-            _ => "",
-        };
     }
 }
 
@@ -415,34 +626,29 @@ public static class FoundRecipeRegistry
     }
 
     /// <summary>
-    /// The best copy the player knows among the found recipes that teach this recipe (the highest yield),
-    /// or null if they know none. A recipe that needs no found recipe is never "known" this way.
+    /// Everything the player knows that applies to this recipe: each trait at its best among the found recipes that
+    /// teach it. Null if they know none of them. A recipe that needs no found recipe is never "known" this way.
     /// </summary>
-    public static LearnedRecipe? GetBestFor(uint recipeId, Func<uint, LearnedRecipe?> learnedOf)
+    public static LearnedRecipe? GetCombined(uint recipeId, Func<uint, LearnedRecipe?> learnedOf)
     {
-        LearnedRecipe? best = null;
+        LearnedRecipe? combined = null;
 
         foreach (var teacher in GetTeachers(recipeId))
         {
             var learned = learnedOf(teacher.Wcid);
 
-            if (learned == null)
+            if (learned != null)
             {
-                continue;
-            }
-
-            if (best == null || Score(learned.Value) > Score(best.Value))
-            {
-                best = learned;
+                combined = combined == null ? learned : combined.Value.Merge(learned.Value);
             }
         }
 
-        return best;
+        return combined;
     }
 
-    private static int Score(LearnedRecipe learned)
+    public static LearnedRecipe? GetCombined(Player player, uint recipeId)
     {
-        return learned.Quality + (learned.Trait == FoundRecipeTrait.Bountiful ? 100 : 0);
+        return GetCombined(recipeId, wcid => GetLearned(player, wcid));
     }
 
     /// <summary>
@@ -450,7 +656,7 @@ public static class FoundRecipeRegistry
     /// </summary>
     public static bool CanMake(uint recipeId, Func<uint, LearnedRecipe?> learnedOf)
     {
-        return GetTeachers(recipeId).Count == 0 || GetBestFor(recipeId, learnedOf) != null;
+        return GetTeachers(recipeId).Count == 0 || GetCombined(recipeId, learnedOf) != null;
     }
 
     public static bool CanMake(Player player, uint recipeId)
@@ -473,21 +679,6 @@ public static class FoundRecipeRegistry
         };
 
         return $"You don't know how to make that yet. It's taught by a found recipe: {list}.";
-    }
-
-    /// <summary>
-    /// How many items a successful craft makes for this player: more with a learned found recipe, when the item stacks
-    /// </summary>
-    public static uint GetYield(Player player, uint recipeId, uint amount, bool stackable)
-    {
-        if (amount == 0 || !stackable)
-        {
-            return amount;
-        }
-
-        var best = GetBestFor(recipeId, wcid => GetLearned(player, wcid));
-
-        return best == null ? amount : FoundRecipe.GetYield(amount, best.Value, ThreadSafeRandom.Next(0.0f, 1.0f));
     }
 
     /// <summary>

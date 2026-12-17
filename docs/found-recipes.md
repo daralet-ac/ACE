@@ -4,7 +4,7 @@ Status: design only, nothing built. Related: [profession-crafts.md](profession-c
 
 ## Idea
 
-Recipe items drop from humanoids and chests. Using one teaches the player a recipe for good. Most are **unique crafts** that can't be learned any other way. Some are **Improved** versions of a basic craft. For the crafts that are items (not Cooking or Alchemy), the recipe also rolls a quality, so two players who learn the same recipe can have slightly different versions.
+Recipe items drop from humanoids and chests. Using one teaches the player a recipe for good. Most are **unique crafts** that can't be learned any other way. Some are **Improved** versions of a basic craft. Every copy also rolls a quality and a trait, so two copies of the same recipe are worth different amounts, and players can collect several.
 
 Found recipes are rare, spread across tiers, and every profession has several.
 
@@ -18,41 +18,36 @@ Found recipes are rare, spread across tiers, and every profession has several.
   - Design: Woodworking, Jewelcrafting
   - Arcanum: Spellcrafting
 - **Drops:** from humanoid creatures and chests, through loot generation, from a pool for each tier. The item's tier decides which recipes can drop. The starting rate is 1 in 300 humanoid kills at the creature's tier; chests get better odds.
-- **Rolls at drop:** which recipe it teaches, a quality from 1 to 100, and sometimes a trait (below).
-- **Learning:** using it needs the skill trained, and the item is consumed. It stamps a quest `LearnedRecipe_<recipe item WCID>`, and the stamp's count holds the quality (`QuestManager.SetQuestCompletions`). No new table is needed. One recipe item can unlock several recipes (a bundle, see Cooking and Alchemy): it lists their IDs, the same way Recipe Books list includes (PropertyString 60).
+- **Rolls at drop:** which recipe it teaches, a quality from 1 to 100, and one trait (below).
+- **Learning:** using it needs the skill trained, and the item is consumed. It stamps a quest `LearnedRecipe_<recipe item WCID>`, and the stamp's count holds the quality of each trait learned from it, 7 bits each (`QuestManager.SetQuestValue`). No new table is needed. One recipe item can unlock several recipes (a bundle, see Cooking and Alchemy): it lists their IDs, the same way Recipe Books list includes (PropertyString 60).
 - **Forgetting:** a Gem of Forgetfulness for the skill also clears every `LearnedRecipe_` stamp of that skill.
-- **Already known:** the item shows the quality the player has and asks before replacing it. Recipe items can be traded but learned recipes can't, so well-rolled recipes become something to trade.
+- **Learning more copies:** a copy adds its trait, or raises it if it's better than the one known; nothing is ever lowered. A copy that adds nothing is refused and stays in the pack. Recipe items can be traded but learned recipes can't, so well-rolled copies become something to trade.
 - **Recipe Book:** pages are already generated each time the book is opened (`RecipeBookService`), so the book adds a "Learned recipes" section with the player's own versions and their numbers.
 
 ## How the variation works
 
-### Item crafts: grades
+### Quality
 
-Crafted items stack up to 500, and two stacks with different stats can't merge. So the quality roll picks one of a few **grades**, and each grade is its own WCID:
+Quality is rolled like loot: a uniform roll, squared, so high qualities are rare. It falls in one of four bands, shown by the parchment:
 
-| Roll | Grade |
-|---|---|
-| 1–40 | Fine |
-| 41–70 | Superior |
-| 71–90 | Masterwork |
-| 91–100 | Legendary |
+| Quality | Band | Chance |
+|---|---|---|
+| 1–40 | Common (plain parchment) | 63% |
+| 41–70 | Superior (bronze) | 20% |
+| 71–90 | Exquisite (silver) | 11% |
+| 91–100 | Masterwork (gold) | 5% |
 
-- **Improved versions are narrow.** The whole Fine→Legendary range is about one step above the basic craft. Example: Sharpening Stone is +5%; Improved is +6 / 6.5 / 7 / 7.5%.
-- **A bad roll is still worth learning,** and a Legendary should feel good without being mandatory.
-- The recipe's success WCID is the Fine grade, and the grades follow in order. The server adds the player's grade to it when crafting.
+### Traits
 
-### Cooking and Alchemy: yield, not stats
+Every copy rolls one of three traits, each as likely. A trait works at half the quality as a percent, so quality 60 is 30%:
 
-Meat and bones feed chains of follow-on recipes, so stat grades would multiply WCIDs across every chain. Cooking and Alchemy have no Improved versions. Their found recipes are uniques that are only unlocked. The quality roll instead changes **yield**: how many items one craft makes, or how many ingredients it uses. That needs no extra WCIDs, only a multiplier on the recipe's `success_Amount`.
+- **Bountiful:** that chance of one more item, for results that stack.
+- **Thrifty:** that chance an ingredient isn't used up, rolled for each ingredient the craft would use up.
+- **Deft:** removes that share of the chance to fail. At quality 80, a 50% craft becomes 70%. The success dialog shows the raised chance.
 
-### Traits (any profession, rare)
+Every trait a player knows applies. Thrifty and Bountiful only roll on success. When a recipe is taught by more than one found recipe (shared ingredient steps), each trait takes the best the player knows among them.
 
-A recipe can roll one extra trait:
-- **Bountiful:** +1 per craft.
-- **Thrifty:** costs fewer units.
-- **Enduring:** a treatment lasts 90 minutes instead of 60.
-
-Traits make two recipes with the same quality different from each other.
+Enduring (longer treatments) was dropped: it would change the item, and different items can't stack. Item grades (one WCID per quality band) were dropped too; traits are the variation.
 
 ## Unique crafts
 
@@ -97,7 +92,7 @@ All 1-hour foods share one food slot (eating another replaces it), so the bundle
 | Volatile Flask (new) | mid | Volatile Flask | A thrown bomb that does elemental damage |
 | Fortifying Tonic (new) | late | Fortifying Tonic | 1-hour reduction to critical damage taken |
 
-The quality roll on a Cooking or Alchemy recipe sets its yield for everything in the bundle.
+A found recipe's traits apply to everything in its bundle.
 
 ### Leatherworking
 
@@ -195,18 +190,22 @@ Findings:
 
 Built (2026-12-16): the 22 found recipes are world-db weenies 1052636-1052657 in `src/universal/weenies/Crafting/Found Recipes/` (13 Cooking "Recipe: X", 9 Alchemy "Formula: X"; 746 recipes gated in all). Each carries FoundRecipeSkill, its tier range (FoundRecipeMinTier/MaxTier) and its recipe list (FoundRecipeRecipes, ID ranges). Common Fare shrank from 247 to 71 once cured Lugian sinew moved to the quest list: its 176 recipes had come in through the sinew's chain. Tiers: Common Fare, Home Cooking and Lesser Gems 1-3; Trade Elixirs 2-5; Sweets, Hearty, Field Rations, Cooling and Fiery Fare 3-6; Olthoi dishes 6-8; Gems 3-5, Improved 5-7, Greater 7-8; Dispel 3-5, Strong 4-6, Concentrated 5-7, Condensed 7-8.
 
+Icons (2026-12-16): a found recipe is a parchment with its skill's emblem (cut from the skill icon) in the middle. Common is the plain parchment; Superior, Exquisite and Masterwork are bronze, silver and gold metal, with a diagonal sheen. Portal dat 30117 adds them: Cooking 0x060D70AA-AD, Alchemy 0x060D70AE-B1 (Common, Superior, Exquisite, Masterwork). The weenie's Icon is the Common one, and DIDs 69, 70 and 71 (FoundRecipeSuperiorIcon, ExquisiteIcon, MasterworkIcon) the others; the server sets a new copy's icon when it rolls the quality, and the appraisal names the band. The other skills get theirs in Phase 5.
+
 Decided (2026-12-16):
 
 - **Hearty Cooking needs Home Cooking:** it teaches only the Hearty step, not the base dish.
 - **The 54 leftover alchemy recipes stay ungated:** they feed other trades, and the unused ones do no harm.
-- **Phase 4 scope:** the recipe items, drops, learning and forgetting, the recipe gate, the Recipe Book section and the retail bundles. Feast, Trail Jerky, Volatile Flask, Fortifying Tonic and item-craft grades move to Phase 5 with the unique crafts.
+- **Phase 4 scope:** the recipe items, drops, learning and forgetting, the recipe gate, the Recipe Book section and the retail bundles. Feast, Trail Jerky, Volatile Flask and Fortifying Tonic move to Phase 5 with the unique crafts.
 - **Chests:** 1 in 30, next to 1 in 300 humanoid kills; both are server properties.
+- **Traits replace yield (later 2026-12-16):** every copy rolls Bountiful, Thrifty or Deft at half its quality; learned traits stack, each at its best; the squared roll and the four bands above. The quality-to-yield multiplier, the replace prompt and the rare-trait chance are gone.
+- **Older copies and stamps (2026-12-17):** a copy made before traits rolls its trait, and takes its weenie's current description and icons, when it loads. Stamps now carry a format bit (1 << 21); an older stamp (trait * 1000 + quality) still counts as known, with no trait, except a rare old Bountiful or Thrifty, which keeps that trait at its quality.
 
 ## Server work
 
-1. **Recipe item:** a new WeenieType with `PropertyInt LearnedRecipeId`. Quality and trait are rolled when the loot is generated. Using it does the stamp and replace logic above.
+1. **Recipe item:** a new WeenieType with `PropertyInt LearnedRecipeId`. Quality and trait are rolled when the item is made. Using it merges the trait into the stamp, as above.
 2. **Learned-only recipes:** `RecipeManager` refuses a recipe whose ID is in any recipe item's list unless the player has that item's stamp. The map from recipe ID to recipe item is built at startup from the recipe-item weenies, so no recipe columns are needed.
-3. **Grades and yield:** on success, an item craft adds the player's grade to the success WCID, and a Cooking or Alchemy craft multiplies `success_Amount` by its yield.
+3. **Traits:** Deft raises the chance in `UseObjectOnTarget` (so the dialog shows it); Thrifty and Bountiful roll in `CreateDestroyItems`.
 4. **Loot:** the found-recipe drop chance and tier pools are hooked into `LootGenerationFactory` for humanoids and chests.
 5. **Recipe Book:** a "Learned recipes" section in `RecipeBookService`.
 6. **Gem of Forgetfulness:** clears the skill's `LearnedRecipe_` stamps.
