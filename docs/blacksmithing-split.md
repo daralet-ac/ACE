@@ -96,7 +96,7 @@ Built in Phase 3b. Armor Padding (10016-10019) moved to the Tanning Kit used on 
 - **Quality:** the same four tiers as the other crafts (wield cap 125/200/230/270, workmanship 1-3/4-5/6-7/8-10, 5/10/15/20 units, difficulty 1/50/100/150).
 - **Worn gear:** treatments go on worn armor. This works because protection is read from the armor on every hit (`Monster_Melee` reads `ArmorModVsSlash` from the item), so nothing is cached the way resource penalty is. It's stored as an expiring property, like the weapon treatments: one kind and one expiration time per item.
 - **Using it on yourself:** applies the treatment to every worn armor piece that has an armor level and doesn't already carry a different treatment. It asks first, listing how many pieces it will cover and how many items it will use. It uses one item per piece, so treating a full suit costs the same as treating each piece by hand.
-- **Appraisal** shows the treatment and the time left. Changing a worn item's properties needs an object update to the client, or the client falls out of sync: the same lesson as the cooldown desync.
+- **Appraisal** lists the treatment under Additional Properties, like an imbue, and its Property Description gives the damage types, bonus and time left. Changing a worn item's properties needs an object update to the client, or the client falls out of sync: the same lesson as the cooldown desync.
 - **Stacking with Alchemy:** Alchemy's trophy protection potions raise the player's own resistance. Treatments raise the armor's protection against a damage type. Retail let protections and banes stack, so these stack too. Each slot is still one choice.
 
 Weapon treatments (stones, oil) should also be usable on a wielded weapon, for the same reason.

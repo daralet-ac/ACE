@@ -899,6 +899,7 @@ public class AppraiseInfo
         SetFrigidResistanceUseLongText(wo);
         SetArmorTemperingUseLongText(wo);
         SetWardTemperingUseLongText(wo);
+        SetArmorTreatmentUseLongText(wo);
         SetCriticalResistanceUseLongText(wo);
         SetCriticalDamageResistanceUseLongText(wo);
         SetAttuneOnEquipUseLongText(wo);
@@ -1794,7 +1795,7 @@ public class AppraiseInfo
     /// </summary>
     private void SetWeaponTreatmentUseText(WorldObject wo)
     {
-        var text = WeaponTreatment.GetAppraisalText(wo) + ArmorTreatment.GetAppraisalText(wo) + FoundRecipe.GetAppraisalText(wo);
+        var text = WeaponTreatment.GetAppraisalText(wo) + FoundRecipe.GetAppraisalText(wo);
 
         if (text.Length == 0)
         {
@@ -1989,6 +1990,23 @@ public class AppraiseInfo
         _hasAdditionalProperties = true;
         _additionalPropertiesLongDescriptionsText +=
             $"~ {name}: Reduces physical damage taken by {slots}% ({slots} armor slot{(slots > 1 ? "s" : "")}, 1% each).\n";
+    }
+
+    /// <summary>
+    /// A timed armor treatment (Tempering Compound, Hide Dubbin, Fur Lining), listed like an imbue
+    /// </summary>
+    private void SetArmorTreatmentUseLongText(WorldObject wo)
+    {
+        var property = ArmorTreatment.GetAppraisalProperty(wo);
+
+        if (property == null)
+        {
+            return;
+        }
+
+        _additionalPropertiesList.Add(property.Value.Name);
+        _hasAdditionalProperties = true;
+        _additionalPropertiesLongDescriptionsText += property.Value.Description;
     }
 
     private void SetWardTemperingUseLongText(WorldObject wo)

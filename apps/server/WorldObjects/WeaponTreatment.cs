@@ -396,6 +396,8 @@ public class WeaponTreatment : Stackable
             player,
             () =>
             {
+                // ends the use on the client, or its cursor stays in the hourglass
+                player.SendUseDoneEvent();
                 player.IsBusy = false;
             }
         );

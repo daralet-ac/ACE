@@ -947,7 +947,8 @@ Leather salvage Wk 4, for Armor Padding on the Tanning Kit
 - [x] They work on worn armor. (Hide Dubbin on the worn hauberk.)
 - [x] Used on yourself, a treatment asks with the piece count. On yes it treats every worn piece that qualifies and uses one item per piece. With too few items it treats as many as it has and says how many pieces were left out. Pieces under another kind of treatment are skipped, not replaced. Tested: 3 worn pieces with one dubbined → "Treat 2 worn pieces"; one item for two pieces → "enough for 1 of the 2"; none eligible → a refusal naming the wield cap and other treatments.
 - [x] One treatment per piece: a second kind asks and replaces; the same kind refreshes. (No on the refresh prompt used nothing.)
-- [ ] Appraisal shows the treatment and time left (not checked: /examine doesn't open the appraisal panel, and the panel ignores injected clicks). The client updates without relogging.
+- [ ] Appraisal lists the treatment by name under Additional Properties, with its damage types, bonus and time left under Property Descriptions, not above Ward Level. The client updates without relogging.
+- [ ] After a treatment goes on (one piece, or yourself), the cursor leaves the hourglass and you can use the next item at once. Same for the weapon stones and oil.
 - [ ] Treatments stack with Alchemy protection potions.
 - [ ] Armor Padding is made from leather salvage. Tempering Compound is made from Chitin, Sharpening Stones from Crystal Splinters, Weight Stones from Golem Rubble, Arcane Oil from Spirit Residue, and Reinforcement takes all 8 metals again. (Padding, Tempering, stones and oil done; the 8 metals not checked.)
 - [x] Part recipes (3a): 10 Crystal Splinters + Smithing Hammer → Sharpening Stone; 10 Golem Rubble + Hammer → Weight Stone; Faint Spirit Residue + Spellcrafter's Mortar → Poor Arcane Oil. Tested with `/usewith`.

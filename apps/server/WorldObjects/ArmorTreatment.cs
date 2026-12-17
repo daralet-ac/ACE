@@ -355,6 +355,8 @@ public class ArmorTreatment : Stackable
             player,
             () =>
             {
+                // ends the use on the client, or its cursor stays in the hourglass
+                player.SendUseDoneEvent();
                 player.IsBusy = false;
             }
         );
@@ -401,17 +403,25 @@ public class ArmorTreatment : Stackable
     }
 
     /// <summary>
-    /// The appraisal line for this armor's treatment, or empty
+    /// The treatment's entry for the appraisal's Additional Properties list and its Property Descriptions line,
+    /// or null when the armor has no treatment
     /// </summary>
-    public static string GetAppraisalText(WorldObject armor)
+    public static (string Name, string Description)? GetAppraisalProperty(WorldObject armor, double? bonusPercent = null, double? now = null)
     {
-        var (active, secondsLeft) = GetActiveTreatment(armor);
+        var (active, secondsLeft) = GetActiveTreatment(armor, now);
 
         if (active == null)
         {
-            return "";
+            return null;
         }
 
-        return $"{GetName(active.Value)}: +{PercentText} protection vs {GetDamageTypesText(active.Value)} ({FormatTime(secondsLeft)} left)\n";
+        var name = GetName(active.Value);
+        var percent = $"{Math.Round((bonusPercent ?? BonusPercent) * 100)}%";
+
+        return (
+            name,
+            $"~ {name}: Raises this piece's protection against {GetDamageTypesText(active.Value)} by {percent} of its own value. "
+                + $"Wears off in {FormatTime(secondsLeft)}.\n"
+        );
     }
 }
