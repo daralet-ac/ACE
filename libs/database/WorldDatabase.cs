@@ -59,6 +59,18 @@ public class WorldDatabase
     // =====================================
 
     /// <summary>
+    /// Returns the classIds of every weenie with the given WeenieType.
+    /// Used to find the found recipes (WeenieType.FoundRecipe) without hardcoding their WCIDs.
+    /// </summary>
+    public virtual List<uint> GetWeenieClassIdsByType(WeenieType weenieType)
+    {
+        using (var context = new WorldDbContext())
+        {
+            return context.Weenie.Where(w => w.Type == (int)weenieType).Select(w => w.ClassId).ToList();
+        }
+    }
+
+    /// <summary>
     /// This will populate all sub collections except the following: LandblockInstances, PointsOfInterest
     /// </summary>
     public virtual Weenie GetWeenie(WorldDbContext context, uint weenieClassId)

@@ -1069,6 +1069,18 @@ partial class Creature
                 }
             }
 
+            // humanoids may drop a found recipe of their tier
+            if (!partsOnly && AnimalPartsWcids.IsHumanoid(CreatureType)
+                && ThreadSafeRandom.Next(0.0f, 1.0f) < PropertyManager.GetDouble("found_recipe_humanoid_chance").Item)
+            {
+                var foundRecipe = FoundRecipeRegistry.CreateDrop(deathTreasure.Tier);
+
+                if (foundRecipe != null)
+                {
+                    items.Add(foundRecipe);
+                }
+            }
+
             for (var i = items.Count - 1; i >= 0; i--)
             {
                 var removed = false;

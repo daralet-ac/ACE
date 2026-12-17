@@ -97,7 +97,7 @@ public static class RecipeBookService
     /// The pages to show for a book: its stored pages, followed by the generated recipe and tinkering pages when it's a
     /// recipe book.
     /// </summary>
-    public static List<PropertiesBookPageData> GetPages(Book book)
+    public static List<PropertiesBookPageData> GetPages(Book book, Player reader = null)
     {
         var pages = book.Biota.PropertiesBookPageData.Clone(book.BiotaDatabaseLock);
 
@@ -121,7 +121,9 @@ public static class RecipeBookService
             book.GetProperty(PropertyString.RecipeBookExcludeRecipes)
         );
 
-        var texts = BuildPageTexts(skill, entries, TinkeringGuide.GetBlocks(skill), pages.Count > 0, maxChars);
+        var learned = reader == null ? new List<string>() : GetLearnedBlocks(reader, skill);
+
+        var texts = BuildPageTexts(skill, entries, TinkeringGuide.GetBlocks(skill), pages.Count > 0, maxChars, learned);
 
         foreach (var text in texts)
         {
@@ -149,7 +151,8 @@ public static class RecipeBookService
         List<string> recipeEntries,
         List<string> tinkeringBlocks,
         bool hasStoredPages,
-        int maxChars
+        int maxChars,
+        List<string> learnedBlocks = null
     )
     {
         var recipeBlocks = new List<string>();
@@ -159,12 +162,49 @@ public static class RecipeBookService
             recipeBlocks.Add(GetIntroduction(skill, recipeEntries.Count, tinkeringBlocks.Count > 0));
         }
 
+        if (learnedBlocks != null)
+        {
+            recipeBlocks.AddRange(learnedBlocks);
+        }
+
         recipeBlocks.AddRange(recipeEntries);
 
         var texts = Paginate(recipeBlocks, maxChars);
         texts.AddRange(Paginate(tinkeringBlocks, maxChars));
 
         return texts;
+    }
+
+    /// <summary>
+    /// The reader's found recipes for this skill: one block each, with the quality and trait they learned
+    /// </summary>
+    internal static List<string> GetLearnedBlocks(Player reader, Skill skill)
+    {
+        var known = FoundRecipeRegistry.GetKnown(reader, skill);
+
+        return FormatLearnedBlocks(known.Select(k => (k.Info.Name, k.Learned)).ToList());
+    }
+
+    internal static List<string> FormatLearnedBlocks(List<(string Name, LearnedRecipe Learned)> known)
+    {
+        var blocks = new List<string>();
+
+        if (known.Count == 0)
+        {
+            return blocks;
+        }
+
+        var sb = new StringBuilder();
+        sb.Append("Learned recipes\n");
+
+        foreach (var (name, learned) in known)
+        {
+            sb.Append($"\n{name}: {FoundRecipe.Describe(learned)}");
+        }
+
+        blocks.Add(sb.ToString());
+
+        return blocks;
     }
 
     private static string GetIntroduction(Skill skill, int recipeCount, bool hasTinkering)

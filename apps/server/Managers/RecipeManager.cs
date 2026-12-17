@@ -101,6 +101,16 @@ public partial class RecipeManager
             return;
         }
 
+        // a recipe taught by a found recipe needs the player to have learned one
+        if (!FoundRecipeRegistry.CanMake(player, recipe.Id))
+        {
+            player.Session.Network.EnqueueSend(
+                new GameMessageSystemChat(FoundRecipeRegistry.GetRefusal(recipe.Id), ChatMessageType.Craft)
+            );
+            player.SendUseDoneEvent();
+            return;
+        }
+
         // verify requirements
         if (!VerifyRequirements(recipe, player, source, target))
         {
@@ -1516,6 +1526,13 @@ public partial class RecipeManager
 
         if (createItem > 0)
         {
+            // a learned found recipe makes more of a Cooking or Alchemy item
+            if (success)
+            {
+                var stackable = (DatabaseManager.World.GetCachedWeenie(createItem)?.GetProperty(PropertyInt.MaxStackSize) ?? 1) > 1;
+                createAmount = FoundRecipeRegistry.GetYield(player, recipe.Id, createAmount, stackable);
+            }
+
             result = CreateItem(player, createItem, createAmount, trophyQuality);
 
             // Check for and execute any PickUp emotes on the newly created item

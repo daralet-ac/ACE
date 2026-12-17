@@ -144,6 +144,11 @@ public enum PropertyString : ushort
     /// </summary>
     RecipeBookExcludeRecipes = 61,
 
+    /// <summary>
+    /// On a found recipe: the recipe IDs it teaches, comma separated (a bundle's dishes and their ingredient steps).
+    /// </summary>
+    FoundRecipeRecipes = 62,
+
     PCAPRecordedCurrentMotionState = 8006,
     PCAPRecordedServerName = 8031,
     PCAPRecordedCharacterName = 8032,

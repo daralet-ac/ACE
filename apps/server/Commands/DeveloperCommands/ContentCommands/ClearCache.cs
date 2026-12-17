@@ -70,6 +70,7 @@ public class ClearCache
         {
             CommandHandlerHelper.WriteOutputInfo(session, "Clearing weenie cache");
             DatabaseManager.World.ClearWeenieCache();
+            FoundRecipeRegistry.ClearCache();
         }
 
         if (mode.HasFlag(ContentCommandUtilities.CacheType.WieldedTreasure))
