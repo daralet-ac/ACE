@@ -50,7 +50,7 @@ public static class RecipeBookService
     /// <summary>
     /// Tier names, from a recipe result's name prefix: Poor, none (plain), Quality, Exquisite.
     /// </summary>
-    private static readonly string[] TierNames = { "Poor", "Plain", "Quality", "Exquisite" };
+    private static readonly string[] TierNames = { "Plain", "Superior", "Exquisite", "Masterwork" };
 
     private const string EntryGap = "\n\n";
 
@@ -310,8 +310,8 @@ public static class RecipeBookService
     }
 
     /// <summary>
-    /// Picks the book's recipes and formats them, easiest first. Recipes that make the Poor, plain, Quality and
-    /// Exquisite versions of one item (or use them, like bandages on kits) share one entry with a line per tier.
+    /// Picks the book's recipes and formats them, easiest first. Recipes that make the plain, Superior, Exquisite and
+    /// Masterwork versions of one item (or use them, like bandages on kits) share one entry with a line per tier.
     /// </summary>
     internal static List<string> BuildEntries(
         List<RecipeInfo> recipes,
@@ -446,7 +446,7 @@ public static class RecipeBookService
     }
 
     /// <summary>
-    /// "Poor Woven Bandage" is tier 0 of "Woven Bandage", "Woven Bandage" tier 1, "Quality …" 2 and "Exquisite …" 3.
+    /// "Woven Bandage" is tier 0, "Superior Woven Bandage" tier 1 of "Woven Bandage", "Exquisite …" 2 and "Masterwork …" 3.
     /// </summary>
     internal static (int Tier, string BaseName) SplitTier(string name)
     {
@@ -454,13 +454,13 @@ public static class RecipeBookService
         {
             var prefix = TierNames[tier] + " ";
 
-            if (tier != 1 && name.Length > prefix.Length && name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            if (tier != 0 && name.Length > prefix.Length && name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
             {
                 return (tier, name[prefix.Length..]);
             }
         }
 
-        return (1, name);
+        return (0, name);
     }
 
     internal static string FormatEntry(

@@ -84,7 +84,7 @@ The modifications are what exists today: one per item, `ArmorCraftApplied`.
 | Skill | Treatment | 1 hour | Made from | WCIDs |
 |---|---|---|---|---|
 | Armorsmithing | Tempering Compound | +X% armor vs Slashing, Piercing, Bludgeoning | the Smithing Hammer used on Chitin (Brittle/plain/Hardened/Flawless), recipes 10442-10445 | 1052624-27 |
-| Leatherworking | Hide Dubbin | +X% armor vs Acid, Cold | leather (Rough/Cured/Supple/Fine) used on the Tanning Kit, recipes 10438-10441 | 1052628-31 |
+| Leatherworking | Hide Dubbin | +X% armor vs Acid, Cold | Tanner's Oil (1052676, sold by Tailors) used on leather (Rough/Cured/Supple/Fine), recipes 10438-10441; was leather on the Tanning Kit until 2026-12-17 | 1052628-31 |
 | Weaving | Fur Lining | +X% armor vs Fire, Lightning | the Furrier's Kit used on fur (Coarse/plain/Thick/Lustrous), recipes 10446-10449 | 1052632-35 |
 
 Built in Phase 3b. Armor Padding (10016-10019) moved to the Tanning Kit used on leather salvage, so leather on the kit makes Hide Dubbin. Fur on the Furrier's Kit still makes Woven Bandages.

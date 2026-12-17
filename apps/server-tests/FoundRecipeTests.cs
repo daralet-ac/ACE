@@ -191,6 +191,26 @@ public class FoundRecipeTests
     }
 
     [TestMethod]
+    public void Drops_SkipTierZero_ButItStillGates()
+    {
+        var gems = new FoundRecipeInfo
+        {
+            Wcid = 1052650,
+            Name = "Formula: Lesser Gems of Protection",
+            Skill = Skill.Alchemy,
+            MinTier = 0,
+            MaxTier = 0,
+            RecipeIds = new HashSet<uint> { 300 },
+        };
+
+        FoundRecipeRegistry.Load(new[] { HomeCooking, gems });
+
+        Assert.IsNull(FoundRecipeRegistry.RollDrop(0, _ => 0));
+        Assert.AreEqual(HomeCooking.Wcid, FoundRecipeRegistry.RollDrop(1, _ => 1).Wcid);
+        StringAssert.Contains(FoundRecipeRegistry.GetRefusal(300), "Formula: Lesser Gems of Protection");
+    }
+
+    [TestMethod]
     public void RecipeBook_ListsLearnedRecipes_AfterTheIntroduction()
     {
         var blocks = RecipeBookService.FormatLearnedBlocks(

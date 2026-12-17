@@ -101,7 +101,7 @@ Retaining Chisel
 - [ ] A real Retaining Chisel still retains items.
 
 ### Making crafts (each tier)
-For each craft, use the tool on salvage of each workmanship band. Give 25 units of each so a stack covers the Exquisite cost. Each block is Wk1, Wk4, Wk6, Wk8 (Poor, plain, Quality, Exquisite).
+For each craft, use the tool on salvage of each workmanship band. Give 25 units of each so a stack covers the Exquisite cost. Each block is Wk1, Wk4, Wk6, Wk8 (plain, Superior, Exquisite, Masterwork).
 
 **Armor Padding** (1052540-43), Tanning Kit 1052552: Rough, Cured, Supple, Fine Leather.
 
@@ -450,12 +450,12 @@ Plentiful Healing Kit
 /ci 28811
 ```
 
-Too-small stack check (Poor Reinforcement needs 5).
+Too-small stack check (plain Reinforcement needs 5).
 ```
 /ci 1059610 4
 ```
 
-- [ ] The right quality comes out: Poor 1-3, plain 4-5, Quality 6-7, Exquisite 8-10.
+- [ ] The right quality comes out: plain 1-3, Superior 4-5, Exquisite 6-7, Masterwork 8-10.
 - [ ] 5 / 10 / 15 / 20 units are taken on success, and the same on failure.
 - [ ] A stack below the unit count gives the "You need at least N units" message and nothing is used.
 - [ ] Salvage of the wrong material for that tool does nothing, or runs the other recipe for that tool. Examples: granite on the Hammer makes a Sharpening Stone, not a Reinforcement. Cloth on the Furrier's Kit makes an Arcane Weave, and fur on the kit still makes bandages.
@@ -482,17 +482,17 @@ Leather Cuirass (light)
 /ci 50
 ```
 
-Exquisite Armor Padding
+Masterwork Armor Padding
 ```
 /ci 1052543
 ```
 
-Exquisite Armor Reinforcement
+Masterwork Armor Reinforcement
 ```
 /ci 1052571
 ```
 
-Exquisite Arcane Weave
+Masterwork Arcane Weave
 ```
 /ci 1052583
 ```
@@ -509,14 +509,14 @@ Or roll a tier 6 loot hauberk, which has ward
 /lootgen 72 6
 ```
 
-Wield caps, in pairs: tier 3 armor (175) refuses a Poor craft; tier 5 (215) refuses a plain one; tier 7 (250) refuses a Quality one; tier 8 (270) takes an Exquisite one.
+Wield caps, in pairs: tier 3 armor (175) refuses a plain craft; tier 5 (215) refuses a Superior one; tier 7 (250) refuses an Exquisite one; tier 8 (270) takes a Masterwork one.
 
 Tier 3 hauberk (175)
 ```
 /lootgen 72 3
 ```
 
-Poor Armor Padding: refused by the tier 3 hauberk
+Armor Padding: refused by the tier 3 hauberk
 ```
 /ci 1052540
 ```
@@ -536,12 +536,12 @@ Tier 7 hauberk (250)
 /lootgen 72 7
 ```
 
-Quality Armor Padding: refused by the tier 7 hauberk
+Exquisite Armor Padding: refused by the tier 7 hauberk
 ```
 /ci 1052542
 ```
 
-Tier 8 hauberk (270): takes the Exquisite Armor Padding
+Tier 8 hauberk (270): takes the Masterwork Armor Padding
 ```
 /lootgen 72 8
 ```
@@ -615,17 +615,17 @@ Orb
 
 Exquisite crafts: Sharpening Stone, Weight Stone, Arcane Oil.
 
-Exquisite Sharpening Stones
+Masterwork Sharpening Stones
 ```
 /ci 1052575 5
 ```
 
-Exquisite Weight Stones
+Masterwork Weight Stones
 ```
 /ci 1052579 5
 ```
 
-Exquisite Arcane Oil
+Masterwork Arcane Oil
 ```
 /ci 1052587 5
 ```
@@ -684,29 +684,29 @@ Arrows
 
 Exquisite crafts: Balanced Grip, Weighted Grip, Lacquer.
 
-Exquisite Balanced Grips
+Masterwork Balanced Grips
 ```
 /ci 1052591 5
 ```
 
-Exquisite Weighted Grips
+Masterwork Weighted Grips
 ```
 /ci 1052595 5
 ```
 
-Exquisite Lacquer
+Masterwork Lacquer
 ```
 /ci 1052599 5
 ```
 
-Wield caps, in pairs: a tier 3 sword (175) refuses a Poor grip; a tier 8 sword (270) takes an Exquisite one.
+Wield caps, in pairs: a tier 3 sword (175) refuses a plain grip; a tier 8 sword (270) takes a Masterwork one.
 
 Tier 3 Long Sword (175)
 ```
 /lootgen 351 3
 ```
 
-Poor Balanced Grip: refused by the tier 3 sword
+Balanced Grip: refused by the tier 3 sword
 ```
 /ci 1052588
 ```
@@ -726,7 +726,7 @@ Tier 8 Long Sword (270): takes an Exquisite grip
 - [ ] The same grip again is refused with "already has".
 - [ ] A grip and a stone together: damage is ×1.17 × 1.05 with a Weighted Grip and a stone.
 - [ ] Appraisal shows the grip or Lacquer with no timer.
-- [ ] Wield caps: a Poor grip refuses a weapon above 125, and so on.
+- [ ] Wield caps: a plain grip refuses a weapon above 125, and so on.
 
 ### Thrown stacks
 Two stacks of Throwing Axes and one Balanced Grip.
@@ -899,24 +899,24 @@ Test creatures: Copper Golem 194, Fragment 6040 (crystal), Water Wisp 1986, Olth
 - [ ] The Tanning Kit, Furrier's Kit, Smithing Hammer and Spellcrafter's Mortar still target the parts (they are Useless items now).
 
 ### Armor treatments
-Spawn the armor above. The treatments are 1052624-1052635 (Poor, plain, Quality, Exquisite of each). Their protection bonus is the server property `armor_treatment_bonus` (default 0.10).
+Spawn the armor above. The treatments are 1052624-1052635 (plain, Superior, Exquisite, Masterwork of each). Their protection bonus is the server property `armor_treatment_bonus` (default 0.10).
 
-Poor Tempering Compound
+Tempering Compound
 ```
 /ci 1052624 5
 ```
 
-Exquisite Tempering Compound
+Masterwork Tempering Compound
 ```
 /ci 1052627 5
 ```
 
-Poor Hide Dubbin
+Hide Dubbin
 ```
 /ci 1052628 5
 ```
 
-Poor Fur Lining
+Fur Lining
 ```
 /ci 1052632 5
 ```
@@ -951,7 +951,7 @@ Leather salvage Wk 4, for Armor Padding on the Tanning Kit
 - [ ] After a treatment goes on (one piece, or yourself), the cursor leaves the hourglass and you can use the next item at once. Same for the weapon stones and oil.
 - [ ] Treatments stack with Alchemy protection potions.
 - [ ] Armor Padding is made from leather salvage. Tempering Compound is made from Chitin, Sharpening Stones from Crystal Splinters, Weight Stones from Golem Rubble, Arcane Oil from Spirit Residue, and Reinforcement takes all 8 metals again. (Padding, Tempering, stones and oil done; the 8 metals not checked.)
-- [x] Part recipes (3a): 10 Crystal Splinters + Smithing Hammer → Sharpening Stone; 10 Golem Rubble + Hammer → Weight Stone; Faint Spirit Residue + Spellcrafter's Mortar → Poor Arcane Oil. Tested with `/usewith`.
+- [x] Part recipes (3a): 10 Crystal Splinters + Smithing Hammer → Sharpening Stone; 10 Golem Rubble + Hammer → Weight Stone; Faint Spirit Residue + Spellcrafter's Mortar → Arcane Oil. Tested with `/usewith`.
 
 ## Phase 4: found recipes
 
@@ -972,6 +972,14 @@ In-game results 2026-12-16 (+Trader, Home Cooking 1052637):
 ### Crafting
 - [x] A learned-only recipe refuses a character who hasn't learned it: "You don't know how to make that yet. It's taught by a found recipe: Recipe: Home Cooking."
 - [x] Each trait works at half its quality, all at once (2026-12-17, Home Cooking with Bountiful 44, Thrifty 54, Deft 95; 17 Apple Pie crafts read from the [CRAFTING] log): Thrifty kept 9 of 28 ingredients ("Thrifty: you keep the Apple."); Bountiful made 2 pies in 2 of 14 successes; at Cooking 13 vs difficulty 20, 5 of 8 crafts succeeded (45% base, 71% with Deft). The craft dialog's number not seen: the character has the success dialog off.
+
+### Crafting cleanup (2026-12-17, feature/crafting-cleanup)
+- [ ] Dyes: each colour has two found recipes, Formula: X Dye (the vial, Alchemy) and Recipe: X Dye Pot (the pot, Cooking), tiers 4-8. Dyeing an item with a pot needs no found recipe. Home Cooking, Sweets, Field Rations and Olthoi Egg Cookery no longer teach any dye step.
+- [ ] Hot Sauce, Health Oil and the infusions the steaks and Osseus potions use need no found recipe.
+- [ ] Stamps on Flags need no skill and can't fail.
+- [ ] Gems of Protection found recipes never drop (tiers 0-0); a copy already learned still works.
+- [ ] Tailors sell Tanner's Oil and Linen Thread. Tanner's Oil on 10 Cured Leather makes Superior Hide Dubbin and uses one oil; Linen Thread on 5 Coarse Fur makes a Woven Bandage. Leather on the Tanning Kit and fur on the Furrier's Kit no longer do anything.
+- [ ] Crafts show the new grade names (plain, Superior, Exquisite, Masterwork) in packs, recipe messages and Recipe Books; an item made before the rename takes its new name after a relog.
 
 ### Bundles
 - [ ] Each retail food and alchemy end product needs its bundle. Ungated: Daralet steaks, Osseus potions, trophy essences and their ingredients, dyes, quest and holiday items.

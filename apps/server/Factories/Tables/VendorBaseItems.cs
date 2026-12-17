@@ -674,7 +674,9 @@ public static class VendorBaseItems
     public static readonly List<(int, bool, int, uint, int, double, int)> TailorItems =
     [
         (0, false, HeritageAny, 1054004, 0, 0.0, -1), // Upgrade Kit
-        (0, false, HeritageAny, 1054006, 0, 0.0, -1) // Armor Style Kit
+        (0, false, HeritageAny, 1054006, 0, 0.0, -1), // Armor Style Kit
+        (0, false, HeritageAny, 1052676, 0, 0.0, -1), // Tanner's Oil (Hide Dubbin)
+        (0, false, HeritageAny, 1052677, 0, 0.0, -1) // Linen Thread (Woven Bandage)
     ];
 
     // <(tier, onlyThisTier, heritage, wcid, paletteTemplate, shade, stackSize)>
