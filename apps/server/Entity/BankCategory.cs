@@ -216,6 +216,9 @@ public static class BankCategories
         { "misc", BankCategory.Misc },
         { "miscellaneous", BankCategory.Misc },
         { "animals", BankCategory.Animal },
+        { "material", BankCategory.Animal },
+        { "materials", BankCategory.Animal },
+        { "crafting", BankCategory.Animal },
         { "blacksmithing", BankCategory.Blacksmithing },
         { "blacksmith", BankCategory.Blacksmithing },
         { "weaponsmithing", BankCategory.Blacksmithing },
@@ -617,9 +620,9 @@ public static class BankCategories
     }
 
     /// <summary>
-    /// Animal parts are the creature parts in LootTables.AnimalPartsLootMatrix.
+    /// Crafting materials (once called animal parts) are the creature parts in LootTables.AnimalPartsLootMatrix.
     /// kind: 0 hide, 1 bone, 2 meat, 3 chitin, 4 crystal splinter, 5 golem rubble, 6 spirit residue, 7 beast sinew, 8 feather.
-    /// quality: 0 (tattered, cracked, gristly and so on) up to 3 (rugged, pristine, choice and so on).
+    /// quality: the tier less one, 0 (tattered, cracked, gristly and so on) up to 6 (rugged, pristine, choice and so on).
     /// </summary>
     public static bool TryGetAnimalPart(uint weenieClassId, out int kind, out int quality)
     {
@@ -970,6 +973,7 @@ public static class BankCategories
             BankCategory.HeavyArmor => "heavy armor",
             BankCategory.LightArmor => "light armor",
             BankCategory.ClothArmor => "cloth armor",
+            BankCategory.Animal => "materials",
             _ when (single & BankCategory.Tiers) != 0 => $"t{single.ToString()[4..]}",
             _ => single.ToString().ToLowerInvariant(),
         };

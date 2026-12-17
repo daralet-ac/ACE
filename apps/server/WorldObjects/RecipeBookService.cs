@@ -48,9 +48,9 @@ public static class RecipeBookService
     private const string NoSkill = "No skill needed";
 
     /// <summary>
-    /// Tier names, from a recipe result's name prefix: Poor, none (plain), Quality, Exquisite.
+    /// Tier names, from a recipe result's name prefix (the craft grades, see CraftGrades).
     /// </summary>
-    private static readonly string[] TierNames = { "Plain", "Superior", "Exquisite", "Masterwork" };
+    private static readonly string[] TierNames = { "Plain", "Refined", "Superior", "Superb", "Exquisite", "Grand", "Masterwork" };
 
     private const string EntryGap = "\n\n";
 
@@ -446,7 +446,7 @@ public static class RecipeBookService
     }
 
     /// <summary>
-    /// "Woven Bandage" is tier 0, "Superior Woven Bandage" tier 1 of "Woven Bandage", "Exquisite …" 2 and "Masterwork …" 3.
+    /// "Woven Bandage" is tier 0, "Refined Woven Bandage" tier 1 of "Woven Bandage", "Superior …" 2, up to "Masterwork …" 6.
     /// </summary>
     internal static (int Tier, string BaseName) SplitTier(string name)
     {

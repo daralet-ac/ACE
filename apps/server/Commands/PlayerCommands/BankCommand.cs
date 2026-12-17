@@ -26,7 +26,7 @@ public class BankCommand
     private const int WithdrawConfirmAbove = 20;
 
     private const string CategoryList =
-        "all, gear, weapons, armor, jewelry, trinkets, salvage, ammo, animal, components, consumables, gems, keys, manastones, trophies, currency, misc";
+        "all, gear, weapons, armor, jewelry, trinkets, salvage, ammo, materials, components, consumables, gems, keys, manastones, trophies, currency, misc";
 
     // The kinds inside a category (BankCategory.Kinds): a pack tagged for one beats a pack tagged for the whole category.
     private const string TypeList =
@@ -153,13 +153,13 @@ public class BankCommand
                 + "and tiers to take only those: \"swords t6\" is swords of tier t6, \"t6\" alone any gear of tier t6. "
                 + "To inscribe a pack you carry, examine it and type in its inscription box; "
                 + "for a pack in your bank, use /bank inscribe with its number from /bank packs. "
-                + "A Salvage Crate, Quiver, Component Pouch or Trophy Pack is filled first with what its name says, then inscribed packs, "
+                + "A Salvage Crate, Quiver, Component Pouch, Trophy Pack or Reagent Pack is filled first with what its name says, then inscribed packs, "
                 + "and a pack tagged for a type beats one tagged for its whole category (\"swords\" before \"weapons\"). "
                 + "That goes for bank deposits, withdrawals and sorts, and for /sort with the packs you carry. "
                 + "Inscribe a pack you carry with \"keep\" and neither /bank deposit nor /sort takes anything out of it. "
                 + "Inscribe one with \"deposit\" and opening your bank offers to deposit everything in it.\n\n"
                 + "Gear is weapons (including casters), armor (including shields and clothing), jewelry and trinkets. "
-                + "Consumables are food, potions and healing kits; keys include lockpicks; gems include jewels; animal is hides, bones and meat; "
+                + "Consumables are food, potions and healing kits; keys include lockpicks; gems include jewels; materials are the crafting materials creatures drop (hides, bones, meat, chitin, rubble and the like; \"animal\" still works); "
                 + "currency is pyreals and trade notes; misc is everything no other category takes. "
                 + "The salvage types are the salvage each tinkering skill uses, and imbue is the imbue gems."
         );

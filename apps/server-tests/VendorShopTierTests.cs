@@ -1,3 +1,4 @@
+using ACE.Server.Factories.Tables;
 using ACE.Server.WorldObjects;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -58,5 +59,28 @@ public class VendorShopTierTests
         // tier-7 stock is for vendors given a higher Tier, not for towns
         Assert.IsFalse(Vendor.SellsDefaultItemTier(7, 7, true));
         Assert.IsTrue(Vendor.SellsDefaultItemTier(7, 6, true));
+    }
+
+    [DataTestMethod]
+    [DataRow(9377u)] // Wrapped Bundle of Arrowshafts
+    [DataRow(4585u)] // Bundle of Arrowshafts
+    [DataRow(15297u)] // Bundle of Long Sticks
+    [DataRow(4586u)] // Bundle of Arrowheads
+    [DataRow(9366u)] // Wrapped Bundle of Frog Crotch Arrowheads
+    [DataRow(1052151u)] // Daralet Frog Crotch Arrowheads
+    [DataRow(1052199u)] // Daralet Tempest Arrowheads
+    public void FletchingPartsAreNeverSold(uint wcid)
+    {
+        Assert.IsTrue(VendorBaseItems.IsCraftedOnly(wcid));
+    }
+
+    [DataTestMethod]
+    [DataRow(1052001u)] // Frog Crotch Arrow
+    [DataRow(9295u)] // Intricate Carving Tool
+    [DataRow(5778u)] // Whittling Knife
+    [DataRow(1052200u)]
+    public void FinishedAmmoAndToolsAreStillSold(uint wcid)
+    {
+        Assert.IsFalse(VendorBaseItems.IsCraftedOnly(wcid));
     }
 }

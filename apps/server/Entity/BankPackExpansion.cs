@@ -10,7 +10,7 @@ using ACE.Server.WorldObjects;
 namespace ACE.Server.Entity;
 
 /// <summary>
-/// Plain packs and Trophy Packs hold more while they are in the bank (bank_pack_expansion_capacity, 100 by default).
+/// Plain packs, Trophy Packs and Reagent Packs hold more while they are in the bank (bank_pack_expansion_capacity, 100 by default).
 /// A pack goes back to its own size when it is taken out, and can't be taken out while it holds more than that.
 ///
 /// A pack's own size is the ItemsCapacity of its weenie: nothing on this server changes a pack's capacity otherwise.
@@ -24,11 +24,11 @@ public static class BankPackExpansion
     public const int MaxCapacity = byte.MaxValue;
 
     /// <summary>
-    /// Plain packs (no item-type restriction, not a Salvage Crate, Quiver or Component Pouch) and Trophy Packs.
+    /// Plain packs (no item-type restriction, not a Salvage Crate, Quiver or Component Pouch), Trophy Packs and Reagent Packs.
     /// </summary>
     public static bool IsEligible(NamedPackKind kind, int merchandiseItemTypes)
     {
-        return kind == NamedPackKind.TrophyPack || (kind == NamedPackKind.None && merchandiseItemTypes == 0);
+        return kind == NamedPackKind.TrophyPack || kind == NamedPackKind.ReagentPack || (kind == NamedPackKind.None && merchandiseItemTypes == 0);
     }
 
     public static bool IsEligible(Container pack)

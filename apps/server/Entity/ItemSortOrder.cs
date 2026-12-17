@@ -21,7 +21,7 @@ namespace ACE.Server.Entity;
 /// - Components: scarabs by tier, herbs, powders, potions, talismans, tapers, then reusable (pea) components.
 /// - Consumables: healing kits first, by vital (health, stamina, mana) then quality, best first; then the rest.
 /// - Trophies: trophy type, then quality, best first.
-/// - Animal parts: hides, bones, then meat, each by quality, best first.
+/// - Crafting materials: by family (hides, bones, meat, ...), then tier, best first.
 /// - Everything else (gems, keys, mana stones, ...): name.
 /// Names compare without the material first, then with it, so the same item in different materials sits together.
 /// </summary>

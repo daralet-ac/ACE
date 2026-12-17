@@ -310,6 +310,11 @@ public class Vendor : Creature
         {
             foreach (var item in Biota.PropertiesCreateList.Where(x => x.DestinationType == DestinationType.Shop))
             {
+                if (VendorBaseItems.IsCraftedOnly(item.WeenieClassId))
+                {
+                    continue;
+                }
+
                 LoadInventoryItem(itemsForSale, item.WeenieClassId, item.Palette, item.Shade, item.StackSize);
             }
         }

@@ -56,19 +56,6 @@ public class Food : Stackable
         }
     }
 
-    // WCID ranges for Long-effect essence foods and potions (no cooldown, spell-only buff).
-    // Short-effect items share the same WCID base but have CooldownId set.
-    // Crafted essence output WCIDs are tier-specific (TrophyEssence.cs mints one WCID per quality
-    // tier 1-10), but the ranges below stay contiguous across every base/spell/tier combination,
-    // so a single min/max bound still covers the whole category.
-    private const uint LongEssenceBaseFoodWcidMin = 1053937u;
-    private const uint LongEssenceBaseFoodWcidMax = 1053951u;
-    private const uint LongEssenceFoodWcidMin   = 1060000u;
-    private const uint LongEssenceFoodWcidMax   = 1061319u;
-    private const uint LongEssenceBasePotionWcidMin = 1053957u;
-    private const uint LongEssenceBasePotionWcidMax = 1053971u;
-    private const uint LongEssencePotionWcidMin = 1061320u;
-    private const uint LongEssencePotionWcidMax = 1063599u;
 
     /// <summary>
     /// This is raised by Player.HandleActionUseItem.<para />
@@ -221,14 +208,12 @@ public class Food : Stackable
         }
         
         HashSet<uint> spellIds;
-        if ((WeenieClassId >= LongEssenceFoodWcidMin && WeenieClassId <= LongEssenceFoodWcidMax) ||
-            (WeenieClassId >= LongEssenceBaseFoodWcidMin && WeenieClassId <= LongEssenceBaseFoodWcidMax))
-            
+        // Long-effect foods and potions: the base consumables of every grade and their essence variants
+        if (TrophyEssence.IsCookConsumable(WeenieClassId))
         {
             spellIds = TrophyEssence.AllCookFoodSpellIds;
         }
-        else if ((WeenieClassId >= LongEssencePotionWcidMin && WeenieClassId <= LongEssencePotionWcidMax) ||
-                 (WeenieClassId >= LongEssenceBasePotionWcidMin && WeenieClassId <= LongEssenceBasePotionWcidMax))
+        else if (TrophyEssence.IsAlchConsumable(WeenieClassId))
         {
             spellIds = TrophyEssence.AllAlchPotionSpellIds;
         }

@@ -10,6 +10,28 @@ public static class VendorBaseItems
         HeritageGharundim = 2,
         HeritageSho = 3;
 
+    /// <summary>
+    /// Fletching parts woodworkers make (shafts from Long Sticks, arrowheads from Golem Rubble), so no vendor sells them,
+    /// whatever its shop list says. Vendors still sell finished arrows, quarrels and darts.
+    /// </summary>
+    public static bool IsCraftedOnly(uint wcid)
+    {
+        return wcid switch
+        {
+            4585 or 5339 or 15296 => true, // bundles of arrow, quarrel and atlatl dart shafts
+            9377 or 9378 or 15298 => true, // wrapped bundles of shafts
+            6117 or 6118 or 15297 => true, // stick bundles
+            4586 or 7996 or 8824 or 8825 => true, // retail arrowhead bundles
+            >= 5340 and <= 5356 => true, // retail arrowhead bundles
+            >= 9359 and <= 9376 => true, // retail wrapped arrowhead bundles
+            >= 15411 and <= 15428 => true, // retail deadly arrowhead bundles
+            >= 21997 and <= 22000 => true, // retail chorizite arrowhead bundles
+            >= 24543 and <= 24546 => true, // retail barbed arrowhead bundles
+            >= 1052151 and <= 1052199 => true, // Daralet arrowhead bundles
+            _ => false,
+        };
+    }
+
     // <(tier, onlyThisTier, heritage, wcid, paletteTemplate, shade, stackSize)>
     public static readonly List<(int, bool, int, uint, int, double, int)> ArchmageItems =
     [
@@ -385,60 +407,8 @@ public static class VendorBaseItems
         (7, true, HeritageAny, 1052147, 0, 0.0, -1), // Fire
         (7, true, HeritageAny, 1052148, 0, 0.0, -1), // Frost
         (7, true, HeritageAny, 1052149, 0, 0.0, -1), // Lightning
-        // Arrowheads
-        (1, true, HeritageAny, 1052151, 0, 0.0, -1), // Slash
-        (1, true, HeritageAny, 1052152, 0, 0.0, -1), // Pierce
-        (1, true, HeritageAny, 1052153, 0, 0.0, -1), // Blunt
-        (1, true, HeritageAny, 1052154, 0, 0.0, -1), // Acid
-        (1, true, HeritageAny, 1052155, 0, 0.0, -1), // Fire
-        (1, true, HeritageAny, 1052156, 0, 0.0, -1), // Frost
-        (1, true, HeritageAny, 1052157, 0, 0.0, -1), // Lightning
-        (2, true, HeritageAny, 1052158, 0, 0.0, -1), // Slash
-        (2, true, HeritageAny, 1052159, 0, 0.0, -1), // Pierce
-        (2, true, HeritageAny, 1052160, 0, 0.0, -1), // Blunt
-        (2, true, HeritageAny, 1052161, 0, 0.0, -1), // Acid
-        (2, true, HeritageAny, 1052162, 0, 0.0, -1), // Fire
-        (2, true, HeritageAny, 1052163, 0, 0.0, -1), // Frost
-        (2, true, HeritageAny, 1052164, 0, 0.0, -1), // Lightning
-        (3, true, HeritageAny, 1052165, 0, 0.0, -1), // Slash
-        (3, true, HeritageAny, 1052166, 0, 0.0, -1), // Pierce
-        (3, true, HeritageAny, 1052167, 0, 0.0, -1), // Blunt
-        (3, true, HeritageAny, 1052168, 0, 0.0, -1), // Acid
-        (3, true, HeritageAny, 1052169, 0, 0.0, -1), // Fire
-        (3, true, HeritageAny, 1052170, 0, 0.0, -1), // Frost
-        (3, true, HeritageAny, 1052171, 0, 0.0, -1), // Lightning
-        (4, true, HeritageAny, 1052172, 0, 0.0, -1), // Slash
-        (4, true, HeritageAny, 1052173, 0, 0.0, -1), // Pierce
-        (4, true, HeritageAny, 1052174, 0, 0.0, -1), // Blunt
-        (4, true, HeritageAny, 1052175, 0, 0.0, -1), // Acid
-        (4, true, HeritageAny, 1052176, 0, 0.0, -1), // Fire
-        (4, true, HeritageAny, 1052177, 0, 0.0, -1), // Frost
-        (4, true, HeritageAny, 1052178, 0, 0.0, -1), // Lightning
-        (5, true, HeritageAny, 1052179, 0, 0.0, -1), // Slash
-        (5, true, HeritageAny, 1052180, 0, 0.0, -1), // Pierce
-        (5, true, HeritageAny, 1052181, 0, 0.0, -1), // Blunt
-        (5, true, HeritageAny, 1052182, 0, 0.0, -1), // Acid
-        (5, true, HeritageAny, 1052183, 0, 0.0, -1), // Fire
-        (5, true, HeritageAny, 1052184, 0, 0.0, -1), // Frost
-        (5, true, HeritageAny, 1052185, 0, 0.0, -1), // Lightning
-        (6, true, HeritageAny, 1052186, 0, 0.0, -1), // Slash
-        (6, true, HeritageAny, 1052187, 0, 0.0, -1), // Pierce
-        (6, true, HeritageAny, 1052188, 0, 0.0, -1), // Blunt
-        (6, true, HeritageAny, 1052189, 0, 0.0, -1), // Acid
-        (6, true, HeritageAny, 1052190, 0, 0.0, -1), // Fire
-        (6, true, HeritageAny, 1052191, 0, 0.0, -1), // Frost
-        (6, true, HeritageAny, 1052192, 0, 0.0, -1), // Lightning
-        (7, true, HeritageAny, 1052193, 0, 0.0, -1), // Slash
-        (7, true, HeritageAny, 1052194, 0, 0.0, -1), // Pierce
-        (7, true, HeritageAny, 1052195, 0, 0.0, -1), // Blunt
-        (7, true, HeritageAny, 1052196, 0, 0.0, -1), // Acid
-        (7, true, HeritageAny, 1052197, 0, 0.0, -1), // Fire
-        (7, true, HeritageAny, 1052198, 0, 0.0, -1), // Frost
-        (7, true, HeritageAny, 1052199, 0, 0.0, -1), // Lightning
+        // Arrowheads and shafts aren't sold: woodworkers make them from Golem Rubble and Long Sticks
         // Fletching Supplies
-        (0, false, HeritageAny, 9377, 0, 0.0, -1), // Wrapped Bundle of Arrowshafts
-        (0, false, HeritageAny, 9378, 0, 0.0, -1), // Wrapped Bundle of Quarrelshafts
-        (0, false, HeritageAny, 15298, 0, 0.0, -1), // Wrapped Bundle of Atlatl Dartshafts
         (0, false, HeritageAny, 4757, 0, 0.0, -1), // Carving Knife
         (0, false, HeritageAny, 9295, 0, 0.0, -1), // Intricate Carving Tool
         // Brown
@@ -539,40 +509,57 @@ public static class VendorBaseItems
     // <(tier, onlyThisTier, heritage, wcid, paletteTemplate, shade, stackSize)>
     public static readonly List<(int, bool, int, uint, int, double, int)> GrocerItems =
     [
+        // seven grades: grade N is sold from shop tier N - 1
         (0, false, HeritageAny, 1053937, 0, 0.0, -1), // gristly steak
+        (1, false, HeritageAny, 1064001, 0, 0.0, -1), // stringy steak
         (2, false, HeritageAny, 1053941, 0, 0.0, -1), // steak
+        (3, false, HeritageAny, 1064005, 0, 0.0, -1), // lean steak
         (4, false, HeritageAny, 1053945, 0, 0.0, -1), // tender steak
+        (5, false, HeritageAny, 1064009, 0, 0.0, -1), // marbled steak
         (6, false, HeritageAny, 1053949, 0, 0.0, -1), // choice steak
 
         (0, false, HeritageAny, 1053938, 0, 0.0, -1), // gristly pepper steak
+        (1, false, HeritageAny, 1064002, 0, 0.0, -1), // stringy pepper steak
         (2, false, HeritageAny, 1053942, 0, 0.0, -1), // pepper steak
+        (3, false, HeritageAny, 1064006, 0, 0.0, -1), // lean pepper steak
         (4, false, HeritageAny, 1053946, 0, 0.0, -1), // tender pepper steak
+        (5, false, HeritageAny, 1064010, 0, 0.0, -1), // marbled pepper steak
         (6, false, HeritageAny, 1053950, 0, 0.0, -1), // choice pepper steak
 
         (0, false, HeritageAny, 1053939, 0, 0.0, -1), // gristly brined steak
+        (1, false, HeritageAny, 1064003, 0, 0.0, -1), // stringy brined steak
         (2, false, HeritageAny, 1053943, 0, 0.0, -1), // brined steak
+        (3, false, HeritageAny, 1064007, 0, 0.0, -1), // lean brined steak
         (4, false, HeritageAny, 1053947, 0, 0.0, -1), // tender brined steak
+        (5, false, HeritageAny, 1064011, 0, 0.0, -1), // marbled brined steak
         (6, false, HeritageAny, 1053951, 0, 0.0, -1), // choice brined steak
     ];
 
     // <(tier, onlyThisTier, heritage, wcid, paletteTemplate, shade, stackSize)>
     public static readonly List<(int, bool, int, uint, int, double, int)> HealerItems =
     [
+        // seven grades: grade N is sold from shop tier N - 1
         (0, false, HeritageAny, 1053958, 0, 0.0, -1), // health draught
+        (1, false, HeritageAny, 1064014, 0, 0.0, -1), // health brew
         (2, false, HeritageAny, 1053962, 0, 0.0, -1), // health potion
+        (3, false, HeritageAny, 1064018, 0, 0.0, -1), // health philter
         (4, false, HeritageAny, 1053966, 0, 0.0, -1), // health tonic
+        (5, false, HeritageAny, 1064022, 0, 0.0, -1), // health elixir
         (6, false, HeritageAny, 1053970, 0, 0.0, -1), // health tincture
-        //{ (5, ??, 0, 0.0, -1) },     // health elixir?
         (0, false, HeritageAny, 1053959, 0, 0.0, -1), // stamina draught
+        (1, false, HeritageAny, 1064015, 0, 0.0, -1), // stamina brew
         (2, false, HeritageAny, 1053963, 0, 0.0, -1), // stamina potion
+        (3, false, HeritageAny, 1064019, 0, 0.0, -1), // stamina philter
         (4, false, HeritageAny, 1053967, 0, 0.0, -1), // stamina tonic
+        (5, false, HeritageAny, 1064023, 0, 0.0, -1), // stamina elixir
         (6, false, HeritageAny, 1053971, 0, 0.0, -1), // stamina tincture
-        //{ (5, ??, 0, 0.0, -1) },     // stamina elixir?
         (0, false, HeritageAny, 1053957, 0, 0.0, -1), // mana draught
+        (1, false, HeritageAny, 1064013, 0, 0.0, -1), // mana brew
         (2, false, HeritageAny, 1053961, 0, 0.0, -1), // mana potion
+        (3, false, HeritageAny, 1064017, 0, 0.0, -1), // mana philter
         (4, false, HeritageAny, 1053965, 0, 0.0, -1), // mana tonic
+        (5, false, HeritageAny, 1064021, 0, 0.0, -1), // mana elixir
         (6, false, HeritageAny, 1053969, 0, 0.0, -1), // mana tincture
-        //{ (5, ??, 0, 0.0, -1) },     // mana elixir?
         (0, false, HeritageAny, 628, 0, 0.0, -1), // Crude Healing Kit
         (2, false, HeritageAny, 629, 0, 0.0, -1), // Plain Healing Kit
         (3, false, HeritageAny, 630, 0, 0.0, -1), // Good Healing Kit
@@ -610,7 +597,8 @@ public static class VendorBaseItems
     [
         (0, false, HeritageAny, 1055060, 0, 0.0, -1), // Salvage Sacks
         (2, false, HeritageAny, 1055070, 0, 0.0, -1),
-        (4, false, HeritageAny, 1055080, 0, 0.0, -1)
+        (4, false, HeritageAny, 1055080, 0, 0.0, -1),
+        (0, false, HeritageAny, 1052715, 0, 0.0, -1) // Reagent Pack
     ];
 
     // <(tier, onlyThisTier, heritage, wcid, paletteTemplate, shade, stackSize)>
@@ -667,7 +655,8 @@ public static class VendorBaseItems
         (4, false, HeritageAny, 1055080, 0, 0.0, -1),
         (5, false, HeritageAny, 1055080, 0, 0.0, -1),
         (6, false, HeritageAny, 1055080, 0, 0.0, -1),
-        (7, false, HeritageAny, 1055080, 0, 0.0, -1)
+        (7, false, HeritageAny, 1055080, 0, 0.0, -1),
+        (0, false, HeritageAny, 1052715, 0, 0.0, -1) // Reagent Pack
     ];
 
     // <(tier, onlyThisTier, heritage, wcid, paletteTemplate, shade, stackSize)>

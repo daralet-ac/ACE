@@ -5,7 +5,7 @@ using ACE.Server.WorldObjects;
 namespace ACE.Server.Entity;
 
 /// <summary>
-/// Packs that take a kind of item because of their name: Salvage Crate, Quiver, Component Pouch, Trophy Pack.
+/// Packs that take a kind of item because of their name: Salvage Crate, Quiver, Component Pouch, Trophy Pack, Reagent Pack.
 /// /sort fills these first, and so do /bank deposit and /bank sort, ahead of any inscribed pack.
 /// </summary>
 public enum NamedPackKind
@@ -15,12 +15,13 @@ public enum NamedPackKind
     Quiver,
     ComponentPouch,
     TrophyPack,
+    ReagentPack,
 }
 
 public static class NamedPacks
 {
     /// <summary>
-    /// Which named pack this is, by its name containing "Salvage Crate", "Quiver", "Component Pouch" or "Trophy Pack".
+    /// Which named pack this is, by its name containing "Salvage Crate", "Quiver", "Component Pouch", "Trophy Pack" or "Reagent Pack".
     /// </summary>
     public static NamedPackKind KindOf(string packName)
     {
@@ -49,6 +50,11 @@ public static class NamedPacks
             return NamedPackKind.TrophyPack;
         }
 
+        if (packName.Contains("Reagent Pack", StringComparison.OrdinalIgnoreCase))
+        {
+            return NamedPackKind.ReagentPack;
+        }
+
         return NamedPackKind.None;
     }
 
@@ -59,9 +65,10 @@ public static class NamedPacks
 
     /// <summary>
     /// True if a pack of this kind is where the item goes: salvage in a salvage crate, ammunition in a quiver,
-    /// spell components in a component pouch, trophies (and trophy essences) in a trophy pack.
+    /// spell components in a component pouch, trophies (and trophy essences) in a trophy pack,
+    /// crafting materials and reagents in a reagent pack (CraftingReagents).
     /// </summary>
-    public static bool Takes(NamedPackKind kind, WeenieType weenieType, bool isTrophy)
+    public static bool Takes(NamedPackKind kind, WeenieType weenieType, bool isTrophy, uint weenieClassId = 0)
     {
         return kind switch
         {
@@ -69,13 +76,14 @@ public static class NamedPacks
             NamedPackKind.Quiver => weenieType == WeenieType.Ammunition,
             NamedPackKind.ComponentPouch => weenieType == WeenieType.SpellComponent,
             NamedPackKind.TrophyPack => isTrophy,
+            NamedPackKind.ReagentPack => CraftingReagents.IsReagent(weenieClassId),
             _ => false,
         };
     }
 
     public static bool Takes(NamedPackKind kind, WorldObject item)
     {
-        return Takes(kind, item.WeenieType, item.IsTrophy);
+        return Takes(kind, item.WeenieType, item.IsTrophy, item.WeenieClassId);
     }
 
     /// <summary>
@@ -109,6 +117,7 @@ public static class NamedPacks
             NamedPackKind.Quiver => BankCategory.Ammo,
             NamedPackKind.ComponentPouch => BankCategory.Components,
             NamedPackKind.TrophyPack => BankCategory.Trophies,
+            NamedPackKind.ReagentPack => BankCategory.Animal,
             _ => BankCategory.None,
         };
     }

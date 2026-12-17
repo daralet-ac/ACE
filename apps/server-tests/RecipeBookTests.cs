@@ -258,9 +258,12 @@ public class RecipeBookTests
     public void SplitTier_ReadsTheQualityPrefix()
     {
         Assert.AreEqual((0, "Woven Bandage"), RecipeBookService.SplitTier("Woven Bandage"));
-        Assert.AreEqual((1, "Woven Bandage"), RecipeBookService.SplitTier("Superior Woven Bandage"));
-        Assert.AreEqual((2, "Woven Bandage"), RecipeBookService.SplitTier("Exquisite Woven Bandage"));
-        Assert.AreEqual((3, "Woven Bandage"), RecipeBookService.SplitTier("Masterwork Woven Bandage"));
+        Assert.AreEqual((1, "Woven Bandage"), RecipeBookService.SplitTier("Refined Woven Bandage"));
+        Assert.AreEqual((2, "Woven Bandage"), RecipeBookService.SplitTier("Superior Woven Bandage"));
+        Assert.AreEqual((3, "Woven Bandage"), RecipeBookService.SplitTier("Superb Woven Bandage"));
+        Assert.AreEqual((4, "Woven Bandage"), RecipeBookService.SplitTier("Exquisite Woven Bandage"));
+        Assert.AreEqual((5, "Woven Bandage"), RecipeBookService.SplitTier("Grand Woven Bandage"));
+        Assert.AreEqual((6, "Woven Bandage"), RecipeBookService.SplitTier("Masterwork Woven Bandage"));
         Assert.AreEqual((0, "Superior"), RecipeBookService.SplitTier("Superior"));
     }
 
