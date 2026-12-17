@@ -166,18 +166,22 @@ Every Cooking (39) and Alchemy (38) recipe in ace_world was classified: 827 reta
 
 | Bundle | Recipes (dishes + ingredient steps) |
 |---|---|
-| Common Fare | 71 (38 + 33) |
-| Home Cooking | 296 (89 + 207) |
-| Sweets | 258 (53 + 205) |
-| Hearty Cooking | 118 (90 + 28) |
-| Field Rations | 186 (6 + 180) |
+| Common Fare | 70 (was 71) |
+| Home Cooking | 115 (was 296) |
+| Sweets | 77 (was 258) |
+| Hearty Cooking | 108 (was 118) |
+| Field Rations | 11 (was 186) |
 | Cooling Fare | 2 (Cold Milk + 1) |
-| Fiery Fare | 11 (2 + 9) |
-| Olthoi Egg Cookery | 180 (5 + 175) |
-| Olthoi Toast / Cake / Chocolate Cake / Carrot Cake / Pumpkin Pie | 4 / 12 / 25 / 10 / 8 |
-| Trade Elixirs | 17 (3 + 14) |
-| Gems of Protection, each level | 62 (11 + 51) |
+| Fiery Fare | 9 (was 11) |
+| Olthoi Egg Cookery | 5 (was 180) |
+| Olthoi Toast / Cake / Chocolate Cake / Carrot Cake / Pumpkin Pie | 4 / 8 / 15 / 6 / 8 (was 4 / 12 / 25 / 10 / 8) |
+| Trade Elixirs | 10 (was 17) |
+| Gems of Protection, each level | 62 (11 + 51), not dropped |
 | Dispel / Strong / Concentrated / Condensed | 3 / 4 / 5 / 1 |
+| Dye, one per colour (Alchemy: the vial) | 2 each (the vial and its crushed plant) |
+| Dye Pot, one per colour (Cooking: the pot) | 1 each |
+
+The "was" counts are the first build. Dyeing an item hands back the Cooking Pot, so the classifier took the 147 dyeing recipes for steps that make a Cooking Pot, and every bundle that cooks in a pot pulled in the whole dye chain. The 2026-12-17 cleanup excludes the dyeing recipes and keeps the baseline's own ingredients open, which shrank the bundles to their real chains.
 
 Findings:
 
@@ -200,6 +204,14 @@ Decided (2026-12-16):
 - **Chests:** 1 in 30, next to 1 in 300 humanoid kills; both are server properties.
 - **Traits replace yield (later 2026-12-16):** every copy rolls Bountiful, Thrifty or Deft at half its quality; learned traits stack, each at its best; the squared roll and the four bands above. The quality-to-yield multiplier, the replace prompt and the rare-trait chance are gone.
 - **Older copies and stamps (2026-12-17):** a copy made before traits rolls its trait, and takes its weenie's current description and icons, when it loads. Stamps now carry a format bit (1 << 21); an older stamp (trait * 1000 + quality) still counts as known, with no trait, except a rare old Bountiful or Thrifty, which keeps that trait at its quality.
+
+Cleanup (2026-12-17, feature/crafting-cleanup):
+
+- **Dyes get their own found recipes,** one per colour for each skill: Formula: X Dye teaches the vial (Alchemy, with its crushed plant), Recipe: X Dye Pot teaches the pot (Cooking). Nine colours, so 18 recipe items (1052658-1052675), tiers 4-8. Dyeing an item with a pot needs no found recipe, so the pots are what gets traded.
+- **The baseline's ingredients stay open:** Hot Sauce, Health Oil, Concentrated Health Oil, the infusions and Aqua Incanta are steps of Daralet's steaks and Osseus potions, so no bundle gates them, as the design above says.
+- **Gems of Protection are kept but don't drop:** their four found recipes have tiers 0-0, and `FoundRecipeRegistry.RollDrop` skips a found recipe with MaxTier 0. The recipes stay gated, so nobody can make the gems until they have a use. A player who already learned one keeps it.
+- **Stamps:** the ten Flag stamps that needed a skill (3834-3843: Jewelcrafting, Alchemy, Cooking, Woodworking, Leadership) need none now.
+- **Siraluun crafts stay as they are:** the claws only drop from Siraluun, which never spawn (no archetype settings), so nothing else drops them. The hairpins, scissors, hairgel and brushes come back with the Siraluun.
 
 ## Server work
 

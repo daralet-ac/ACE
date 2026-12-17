@@ -686,7 +686,8 @@ public static class FoundRecipeRegistry
     /// </summary>
     public static FoundRecipeInfo RollDrop(int tier, Func<int, int> pick)
     {
-        var pool = Items.Where(i => tier >= i.MinTier && tier <= i.MaxTier).OrderBy(i => i.Wcid).ToList();
+        // a found recipe with MaxTier 0 is kept but never drops (Gems of Protection, until they have a use)
+        var pool = Items.Where(i => i.MaxTier > 0 && tier >= i.MinTier && tier <= i.MaxTier).OrderBy(i => i.Wcid).ToList();
 
         return pool.Count == 0 ? null : pool[Math.Clamp(pick(pool.Count), 0, pool.Count - 1)];
     }

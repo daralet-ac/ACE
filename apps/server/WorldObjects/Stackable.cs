@@ -21,6 +21,9 @@ public class Stackable : WorldObject
         : base(biota)
     {
         SetEphemeralValues();
+
+        // crafts made before their grades were renamed take the current name
+        CraftGrades.RefreshName(this);
     }
 
     private void SetEphemeralValues()

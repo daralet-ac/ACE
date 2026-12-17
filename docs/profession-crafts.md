@@ -48,10 +48,12 @@ Every craft comes in four qualities. The quality sets the wield cap and the reci
 
 | Quality | Wield cap | Salvage workmanship | Units | Difficulty |
 |---|---|---|---|---|
-| Poor | 125 | 1-3 | 5 | 1 |
-| (plain) | 200 | 4-5 | 10 | 50 |
-| Quality | 230 | 6-7 | 15 | 100 |
-| Exquisite | 270 | 8-10 | 20 | 150 |
+| (plain) | 125 | 1-3 | 5 | 1 |
+| Superior | 200 | 4-5 | 10 | 50 |
+| Exquisite | 230 | 6-7 | 15 | 100 |
+| Masterwork | 270 | 8-10 | 20 | 150 |
+
+The qualities were Poor, plain, Quality and Exquisite until 2026-12-17. They were renamed to match the found recipe bands; items made before the rename take the new name when they load (`CraftGrades`).
 
 Salvage stacks have one WCID per material and workmanship (`SalvageStacks`), so a recipe's cook_book lists every material and workmanship it takes. The server allows one recipe per (tool, item) pair, so each tool splits its materials between its crafts.
 
