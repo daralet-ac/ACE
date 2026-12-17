@@ -136,6 +136,37 @@ public class ArmorTreatmentTests
         CollectionAssert.AreEqual(new List<WorldObject> { chest, legs, refreshed }, targets);
     }
 
+    [TestMethod]
+    [DataRow(ArmorTreatmentKind.TemperingCompound, "Tempering Compound", "slashing, piercing and bludgeoning")]
+    [DataRow(ArmorTreatmentKind.HideDubbin, "Hide Dubbin", "acid and cold")]
+    [DataRow(ArmorTreatmentKind.FurLining, "Fur Lining", "fire and lightning")]
+    public void Appraisal_ListsTheTreatmentAsAnAdditionalProperty(ArmorTreatmentKind kind, string name, string damageTypes)
+    {
+        var armor = CreateArmor(100);
+        ArmorTreatment.Apply(armor, kind, Now);
+
+        var property = ArmorTreatment.GetAppraisalProperty(armor, 0.10, Now + 60);
+
+        Assert.IsNotNull(property);
+        Assert.AreEqual(name, property.Value.Name);
+        Assert.AreEqual(
+            $"~ {name}: Raises this piece's protection against {damageTypes} by 10% of its own value. Wears off in 59m 0s.\n",
+            property.Value.Description
+        );
+    }
+
+    [TestMethod]
+    public void Appraisal_ShowsNothing_WithoutAnActiveTreatment()
+    {
+        var armor = CreateArmor(100);
+
+        Assert.IsNull(ArmorTreatment.GetAppraisalProperty(armor, 0.10, Now));
+
+        ArmorTreatment.Apply(armor, ArmorTreatmentKind.FurLining, Now);
+
+        Assert.IsNull(ArmorTreatment.GetAppraisalProperty(armor, 0.10, Now + ArmorTreatment.DurationSeconds));
+    }
+
     private static WorldObject CreateArmor(int armorLevel, uint guid = 0x80000001)
     {
         return CreateItem(
