@@ -206,19 +206,29 @@ public class BankCategoryTests
         Assert.AreEqual((0, 0), (kind, quality));
 
         Assert.IsTrue(BankCategories.TryGetAnimalPart(1052507, out kind, out quality));
-        Assert.AreEqual((1, 3), (kind, quality));
+        Assert.AreEqual((1, 6), (kind, quality));
 
         Assert.IsTrue(BankCategories.TryGetAnimalPart(1052511, out kind, out quality));
-        Assert.AreEqual((2, 3), (kind, quality));
+        Assert.AreEqual((2, 6), (kind, quality));
+
+        // the tiers between the four original items
+        Assert.IsTrue(BankCategories.TryGetAnimalPart(1052679, out kind, out quality));
+        Assert.AreEqual((0, 1), (kind, quality));
+
+        Assert.IsTrue(BankCategories.TryGetAnimalPart(1052713, out kind, out quality));
+        Assert.AreEqual((8, 5), (kind, quality));
+
+        Assert.IsFalse(BankCategories.IsAnimalPart(1052714)); // the tier-8 items were dropped
 
         Assert.IsTrue(BankCategories.TryGetAnimalPart(1052600, out kind, out quality));
         Assert.AreEqual((3, 0), (kind, quality));
 
         Assert.IsTrue(BankCategories.TryGetAnimalPart(1052623, out kind, out quality));
-        Assert.AreEqual((8, 3), (kind, quality));
+        Assert.AreEqual((8, 6), (kind, quality));
 
         Assert.IsFalse(BankCategories.IsAnimalPart(1052512));
         Assert.IsFalse(BankCategories.IsAnimalPart(1052624));
+        Assert.IsFalse(BankCategories.IsAnimalPart(1052678));
         Assert.IsFalse(BankCategories.IsAnimalPart(273));
 
         // Meat is food, but an animal part is an animal part.
@@ -257,6 +267,12 @@ public class BankCategoryTests
         Assert.AreEqual(
             new BankPackTags(BankCategory.Animal | BankCategory.Consumables, false),
             BankCategories.ParseInscription("animal parts & consumables"));
+
+        Assert.AreEqual(
+            new BankPackTags(BankCategory.Animal, false),
+            BankCategories.ParseInscription("crafting materials"));
+
+        Assert.AreEqual("materials", BankCategories.Describe(BankCategory.Animal));
     }
 
     [TestMethod]

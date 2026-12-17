@@ -1279,18 +1279,18 @@ public static class LootTables
         }
     };
 
-    // Poor, Normal, Quality, Pristine
+    // Crafting materials: each family's items, tier 1 to tier 7
     public static readonly int[][] AnimalPartsLootMatrix =
     {
-        new int[] { 1052500, 1052501, 1052502, 1052503 }, // Hide
-        new int[] { 1052504, 1052505, 1052506, 1052507 }, // Bones
-        new int[] { 1052508, 1052509, 1052510, 1052511 }, // Meat
-        new int[] { 1052600, 1052601, 1052602, 1052603 }, // Chitin
-        new int[] { 1052604, 1052605, 1052606, 1052607 }, // Crystal Splinter
-        new int[] { 1052608, 1052609, 1052610, 1052611 }, // Golem Rubble
-        new int[] { 1052612, 1052613, 1052614, 1052615 }, // Spirit Residue
-        new int[] { 1052616, 1052617, 1052618, 1052619 }, // Beast Sinew
-        new int[] { 1052620, 1052621, 1052622, 1052623 }, // Feather
+        new int[] { 1052500, 1052679, 1052501, 1052680, 1052502, 1052681, 1052503 }, // Beast Hide
+        new int[] { 1052504, 1052683, 1052505, 1052684, 1052506, 1052685, 1052507 }, // Animal Bone
+        new int[] { 1052508, 1052687, 1052509, 1052688, 1052510, 1052689, 1052511 }, // Meat
+        new int[] { 1052600, 1052691, 1052601, 1052692, 1052602, 1052693, 1052603 }, // Chitin
+        new int[] { 1052604, 1052695, 1052605, 1052696, 1052606, 1052697, 1052607 }, // Crystal Splinter
+        new int[] { 1052608, 1052699, 1052609, 1052700, 1052610, 1052701, 1052611 }, // Golem Rubble
+        new int[] { 1052612, 1052703, 1052613, 1052704, 1052614, 1052705, 1052615 }, // Spirit Residue
+        new int[] { 1052616, 1052707, 1052617, 1052708, 1052618, 1052709, 1052619 }, // Beast Sinew
+        new int[] { 1052620, 1052711, 1052621, 1052712, 1052622, 1052713, 1052623 }, // Feather
     };
 
     // Level 8 spell components

@@ -19,21 +19,61 @@ public class TrophyEssence : WorldObject
 {
     private static readonly ILogger _log = Log.ForContext(typeof(TrophyEssence));
 
-    private static readonly HashSet<uint> ValidCookTargets =
+    // Seven grades. The four older bundles are grades 1, 3, 5 and 7; grades 2, 4 and 6 are 1064000-1064023.
+    // Each bundle is followed by its three consumables: cooking Steak (health), Pepper Steak (stamina),
+    // Brined Steak (mana); alchemy Mana, Health and Stamina potions.
+    public const int GradeCount = 7;
+
+    private static readonly uint[] CookBundleByGrade = [1053936, 1064000, 1053940, 1064004, 1053944, 1064008, 1053948];
+    private static readonly uint[] AlchBundleByGrade = [1053956, 1064012, 1053960, 1064016, 1053964, 1064020, 1053968];
+
+    private static readonly PropertyAttribute2nd[] CookVitals = [PropertyAttribute2nd.Health, PropertyAttribute2nd.Stamina, PropertyAttribute2nd.Mana];
+    private static readonly PropertyAttribute2nd[] AlchVitals = [PropertyAttribute2nd.Mana, PropertyAttribute2nd.Health, PropertyAttribute2nd.Stamina];
+
+    // the grade spells, I to VII, per vital (Health, Stamina, Mana)
+    private static readonly uint[][] FoodGradeSpells =
     [
-        1053937, 1053938, 1053939,
-        1053941, 1053942, 1053943,
-        1053945, 1053946, 1053947,
-        1053949, 1053950, 1053951
+        [6511, 6870, 6512, 6871, 6513, 6872, 6514],
+        [6515, 6873, 6516, 6874, 6517, 6875, 6518],
+        [6519, 6876, 6520, 6877, 6521, 6878, 6522],
     ];
 
-    private static readonly HashSet<uint> ValidAlchTargets =
+    private static readonly uint[][] PotionGradeSpells =
     [
-        1053957, 1053958, 1053959,
-        1053961, 1053962, 1053963,
-        1053965, 1053966, 1053967,
-        1053969, 1053970, 1053971
+        [6673, 6879, 6674, 6880, 6675, 6881, 6676],
+        [6677, 6882, 6678, 6883, 6679, 6884, 6680],
+        [6681, 6885, 6682, 6886, 6683, 6887, 6684],
     ];
+
+    private static readonly HashSet<uint> ValidCookTargets = BuildTargets(CookBundleByGrade);
+
+    private static readonly HashSet<uint> ValidAlchTargets = BuildTargets(AlchBundleByGrade);
+
+    private static HashSet<uint> BuildTargets(uint[] bundles)
+    {
+        var targets = new HashSet<uint>();
+
+        foreach (var bundle in bundles)
+        {
+            targets.UnionWith(new[] { bundle + 1, bundle + 2, bundle + 3 });
+        }
+
+        return targets;
+    }
+
+    public static bool IsCookConsumable(uint wcid)
+    {
+        return ValidCookTargets.Contains(wcid)
+            || (wcid >= FoodSpellOutputBase && wcid < PotionSpellOutputBase)
+            || (wcid >= NewFoodSpellOutputBase && wcid < NewFoodSpellOutputBase + NewGrades * 3 * CookSpellCount * TierCount);
+    }
+
+    public static bool IsAlchConsumable(uint wcid)
+    {
+        return ValidAlchTargets.Contains(wcid)
+            || (wcid >= PotionSpellOutputBase && wcid < FoodSuddenOutputBase)
+            || (wcid >= NewPotionSpellOutputBase && wcid < NewPotionSpellOutputBase + NewGrades * 3 * AlchSpellCount * TierCount);
+    }
 
     private static readonly int[] DifficultyByQuality =
     [
@@ -50,33 +90,46 @@ public class TrophyEssence : WorldObject
     private const uint PotionSpellOutputBase = 1061320u;
     private const uint FoodSuddenOutputBase  = 1063600u;
 
+    // grades 2, 4 and 6 (base indexes 12-20) have their own blocks, laid out the same way
+    private const uint NewFoodSpellOutputBase   = 1064100u;
+    private const uint NewPotionSpellOutputBase = 1065100u;
+    private const uint NewFoodSuddenOutputBase  = 1066900u;
+    private const int OldBaseCount = 12;
+    private const int NewGrades = 3;
+
     private const int CookSpellCount = 11;
     private const int AlchSpellCount = 19;
     private const int VitalCount     = 3;
     private const int TierCount      = 10;
 
     /// <summary>
-    /// Maps each cooking target WCID to its row index (0-11) in the food variant WCID table.
+    /// Maps each cooking target WCID to its row index in the food variant WCID table: 0-11 for grades 1, 3, 5
+    /// and 7 (Steak, Pepper, Brined per grade), 12-20 for grades 2, 4 and 6.
     /// </summary>
-    private static readonly Dictionary<uint, int> TargetFoodBaseIndex = new()
-    {
-        { 1053937, 0  }, { 1053938, 1  }, { 1053939, 2  }, // Gristly
-        { 1053941, 3  }, { 1053942, 4  }, { 1053943, 5  }, // Standard
-        { 1053945, 6  }, { 1053946, 7  }, { 1053947, 8  }, // Tender
-        { 1053949, 9  }, { 1053950, 10 }, { 1053951, 11 }, // Choice
-    };
+    private static readonly Dictionary<uint, int> TargetFoodBaseIndex = BuildBaseIndex(CookBundleByGrade, [1, 2, 3]);
 
     /// <summary>
-    /// Maps each alchemy target WCID to its row index (0-11) in the potion variant WCID table,
-    /// ordered Health/Stamina/Mana per tier to match the sequence starting at PotionSpellOutputBase.
+    /// Maps each alchemy target WCID to its row index in the potion variant WCID table, ordered
+    /// Health/Stamina/Mana per grade, with the same split as the food table.
     /// </summary>
-    private static readonly Dictionary<uint, int> TargetPotionBaseIndex = new()
+    private static readonly Dictionary<uint, int> TargetPotionBaseIndex = BuildBaseIndex(AlchBundleByGrade, [2, 3, 1]);
+
+    private static Dictionary<uint, int> BuildBaseIndex(uint[] bundles, uint[] offsets)
     {
-        { 1053958, 0  }, { 1053959, 1  }, { 1053957, 2  }, // Draught
-        { 1053962, 3  }, { 1053963, 4  }, { 1053961, 5  }, // Potion
-        { 1053966, 6  }, { 1053967, 7  }, { 1053965, 8  }, // Tonic
-        { 1053970, 9  }, { 1053971, 10 }, { 1053969, 11 }, // Tincture
-    };
+        var index = new Dictionary<uint, int>();
+
+        for (var grade = 1; grade <= GradeCount; grade++)
+        {
+            var row = grade % 2 == 1 ? (grade - 1) / 2 * 3 : OldBaseCount + (grade / 2 - 1) * 3;
+
+            for (var i = 0; i < 3; i++)
+            {
+                index[bundles[grade - 1] + offsets[i]] = row + i;
+            }
+        }
+
+        return index;
+    }
 
     /// <summary>
     /// Maps the Q1 base spell ID for each cooking buff to its column index (0-10).
@@ -189,11 +242,9 @@ public class TrophyEssence : WorldObject
     private static HashSet<uint> BuildCookFoodLongSpellIds()
     {
         var set = BuildSpellIdSet(CookLongSpellIndex.Keys);
-        for (var q = 0u; q < 4u; q++)
+        foreach (var spells in FoodGradeSpells)
         {
-            set.Add((uint)SpellId.CookFoodMaxHealth1 + q);
-            set.Add((uint)SpellId.CookFoodMaxStamina1 + q);
-            set.Add((uint)SpellId.CookFoodMaxMana1 + q);
+            set.UnionWith(spells);
         }
         return set;
     }
@@ -201,11 +252,9 @@ public class TrophyEssence : WorldObject
     private static HashSet<uint> BuildAlchPotionLongSpellIds()
     {
         var set = BuildSpellIdSet(AlchLongSpellIndex.Keys);
-        for (var q = 0u; q < 4u; q++)
+        foreach (var spells in PotionGradeSpells)
         {
-            set.Add((uint)SpellId.AlchPotionHealthRegeneration1 + q);
-            set.Add((uint)SpellId.AlchPotionStaminaRegeneration1 + q);
-            set.Add((uint)SpellId.AlchPotionManaRegeneration1 + q);
+            set.UnionWith(spells);
         }
         return set;
     }
@@ -213,36 +262,23 @@ public class TrophyEssence : WorldObject
     /// <summary>
     /// Maps target WCID to the vital it restores for Chug essences.
     /// </summary>
-    private static readonly Dictionary<uint, PropertyAttribute2nd> ChugBoosterEnum = new()
-    {
-        // Cooking targets
-        { 1053937, PropertyAttribute2nd.Health },
-        { 1053938, PropertyAttribute2nd.Stamina },
-        { 1053939, PropertyAttribute2nd.Mana },
-        { 1053941, PropertyAttribute2nd.Health },
-        { 1053942, PropertyAttribute2nd.Stamina },
-        { 1053943, PropertyAttribute2nd.Mana },
-        { 1053945, PropertyAttribute2nd.Health },
-        { 1053946, PropertyAttribute2nd.Stamina },
-        { 1053947, PropertyAttribute2nd.Mana },
-        { 1053949, PropertyAttribute2nd.Health },
-        { 1053950, PropertyAttribute2nd.Stamina },
-        { 1053951, PropertyAttribute2nd.Mana },
+    private static readonly Dictionary<uint, PropertyAttribute2nd> ChugBoosterEnum = BuildChugVitals();
 
-        // Alchemy targets
-        { 1053957, PropertyAttribute2nd.Mana },
-        { 1053958, PropertyAttribute2nd.Health },
-        { 1053959, PropertyAttribute2nd.Stamina },
-        { 1053961, PropertyAttribute2nd.Mana },
-        { 1053962, PropertyAttribute2nd.Health },
-        { 1053963, PropertyAttribute2nd.Stamina },
-        { 1053965, PropertyAttribute2nd.Mana },
-        { 1053966, PropertyAttribute2nd.Health },
-        { 1053967, PropertyAttribute2nd.Stamina },
-        { 1053969, PropertyAttribute2nd.Mana },
-        { 1053970, PropertyAttribute2nd.Health },
-        { 1053971, PropertyAttribute2nd.Stamina },
-    };
+    private static Dictionary<uint, PropertyAttribute2nd> BuildChugVitals()
+    {
+        var vitals = new Dictionary<uint, PropertyAttribute2nd>();
+
+        for (var grade = 0; grade < GradeCount; grade++)
+        {
+            for (var i = 0; i < 3; i++)
+            {
+                vitals[CookBundleByGrade[grade] + 1 + (uint)i] = CookVitals[i];
+                vitals[AlchBundleByGrade[grade] + 1 + (uint)i] = AlchVitals[i];
+            }
+        }
+
+        return vitals;
+    }
 
     /// <summary>
     /// Returns the boost value for a Chug essence based on the vital type and quality.
@@ -264,33 +300,39 @@ public class TrophyEssence : WorldObject
     private const int EffectShort = 2;
 
     /// <summary>
-    /// Maps target WCID to its consumable tier (1-4).
+    /// Maps target WCID to its consumable grade (1-7).
     /// </summary>
-    private static readonly Dictionary<uint, int> TargetTier = new()
-    {
-        // Cooking targets
-        { 1053937, 1 }, { 1053938, 1 }, { 1053939, 1 },
-        { 1053941, 2 }, { 1053942, 2 }, { 1053943, 2 },
-        { 1053945, 3 }, { 1053946, 3 }, { 1053947, 3 },
-        { 1053949, 4 }, { 1053950, 4 }, { 1053951, 4 },
+    private static readonly Dictionary<uint, int> TargetTier = BuildTargetGrades();
 
-        // Alchemy targets
-        { 1053957, 1 }, { 1053958, 1 }, { 1053959, 1 },
-        { 1053961, 2 }, { 1053962, 2 }, { 1053963, 2 },
-        { 1053965, 3 }, { 1053966, 3 }, { 1053967, 3 },
-        { 1053969, 4 }, { 1053970, 4 }, { 1053971, 4 },
-    };
+    private static Dictionary<uint, int> BuildTargetGrades()
+    {
+        var grades = new Dictionary<uint, int>();
+
+        for (var grade = 1; grade <= GradeCount; grade++)
+        {
+            for (var i = 1u; i <= 3; i++)
+            {
+                grades[CookBundleByGrade[grade - 1] + i] = grade;
+                grades[AlchBundleByGrade[grade - 1] + i] = grade;
+            }
+        }
+
+        return grades;
+    }
 
     /// <summary>
-    /// Returns the minimum consumable tier required for a given essence quality.
-    /// Q1-2 = any tier, Q3-4 = tier 2+, Q5-6 = tier 3+, Q7+ = tier 4 only.
+    /// Returns the lowest consumable grade an essence of this quality can go on. Grades 1, 3, 5 and 7 keep
+    /// the old four-grade rule (Q1-2 any, Q3-4 grade 3+, Q5-6 grade 5+, Q7+ grade 7); the new grades sit between.
     /// </summary>
     private static int GetMinimumTier(int trophyQuality) => trophyQuality switch
     {
-        <= 2 => 1,
-        <= 4 => 2,
-        <= 6 => 3,
-        _    => 4,
+        <= 1 => 1,
+        2    => 2,
+        <= 4 => 3,
+        5    => 4,
+        6    => 5,
+        7    => 6,
+        _    => 7,
     };
 
     private static uint? GetOutputFoodWcid(uint targetWcid, uint baseSpellId, int trophyQuality)
@@ -310,7 +352,7 @@ public class TrophyEssence : WorldObject
             return null;
         }
 
-        return FoodSpellOutputBase + (uint)((baseIndex * CookSpellCount + spellIndex) * TierCount + (trophyQuality - 1));
+        return OutputWcid(FoodSpellOutputBase, NewFoodSpellOutputBase, baseIndex, CookSpellCount, spellIndex, trophyQuality);
     }
 
     private static uint? GetOutputPotionWcid(uint targetWcid, uint baseSpellId, int trophyQuality)
@@ -330,7 +372,7 @@ public class TrophyEssence : WorldObject
             return null;
         }
 
-        return PotionSpellOutputBase + (uint)((baseIndex * AlchSpellCount + spellIndex) * TierCount + (trophyQuality - 1));
+        return OutputWcid(PotionSpellOutputBase, NewPotionSpellOutputBase, baseIndex, AlchSpellCount, spellIndex, trophyQuality);
     }
 
     private static readonly uint[] CookSpellIndexToBaseSpellId = BuildInverseSpellIndex(CookBaseSpellIndex, CookSpellCount);
@@ -359,21 +401,41 @@ public class TrophyEssence : WorldObject
     {
         if (wcid >= FoodSpellOutputBase && wcid < PotionSpellOutputBase)
         {
-            var offset = wcid - FoodSpellOutputBase;
-            var quality = offset % TierCount + 1;
-            var spellIndex = (int)(offset / TierCount) % CookSpellCount;
-            return CookSpellIndexToBaseSpellId[spellIndex] + quality - 1;
+            return SpellFromOffset(wcid - FoodSpellOutputBase, CookSpellCount, CookSpellIndexToBaseSpellId);
         }
 
         if (wcid >= PotionSpellOutputBase && wcid < FoodSuddenOutputBase)
         {
-            var offset = wcid - PotionSpellOutputBase;
-            var quality = offset % TierCount + 1;
-            var spellIndex = (int)(offset / TierCount) % AlchSpellCount;
-            return AlchSpellIndexToBaseSpellId[spellIndex] + quality - 1;
+            return SpellFromOffset(wcid - PotionSpellOutputBase, AlchSpellCount, AlchSpellIndexToBaseSpellId);
+        }
+
+        if (wcid >= NewFoodSpellOutputBase && wcid < NewFoodSpellOutputBase + NewGrades * 3 * CookSpellCount * TierCount)
+        {
+            return SpellFromOffset(wcid - NewFoodSpellOutputBase, CookSpellCount, CookSpellIndexToBaseSpellId);
+        }
+
+        if (wcid >= NewPotionSpellOutputBase && wcid < NewPotionSpellOutputBase + NewGrades * 3 * AlchSpellCount * TierCount)
+        {
+            return SpellFromOffset(wcid - NewPotionSpellOutputBase, AlchSpellCount, AlchSpellIndexToBaseSpellId);
         }
 
         return null;
+    }
+
+    private static uint SpellFromOffset(uint offset, int spellCount, uint[] baseSpells)
+    {
+        var quality = offset % TierCount + 1;
+        var spellIndex = (int)(offset / TierCount) % spellCount;
+        return baseSpells[spellIndex] + quality - 1;
+    }
+
+    /// <summary>
+    /// The output WCID for a base row, effect and quality: rows 0-11 in the older block, 12-20 in the new one.
+    /// </summary>
+    private static uint OutputWcid(uint oldBase, uint newBase, int baseIndex, int perBase, int index, int trophyQuality)
+    {
+        var (start, row) = baseIndex < OldBaseCount ? (oldBase, baseIndex) : (newBase, baseIndex - OldBaseCount);
+        return start + (uint)((row * perBase + index) * TierCount + (trophyQuality - 1));
     }
 
     private static uint? GetSuddenFoodWcid(uint targetWcid, PropertyAttribute2nd vital, int trophyQuality)
@@ -393,7 +455,7 @@ public class TrophyEssence : WorldObject
             return null;
         }
 
-        return FoodSuddenOutputBase + (uint)((baseIndex * VitalCount + vitalIndex) * TierCount + (trophyQuality - 1));
+        return OutputWcid(FoodSuddenOutputBase, NewFoodSuddenOutputBase, baseIndex, VitalCount, vitalIndex, trophyQuality);
     }
 
     private static int GetDifficulty(int trophyQuality)

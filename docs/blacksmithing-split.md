@@ -103,6 +103,8 @@ Weapon treatments (stones, oil) should also be usable on a wielded weapon, for t
 
 ## Material plan: creature parts for hourly crafts, salvage for permanent ones
 
+> **Superseded 2026-12-17:** every craft is now made from crafting materials, and salvage is left to tinkering. Permanent modifications take the material tier squared, treatments and consumables one each, in seven grades. See docs/profession-crafts.md, "World-db content". The plan below is kept for history.
+
 Hourly treatments and consumables are made from creature parts. Permanent modifications are made from salvage. Crafts that get bought every hour need a large supply that tinkering doesn't also want. Salvage is scarcer and tinkering competes for it, which is fine for something bought once per item.
 
 | Profession | Creature part | Makes (hourly or consumable) | Salvage makes (permanent) |
@@ -119,7 +121,7 @@ Hourly treatments and consumables are made from creature parts. Permanent modifi
 
 This replaces the metal split above: the metals all go back to Reinforcement, and Tempering is made from Chitin.
 
-- The new parts are generic drops by creature type, like Beast Hide: one line of items per profession in 4 qualities, with wide drop pools. They are not species trophies. Trophies like Lugian Sinew, Ectoplasm and Niffis Pearl already feed Cooking and Alchemy's trophy essences, and the professions shouldn't compete for the same drops.
+- The new parts are generic drops by creature type, like Beast Hide: one line of items per profession, with wide drop pools. They were 4 qualities and are now 7 tiers (docs/profession-crafts.md, "Crafting materials"). They are not species trophies. Trophies like Lugian Sinew, Ectoplasm and Niffis Pearl already feed Cooking and Alchemy's trophy essences, and the professions shouldn't compete for the same drops.
 ### Which creatures drop which part (approved)
 
 Today `CreateAnimalParts` ignores the creature: any death that rolls Animal Parts gets a random hide, meat or bone of its tier. Phase 3 works the new families into that same AnimalParts code rather than adding separate drop tables. `LootGenerationContext` gets the dying creature's `CreatureType`, a map from `CreatureType` to families replaces the fixed hide/meat/bone table in `AnimalPartsWcids`, and the roll picks one of the creature's families. Whether a creature drops parts at all, and how often, still comes from its death treasure profile, as now. Quality still comes from the tier, as now (Tattered/plain/Sturdy/Rugged and so on).
@@ -153,7 +155,7 @@ The new part items, four qualities each (low, normal, high, top), are 1052600-10
 | 1052616-1052619 | Frayed Beast Sinew, Beast Sinew, Tough Beast Sinew, Supple Beast Sinew |
 | 1052620-1052623 | Ragged Feather, Feather, Sleek Feather, Immaculate Feather |
 
-- **Selling parts:** every creature part is ItemType Useless, like trophies, and sells to the Trophy Collector (3920) at 25, 50, 100 or 200 pyreals by quality (the old exchange rate). Parts have no TrophyQuality, so the bank still files them as animal parts and trophy packs and essences ignore them. The Leather Trader, Ivory Trader and Butcher (1010070-1010081, currency shops that traded parts for Boxed Trade Notes) are removed: 77 placements and 9 generator rows. The Tanning Kit, Furrier's Kit, Smithing Hammer and Spellcrafter's Mortar target Misc and Useless items (TargetType 1152). The Leather Crafter and Ivory Crafter trophy crafters stay. The Trophy Collector stands only in the three capitals, by design.
+- **Selling parts:** every creature part is ItemType Useless, like trophies, and sells to the Trophy Collector (3920) at its value: 25 pyreals at tier 1, doubling each tier to 1,600 at tier 7. Parts have no TrophyQuality, so the bank still files them as animal parts and trophy packs and essences ignore them. The Leather Trader, Ivory Trader and Butcher (1010070-1010081, currency shops that traded parts for Boxed Trade Notes) are removed: 77 placements and 9 generator rows. The Tanning Kit, Furrier's Kit, Smithing Hammer and Spellcrafter's Mortar target Misc and Useless items (TargetType 1152). The Leather Crafter and Ivory Crafter trophy crafters stay. The Trophy Collector stands only in the three capitals, by design.
 
 ## Phases
 

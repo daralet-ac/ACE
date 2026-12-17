@@ -89,6 +89,8 @@ public class Sort
 
         var trophyPacks = allSidePacks.Where(c => NamedPacks.KindOf(c) == NamedPackKind.TrophyPack).ToList();
 
+        var reagentPacks = allSidePacks.Where(c => NamedPacks.KindOf(c) == NamedPackKind.ReagentPack).ToList();
+
         var actionChain = new ActionChain();
         var movesScheduled = 0;
         var itemsMovedToSidePacks = 0;
@@ -167,6 +169,21 @@ public class Sort
                 if (target != null)
                 {
                     ScheduleMove(trophy, null, target);
+                }
+            }
+        }
+
+        // Crafting materials and reagents -> "Reagent Pack"
+        if (reagentPacks.Count > 0)
+        {
+            var reagentCandidates = mainItems.Where(i => NamedPacks.Takes(NamedPackKind.ReagentPack, i)).ToList();
+
+            foreach (var reagent in reagentCandidates)
+            {
+                var target = reagentPacks.FirstOrDefault(sp => sp.CanAddToInventory(reagent));
+                if (target != null)
+                {
+                    ScheduleMove(reagent, null, target);
                 }
             }
         }
@@ -271,6 +288,9 @@ public class Sort
 
         // Scan side packs for trophy items
         ScanSidePacksAndSchedule(item => NamedPacks.Takes(NamedPackKind.TrophyPack, item), trophyPacks);
+
+        // Scan side packs for crafting materials and reagents
+        ScanSidePacksAndSchedule(item => NamedPacks.Takes(NamedPackKind.ReagentPack, item), reagentPacks);
 
         // Scan side packs for ammunition
         ScanSidePacksAndSchedule(item => NamedPacks.Takes(NamedPackKind.Quiver, item), quiverSidePacks);

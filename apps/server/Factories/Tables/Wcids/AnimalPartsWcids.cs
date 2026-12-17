@@ -8,7 +8,7 @@ using ACE.Server.Factories.Enum;
 namespace ACE.Server.Factories.Tables.Wcids;
 
 /// <summary>
-/// The creature part families. Each family is one line of items in four qualities.
+/// The crafting material families. Each family is one line of items in seven tiers.
 /// </summary>
 public enum AnimalPartFamily
 {
@@ -30,19 +30,46 @@ public enum AnimalPartFamily
 public static class AnimalPartsWcids
 {
     /// <summary>
-    /// Each family's items, low to top quality. Tiers 1-2 drop the first, 3-4 the second, 5-6 the third, 7-8 the fourth.
+    /// Each family's items, tier 1 to tier 7. Loot tiers 1 and 2 both drop tier 1; above that, loot tier N drops tier N - 1.
     /// </summary>
     private static readonly Dictionary<AnimalPartFamily, WeenieClassName[]> FamilyItems = new()
     {
-        [AnimalPartFamily.Meat] = [WeenieClassName.meat_gristly, WeenieClassName.meat_normal, WeenieClassName.meat_tender, WeenieClassName.meat_choice],
-        [AnimalPartFamily.Bones] = [WeenieClassName.animalbone_cracked, WeenieClassName.animalbone_normal, WeenieClassName.animalbone_solid, WeenieClassName.animalbone_pristine],
-        [AnimalPartFamily.Hide] = [WeenieClassName.beasthide_tattered, WeenieClassName.beasthide_normal, WeenieClassName.beasthide_sturdy, WeenieClassName.beasthide_rugged],
-        [AnimalPartFamily.Chitin] = [WeenieClassName.chitin_brittle, WeenieClassName.chitin_normal, WeenieClassName.chitin_hardened, WeenieClassName.chitin_flawless],
-        [AnimalPartFamily.CrystalSplinter] = [WeenieClassName.crystalsplinter_cloudy, WeenieClassName.crystalsplinter_normal, WeenieClassName.crystalsplinter_clear, WeenieClassName.crystalsplinter_flawless],
-        [AnimalPartFamily.GolemRubble] = [WeenieClassName.golemrubble_crumbling, WeenieClassName.golemrubble_normal, WeenieClassName.golemrubble_dense, WeenieClassName.golemrubble_heavy],
-        [AnimalPartFamily.SpiritResidue] = [WeenieClassName.spiritresidue_faint, WeenieClassName.spiritresidue_normal, WeenieClassName.spiritresidue_potent, WeenieClassName.spiritresidue_pure],
-        [AnimalPartFamily.BeastSinew] = [WeenieClassName.beastsinew_frayed, WeenieClassName.beastsinew_normal, WeenieClassName.beastsinew_tough, WeenieClassName.beastsinew_supple],
-        [AnimalPartFamily.Feather] = [WeenieClassName.feather_ragged, WeenieClassName.feather_normal, WeenieClassName.feather_sleek, WeenieClassName.feather_immaculate],
+        [AnimalPartFamily.Hide] =
+        [
+            WeenieClassName.beasthide_tattered, WeenieClassName.beasthide_worn, WeenieClassName.beasthide_normal, WeenieClassName.beasthide_thick, WeenieClassName.beasthide_sturdy, WeenieClassName.beasthide_tough, WeenieClassName.beasthide_rugged,
+        ],
+        [AnimalPartFamily.Bones] =
+        [
+            WeenieClassName.animalbone_cracked, WeenieClassName.animalbone_chipped, WeenieClassName.animalbone_normal, WeenieClassName.animalbone_sound, WeenieClassName.animalbone_solid, WeenieClassName.animalbone_hefty, WeenieClassName.animalbone_pristine,
+        ],
+        [AnimalPartFamily.Meat] =
+        [
+            WeenieClassName.meat_gristly, WeenieClassName.meat_stringy, WeenieClassName.meat_normal, WeenieClassName.meat_lean, WeenieClassName.meat_tender, WeenieClassName.meat_marbled, WeenieClassName.meat_choice,
+        ],
+        [AnimalPartFamily.Chitin] =
+        [
+            WeenieClassName.chitin_brittle, WeenieClassName.chitin_thin, WeenieClassName.chitin_normal, WeenieClassName.chitin_ridged, WeenieClassName.chitin_hardened, WeenieClassName.chitin_armored, WeenieClassName.chitin_flawless,
+        ],
+        [AnimalPartFamily.CrystalSplinter] =
+        [
+            WeenieClassName.crystalsplinter_cloudy, WeenieClassName.crystalsplinter_hazy, WeenieClassName.crystalsplinter_normal, WeenieClassName.crystalsplinter_bright, WeenieClassName.crystalsplinter_clear, WeenieClassName.crystalsplinter_gleaming, WeenieClassName.crystalsplinter_flawless,
+        ],
+        [AnimalPartFamily.GolemRubble] =
+        [
+            WeenieClassName.golemrubble_crumbling, WeenieClassName.golemrubble_loose, WeenieClassName.golemrubble_normal, WeenieClassName.golemrubble_compact, WeenieClassName.golemrubble_dense, WeenieClassName.golemrubble_weighty, WeenieClassName.golemrubble_heavy,
+        ],
+        [AnimalPartFamily.SpiritResidue] =
+        [
+            WeenieClassName.spiritresidue_faint, WeenieClassName.spiritresidue_wispy, WeenieClassName.spiritresidue_normal, WeenieClassName.spiritresidue_lingering, WeenieClassName.spiritresidue_potent, WeenieClassName.spiritresidue_vivid, WeenieClassName.spiritresidue_pure,
+        ],
+        [AnimalPartFamily.BeastSinew] =
+        [
+            WeenieClassName.beastsinew_frayed, WeenieClassName.beastsinew_slack, WeenieClassName.beastsinew_normal, WeenieClassName.beastsinew_taut, WeenieClassName.beastsinew_tough, WeenieClassName.beastsinew_corded, WeenieClassName.beastsinew_supple,
+        ],
+        [AnimalPartFamily.Feather] =
+        [
+            WeenieClassName.feather_ragged, WeenieClassName.feather_bent, WeenieClassName.feather_normal, WeenieClassName.feather_smooth, WeenieClassName.feather_sleek, WeenieClassName.feather_glossy, WeenieClassName.feather_immaculate,
+        ],
     };
 
     private static readonly CreatureType[] Rabbits =
@@ -171,13 +198,19 @@ public static class AnimalPartsWcids
     }
 
     /// <summary>
-    /// The family's item for a loot tier: tiers 1-2 the lowest quality, up to 7-8 the top.
+    /// The family's item for a loot tier (1-8): tiers 1 and 2 the tier-1 item, then one material tier per loot tier.
     /// </summary>
     public static WeenieClassName GetItem(AnimalPartFamily family, int tier)
     {
-        tier = Math.Clamp(tier, 1, 8);
+        return FamilyItems[family][GetMaterialTier(tier) - 1];
+    }
 
-        return FamilyItems[family][(tier - 1) / 2];
+    /// <summary>
+    /// The material tier (1-7) a loot tier (1-8) drops.
+    /// </summary>
+    public static int GetMaterialTier(int lootTier)
+    {
+        return Math.Max(1, Math.Clamp(lootTier, 1, 8) - 1);
     }
 
     /// <summary>
