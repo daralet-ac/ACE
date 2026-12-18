@@ -533,6 +533,10 @@ public static class VendorBaseItems
         (4, false, HeritageAny, 1053947, 0, 0.0, -1), // tender brined steak
         (5, false, HeritageAny, 1064011, 0, 0.0, -1), // marbled brined steak
         (6, false, HeritageAny, 1053951, 0, 0.0, -1), // choice brined steak
+
+        // cooking reagents: every Grocer stocks both (Pepper and Brined Steaks)
+        (0, false, HeritageAny, 5795, 0, 0.0, -1), // hot sauce
+        (0, false, HeritageAny, 4755, 0, 0.0, -1), // brine
     ];
 
     // <(tier, onlyThisTier, heritage, wcid, paletteTemplate, shade, stackSize)>

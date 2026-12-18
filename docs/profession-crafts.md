@@ -125,7 +125,7 @@ Each of the 9 families has seven items. Loot tiers 1 and 2 both drop tier 1; abo
 | Beast Sinew | Frayed | Slack | Wiry | Taut | Tough | Corded | Supple |
 | Feather | Ragged | Bent | Intact | Smooth | Sleek | Glossy | Immaculate |
 
-Values double each tier, 25 up to 1,600; the Trophy Collector buys them at value.
+Values double each tier, 25 up to 1,600; the Trophy Collector buys them at value. It is the only buyer: the Aluvian Ivory Collector and Leather Crafter that paid pyreals for them are gone.**Craft values.** A made item is valued at the materials it took (vendors still won't buy them; the value shows on appraisal and in market listings). Permanent mods (Armor Padding, Armor Reinforcement, Arcane Weave, Balanced and Weighted Grips, Lacquer) are tier² × the tier's value, so 25 at grade 1 and 78,400 at grade 7. Treatments (Sharpening and Weight Stones, Arcane Oil, Tempering Compound, Fur Lining) are one material's value. Woven Bandages and Hide Dubbin add 10 for the Linen Thread or Tanner's Oil. Leather and fur carry the value of the hide they came from (25 up to 1,600). Like the materials, they are bonded (kept on death) but not attuned, so players can trade them and list them on the market; vendors don't buy them.
 
 Each material shows its tier on its icon: IconOverlay (DataId 50) is retail's Tier 1-7 overlay, 0x06006C34-0x06006C3A (a white number with a coloured corner stripe, made for the Tier 1-7 loot crates). They are already in every client's portal.dat, so no dat change is needed. A family's tiers otherwise share one icon.
 

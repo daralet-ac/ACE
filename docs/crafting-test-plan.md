@@ -894,7 +894,7 @@ Test creatures: Copper Golem 194, Fragment 6040 (crystal), Water Wisp 1986, Olth
 - [ ] Stacks of Meat, Chitin, Golem Rubble and Spirit Residue read as the same word in plural ("3 Golem Rubble", not "Golem Rubbles"). PluralName was added after the first test; recheck in a corpse.
 
 ### Vendors
-- [ ] The Leather Trader, Ivory Trader and Butcher are gone from every town (Cragstone, Hebian-to, Zaikhal, Al-Arqas and the rest). The Leather Crafter and Ivory Crafter are still there.
+- [ ] The Leather Trader, Ivory Trader and Butcher are gone from every town (Cragstone, Hebian-to, Zaikhal, Al-Arqas and the rest). The Aluvian Ivory Collector and Leather Crafter that bought parts are gone too; the Gharundim and Sho crafters remain.
 - [ ] The Trophy Collector buys every part family and quality: 25, 50, 100 and 200 pyreals. Parts still bank under Animal parts, not Trophies.
 - [ ] The Tanning Kit, Furrier's Kit, Smithing Hammer and Spellcrafter's Mortar still target the parts (they are Useless items now).
 
