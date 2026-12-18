@@ -154,6 +154,32 @@ partial class Player
             return true;
         }
 
+        amount = MergeIntoInventoryStacks(weenieClassId, amount, out _);
+
+        if (amount <= 0)
+        {
+            return true;
+        }
+
+        var newStack = WorldObjectFactory.CreateNewWorldObject(weenieClassId);
+        if (newStack == null)
+        {
+            return false;
+        }
+
+        newStack.SetStackSize(amount);
+
+        return TryCreateInInventoryWithNetworking(newStack);
+    }
+
+    /// <summary>
+    /// Adds up to amount of weenieClassId to stacks of it already in inventory that have room. Returns how much is
+    /// left over (still to be created as a new stack); lastStack is the last stack added to, or null if none was.
+    /// </summary>
+    public int MergeIntoInventoryStacks(uint weenieClassId, int amount, out WorldObject lastStack)
+    {
+        lastStack = null;
+
         var existingStacks = GetInventoryItemsOfWCID(weenieClassId)
             .Where(i => (i.StackSize ?? 1) < (i.MaxStackSize ?? 1))
             .ToList();
@@ -193,22 +219,10 @@ partial class Player
             );
 
             amount -= mergeAmount;
+            lastStack = stack;
         }
 
-        if (amount <= 0)
-        {
-            return true;
-        }
-
-        var newStack = WorldObjectFactory.CreateNewWorldObject(weenieClassId);
-        if (newStack == null)
-        {
-            return false;
-        }
-
-        newStack.SetStackSize(amount);
-
-        return TryCreateInInventoryWithNetworking(newStack);
+        return amount;
     }
 
     public bool TryConsumeFromInventoryWithNetworking(WorldObject item, int amount = int.MaxValue, uint? guid = null)
@@ -3605,11 +3619,7 @@ partial class Player
             return;
         }
 
-        var containerValidTypes = (ItemType)(container.MerchandiseItemTypes ?? 0);
-        var itemType = stack.WeenieType == WeenieType.Ammunition ? ItemType.CraftFletchingIntermediate
-            : stack.WeenieType == WeenieType.Salvage ? ItemType.TinkeringMaterial
-            : stack.ItemType;
-        if (containerValidTypes != 0 && (itemType & containerValidTypes) == 0)
+        if (!container.CanHoldItemType(stack))
         {
             Session.Network.EnqueueSend(
                 new GameEventCommunicationTransientString(

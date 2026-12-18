@@ -44,8 +44,9 @@ public class UseObject
 
     /// <summary>
     /// A guid anywhere the player can reach or see, or a name among the player's items and then the objects they can see.
+    /// With worldFirst, names are looked up among the objects they can see first (a target to give to).
     /// </summary>
-    private static WorldObject Find(Player player, string text, out string problem)
+    internal static WorldObject Find(Player player, string text, out string problem, bool worldFirst = false)
     {
         problem = null;
         var visible = player
@@ -69,7 +70,11 @@ public class UseObject
             return byGuid;
         }
 
-        foreach (var candidates in new List<List<WorldObject>> { player.GetAllPossessions(), visible })
+        var searchOrder = worldFirst
+            ? new List<List<WorldObject>> { visible, player.GetAllPossessions() }
+            : new List<List<WorldObject>> { player.GetAllPossessions(), visible };
+
+        foreach (var candidates in searchOrder)
         {
             var matches = ItemLookup.MatchNames(candidates.Select(c => c.Name).ToList(), text);
 
