@@ -305,6 +305,15 @@ partial class Jewel : WorldObject
     {
         var jewel = RecipeManager.CreateItem(player, 1053900, 1);
 
+        // no room in the pack: keep the gem
+        if (jewel == null)
+        {
+            player.Session.Network.EnqueueSend(
+                new GameMessageSystemChat("You don't have room in your pack for the jewel. Free a slot and try again.", ChatMessageType.Craft)
+            );
+            return;
+        }
+
         jewel.IconId = target.IconId;
 
         ModifyCarvedJewel(player, target, jewel, success);

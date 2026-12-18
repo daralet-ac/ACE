@@ -277,7 +277,18 @@ public partial class Container : WorldObject
             : item.WeenieType == WeenieType.Salvage ? ItemType.TinkeringMaterial
             : item.ItemType;
 
-        return (itemType & containerValidTypes) != 0;
+        if ((itemType & containerValidTypes) == 0)
+        {
+            return false;
+        }
+
+        // a Reagent Pack's item types are broad (food, gems, missile weapons...), so it also checks the reagent list
+        if (ACE.Server.Entity.NamedPacks.KindOf(this) == ACE.Server.Entity.NamedPackKind.ReagentPack)
+        {
+            return ACE.Server.Entity.CraftingReagents.IsReagent(item.WeenieClassId);
+        }
+
+        return true;
     }
 
     /// <summary>

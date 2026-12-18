@@ -118,6 +118,14 @@ public partial class RecipeManager
             return;
         }
 
+        // the made item needs room in the pack, or the ingredients are used up and the result is lost
+        if (!HasRoomForResult(player, recipe, source, target))
+        {
+            player.Session.Network.EnqueueSend(new GameMessageSystemChat(NoRoomMessage, ChatMessageType.Craft));
+            player.SendUseDoneEvent();
+            return;
+        }
+
         if (recipe.IsTinkering())
         {
             _log.Debug(
@@ -495,6 +503,14 @@ public partial class RecipeManager
         if (!VerifyRequirements(recipe, player, source, target))
         {
             player.SendWeenieError(WeenieError.YouDoNotPassCraftingRequirements);
+            return;
+        }
+
+        // the pack may have filled while the confirmation dialog was open
+        if (!HasRoomForResult(player, recipe, source, target))
+        {
+            player.Session.Network.EnqueueSend(new GameMessageSystemChat(NoRoomMessage, ChatMessageType.Craft));
+            player.SendUseDoneEvent();
             return;
         }
 
@@ -1550,7 +1566,7 @@ public partial class RecipeManager
                 createAmount = FoundRecipe.ApplyBountiful(createAmount, learned, ThreadSafeRandom.Next(0.0f, 1.0f));
             }
 
-            result = CreateItem(player, createItem, createAmount, trophyQuality);
+            result = CreateItem(player, createItem, createAmount, trophyQuality, MergesResult(recipe));
 
             // Check for and execute any PickUp emotes on the newly created item
             if (result != null)
@@ -1629,7 +1645,138 @@ public partial class RecipeManager
         _log.Debug($"[TINKERING] {msg} | Chance: {chance}");
     }
 
-    public static WorldObject CreateItem(Player player, uint wcid, uint amount, int trophyQuality = 0)
+    private const string NoRoomMessage = "You don't have room in your pack for what this would make. Free a slot and try again.";
+
+    /// <summary>
+    /// Whether the item the recipe makes (on success or failure) fits in the player's pack.
+    /// An ingredient that is surely used up whole frees its slot, so it counts as room (unless Thrifty may keep it).
+    /// </summary>
+    public static bool HasRoomForResult(Player player, Recipe recipe, WorldObject source, WorldObject target)
+    {
+        var needsSlot = new List<uint>();
+
+        if (recipe.SuccessWCID > 0)
+        {
+            needsSlot.Add(recipe.SuccessWCID);
+        }
+
+        if (recipe.FailWCID > 0)
+        {
+            needsSlot.Add(recipe.FailWCID);
+        }
+
+        if (needsSlot.Count == 0)
+        {
+            return true;
+        }
+
+        // a learned Thrifty trait can keep an ingredient that would otherwise be used up
+        var mayKeep = FoundRecipe.SavedByThrift(FoundRecipeRegistry.GetCombined(player, recipe.Id), 0.0);
+
+        foreach (var wcid in needsSlot)
+        {
+            var weenie = DatabaseManager.World.GetCachedWeenie(wcid);
+
+            if (weenie == null)
+            {
+                continue;
+            }
+
+            var success = wcid == recipe.SuccessWCID;
+
+            var freesSlot =
+                !mayKeep
+                && (
+                    FreesSlot(
+                        player,
+                        source,
+                        success ? recipe.SuccessDestroySourceChance : recipe.FailDestroySourceChance,
+                        success ? recipe.SuccessDestroySourceAmount : recipe.FailDestroySourceAmount
+                    )
+                    || FreesSlot(
+                        player,
+                        target,
+                        success ? recipe.SuccessDestroyTargetChance : recipe.FailDestroyTargetChance,
+                        success ? recipe.SuccessDestroyTargetAmount : recipe.FailDestroyTargetAmount
+                    )
+                );
+
+            if (freesSlot)
+            {
+                continue;
+            }
+
+            // Bountiful can add one more
+            var amount = (int)(success ? recipe.SuccessAmount : recipe.FailAmount) + 1;
+
+            if (MergesResult(recipe) && StackRoom(player, wcid) >= amount)
+            {
+                continue;
+            }
+
+            var isContainer = weenie.WeenieType == WeenieType.Container;
+
+            var free = isContainer ? player.GetFreeContainerSlots() : player.GetFreeInventorySlots();
+
+            if (free < 1)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// True when the ingredient is in the player's pack and the recipe surely uses up the whole stack.
+    /// </summary>
+    private static bool FreesSlot(Player player, WorldObject item, double destroyChance, uint destroyAmount)
+    {
+        if (destroyChance < 1.0 || item.CurrentWieldedLocation != null)
+        {
+            return false;
+        }
+
+        if (player.FindObject(item.Guid.Full, Player.SearchLocations.MyInventory) == null)
+        {
+            return false;
+        }
+
+        return destroyAmount >= (item.StackSize ?? 1);
+    }
+
+    /// <summary>
+    /// True when a recipe's made item can go onto a stack already in the pack: nothing in the recipe changes the result
+    /// afterwards (that would change the whole stack).
+    /// </summary>
+    public static bool MergesResult(Recipe recipe)
+    {
+        static bool OnResult(uint index)
+        {
+            return (ModificationType)index is ModificationType.SuccessResult or ModificationType.FailureResult;
+        }
+
+        return !recipe.RecipeMod.Any(m =>
+            m.RecipeModsBool.Any(x => OnResult((uint)x.Index))
+            || m.RecipeModsInt.Any(x => OnResult((uint)x.Index))
+            || m.RecipeModsFloat.Any(x => OnResult((uint)x.Index))
+            || m.RecipeModsString.Any(x => OnResult((uint)x.Index))
+            || m.RecipeModsIID.Any(x => OnResult((uint)x.Index))
+            || m.RecipeModsDID.Any(x => OnResult((uint)x.Index))
+        );
+    }
+
+    /// <summary>
+    /// How many more of this item the stacks of it already in the pack can take
+    /// </summary>
+    private static int StackRoom(Player player, uint wcid)
+    {
+        return player
+            .GetInventoryItemsOfWCID(wcid)
+            .Sum(i => Math.Max(0, (i.MaxStackSize ?? 1) - (i.StackSize ?? 1)));
+    }
+
+    public static WorldObject CreateItem(Player player, uint wcid, uint amount, int trophyQuality = 0, bool mergeIntoStacks = false)
     {
         var wo = WorldObjectFactory.CreateNewWorldObject(wcid);
 
@@ -1663,7 +1810,28 @@ public partial class RecipeManager
             }
         }
 
-        player.TryCreateInInventoryWithNetworking(wo);
+        // a plain stackable result joins the stacks already in the pack, so each craft doesn't take a new slot
+        if (mergeIntoStacks && trophyQuality == 0 && (wo.MaxStackSize ?? 1) > 1)
+        {
+            var left = player.MergeIntoInventoryStacks(wcid, wo.StackSize ?? 1, out var lastStack);
+
+            if (left <= 0)
+            {
+                wo.Destroy();
+                return lastStack;
+            }
+
+            wo.SetStackSize(left);
+        }
+
+        if (!player.TryCreateInInventoryWithNetworking(wo))
+        {
+            // HasRoomForResult should have refused the craft before anything was used up
+            _log.Error($"RecipeManager.CreateItem({player.Name}, {wcid}, {amount}): no room for {wo.Name}, the result is lost");
+            wo.Destroy();
+            return null;
+        }
+
         return wo;
     }
 
