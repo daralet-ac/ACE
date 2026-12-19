@@ -414,6 +414,11 @@ public enum PropertyBool : ushort
     /// </summary>
     FoundRecipeTraitOnly = 193,
 
+    /// <summary>
+    /// On an item with a Twin Setting: it can hold one more jewel than its kind normally allows
+    /// </summary>
+    TwinSetting = 194,
+
     /* custom */
     LinkedPortalOneSummon = 9001,
     LinkedPortalTwoSummon = 9002,

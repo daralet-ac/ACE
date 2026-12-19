@@ -1,4 +1,5 @@
 using System;
+using ACE.Common;
 using ACE.Entity.Enum;
 using ACE.Server.Network.GameMessages.Messages;
 using ACE.Server.WorldObjects;
@@ -43,6 +44,87 @@ public partial class DamageEvent
         CheckForCombatAbilityAegisRestoration();
         CheckForWeaponMasterEffects();
         CheckForEnchantedBlade(_playerAttacker, _defender, _attackHeight);
+
+        if (!Evaded && Damage > 0)
+        {
+            CheckForCraftEffects();
+        }
+    }
+
+    /// <summary>
+    /// The unique crafts that act when a hit lands: Slayer's Edge and Hunter's Wraps attune, Serrated Edge and Barbed
+    /// Arrowheads make the target bleed, Spiked Plating reflects melee damage
+    /// </summary>
+    private void CheckForCraftEffects()
+    {
+        if (_playerAttacker != null && _defender != null && _defender is not Player)
+        {
+            WeaponTreatment.OnWeaponDamaged(_playerAttacker, Weapon, _defender);
+
+            var bleedChance = WeaponTreatment.GetBleedChance(Weapon);
+
+            if (CombatType == CombatType.Missile && WeaponTreatment.GetAmmoEffect(_playerAttacker) == AmmoEffect.Barbed)
+            {
+                bleedChance = Math.Max(bleedChance, WeaponTreatment.BarbedBleedChance);
+            }
+
+            if (bleedChance > 0 && ThreadSafeRandom.Next(0.0f, 1.0f) < bleedChance)
+            {
+                _log.Debug("[CRAFTEFFECT] {Player} bleeds {Defender} for {Amount} of a {Damage} hit", _playerAttacker.Name, _defender.Name, Damage * WeaponTreatment.CraftBleedShare, Damage);
+                CraftBleed(Damage * WeaponTreatment.CraftBleedShare);
+            }
+        }
+
+        if (_playerDefender != null && _attacker != null && _attacker is not Player)
+        {
+            ArmorTreatment.OnWearerDamaged(_playerDefender, _attacker);
+
+            if (CombatType == CombatType.Melee && _playerDefender.GetDistance(_attacker) < 10)
+            {
+                var pieces = ArmorTreatment.CountWorn(_playerDefender, ArmorTreatmentKind.SpikedPlating);
+
+                if (pieces > 0)
+                {
+                    var reflected = ApplyReactiveDamage(
+                        _playerDefender,
+                        _attacker,
+                        DamageType,
+                        Damage * (float)(ArmorTreatment.SpikedReflectPerPiece * pieces)
+                    );
+
+                    _log.Debug("[CRAFTEFFECT] {Player} Spiked Plating x{Pieces} reflects {Reflected} of a {Damage} hit", _playerDefender.Name, pieces, reflected, Damage);
+
+                    if (reflected is > 0)
+                    {
+                        _playerDefender.Session.Network.EnqueueSend(
+                            new GameMessageSystemChat($"Your Spiked Plating deals {reflected} damage back to {_attacker.Name}.", ChatMessageType.CombatSelf)
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// A crafted bleed: the Bleeding spell, for about this much damage over its 20 seconds (4 ticks of 100 times the scale)
+    /// </summary>
+    private void CraftBleed(float totalDamage)
+    {
+        var spell = new Spell(SpellId.Bleed);
+
+        if (spell.NotFound || totalDamage <= 0)
+        {
+            return;
+        }
+
+        spell.SpellStatModVal = totalDamage / 400.0f;
+
+        _defender.EnchantmentManager.Add(spell, _playerAttacker, Weapon);
+        _defender.EnqueueBroadcast(new GameMessageScript(_defender.Guid, PlayScript.DirtyFightingDamageOverTime));
+
+        _playerAttacker.Session.Network.EnqueueSend(
+            new GameMessageSystemChat($"You cause {_defender.Name} to bleed!", ChatMessageType.Broadcast)
+        );
     }
 
     private void CheckForWeaponMasterEffects()

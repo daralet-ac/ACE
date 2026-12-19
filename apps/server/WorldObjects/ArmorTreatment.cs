@@ -32,6 +32,36 @@ public enum ArmorTreatmentKind
     /// Weaving, made from fur: fire and lightning
     /// </summary>
     FurLining = 3,
+
+    /// <summary>
+    /// Leatherworking unique craft: Deception for each treated worn piece
+    /// </summary>
+    StalkersDubbin = 4,
+
+    /// <summary>
+    /// Leatherworking unique craft: attunes to the first creature type that damages the wearer, then takes less damage from it
+    /// </summary>
+    HuntersWraps = 5,
+
+    /// <summary>
+    /// Weaving unique craft: a little more protection against every damage type
+    /// </summary>
+    GossamerLining = 6,
+
+    /// <summary>
+    /// Armorsmithing unique craft: reflects part of the melee damage the wearer takes
+    /// </summary>
+    SpikedPlating = 7,
+
+    /// <summary>
+    /// Armorsmithing unique craft: critical damage resistance rating for each treated worn piece
+    /// </summary>
+    QuenchedSteel = 8,
+
+    /// <summary>
+    /// Jewelcrafting unique craft, on jewelry: damage rating for each polished worn piece
+    /// </summary>
+    JewelersPolish = 9,
 }
 
 /// <summary>
@@ -71,7 +101,7 @@ public class ArmorTreatment : Stackable
     {
         var kind = obj?.GetProperty(PropertyInt.ArmorTreatmentKind);
 
-        return kind is >= (int)ArmorTreatmentKind.TemperingCompound and <= (int)ArmorTreatmentKind.FurLining
+        return kind is >= (int)ArmorTreatmentKind.TemperingCompound and <= (int)ArmorTreatmentKind.JewelersPolish
             ? (ArmorTreatmentKind)kind.Value
             : null;
     }
@@ -85,7 +115,15 @@ public class ArmorTreatment : Stackable
         {
             ArmorTreatmentKind.TemperingCompound => DamageType.Slash | DamageType.Pierce | DamageType.Bludgeon,
             ArmorTreatmentKind.HideDubbin => DamageType.Acid | DamageType.Cold,
-            _ => DamageType.Fire | DamageType.Electric,
+            ArmorTreatmentKind.FurLining => DamageType.Fire | DamageType.Electric,
+            ArmorTreatmentKind.GossamerLining => DamageType.Slash
+                | DamageType.Pierce
+                | DamageType.Bludgeon
+                | DamageType.Acid
+                | DamageType.Cold
+                | DamageType.Fire
+                | DamageType.Electric,
+            _ => DamageType.Undef,
         };
     }
 
@@ -95,6 +133,12 @@ public class ArmorTreatment : Stackable
         {
             ArmorTreatmentKind.TemperingCompound => "Tempering Compound",
             ArmorTreatmentKind.HideDubbin => "Hide Dubbin",
+            ArmorTreatmentKind.StalkersDubbin => "Stalker's Dubbin",
+            ArmorTreatmentKind.HuntersWraps => "Hunter's Wraps",
+            ArmorTreatmentKind.GossamerLining => "Gossamer Lining",
+            ArmorTreatmentKind.SpikedPlating => "Spiked Plating",
+            ArmorTreatmentKind.QuenchedSteel => "Quenched Steel",
+            ArmorTreatmentKind.JewelersPolish => "Jeweler's Polish",
             _ => "Fur Lining",
         };
     }
@@ -105,6 +149,7 @@ public class ArmorTreatment : Stackable
         {
             ArmorTreatmentKind.TemperingCompound => "slashing, piercing and bludgeoning",
             ArmorTreatmentKind.HideDubbin => "acid and cold",
+            ArmorTreatmentKind.GossamerLining => "every damage type",
             _ => "fire and lightning",
         };
     }
@@ -115,6 +160,129 @@ public class ArmorTreatment : Stackable
     public static double BonusPercent => PropertyManager.GetDouble("armor_treatment_bonus").Item;
 
     private static string PercentText => $"{Math.Round(BonusPercent * 100)}%";
+
+    /// <summary>
+    /// Gossamer Lining: the share of a piece's own protection it adds against every damage type
+    /// </summary>
+    public const double GossamerBonusPercent = 0.04;
+
+    /// <summary>
+    /// Stalker's Dubbin: Deception per treated worn piece
+    /// </summary>
+    public const int StalkersDeceptionPerPiece = 2;
+
+    /// <summary>
+    /// Hunter's Wraps: damage taken from the attuned creature type, less per treated worn piece
+    /// </summary>
+    public const double HuntersDamageReductionPerPiece = 0.02;
+
+    /// <summary>
+    /// Spiked Plating: share of melee damage taken that's reflected, per treated worn piece
+    /// </summary>
+    public const double SpikedReflectPerPiece = 0.015;
+
+    /// <summary>
+    /// Quenched Steel: critical damage resistance rating per treated worn piece
+    /// </summary>
+    public const int QuenchedCritResistPerPiece = 2;
+
+    /// <summary>
+    /// Jeweler's Polish: damage rating per polished worn piece of jewelry
+    /// </summary>
+    public const int PolishDamageRatingPerPiece = 1;
+
+    /// <summary>
+    /// The share of a piece's own protection the treatment adds against the damage types it covers
+    /// </summary>
+    public static double GetBonusPercent(ArmorTreatmentKind kind, double basicBonusPercent)
+    {
+        return kind == ArmorTreatmentKind.GossamerLining ? GossamerBonusPercent : basicBonusPercent;
+    }
+
+    /// <summary>
+    /// The number of worn pieces with this treatment still on
+    /// </summary>
+    public static int CountWorn(Creature wearer, ArmorTreatmentKind kind, double? now = null)
+    {
+        if (wearer is not Player player)
+        {
+            return 0;
+        }
+
+        var time = now ?? Time.GetUnixTime();
+        var count = 0;
+
+        foreach (var item in player.EquippedObjects.Values)
+        {
+            if (item.GetProperty(PropertyInt.ArmorTreatmentKind) == (int)kind && GetActiveTreatment(item, time).Kind == kind)
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
+
+    /// <summary>
+    /// Hunter's Wraps: attunes the worn pieces that aren't attuned yet to the attacker's creature type
+    /// </summary>
+    public static void OnWearerDamaged(Player wearer, Creature attacker)
+    {
+        if (wearer == null || attacker == null || attacker is Player || attacker.CreatureType == null)
+        {
+            return;
+        }
+
+        var now = Time.GetUnixTime();
+
+        foreach (var item in wearer.EquippedObjects.Values)
+        {
+            if (
+                item.GetProperty(PropertyInt.ArmorTreatmentKind) == (int)ArmorTreatmentKind.HuntersWraps
+                && item.GetProperty(PropertyInt.CraftAttunedCreatureType) == null
+                && GetActiveTreatment(item, now).Kind == ArmorTreatmentKind.HuntersWraps
+            )
+            {
+                item.SetProperty(PropertyInt.CraftAttunedCreatureType, (int)attacker.CreatureType.Value);
+                _log.Debug("[CRAFTEFFECT] {Player} Hunter's Wraps on {Item} attune to {Type}", wearer.Name, item.Name, attacker.CreatureType.Value);
+
+                wearer.Session.Network.EnqueueSend(
+                    new GameMessageSystemChat(
+                        $"Your {item.Name}'s Hunter's Wraps attune to {attacker.CreatureType.Value}.",
+                        ChatMessageType.Craft
+                    )
+                );
+            }
+        }
+    }
+
+    /// <summary>
+    /// Hunter's Wraps: the damage multiplier against an attacker of the attuned creature type
+    /// </summary>
+    public static float GetHuntersWrapsMod(Creature wearer, Creature attacker)
+    {
+        if (wearer is not Player player || attacker == null || attacker is Player || attacker.CreatureType == null)
+        {
+            return 1.0f;
+        }
+
+        var now = Time.GetUnixTime();
+        var count = 0;
+
+        foreach (var item in player.EquippedObjects.Values)
+        {
+            if (
+                item.GetProperty(PropertyInt.ArmorTreatmentKind) == (int)ArmorTreatmentKind.HuntersWraps
+                && item.GetProperty(PropertyInt.CraftAttunedCreatureType) == (int)attacker.CreatureType.Value
+                && GetActiveTreatment(item, now).Kind == ArmorTreatmentKind.HuntersWraps
+            )
+            {
+                count++;
+            }
+        }
+
+        return (float)Math.Max(0.5, 1.0 - HuntersDamageReductionPerPiece * count);
+    }
 
     /// <summary>
     /// Armor that can take a treatment: anything with an armor level except shields, whose protection isn't read per damage type
@@ -149,7 +317,19 @@ public class ArmorTreatment : Stackable
     public static double GetResistanceBonus(WorldObject armor, DamageType damageType, double baseResistance)
     {
         // the server property is only read when a treatment applies, so untreated armor costs nothing per hit
-        return baseResistance > 0 && Covers(armor, damageType) ? baseResistance * BonusPercent : 0;
+        if (baseResistance <= 0)
+        {
+            return 0;
+        }
+
+        var (kind, _) = GetActiveTreatment(armor);
+
+        if (kind == null || (GetDamageTypes(kind.Value) & damageType) == 0)
+        {
+            return 0;
+        }
+
+        return baseResistance * (kind == ArmorTreatmentKind.GossamerLining ? GossamerBonusPercent : BonusPercent);
     }
 
     /// <summary>
@@ -157,7 +337,12 @@ public class ArmorTreatment : Stackable
     /// </summary>
     public static double GetResistanceBonus(WorldObject armor, DamageType damageType, double baseResistance, double bonusPercent, double? now = null)
     {
-        return baseResistance > 0 && Covers(armor, damageType, now) ? baseResistance * bonusPercent : 0;
+        if (baseResistance <= 0 || !Covers(armor, damageType, now))
+        {
+            return 0;
+        }
+
+        return baseResistance * GetBonusPercent(GetActiveTreatment(armor, now).Kind.Value, bonusPercent);
     }
 
     /// <summary>
@@ -173,9 +358,27 @@ public class ArmorTreatment : Stackable
     /// <summary>
     /// Why the treatment can't go on this item, or null if it can
     /// </summary>
+    /// <summary>
+    /// The items a treatment can go on: jewelry for Jeweler's Polish, armor for the rest
+    /// </summary>
+    public static bool IsTreatable(ArmorTreatmentKind kind, WorldObject target)
+    {
+        if (kind == ArmorTreatmentKind.JewelersPolish)
+        {
+            return target != null && target.ItemType == ItemType.Jewelry && target is not Creature;
+        }
+
+        return IsTreatable(target);
+    }
+
     public static string GetTargetError(ArmorTreatmentKind kind, WorldObject source, WorldObject target)
     {
-        if (!IsTreatable(target))
+        if (kind == ArmorTreatmentKind.JewelersPolish && !IsTreatable(kind, target))
+        {
+            return $"{GetName(kind)} can only be used on jewelry, or on yourself to polish the jewelry you wear.";
+        }
+
+        if (!IsTreatable(kind, target))
         {
             return $"{GetName(kind)} can only be used on armor, or on yourself to treat the armor you wear.";
         }
@@ -263,7 +466,7 @@ public class ArmorTreatment : Stackable
             {
                 SendCraftMessage(
                     player,
-                    $"None of the armor you wear can take {GetName(kind.Value)}: it needs armor with a wield requirement of {ArmorPatch.GetMaxWieldReq(source) ?? 0} or less, without a different treatment."
+                    $"Nothing you wear can take {GetName(kind.Value)}: it needs an item with a wield requirement of {ArmorPatch.GetMaxWieldReq(source) ?? 0} or less, without a different treatment."
                 );
                 return;
             }
@@ -338,7 +541,7 @@ public class ArmorTreatment : Stackable
 
                 player.TryConsumeFromInventoryWithNetworking(source, targets.Count);
 
-                var what = targets.Count == 1 ? $"the {targets[0].NameWithMaterial}" : $"{targets.Count} pieces of your armor";
+                var what = targets.Count == 1 ? $"the {targets[0].NameWithMaterial}" : $"{targets.Count} of the pieces you wear";
 
                 player.Session.Network.EnqueueSend(
                     new GameMessageSystemChat(
@@ -390,11 +593,24 @@ public class ArmorTreatment : Stackable
     {
         target.SetProperty(PropertyInt.ArmorTreatmentKind, (int)kind);
         target.SetProperty(PropertyFloat.ArmorTreatmentExpiration, now + DurationSeconds);
+        target.RemoveProperty(PropertyInt.CraftAttunedCreatureType);
     }
 
     public static string GetEffectText(ArmorTreatmentKind kind)
     {
-        return $"Its protection against {GetDamageTypesText(kind)} rises {PercentText}";
+        return kind switch
+        {
+            ArmorTreatmentKind.GossamerLining =>
+                $"Its protection against every damage type rises {Math.Round(GossamerBonusPercent * 100)}%",
+            ArmorTreatmentKind.StalkersDubbin => $"Wearing it gives +{StalkersDeceptionPerPiece} Deception",
+            ArmorTreatmentKind.HuntersWraps =>
+                $"It attunes to the first creature type that damages you, and you take {Math.Round(HuntersDamageReductionPerPiece * 100)}% less damage from that type",
+            ArmorTreatmentKind.SpikedPlating =>
+                $"It reflects {Math.Round(SpikedReflectPerPiece * 100, 1)}% of the melee damage you take back at the attacker",
+            ArmorTreatmentKind.QuenchedSteel => $"Wearing it gives +{QuenchedCritResistPerPiece} critical damage resistance rating",
+            ArmorTreatmentKind.JewelersPolish => $"Wearing it gives +{PolishDamageRatingPerPiece} damage rating",
+            _ => $"Its protection against {GetDamageTypesText(kind)} rises {PercentText}",
+        };
     }
 
     public static string FormatTime(double seconds)
@@ -416,7 +632,17 @@ public class ArmorTreatment : Stackable
         }
 
         var name = GetName(active.Value);
-        var percent = $"{Math.Round((bonusPercent ?? BonusPercent) * 100)}%";
+        var percent = $"{Math.Round(GetBonusPercent(active.Value, bonusPercent ?? BonusPercent) * 100)}%";
+
+        if (GetDamageTypes(active.Value) == DamageType.Undef)
+        {
+            var attuned = armor.GetProperty(PropertyInt.CraftAttunedCreatureType);
+            var attunedText = active == ArmorTreatmentKind.HuntersWraps
+                ? attuned != null ? $" Attuned to {(CreatureType)attuned.Value}." : " Not attuned yet."
+                : "";
+
+            return (name, $"~ {name}: {GetEffectText(active.Value)}.{attunedText} Wears off in {FormatTime(secondsLeft)}.\n");
+        }
 
         return (
             name,

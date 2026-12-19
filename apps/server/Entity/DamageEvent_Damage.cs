@@ -119,7 +119,9 @@ public partial class DamageEvent
         _damageModifiers.PierceRating = GetRatingPierceResistanceBonus();
         _damageModifiers.LevelScaling = LevelScaling.GetMonsterHealthDamageScalar(_attacker, _defender);
         _damageModifiers.Ammo = GetAmmoEffectMod(Weapon, _playerAttacker);
-        _damageModifiers.WeaponTreatment = ACE.Server.WorldObjects.WeaponTreatment.GetPhysicalDamageMod(Weapon);
+        _damageModifiers.WeaponTreatment =
+            ACE.Server.WorldObjects.WeaponTreatment.GetPhysicalDamageMod(Weapon)
+            * ACE.Server.WorldObjects.WeaponTreatment.GetSlayerDamageMod(Weapon, _defender);
 
         if (!_pkBattle)
         {
@@ -267,6 +269,7 @@ public partial class DamageEvent
         var criticalChance = WorldObject.GetWeaponCriticalChance(Weapon, _attacker, _attackSkill, _defender);
         criticalChance += GetPlayerSpecSkillCriticalChanceBonus();
         criticalChance += _perceptionBonus.CritChance;
+        criticalChance += ACE.Server.WorldObjects.WeaponTreatment.GetCritChanceBonus(Weapon);
 
         return criticalChance;
     }

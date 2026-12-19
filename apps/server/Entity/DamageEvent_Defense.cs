@@ -260,6 +260,12 @@ public partial class DamageEvent
         EffectiveAttackSkill = Convert.ToUInt32(
             EffectiveAttackSkill * CheckForCombatAbilitySteadyStrikeAttackSkillBonus(_playerAttacker)
         );
+
+        // Flight Feathers (Woodworking) on the ammunition
+        if (CombatType == CombatType.Missile && WeaponTreatment.GetAmmoEffect(_playerAttacker) == AmmoEffect.Fletched)
+        {
+            EffectiveAttackSkill = Convert.ToUInt32(EffectiveAttackSkill * WeaponTreatment.FlightFeathersAttackMod);
+        }
         EffectiveAttackSkill = Convert.ToUInt32(
             EffectiveAttackSkill
                 * (

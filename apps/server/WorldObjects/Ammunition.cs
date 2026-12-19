@@ -129,5 +129,15 @@ public class Ammunition : Stackable
 
 public enum AmmoEffect
 {
-    Sharpened = 0
+    Sharpened = 0,
+
+    /// <summary>
+    /// Barbed Arrowheads (Woodworking): hits sometimes make the target bleed
+    /// </summary>
+    Barbed = 1,
+
+    /// <summary>
+    /// Flight Feathers (Woodworking): more missile attack skill
+    /// </summary>
+    Fletched = 2,
 }

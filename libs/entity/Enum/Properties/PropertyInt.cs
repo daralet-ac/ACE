@@ -1382,6 +1382,18 @@ public enum PropertyInt : ushort
     /// </summary>
     FoundRecipeMaxTier = 551,
 
+    /// <summary>
+    /// On a weapon: which hourly treatment it has (a WeaponTreatmentKind). Its expiration is WeaponStoneExpiration or
+    /// ArcaneOilExpiration. Treatments put on before 2026-12-18 don't have it, and are told apart by damage type.
+    /// </summary>
+    WeaponTreatmentActiveKind = 552,
+
+    /// <summary>
+    /// On a weapon with Slayer's Edge or armor with Hunter's Wraps: the CreatureType it attuned to, set by the first
+    /// monster it damages or that damages its wearer. Cleared when the treatment is replaced or put on again.
+    /// </summary>
+    CraftAttunedCreatureType = 553,
+
     PCAPRecordedAutonomousMovement = 8007,
     PCAPRecordedMaxVelocityEstimated = 8030,
     PCAPRecordedPlacement = 8041,

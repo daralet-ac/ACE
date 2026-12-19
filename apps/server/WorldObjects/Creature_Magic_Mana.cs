@@ -135,6 +135,12 @@ partial class Creature
             baseCost = (uint)Math.Round(baseCost * WeaponTreatment.GetManaCostMod(castItem));
         }
 
+        // Spellweave (Weaving) on worn armor
+        if (spell.School != MagicSchool.PortalMagic)
+        {
+            baseCost = (uint)Math.Round(baseCost * ArmorPatch.GetSpellweaveManaCostMod(this));
+        }
+
         if (debugTrace != null)
         {
             debugTrace.CostAfterResourceAndItem = baseCost;

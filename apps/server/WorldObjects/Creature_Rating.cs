@@ -238,6 +238,9 @@ partial class Creature
         {
             augBonus = player.AugmentationDamageBonus * 3;
             lumAugBonus = player.LumAugDamageRating;
+
+            // Jeweler's Polish (Jewelcrafting) on worn jewelry
+            augBonus += ArmorTreatment.CountWorn(player, ArmorTreatmentKind.JewelersPolish) * ArmorTreatment.PolishDamageRatingPerPiece;
         }
 
         // heritage / weapon type bonus factored in elsewhere?
@@ -400,6 +403,9 @@ partial class Creature
         if (this is Player player)
         {
             lumAugBonus = player.LumAugCritReductionRating;
+
+            // Quenched Steel (Armorsmithing) on worn armor
+            lumAugBonus += ArmorTreatment.CountWorn(player, ArmorTreatmentKind.QuenchedSteel) * ArmorTreatment.QuenchedCritResistPerPiece;
         }
 
         return critDamageResistRating + equipment + enchantments + lumAugBonus;

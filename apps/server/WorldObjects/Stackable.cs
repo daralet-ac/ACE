@@ -1,4 +1,7 @@
+using ACE.Database;
 using ACE.Entity;
+using ACE.Entity.Enum;
+using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
 
 namespace ACE.Server.WorldObjects;
@@ -24,6 +27,44 @@ public class Stackable : WorldObject
 
         // crafts made before their grades were renamed take the current name
         CraftGrades.RefreshName(this);
+
+        RefreshUseFromWeenie();
+    }
+
+    /// <summary>
+    /// A stack keeps the use settings it was made with, so a crafting material that was dropped before
+    /// it became usable in a craft takes its weenie's ItemUseable, TargetType and Use text
+    /// </summary>
+    private void RefreshUseFromWeenie()
+    {
+        if (ItemUseable is not (null or Usable.No))
+        {
+            return;
+        }
+
+        var weenie = DatabaseManager.World.GetCachedWeenie(WeenieClassId);
+        var useable = weenie?.GetProperty(PropertyInt.ItemUseable);
+
+        if (useable is null or (int)Usable.No)
+        {
+            return;
+        }
+
+        ItemUseable = (Usable)useable.Value;
+
+        var targetType = weenie.GetProperty(PropertyInt.TargetType);
+
+        if (targetType != null)
+        {
+            SetProperty(PropertyInt.TargetType, targetType.Value);
+        }
+
+        var use = weenie.GetProperty(PropertyString.Use);
+
+        if (use != null)
+        {
+            SetProperty(PropertyString.Use, use);
+        }
     }
 
     private void SetEphemeralValues()

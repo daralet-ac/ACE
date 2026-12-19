@@ -319,7 +319,10 @@ public class Healer : WorldObject
         var specialized = healer.GetCreatureSkill(Skill.Healing).AdvancementClass is SkillAdvancementClass.Specialized;
         var specMod = specialized ? 1.5f : 1.0f;
 
-        spell.SpellStatModVal = (float)healkitMod * (float)healingSkillMod * specMod;
+        // Mender's Bandage (Weaving) on the kit
+        var bandageMod = GetProperty(PropertyFloat.HealkitHealOverTimeMod) ?? 1.0;
+
+        spell.SpellStatModVal = (float)healkitMod * (float)healingSkillMod * specMod * (float)bandageMod;
 
         healer.TryCastSpell_Inner(spell, target);
     }
