@@ -45,6 +45,66 @@ public enum WeaponTreatmentKind
     /// Modification (Woodworking): spells cast with a caster cost less mana
     /// </summary>
     Lacquer = 6,
+
+    /// <summary>
+    /// Treatment (Weaponsmithing unique): slashing and piercing melee and thrown weapons sometimes make the target bleed
+    /// </summary>
+    SerratedEdge = 7,
+
+    /// <summary>
+    /// Treatment (Weaponsmithing unique): melee and thrown weapons ignore part of the target's armor
+    /// </summary>
+    RendingStone = 8,
+
+    /// <summary>
+    /// Treatment (Weaponsmithing unique): attunes to the first creature type it damages, then deals more damage to it
+    /// </summary>
+    SlayersEdge = 9,
+
+    /// <summary>
+    /// Treatment (Weaponsmithing unique): melee and thrown weapons land more critical hits
+    /// </summary>
+    HonedEdge = 10,
+
+    /// <summary>
+    /// Treatment (Spellcrafting unique): part of a war spell's damage splashes onto nearby monsters
+    /// </summary>
+    VolatileOil = 11,
+
+    /// <summary>
+    /// Treatment (Spellcrafting unique): part of the spell damage dealt comes back as mana
+    /// </summary>
+    SiphonOil = 12,
+
+    /// <summary>
+    /// Modification (Woodworking unique): missile launchers hit harder, a little slower
+    /// </summary>
+    CompositeLimbs = 13,
+
+    /// <summary>
+    /// Modification (Spellcrafting unique): weapons with a proc spell proc more often
+    /// </summary>
+    SpellEtching = 14,
+
+    /// <summary>
+    /// Modification (Spellcrafting unique): casters land more critical spells
+    /// </summary>
+    FocusingLens = 15,
+
+    /// <summary>
+    /// Ammunition (Woodworking unique): the stack's next arrows, quarrels or darts sometimes make the target bleed
+    /// </summary>
+    BarbedArrowheads = 16,
+
+    /// <summary>
+    /// Ammunition (Woodworking unique): the stack's next arrows, quarrels or darts are more accurate
+    /// </summary>
+    FlightFeathers = 17,
+
+    /// <summary>
+    /// Jewelcrafting unique craft, once per item: one more jewel socket than the item's kind allows
+    /// </summary>
+    TwinSetting = 18,
 }
 
 /// <summary>
@@ -107,13 +167,107 @@ public class WeaponTreatment : Stackable
     /// </summary>
     public const float LacquerManaCostMod = 0.95f;
 
+    /// <summary>
+    /// Serrated Edge and Barbed Arrowheads: the chance per hit to make the target bleed, and the share of the hit it bleeds for
+    /// </summary>
+    public const double SerratedBleedChance = 0.15;
+
+    public const double BarbedBleedChance = 0.10;
+
+    public const float CraftBleedShare = 0.40f;
+
+    /// <summary>
+    /// Rending Stone: share of the target's armor ignored
+    /// </summary>
+    public const float RendingArmorPenetration = 0.10f;
+
+    /// <summary>
+    /// Slayer's Edge: damage multiplier against the attuned creature type
+    /// </summary>
+    public const float SlayerDamageMod = 1.15f;
+
+    /// <summary>
+    /// Honed Edge: added critical chance
+    /// </summary>
+    public const float HonedCritChance = 0.05f;
+
+    /// <summary>
+    /// Volatile Oil: share of a war spell's damage that splashes, and how far
+    /// </summary>
+    public const float VolatileSplashShare = 0.20f;
+
+    public const float VolatileSplashRadius = 3.0f;
+
+    /// <summary>
+    /// Siphon Oil: share of spell damage dealt that comes back as mana
+    /// </summary>
+    public const float SiphonManaShare = 0.03f;
+
+    /// <summary>
+    /// Composite Limbs: launcher damage and attack speed multipliers
+    /// </summary>
+    public const float CompositeDamageMod = 1.12f;
+
+    public const float CompositeSpeedMod = 0.95f;
+
+    /// <summary>
+    /// Spell Etching: proc chance multiplier
+    /// </summary>
+    public const float EtchingProcChanceMod = 1.25f;
+
+    /// <summary>
+    /// Focusing Lens: added spell critical chance
+    /// </summary>
+    public const float FocusingLensCritChance = 0.05f;
+
+    /// <summary>
+    /// Flight Feathers: missile attack skill multiplier
+    /// </summary>
+    public const float FlightFeathersAttackMod = 1.05f;
+
     public static WeaponTreatmentKind? GetKind(WorldObject treatment)
     {
         var kind = treatment.GetProperty(PropertyInt.WeaponTreatmentKind);
 
-        return kind is >= (int)WeaponTreatmentKind.SharpeningStone and <= (int)WeaponTreatmentKind.Lacquer
+        return kind is >= (int)WeaponTreatmentKind.SharpeningStone and <= (int)WeaponTreatmentKind.TwinSetting
             ? (WeaponTreatmentKind)kind.Value
             : null;
+    }
+
+    /// <summary>
+    /// Gemcutter's Loupe (Jewelcrafting): carrying one gives more salvage from gems
+    /// </summary>
+    public const uint GemcuttersLoupeWcid = 1068161;
+
+    /// <summary>
+    /// The found recipe that teaches Resonant Cut. Knowing it is the whole effect: there's no item.
+    /// </summary>
+    public const uint ResonantCutRecipeWcid = 1052801;
+
+    /// <summary>
+    /// Gemcutter's Loupe: extra salvage from gems while it's carried
+    /// </summary>
+    public const double LoupeGemSalvageBonus = 0.25;
+
+    /// <summary>
+    /// Resonant Cut: the most quality a botched carve can lose
+    /// </summary>
+    public const int ResonantCutMaxQualityLoss = 1;
+
+    /// <summary>
+    /// True for the crafts that go on a stack of ammunition
+    /// </summary>
+    public static bool IsAmmoCraft(WeaponTreatmentKind kind)
+    {
+        return kind is WeaponTreatmentKind.BarbedArrowheads or WeaponTreatmentKind.FlightFeathers;
+    }
+
+    /// <summary>
+    /// True for the hourly treatments that use the oil timer: spell crafts
+    /// </summary>
+    public static bool IsOil(WeaponTreatmentKind kind)
+    {
+        return kind is WeaponTreatmentKind.ArcaneOil or WeaponTreatmentKind.VolatileOil or WeaponTreatmentKind.SiphonOil;
     }
 
     /// <summary>
@@ -121,7 +275,13 @@ public class WeaponTreatment : Stackable
     /// </summary>
     public static bool IsModification(WeaponTreatmentKind kind)
     {
-        return kind is WeaponTreatmentKind.BalancedGrip or WeaponTreatmentKind.WeightedGrip or WeaponTreatmentKind.Lacquer;
+        return kind
+            is WeaponTreatmentKind.BalancedGrip
+                or WeaponTreatmentKind.WeightedGrip
+                or WeaponTreatmentKind.Lacquer
+                or WeaponTreatmentKind.CompositeLimbs
+                or WeaponTreatmentKind.SpellEtching
+                or WeaponTreatmentKind.FocusingLens;
     }
 
     /// <summary>
@@ -129,7 +289,7 @@ public class WeaponTreatment : Stackable
     /// </summary>
     public static PropertyFloat GetExpirationProperty(WeaponTreatmentKind kind)
     {
-        return kind == WeaponTreatmentKind.ArcaneOil ? PropertyFloat.ArcaneOilExpiration : PropertyFloat.WeaponStoneExpiration;
+        return IsOil(kind) ? PropertyFloat.ArcaneOilExpiration : PropertyFloat.WeaponStoneExpiration;
     }
 
     private static bool IsWeapon(WorldObject target)
@@ -197,6 +357,57 @@ public class WeaponTreatment : Stackable
 
             case WeaponTreatmentKind.Lacquer:
                 return target.WeenieType == WeenieType.Caster ? null : "Lacquer can only be used on a caster.";
+
+            case WeaponTreatmentKind.SerratedEdge:
+                if (!TakesStones(target) || (target.W_DamageType & (DamageType.Slash | DamageType.Pierce)) == 0)
+                {
+                    return "A Serrated Edge can only be put on a slashing or piercing melee or thrown weapon.";
+                }
+
+                return null;
+
+            case WeaponTreatmentKind.RendingStone:
+            case WeaponTreatmentKind.HonedEdge:
+                return TakesStones(target) ? null : $"A {GetName(kind)} can only be used on a melee or thrown weapon.";
+
+            case WeaponTreatmentKind.SlayersEdge:
+                return IsWeapon(target) ? null : "A Slayer's Edge can only be used on a melee, thrown or missile weapon.";
+
+            case WeaponTreatmentKind.VolatileOil:
+            case WeaponTreatmentKind.SiphonOil:
+                if (target.WeenieType == WeenieType.Caster || (IsWeapon(target) && target.ProcSpell.HasValue))
+                {
+                    return null;
+                }
+
+                return $"{GetName(kind)} can only be used on a caster, or on a weapon with a spell that triggers on hit.";
+
+            case WeaponTreatmentKind.CompositeLimbs:
+                return target.WeenieType == WeenieType.MissileLauncher ? null : "Composite Limbs can only be fitted to a bow, crossbow or atlatl.";
+
+            case WeaponTreatmentKind.SpellEtching:
+                if ((IsWeapon(target) || target.WeenieType == WeenieType.Caster) && target.ProcSpell.HasValue)
+                {
+                    return null;
+                }
+
+                return "Spell Etching can only be used on a weapon with a spell that triggers on hit.";
+
+            case WeaponTreatmentKind.FocusingLens:
+                return target.WeenieType == WeenieType.Caster ? null : "A Focusing Lens can only be fitted to a caster.";
+
+            case WeaponTreatmentKind.BarbedArrowheads:
+            case WeaponTreatmentKind.FlightFeathers:
+                return target.WeenieType == WeenieType.Ammunition ? null : $"{GetName(kind)} can only be used on arrows, quarrels or darts.";
+
+            case WeaponTreatmentKind.TwinSetting:
+                if (!(IsWeapon(target) && target.WeenieType != WeenieType.Missile) && target.WeenieType != WeenieType.Caster
+                    && (target.ArmorLevel ?? 0) <= 0 && target.ItemType != ItemType.Jewelry)
+                {
+                    return "A Twin Setting can only be fitted to armor, a weapon, a caster or jewelry.";
+                }
+
+                return target.GetProperty(PropertyBool.TwinSetting) == true ? $"The {target.NameWithMaterial} already has a Twin Setting." : null;
         }
 
         return "That can't be treated.";
@@ -220,7 +431,8 @@ public class WeaponTreatment : Stackable
     {
         var kind = weapon?.GetProperty(PropertyInt.WeaponModificationKind);
 
-        return kind is >= (int)WeaponTreatmentKind.BalancedGrip and <= (int)WeaponTreatmentKind.Lacquer
+        return kind is >= (int)WeaponTreatmentKind.SharpeningStone and <= (int)WeaponTreatmentKind.FlightFeathers
+            && IsModification((WeaponTreatmentKind)kind.Value)
             ? (WeaponTreatmentKind)kind.Value
             : null;
     }
@@ -231,6 +443,26 @@ public class WeaponTreatment : Stackable
     public static (WeaponTreatmentKind? Kind, double SecondsLeft) GetActiveTreatment(WorldObject weapon, double? now = null)
     {
         var time = now ?? Time.GetUnixTime();
+
+        if (weapon == null)
+        {
+            return (null, 0);
+        }
+
+        // treatments put on since 2026-12-18 record their kind
+        var recorded = weapon.GetProperty(PropertyInt.WeaponTreatmentActiveKind);
+
+        if (recorded is >= (int)WeaponTreatmentKind.SharpeningStone and <= (int)WeaponTreatmentKind.FlightFeathers)
+        {
+            var recordedKind = (WeaponTreatmentKind)recorded.Value;
+
+            if (!IsModification(recordedKind) && !IsAmmoCraft(recordedKind))
+            {
+                var left = GetSecondsRemaining(weapon, recordedKind, time);
+
+                return left > 0 ? (recordedKind, left) : (null, 0);
+            }
+        }
 
         var stone = GetSecondsRemaining(weapon, WeaponTreatmentKind.SharpeningStone, time);
 
@@ -258,6 +490,23 @@ public class WeaponTreatment : Stackable
     /// </summary>
     public static string GetConfirmQuestion(WeaponTreatmentKind kind, WorldObject source, WorldObject target, double now)
     {
+        if (kind == WeaponTreatmentKind.TwinSetting)
+        {
+            return null;
+        }
+
+        if (IsAmmoCraft(kind))
+        {
+            if (target is Ammunition { AmmoEffectUsesRemaining: > 0 } ammo)
+            {
+                var current = (AmmoEffect)(ammo.AmmoEffect ?? 0);
+
+                return $"The {target.Name} are already {DescribeAmmoEffect(current)} for {ammo.AmmoEffectUsesRemaining} more shots. The {source.Name} replace that.";
+            }
+
+            return null;
+        }
+
         if (IsModification(kind))
         {
             var current = GetModification(target);
@@ -278,7 +527,10 @@ public class WeaponTreatment : Stackable
         }
 
         // both stones count as the same treatment, so a sharpening stone refreshes a sharpening stone
-        if (GetExpirationProperty(active.Value) == GetExpirationProperty(kind))
+        var bothStones = active.Value is WeaponTreatmentKind.SharpeningStone or WeaponTreatmentKind.WeightStone
+            && kind is WeaponTreatmentKind.SharpeningStone or WeaponTreatmentKind.WeightStone;
+
+        if (active.Value == kind || bothStones)
         {
             return $"The {target.NameWithMaterial} is still treated for {FormatTime(secondsLeft)}. Using the {source.Name} starts its hour again.";
         }
@@ -379,11 +631,13 @@ public class WeaponTreatment : Stackable
                 player.EnqueueBroadcast(new GameMessageUpdateObject(target));
                 player.TryConsumeFromInventoryWithNetworking(source, 1);
 
-                var duration = IsModification(kind.Value) ? "from now on" : "for the next hour";
+                var duration = IsModification(kind.Value) || kind == WeaponTreatmentKind.TwinSetting
+                    ? " from now on"
+                    : IsAmmoCraft(kind.Value) ? "" : " for the next hour";
 
                 player.Session.Network.EnqueueSend(
                     new GameMessageSystemChat(
-                        $"You apply the {source.Name} to the {target.NameWithMaterial}. {GetEffectText(kind.Value)} {duration}.",
+                        $"You apply the {source.Name} to the {target.NameWithMaterial}. {GetEffectText(kind.Value)}{duration}.",
                         ChatMessageType.Craft
                     )
                 );
@@ -412,6 +666,22 @@ public class WeaponTreatment : Stackable
     /// </summary>
     public static void Apply(WorldObject target, WeaponTreatmentKind kind, double now)
     {
+        if (kind == WeaponTreatmentKind.TwinSetting)
+        {
+            target.SetProperty(PropertyBool.TwinSetting, true);
+            return;
+        }
+
+        if (IsAmmoCraft(kind))
+        {
+            var effect = kind == WeaponTreatmentKind.BarbedArrowheads ? AmmoEffect.Barbed : AmmoEffect.Fletched;
+            var uses = target.AmmoType is ACE.Entity.Enum.AmmoType.Arrow ? 1000 : 500;
+
+            target.SetProperty(PropertyInt.AmmoEffect, (int)effect);
+            target.SetProperty(PropertyInt.AmmoEffectUsesRemaining, uses);
+            return;
+        }
+
         if (IsModification(kind))
         {
             target.SetProperty(PropertyInt.WeaponModificationKind, (int)kind);
@@ -420,7 +690,19 @@ public class WeaponTreatment : Stackable
 
         target.RemoveProperty(PropertyFloat.WeaponStoneExpiration);
         target.RemoveProperty(PropertyFloat.ArcaneOilExpiration);
+        target.RemoveProperty(PropertyInt.CraftAttunedCreatureType);
         target.SetProperty(GetExpirationProperty(kind), now + DurationSeconds);
+        target.SetProperty(PropertyInt.WeaponTreatmentActiveKind, (int)kind);
+    }
+
+    public static string DescribeAmmoEffect(AmmoEffect effect)
+    {
+        return effect switch
+        {
+            AmmoEffect.Barbed => "barbed",
+            AmmoEffect.Fletched => "fletched with flight feathers",
+            _ => "sharpened",
+        };
     }
 
     public static string GetName(WeaponTreatmentKind kind)
@@ -432,6 +714,18 @@ public class WeaponTreatment : Stackable
             WeaponTreatmentKind.ArcaneOil => "Arcane Oil",
             WeaponTreatmentKind.BalancedGrip => "Balanced Grip",
             WeaponTreatmentKind.WeightedGrip => "Weighted Grip",
+            WeaponTreatmentKind.SerratedEdge => "Serrated Edge",
+            WeaponTreatmentKind.RendingStone => "Rending Stone",
+            WeaponTreatmentKind.SlayersEdge => "Slayer's Edge",
+            WeaponTreatmentKind.HonedEdge => "Honed Edge",
+            WeaponTreatmentKind.VolatileOil => "Volatile Oil",
+            WeaponTreatmentKind.SiphonOil => "Siphon Oil",
+            WeaponTreatmentKind.CompositeLimbs => "Composite Limbs",
+            WeaponTreatmentKind.SpellEtching => "Spell Etching",
+            WeaponTreatmentKind.FocusingLens => "Focusing Lens",
+            WeaponTreatmentKind.BarbedArrowheads => "Barbed Arrowheads",
+            WeaponTreatmentKind.FlightFeathers => "Flight Feathers",
+            WeaponTreatmentKind.TwinSetting => "Twin Setting",
             _ => "Lacquer",
         };
     }
@@ -450,6 +744,23 @@ public class WeaponTreatment : Stackable
             WeaponTreatmentKind.WeightedGrip =>
                 $"It attacks {Percent(WeightedGripSpeedMod)} slower and deals {Percent(WeightedGripDamageMod)} more damage",
             WeaponTreatmentKind.Lacquer => $"Spells cast with it cost {Percent(LacquerManaCostMod)} less mana",
+            WeaponTreatmentKind.SerratedEdge =>
+                $"Its hits have a {Math.Round(SerratedBleedChance * 100)}% chance to make the target bleed for {Math.Round(CraftBleedShare * 100)}% of the hit",
+            WeaponTreatmentKind.RendingStone => $"It ignores {Math.Round(RendingArmorPenetration * 100)}% of the target's armor",
+            WeaponTreatmentKind.SlayersEdge =>
+                $"It attunes to the first creature type it damages, and deals {Percent(SlayerDamageMod)} more damage to that type",
+            WeaponTreatmentKind.HonedEdge => $"It has +{Math.Round(HonedCritChance * 100)}% critical chance",
+            WeaponTreatmentKind.VolatileOil =>
+                $"{Math.Round(VolatileSplashShare * 100)}% of its war spell damage also hits monsters within {VolatileSplashRadius} m of the target",
+            WeaponTreatmentKind.SiphonOil => $"{Math.Round(SiphonManaShare * 100)}% of its spell damage comes back to you as mana",
+            WeaponTreatmentKind.CompositeLimbs =>
+                $"It deals {Percent(CompositeDamageMod)} more damage and attacks {Percent(CompositeSpeedMod)} slower",
+            WeaponTreatmentKind.SpellEtching => $"Its spell triggers {Percent(EtchingProcChanceMod)} more often",
+            WeaponTreatmentKind.FocusingLens => $"Its spells have +{Math.Round(FocusingLensCritChance * 100)}% critical chance",
+            WeaponTreatmentKind.BarbedArrowheads =>
+                $"The next shots have a {Math.Round(BarbedBleedChance * 100)}% chance to make the target bleed for {Math.Round(CraftBleedShare * 100)}% of the hit",
+            WeaponTreatmentKind.FlightFeathers => $"The next shots have {Percent(FlightFeathersAttackMod)} more attack skill",
+            WeaponTreatmentKind.TwinSetting => "It can hold one more jewel (fill the socket with a Bezel Fragment)",
             _ => $"It deals {Percent(TreatmentDamageMod)} more damage",
         };
     }
@@ -478,14 +789,19 @@ public class WeaponTreatment : Stackable
 
         var mod = 1.0f;
 
-        if (TakesStones(weapon) && GetSecondsRemaining(weapon, WeaponTreatmentKind.SharpeningStone) > 0)
+        if (TakesStones(weapon) && GetActiveTreatment(weapon).Kind is WeaponTreatmentKind.SharpeningStone or WeaponTreatmentKind.WeightStone)
         {
             mod *= TreatmentDamageMod;
         }
 
-        if (GetModification(weapon) == WeaponTreatmentKind.WeightedGrip)
+        switch (GetModification(weapon))
         {
-            mod *= WeightedGripDamageMod;
+            case WeaponTreatmentKind.WeightedGrip:
+                mod *= WeightedGripDamageMod;
+                break;
+            case WeaponTreatmentKind.CompositeLimbs:
+                mod *= CompositeDamageMod;
+                break;
         }
 
         return mod;
@@ -505,8 +821,150 @@ public class WeaponTreatment : Stackable
         {
             WeaponTreatmentKind.BalancedGrip => BalancedGripSpeedMod,
             WeaponTreatmentKind.WeightedGrip => WeightedGripSpeedMod,
+            WeaponTreatmentKind.CompositeLimbs => CompositeSpeedMod,
             _ => 1.0f,
         };
+    }
+
+    /// <summary>
+    /// True while this hourly treatment is on the weapon
+    /// </summary>
+    public static bool HasTreatment(WorldObject weapon, WeaponTreatmentKind kind)
+    {
+        return weapon != null && GetActiveTreatment(weapon).Kind == kind;
+    }
+
+    /// <summary>
+    /// Slayer's Edge: the damage multiplier against the defender, once the weapon has attuned to its creature type
+    /// </summary>
+    public static float GetSlayerDamageMod(WorldObject weapon, Creature defender)
+    {
+        if (defender == null || defender is Player || defender.CreatureType == null)
+        {
+            return 1.0f;
+        }
+
+        var attuned = weapon?.GetProperty(PropertyInt.CraftAttunedCreatureType);
+
+        if (attuned == null || attuned.Value != (int)defender.CreatureType.Value)
+        {
+            return 1.0f;
+        }
+
+        return HasTreatment(weapon, WeaponTreatmentKind.SlayersEdge) ? SlayerDamageMod : 1.0f;
+    }
+
+    /// <summary>
+    /// Slayer's Edge: attunes the weapon to the creature type of the first monster it damages
+    /// </summary>
+    public static void OnWeaponDamaged(Player player, WorldObject weapon, Creature defender)
+    {
+        if (player == null || weapon == null || defender == null || defender is Player || defender.CreatureType == null)
+        {
+            return;
+        }
+
+        if (weapon.GetProperty(PropertyInt.CraftAttunedCreatureType) != null || !HasTreatment(weapon, WeaponTreatmentKind.SlayersEdge))
+        {
+            return;
+        }
+
+        weapon.SetProperty(PropertyInt.CraftAttunedCreatureType, (int)defender.CreatureType.Value);
+        _log.Debug("[CRAFTEFFECT] {Player} Slayer's Edge on {Weapon} attunes to {Type}", player.Name, weapon.Name, defender.CreatureType.Value);
+
+        player.Session.Network.EnqueueSend(
+            new GameMessageSystemChat($"Your {weapon.Name}'s Slayer's Edge attunes to {defender.CreatureType.Value}.", ChatMessageType.Craft)
+        );
+    }
+
+    /// <summary>
+    /// Rending Stone: the share of the target's armor the weapon ignores
+    /// </summary>
+    public static float GetArmorPenetration(WorldObject weapon)
+    {
+        return HasTreatment(weapon, WeaponTreatmentKind.RendingStone) ? RendingArmorPenetration : 0.0f;
+    }
+
+    /// <summary>
+    /// Honed Edge: the added critical chance
+    /// </summary>
+    public static float GetCritChanceBonus(WorldObject weapon)
+    {
+        return HasTreatment(weapon, WeaponTreatmentKind.HonedEdge) ? HonedCritChance : 0.0f;
+    }
+
+    /// <summary>
+    /// Serrated Edge: the chance this weapon's hit makes the target bleed
+    /// </summary>
+    public static double GetBleedChance(WorldObject weapon)
+    {
+        return HasTreatment(weapon, WeaponTreatmentKind.SerratedEdge) ? SerratedBleedChance : 0.0;
+    }
+
+    /// <summary>
+    /// Spell Etching: the proc chance multiplier
+    /// </summary>
+    public static float GetProcChanceMod(WorldObject weapon)
+    {
+        return GetModification(weapon) == WeaponTreatmentKind.SpellEtching ? EtchingProcChanceMod : 1.0f;
+    }
+
+    /// <summary>
+    /// Focusing Lens: the added spell critical chance
+    /// </summary>
+    public static float GetSpellCritChanceBonus(WorldObject caster)
+    {
+        return GetModification(caster) == WeaponTreatmentKind.FocusingLens ? FocusingLensCritChance : 0.0f;
+    }
+
+    /// <summary>
+    /// The effect on the player's equipped ammunition, if it has uses left
+    /// </summary>
+    public static AmmoEffect? GetAmmoEffect(Player player)
+    {
+        if (player?.GetEquippedAmmo() is not Ammunition { AmmoEffectUsesRemaining: > 0 } ammo)
+        {
+            return null;
+        }
+
+        return (AmmoEffect)(ammo.AmmoEffect ?? 0);
+    }
+
+    /// <summary>
+    /// Volatile Oil and Siphon Oil: what happens after a spell from the treated caster or weapon damages a monster
+    /// </summary>
+    public static void OnSpellDamage(Player player, WorldObject weapon, Creature target, Spell spell, float damage, bool fromProc)
+    {
+        if (player == null || weapon == null || target == null || target is Player || damage <= 0)
+        {
+            return;
+        }
+
+        var (active, _) = GetActiveTreatment(weapon);
+
+        if (active == WeaponTreatmentKind.SiphonOil)
+        {
+            var mana = (int)Math.Round(damage * SiphonManaShare);
+
+            if (mana > 0)
+            {
+                player.UpdateVitalDelta(player.Mana, mana);
+            }
+
+            _log.Debug("[CRAFTEFFECT] {Player} Siphon Oil returns {Mana} mana from {Damage} spell damage", player.Name, mana, damage);
+        }
+        else if (active == WeaponTreatmentKind.VolatileOil && spell.School == MagicSchool.WarMagic && !fromProc)
+        {
+            var splash = damage * VolatileSplashShare;
+            var others = CraftSplash.GetSplashTargets(player, target, VolatileSplashRadius);
+
+            foreach (var other in others)
+            {
+                CraftSplash.Hit(player, other, spell.DamageType, splash, CombatType.Magic);
+            }
+
+            _log.Debug("[CRAFTEFFECT] {Player} Volatile Oil splashes {Splash} onto {Count} monsters near {Target}", player.Name, splash, others.Count, target.Name);
+        }
     }
 
     /// <summary>
@@ -522,7 +980,7 @@ public class WeaponTreatment : Stackable
     /// </summary>
     public static float GetSpellDamageMod(WorldObject weapon)
     {
-        return GetSecondsRemaining(weapon, WeaponTreatmentKind.ArcaneOil) > 0 ? TreatmentDamageMod : 1.0f;
+        return HasTreatment(weapon, WeaponTreatmentKind.ArcaneOil) ? TreatmentDamageMod : 1.0f;
     }
 
     public static string FormatTime(double seconds)
@@ -550,6 +1008,15 @@ public class WeaponTreatment : Stackable
             case WeaponTreatmentKind.Lacquer:
                 text += $"Lacquer: -{Percent(LacquerManaCostMod)} spell mana cost\n";
                 break;
+            case WeaponTreatmentKind.CompositeLimbs:
+                text += $"Composite Limbs: +{Percent(CompositeDamageMod)} damage, -{Percent(CompositeSpeedMod)} attack speed\n";
+                break;
+            case WeaponTreatmentKind.SpellEtching:
+                text += $"Spell Etching: +{Percent(EtchingProcChanceMod)} proc chance\n";
+                break;
+            case WeaponTreatmentKind.FocusingLens:
+                text += $"Focusing Lens: +{Math.Round(FocusingLensCritChance * 100)}% spell critical chance\n";
+                break;
         }
 
         var (active, secondsLeft) = GetActiveTreatment(weapon);
@@ -558,9 +1025,18 @@ public class WeaponTreatment : Stackable
         {
             text += $"Arcane Oil: +{Percent(TreatmentDamageMod)} spell damage ({FormatTime(secondsLeft)} left)\n";
         }
-        else if (active != null)
+        else if (active is WeaponTreatmentKind.SharpeningStone or WeaponTreatmentKind.WeightStone)
         {
             text += $"{GetName(active.Value)}: +{Percent(TreatmentDamageMod)} damage ({FormatTime(secondsLeft)} left)\n";
+        }
+        else if (active != null)
+        {
+            var attuned = weapon.GetProperty(PropertyInt.CraftAttunedCreatureType);
+            var attunedText = active == WeaponTreatmentKind.SlayersEdge
+                ? attuned != null ? $" Attuned to {(CreatureType)attuned.Value}." : " Not attuned yet."
+                : "";
+
+            text += $"{GetName(active.Value)}: {GetEffectText(active.Value)}.{attunedText} ({FormatTime(secondsLeft)} left)\n";
         }
 
         return text;

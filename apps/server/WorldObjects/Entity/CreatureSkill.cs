@@ -212,6 +212,12 @@ public class CreatureSkill
 
             var additives = creature.EnchantmentManager.GetSkillMod_Additives(Skill);
 
+            // Stalker's Dubbin (Leatherworking) on worn armor
+            if (Skill == Skill.Deception && player != null)
+            {
+                additives += ArmorTreatment.CountWorn(player, ArmorTreatmentKind.StalkersDubbin) * ArmorTreatment.StalkersDeceptionPerPiece;
+            }
+
             var iTotal = (fTotal + additives).Round();
 
             iTotal = Math.Max(iTotal, 0); // skill level cannot be debuffed below 0

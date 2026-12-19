@@ -408,6 +408,9 @@ public partial class SpellProjectile : WorldObject
         if (damage != null)
         {
             OnSuccessfulHit(target, creatureTarget, damage.Value, critical, critDefended, overpower, partialEvasion);
+
+            // Volatile Oil and Siphon Oil (Spellcrafting) on the caster or proc weapon
+            WeaponTreatment.OnSpellDamage(player, ProjectileLauncher, creatureTarget, Spell, damage.Value, FromProc);
         }
 
         WriteDamageLog();

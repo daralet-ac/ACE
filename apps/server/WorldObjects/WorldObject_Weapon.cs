@@ -1375,6 +1375,9 @@ partial class WorldObject
 
                 chance *= 1.0 + procChanceBonus;
             }
+
+            // Spell Etching (Spellcrafting)
+            chance *= WeaponTreatment.GetProcChanceMod(this);
         }
 
         // special handling for aetheria

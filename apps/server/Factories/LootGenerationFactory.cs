@@ -2577,6 +2577,12 @@ public static partial class LootGenerationFactory
             maximumSockets = 2;
         }
 
+        // Twin Setting (Jewelcrafting)
+        if (wo.GetProperty(PropertyBool.TwinSetting) == true)
+        {
+            maximumSockets++;
+        }
+
         return maximumSockets;
     }
 

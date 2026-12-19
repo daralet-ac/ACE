@@ -323,7 +323,8 @@ partial class Jewel : WorldObject
         if (!success)
         {
 
-            if (jewel is {JewelSocket1Quality: null})
+            // a botch lowers the quality (CalcJewelQuality); the jewel only shatters if it has no quality at all
+            if (jewel is {JewelQuality: null})
             {
                 player.Session.Network.EnqueueSend(new GameMessageSystemChat("You botch your attempt to carve the gem and the jewel shatters.", ChatMessageType.Craft));
                 player.TryConsumeFromInventoryWithNetworking(jewel);
@@ -398,6 +399,12 @@ partial class Jewel : WorldObject
             {
                 var difference = Math.Max(difficulty - skill.Current, 0);
                 var reductionPenalty = (int)Math.Round((float)difference / 10) + 1;
+
+                // Resonant Cut (Jewelcrafting found recipe): a botch loses at most one quality
+                if (FoundRecipeRegistry.GetLearned(player, WeaponTreatment.ResonantCutRecipeWcid) != null)
+                {
+                    reductionPenalty = Math.Min(reductionPenalty, WeaponTreatment.ResonantCutMaxQualityLoss);
+                }
 
                 modifiedQuality = Math.Max(modifiedQuality - reductionPenalty, 1);
 

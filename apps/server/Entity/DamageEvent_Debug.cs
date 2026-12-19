@@ -133,6 +133,16 @@ public partial class DamageEvent
             info += $"SneakAttackMod: {SneakAttackMod}\n";
         }
 
+        if (_damageModifiers.WeaponTreatment != 0.0f && _damageModifiers.WeaponTreatment != 1.0f)
+        {
+            info += $"WeaponTreatmentMod: {_damageModifiers.WeaponTreatment}\n";
+        }
+
+        if (_armorPenetration != 0.0f)
+        {
+            info += $"ArmorPenetration: {_armorPenetration}\n";
+        }
+
         if (_pkDamageMod != 0.0f && _pkDamageMod != 1.0f)
         {
             info += $"PkDamageMod: {_pkDamageMod}\n";
@@ -220,6 +230,9 @@ public partial class DamageEvent
         info += "----";
 
         targetInfo.Session.Network.EnqueueSend(new GameMessageSystemChat(info, ChatMessageType.Broadcast));
+
+        // also in the server log, where it's easier to read than the chat window
+        _log.Debug("[DEBUGDAMAGE] {Info}", info.Replace("\n", " | "));
     }
 
     private void HandleLogging(Creature attacker, Creature defender)

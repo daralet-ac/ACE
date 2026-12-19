@@ -310,6 +310,7 @@ partial class SpellProjectile
         var criticalChance = GetWeaponMagicCritFrequency(hit.Weapon, hit.SourceCreature, hit.AttackSkill, hit.Target);
         criticalChance += CheckForWarSpecCriticalChanceBonus(hit.SourcePlayer, hit.Weapon);
         criticalChance += hit.PerceptionBonus.CritChance;
+        criticalChance += WeaponTreatment.GetSpellCritChanceBonus(hit.Weapon);
 
         return CheckForRatingReprisalAutoCrit(hit.Target, hit.SourcePlayer, criticalChance);
     }

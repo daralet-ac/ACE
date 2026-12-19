@@ -53,6 +53,7 @@ public partial class DamageEvent
         _armorPenetration = GetArmorPenetration();
         _armorPenetration += GetSpearSpecArmorPenetration(_playerAttacker);
         _armorPenetration += _perceptionBonus.Penetration;
+        _armorPenetration += WeaponTreatment.GetArmorPenetration(Weapon);
 
         _mitigationModifiers.Armor = GetArmorMod();
 
@@ -76,6 +77,9 @@ public partial class DamageEvent
 
         // Void DoT vulnerability: more damage taken for each Void DoT on the defender
         _mitigationModifiers.DamageResistanceRating *= _defender.GetVoidDotVulnerabilityMod();
+
+        // Hunter's Wraps: less damage from the creature type the wearer's armor attuned to
+        _mitigationModifiers.DamageResistanceRating *= ArmorTreatment.GetHuntersWrapsMod(_defender, _attacker);
 
         _mitigationModifiers.SpecDefense = GetSpecDefenseMod(_attacker, _playerDefender);
 

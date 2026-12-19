@@ -30,6 +30,26 @@ public enum ArmorCraftKind
     /// Weaving
     /// </summary>
     Weave = 3,
+
+    /// <summary>
+    /// Leatherworking unique craft: lighter armor, no armor level
+    /// </summary>
+    Featherweight = 4,
+
+    /// <summary>
+    /// Weaving unique craft, on armor with ward: spells cost less mana while it's worn, no ward
+    /// </summary>
+    Spellweave = 5,
+
+    /// <summary>
+    /// Armorsmithing unique craft, on shields: more armor, no resource penalty
+    /// </summary>
+    ShieldBoss = 6,
+
+    /// <summary>
+    /// Armorsmithing unique craft: much more armor, a bigger resource penalty and more burden
+    /// </summary>
+    Bulwark = 7,
 }
 
 /// <summary>
@@ -38,7 +58,13 @@ public enum ArmorCraftKind
 /// <param name="ArmorLevel">Armor level added</param>
 /// <param name="WardLevel">Ward level added</param>
 /// <param name="ResourcePenalty">Change to the armor's stamina/mana cost penalty (0.01 = 1%)</param>
-public readonly record struct ArmorCraftEffect(int ArmorLevel, int WardLevel, double ResourcePenalty);
+public readonly record struct ArmorCraftEffect(
+    int ArmorLevel,
+    int WardLevel,
+    double ResourcePenalty,
+    double BurdenPercent = 0,
+    double ManaCostReduction = 0
+);
 
 /// <summary>
 /// Armor Padding (Leatherworking), Armor Reinforcement (Armorsmithing) and Arcane Weave (Weaving).
@@ -86,11 +112,35 @@ public class ArmorPatch : Stackable
     /// </summary>
     public const double ResourcePenaltyPerSlot = 0.01;
 
+    /// <summary>
+    /// Featherweight Padding: share of the armor's burden it takes away
+    /// </summary>
+    public const double FeatherweightBurdenPercent = -0.25;
+
+    /// <summary>
+    /// Spellweave: spell mana cost reduction per armor slot of the worn piece
+    /// </summary>
+    public const double SpellweaveManaPerSlot = 0.01;
+
+    /// <summary>
+    /// Shield Boss: share of the shield's base armor level it adds
+    /// </summary>
+    public const double ShieldBossArmorPercent = 0.25;
+
+    /// <summary>
+    /// Bulwark Plating: share of base armor level it adds, resource penalty per armor slot, and extra burden
+    /// </summary>
+    public const double BulwarkArmorPercent = 0.30;
+
+    public const double BulwarkResourcePenaltyPerSlot = 0.03;
+
+    public const double BulwarkBurdenPercent = 0.20;
+
     public static ArmorCraftKind GetKind(WorldObject patch)
     {
         var kind = patch.GetProperty(PropertyInt.ArmorCraftKind);
 
-        return kind is >= (int)ArmorCraftKind.Padding and <= (int)ArmorCraftKind.Weave
+        return kind is >= (int)ArmorCraftKind.Padding and <= (int)ArmorCraftKind.Bulwark
             ? (ArmorCraftKind)kind.Value
             : ArmorCraftKind.Padding;
     }
@@ -101,6 +151,10 @@ public class ArmorPatch : Stackable
         {
             ArmorCraftKind.Reinforcement => "Armor Reinforcement",
             ArmorCraftKind.Weave => "Arcane Weave",
+            ArmorCraftKind.Featherweight => "Featherweight Padding",
+            ArmorCraftKind.Spellweave => "Spellweave",
+            ArmorCraftKind.ShieldBoss => "Shield Boss",
+            ArmorCraftKind.Bulwark => "Bulwark Plating",
             _ => "Armor Padding",
         };
     }
@@ -117,6 +171,15 @@ public class ArmorPatch : Stackable
                 ResourcePenaltyPerSlot * armorSlots
             ),
             ArmorCraftKind.Weave => new ArmorCraftEffect(0, GetPercentBonus(baseWard, WeaveWardPercent), 0),
+            ArmorCraftKind.Featherweight => new ArmorCraftEffect(0, 0, 0, FeatherweightBurdenPercent),
+            ArmorCraftKind.Spellweave => new ArmorCraftEffect(0, 0, 0, 0, SpellweaveManaPerSlot * armorSlots),
+            ArmorCraftKind.ShieldBoss => new ArmorCraftEffect(GetPercentBonus(baseArmor, ShieldBossArmorPercent), 0, 0),
+            ArmorCraftKind.Bulwark => new ArmorCraftEffect(
+                GetPercentBonus(baseArmor, BulwarkArmorPercent),
+                0,
+                BulwarkResourcePenaltyPerSlot * armorSlots,
+                BulwarkBurdenPercent
+            ),
             _ => new ArmorCraftEffect(
                 GetPercentBonus(baseArmor, PaddingArmorPercent),
                 0,
@@ -211,11 +274,23 @@ public class ArmorPatch : Stackable
             return;
         }
 
+        if (kind == ArmorCraftKind.Spellweave && (target.WardLevel ?? 0) < 1)
+        {
+            SendCraftMessage(player, $"{craftName} can only be woven into armor with innate ward.");
+            return;
+        }
+
+        if (kind == ArmorCraftKind.ShieldBoss && !target.IsShield)
+        {
+            SendCraftMessage(player, $"A {craftName} can only be fitted to a shield.");
+            return;
+        }
+
         if (target.ArmorCraftApplied == true)
         {
             SendCraftMessage(
                 player,
-                $"The {target.NameWithMaterial} already has padding, a reinforcement or a weave, and can't take another."
+                $"The {target.NameWithMaterial} already has an armor modification (padding, plating or a weave), and can't take another."
             );
             return;
         }
@@ -253,7 +328,7 @@ public class ArmorPatch : Stackable
             if (
                 !player.ConfirmationManager.EnqueueSend(
                     new Confirmation_CraftInteration(player.Guid, source.Guid, target.Guid),
-                    $"Applying {plural} to {target.NameWithMaterial}: {DescribeEffect(effect)}. Armor can only take one padding, reinforcement or weave."
+                    $"Applying {plural} to {target.NameWithMaterial}: {DescribeEffect(effect)}. Armor can only take one padding, plating, weave or other armor modification."
                 )
             )
             {
@@ -334,9 +409,14 @@ public class ArmorPatch : Stackable
             target.ArmorResourcePenaltyPatch = effect.ResourcePenalty;
         }
 
+        if (effect.BurdenPercent != 0 && (target.EncumbranceVal ?? 0) > 0)
+        {
+            target.EncumbranceVal = Math.Max(1, (int)Math.Round(target.EncumbranceVal.Value * (1 + effect.BurdenPercent)));
+        }
+
         target.SetProperty(PropertyInt.ArmorCraftKind, (int)kind);
         target.ArmorCraftApplied = true;
-        target.LongDesc += $"\n\nThis item has {GetAppliedText(kind)} and cannot take another padding, reinforcement or weave.";
+        target.LongDesc += $"\n\nThis item has {GetAppliedText(kind)} and cannot take another armor modification.";
     }
 
     private static string GetAppliedText(ArmorCraftKind kind)
@@ -345,6 +425,10 @@ public class ArmorPatch : Stackable
         {
             ArmorCraftKind.Reinforcement => "been reinforced",
             ArmorCraftKind.Weave => "an Arcane Weave",
+            ArmorCraftKind.Featherweight => "Featherweight Padding",
+            ArmorCraftKind.Spellweave => "a Spellweave",
+            ArmorCraftKind.ShieldBoss => "a Shield Boss",
+            ArmorCraftKind.Bulwark => "Bulwark Plating",
             _ => "been padded",
         };
     }
@@ -369,7 +453,41 @@ public class ArmorPatch : Stackable
             parts.Add($"stamina/mana cost penalty {sign}{Math.Round(Math.Abs(effect.ResourcePenalty) * 100, 1)}%");
         }
 
+        if (effect.BurdenPercent != 0)
+        {
+            var sign = effect.BurdenPercent > 0 ? "+" : "-";
+            parts.Add($"burden {sign}{Math.Round(Math.Abs(effect.BurdenPercent) * 100)}%");
+        }
+
+        if (effect.ManaCostReduction != 0)
+        {
+            parts.Add($"spell mana cost -{Math.Round(effect.ManaCostReduction * 100, 1)}% while worn");
+        }
+
         return string.Join(", ", parts);
+    }
+
+    /// <summary>
+    /// Spellweave: the spell mana cost multiplier from the worn armor that has one, 1% per armor slot
+    /// </summary>
+    public static float GetSpellweaveManaCostMod(Creature creature)
+    {
+        if (creature is not Player player)
+        {
+            return 1.0f;
+        }
+
+        var reduction = 0.0;
+
+        foreach (var item in player.EquippedObjects.Values)
+        {
+            if (item.ArmorCraftApplied == true && item.GetProperty(PropertyInt.ArmorCraftKind) == (int)ArmorCraftKind.Spellweave)
+            {
+                reduction += SpellweaveManaPerSlot * Math.Max(1, item.ArmorSlots ?? 1);
+            }
+        }
+
+        return (float)Math.Max(0.5, 1.0 - reduction);
     }
 
     /// <summary>

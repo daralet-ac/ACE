@@ -377,6 +377,11 @@ public enum PropertyFloat : ushort
     /// </summary>
     ArmorTreatmentExpiration = 212,
 
+    /// <summary>
+    /// On a healing kit with a Mender's Bandage: multiplies the heal over time the kit starts
+    /// </summary>
+    HealkitHealOverTimeMod = 213,
+
     PCAPRecordedWorkmanship = 8004,
     PCAPRecordedVelocityX = 8010,
     PCAPRecordedVelocityY = 8011,

@@ -238,7 +238,7 @@ The unique crafts above were written before seven-tier crafting (`profession-cra
 **Batches**, each tested and merged on its own:
 
 1. **Framework:** found-recipe icons and drop pools for the six other skills, trait recipes (the server change: a found recipe that adds traits without gating its recipes), the quality ceiling.
-2. **Cooking and Alchemy carry-overs:** Feast, Trail Jerky, Volatile Flask, Fortifying Tonic.
+2. **Cooking and Alchemy carry-overs:** Feast, Trail Jerky, Volatile Flask, Fortifying Tonic. Set aside on 2026-12-18: built, then left out of the branch so batch 3 could go first. The code, generator and SQL are saved in `.claude/handoff/batch2-saved/` (gitignored).
 3. **New combat effects,** grouped by shared code: bleed (Serrated Edge, Barbed Arrowheads); creature-type bonuses (Slayer's Edge, Hunter's Wraps); critical chance and critical damage taken (Honed Edge, Quenched Steel, Focusing Lens); reflection and splash (Spiked Plating, Volatile Oil); the rest (Featherweight Padding, Stalker's Dubbin, Spellweave, Gossamer Lining, Mender's Bandage, Shield Boss, Bulwark Plating, Rending Stone, Composite Limbs, Flight Feathers, Siphon Oil, Spell Etching); then jewelry (Resonant Cut, Jeweler's Polish, Twin Setting, Gemcutter's Loupe).
 
 Still to decide: each craft's materials and numbers, in its batch.
@@ -259,6 +259,47 @@ Still to decide: each craft's materials and numbers, in its batch.
   Jewelcrafting has no trait recipe: jewel carving is server code (`Jewel.cs`), not a recipe.
 - **Quality ceiling:** `FoundRecipeRegistry.CreateDrop` re-rolls the copy with `FoundRecipe.RollQualityForTier`; server property `found_recipe_quality_tier_step` (long, 10; 0 for no ceiling).
 - **Icons:** portal dat 30119 adds the parchments of the other seven skills, four bands each (Common, Superior, Exquisite, Masterwork): Armorsmithing 0x060D70B2-B5, Weaving B6-B9, Weaponsmithing BA-BD, Leatherworking BE-C1, Spellcrafting C2-C5, Woodworking C6-C9, Jewelcrafting CA-CD (for its later batch). Made by `.claude/handoff/icons/compose4.ps1`.
+
+**Batch 3, built (2026-12-18, feature/phase-5-batches-2-3).** Every unique craft is made by using one crafting material on another of the same tier (no tool), so no recipe pair clashes with the basic crafts. Permanent modifications use the target material's tier squared plus one of the source; treatments use one of each. The effect doesn't scale with grade: as with the basic crafts, the grade sets the wield cap, the materials and the difficulty.
+
+| Craft | Skill | Slot | Made from (source on target) | Effect |
+|---|---|---|---|---|
+| Featherweight Padding | Leatherworking | armor modification | Feather on Leather | −25% of the armor's burden, instead of armor |
+| Stalker's Dubbin | Leatherworking | armor treatment | Spirit Residue on Leather | +2 Deception per treated worn piece |
+| Hunter's Wraps | Leatherworking | armor treatment | Beast Sinew on Leather | Attunes to the creature type of the first monster that damages you; −2% damage from that type per treated worn piece |
+| Spellweave | Weaving | armor modification (armor with ward) | Spirit Residue on Fur | −1% spell mana cost per armor slot, instead of ward |
+| Gossamer Lining | Weaving | armor treatment | Feather on Fur | +4% protection against every damage type (the single treatments give 10% to two or three) |
+| Mender's Bandage | Weaving | healing kit bandage | Linen Thread on Beast Sinew | As a Woven Bandage, and the kit's heal over time is 50% stronger |
+| Shield Boss | Armorsmithing | armor modification (shields) | Golem Rubble on Chitin | +25% of the shield's base armor level, no resource penalty |
+| Bulwark Plating | Armorsmithing | armor modification | Animal Bone on Chitin | +30% base armor level, +3% resource penalty per armor slot, +20% burden |
+| Spiked Plating | Armorsmithing | armor treatment | Crystal Splinter on Chitin | Reflects 1.5% of melee damage taken per treated worn piece |
+| Quenched Steel | Armorsmithing | armor treatment | Spirit Residue on Chitin | +2 critical damage resistance rating per treated worn piece |
+| Serrated Edge | Weaponsmithing | weapon treatment (slashing/piercing melee and thrown) | Chitin on Crystal Splinter | 15% chance per hit to make the target bleed for 40% of the hit, over the bleed's ticks |
+| Rending Stone | Weaponsmithing | weapon treatment (melee and thrown) | Crystal Splinter on Golem Rubble | Hits ignore 10% of the target's armor |
+| Slayer's Edge | Weaponsmithing | weapon treatment (melee, thrown and launchers) | Animal Bone on Crystal Splinter | Attunes to the creature type of the first monster it damages; +15% damage against that type |
+| Honed Edge | Weaponsmithing | weapon treatment (melee and thrown) | Beast Sinew on Crystal Splinter | +5% critical chance |
+| Composite Limbs | Woodworking | weapon modification (launchers) | Animal Bone on Beast Sinew | +12% damage, 5% slower |
+| Barbed Arrowheads | Woodworking | ammo (a stack's next 1,000 arrows or 500 quarrels or darts, like Ammo Sharpening) | Chitin on Golem Rubble | 10% chance per hit to bleed for 40% of the hit |
+| Flight Feathers | Woodworking | ammo (as above) | Feather on Beast Sinew | +5% missile attack skill |
+| Volatile Oil | Spellcrafting | weapon treatment (casters, proc weapons) | Crystal Splinter on Spirit Residue | 20% of a war spell's damage also hits monsters within 3 m of the target |
+| Siphon Oil | Spellcrafting | weapon treatment (casters, proc weapons) | Animal Bone on Spirit Residue | 3% of spell damage dealt comes back as mana |
+| Spell Etching | Spellcrafting | weapon modification (weapons with a proc spell) | Crystal Splinter on Animal Bone | 25% more often procs |
+| Focusing Lens | Spellcrafting | weapon modification (casters) | Spirit Residue on Crystal Splinter | +5% spell critical chance, instead of Lacquer |
+| Jeweler's Polish | Jewelcrafting | jewelry treatment | Feather on Crystal Splinter | +1 damage rating per polished worn piece of jewelry |
+| Twin Setting | Jewelcrafting | its own once-per-item modification | Golem Rubble on Crystal Splinter | +1 to the item's jewel socket limit; Bezel Fragments then fill it |
+| Resonant Cut | Jewelcrafting | learned only (no item) | | A botched carve loses at most one quality (a carve that succeeds has no roll to improve) |
+| Gemcutter's Loupe | Jewelcrafting | tool, single item | Sleek Feather on 25 Dense Golem Rubble (tier 5, difficulty 100) | Carried while salvaging: +25% salvage from gems |
+
+Slots: armor modifications share the one-per-armor slot with Padding, Reinforcement and Weave; armor and jewelry treatments share the hour-long treatment slot; weapon treatments share the stone and oil slot; weapon modifications share the Grip and Lacquer slot; ammo crafts replace Ammo Sharpening on the stack. Twin Setting has its own slot, once per item. The attuning crafts (Hunter's Wraps, Slayer's Edge) attune once and keep that type until they wear off.
+
+What was built:
+
+- **Items:** 23 crafts in seven grades, 1068000-1068160 (seven IDs each, in the table's order), and the Gemcutter's Loupe, 1068161. Each grade copies that grade's basic craft (same weenie type, wield cap, stack and icon, value doubled) and sets its kind. Icons are the basic crafts' for now.
+- **Recipes:** 10651-10811, one per craft and grade (difficulty 1/25/50/.../150, skill as in the table); 10812 the Loupe; 10813-10819 put a Mender's Bandage into each kit tier (copies of the Woven Bandage recipes 10024-10034 that also set `PropertyFloat.HealkitHealOverTimeMod` 213 to 1.5).
+- **Found recipes:** 1052777-1052801, one per craft in the table's order, then Technique: Gemcutter's Loupe (1052800) and Technique: Resonant Cut (1052801, no recipes). They drop at tiers 1-8. Jewelcrafting's word is Technique, with icons 0x060D70CA-CD.
+- **Server:** `ArmorCraftKind` 4-7, `ArmorTreatmentKind` 4-9 and `WeaponTreatmentKind` 7-18 (Twin Setting is kind 18 of WeaponTreatment, so it needs no new weenie type). New properties: Int 552 `WeaponTreatmentActiveKind` (which hourly treatment a weapon has; older stones are still told apart by damage type), Int 553 `CraftAttunedCreatureType`, Float 213 `HealkitHealOverTimeMod`, Bool 194 `TwinSetting`. `AmmoEffect` adds Barbed 1 and Fletched 2. Splash damage is in `CraftSplash.cs`.
+- **Crafted bleed:** the Bleeding spell (6410), scaled so its four ticks come to about 40% of the hit before the target's bleed resistance.
+- **Tests:** `UniqueCraftTests`.
 
 ## Server work
 

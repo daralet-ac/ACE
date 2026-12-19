@@ -423,6 +423,21 @@ partial class Player
 
         addStructure += bonus;
 
+        // Gemcutter's Loupe (Jewelcrafting), carried: more salvage from gems
+        var material = salvageItem.MaterialType ?? ACE.Entity.Enum.MaterialType.Unknown;
+
+        if (
+            material >= ACE.Entity.Enum.MaterialType.Agate
+            && material <= ACE.Entity.Enum.MaterialType.Zircon
+            && GetInventoryItemsOfWCID(WeaponTreatment.GemcuttersLoupeWcid).Count > 0
+        )
+        {
+            var extra = addStructure * WeaponTreatment.LoupeGemSalvageBonus;
+            var whole = (int)Math.Floor(extra);
+
+            addStructure += whole + (ThreadSafeRandom.Next(0.0f, 1.0f) < extra - whole ? 1 : 0);
+        }
+
         var message = salvageResults.GetMessage(
             salvageItem.MaterialType ?? ACE.Entity.Enum.MaterialType.Unknown,
             Skill.Salvaging
