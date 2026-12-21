@@ -84,6 +84,12 @@ public class Salvage : Stackable
     private void SetEphemeralValues()
     {
         TargetType = (TargetType ?? ItemType.None) | ItemType.Misc;
+
+        // the client only lets a gem be used on the types it lists; stacks made before jewelry imbues don't list jewelry
+        if (JewelryImbues.IsJewelryImbueGem(MaterialType))
+        {
+            TargetType |= ItemType.Jewelry;
+        }
     }
 
     public override void HandleActionUseOnTarget(Player player, WorldObject target)
@@ -336,6 +342,16 @@ public class Salvage : Stackable
                     return;
                 }
             }
+            else if (target.ItemType == ItemType.Jewelry)
+            {
+                if (JewelryImbues.GetImbue(target) != JewelryImbue.None)
+                {
+                    player.Session.Network.EnqueueSend(new GameMessageSystemChat(
+                        $"The {target.Name} has already been imbued.", ChatMessageType.Broadcast));
+                    player.SendUseDoneEvent(WeenieError.YouDoNotPassCraftingRequirements);
+                    return;
+                }
+            }
             else
             {
                 const uint offensiveFlags = (uint)(
@@ -574,7 +590,7 @@ public class Salvage : Stackable
             return false;
         }
 
-        // weapon-only imbues are not yet implemented for armor or jewelry
+        // the rending gems imbue weapons only
         if (IsWeaponOnlyImbueSource(source.MaterialType))
         {
             return target.ItemType == ItemType.MeleeWeapon
@@ -676,6 +692,10 @@ public class Salvage : Stackable
         if (success && target is SigilTrinket tinkeredTrinket && TrinketTinkering.IsTrinketMaterial(source.MaterialType))
         {
             successAmount = TrinketTinkering.Apply(tinkeredTrinket, source.MaterialType.Value);
+        }
+        else if (success && target.ItemType == ItemType.Jewelry && JewelryImbues.IsJewelryImbueGem(source.MaterialType))
+        {
+            successAmount = JewelryImbues.Apply(target, source.MaterialType.Value);
         }
         else if (success)
         {
@@ -832,12 +852,12 @@ public class Salvage : Stackable
 
                 // Jewelcrafting
 
-                case ACE.Entity.Enum.MaterialType.Moonstone:
-                    if (target.ItemMaxMana != null)
-                    {
-                        target.ItemMaxMana += 250;
-                        successAmount = $"raising its Maximum Mana by 250";
-                    }
+                case MT.Carnelian:
+                case MT.LapisLazuli:
+                case MT.Onyx:
+                case MT.Citrine:
+                case MT.Moonstone:
+                    successAmount = TinkerEffects.TinkerJewelry(target, source.MaterialType.Value);
                     break;
                 case ACE.Entity.Enum.MaterialType.WhiteJade:
                 {
@@ -1245,6 +1265,8 @@ public class Salvage : Stackable
         {
             target.ImbuedEffect = 0;
         }
+
+        target.RemoveProperty(PropertyInt.JewelryImbue);
 
         if (target.IconUnderlayId != null)
         {

@@ -42,6 +42,24 @@ A weapon has two slots, and each holds one craft at a time (see [blacksmithing-s
 - On a thrown weapon the craft sits on the wielded stack, so it covers every item in that stack.
 - Appraisal shows each one with the time left.
 
+## Jewelry imbues (`JewelryImbues.cs`)
+
+The four gems that imbue both weapons and armor have effects of their own on rings, bracelets and necklaces, since combat reads weapon and armor imbues only from weapons and armor. One per piece, on a fully tinkered piece, with Jewelcrafting. Stored in `PropertyInt.JewelryImbue` (557), and taken off by a Scouring Stone. A piece that needs mana and has none does nothing.
+
+| Gem | Imbue | Effect |
+| --- | --- | --- |
+| Black Opal | Resonance | The jewels socketed in this piece are 25% stronger. Every resonant piece counts. |
+| Fire Opal | Afterglow | 1-hour food and potion buffs last 25% longer, if worn when they're used. |
+| Sunstone | Second Wind | Dropping below 25% stamina restores 25% of the maximum, once every 5 minutes. |
+| Tourmaline | Deep Well | The same for mana. |
+
+- Afterglow, Second Wind and Deep Well count once, however many pieces have them.
+- A jewel effect is a base amount, counted once, plus a bonus per quality. Resonance raises the base (once) and its own jewels' quality (`Creature.GetJewelEffectRating`).
+- The two cooldowns are PropertyFloat 20060 and 20061 on the player, saved so logging out doesn't reset them.
+- `Salvage.SetEphemeralValues` adds Jewelry to the gems' target types, so stacks from before this work too.
+
+Jewelry tinks (`TinkerEffects.TinkerJewelry`): Carnelian (Attack), Lapis Lazuli (War and Life Magic), Onyx (Physical and Magic Defense), Citrine (Health, Stamina and Mana Regeneration) and Moonstone (Mana Conversion) each give +2% of the untinkered Ward and +0.125% to their modifiers, as an armor tink does per slot, a piece counting as one slot. White Jade gives +3% Ward alone.
+
 ## World-db content (feature/profession-crafts in world-db)
 
 Every craft comes in seven grades, one per crafting material tier (2026-12-17; four until then). The grade sets the wield cap, the recipe's difficulty and the material it is made from. The four older WCIDs of each craft are grades 1, 3, 5 and 7, so items players hold keep their cap and name; grades 2, 4 and 6 are 1052716-1052754 (three per craft, in `CraftGrades` order). Every grade shows retail's Tier 1-7 icon overlay.
@@ -94,12 +112,12 @@ The four older grades (1053936-1053971) are grades 1, 3, 5 and 7. Grades 2, 4 an
 | Grade | Meat bundle | Distillate bundle | Potion | Food spells | Drink spells | Difficulty (Cooking / Alchemy) |
 |---|---|---|---|---|---|---|
 | 1 | Gristly | Weak | Draught | I | I | 1 / 1 |
-| 2 | Stringy | Cloudy | Brew | II | II | 15 / 25 |
-| 3 | (plain) | (plain) | Potion | III | III | 30 / 50 |
-| 4 | Lean | Filtered | Philter | IV | IV | 45 / 75 |
-| 5 | Tender | Clarified | Tonic | V | V | 60 / 100 |
-| 6 | Marbled | Purified | Elixir | VI | VI | 80 / 125 |
-| 7 | Choice | Pristine | Tincture | VII | VII | 100 / 150 |
+| 2 | Stringy | Cloudy | Brew | II | II | 25 / 25 |
+| 3 | (plain) | (plain) | Potion | III | III | 50 / 50 |
+| 4 | Lean | Filtered | Philter | IV | IV | 75 / 75 |
+| 5 | Tender | Clarified | Tonic | V | V | 100 / 100 |
+| 6 | Marbled | Purified | Elixir | VI | VI | 125 / 125 |
+| 7 | Choice | Pristine | Tincture | VII | VII | 150 / 150 |
 
 - **Spells.** The grade spells are now numbered I-VII, like ordinary buffs, instead of the old cantrip-style words. The old ids 6511-6522 and 6673-6684 are grades 1, 3, 5 and 7; grades 2, 4 and 6 are 6870-6887. Food adds 10-40 maximum health or 15-60 maximum stamina or mana; drinks add 5%-20% regeneration. The spells live in the world-db spell table and in the portal dat (iteration 30118).
 - **Recipes.** Hot Sauce (5795) or Brine (4755) on a meat bundle makes ten Pepper or Brined steaks; Health Oil (5333) or Stamina Oil (5335) on a distillate makes ten Health or Stamina potions. The recipe id is the output's WCID.

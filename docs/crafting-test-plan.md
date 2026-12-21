@@ -1039,3 +1039,16 @@ Every weapon, launcher, caster and armor salvage gives its kind's main bonus plu
 - [ ] A Scouring Stone still reverts an item tinkered before the update to its untinkered stats.
 - [ ] Weaponsmithing's and Armorsmithing's Recipe Books each list their five metals, with Brass and Silver in both.
 - [ ] Gold and Silver salvage turns up from heavy armor, melee weapons and jewelry.
+
+## Jewelry imbues (feature/jewelry-imbues, see profession-crafts.md)
+
+Get jewelry with `/lootgen` and gem salvage with `/create` (Wk1: Black Opal 1059160, Fire Opal 1059220, Sunstone 1059410, Tourmaline 1059430).
+- [ ] Each gem can be used on a fully tinkered ring, bracelet and necklace, including from a stack made before the update. On one that isn't fully tinkered it's refused, and so is a second imbue.
+- [ ] Appraising the piece names the imbue and says what it does.
+- [ ] Resonance (Black Opal): a Carnelian ring gives 25% more Strength than before (quality 6: +20 instead of +16), and the appraisal shows the same number.
+- [ ] Afterglow (Fire Opal): a Steak eaten with the piece on gives a 75-minute buff; with it off, 60 minutes. A Sudden food and other foods are unchanged.
+- [ ] Second Wind (Sunstone): spending stamina to under 25% restores 25% and says so. It doesn't happen again for 5 minutes, also after logging out and in.
+- [ ] Deep Well (Tourmaline): the same with mana, when casting.
+- [ ] A Scouring Stone takes the imbue off.
+- [ ] The gems still give weapons and armor the same imbues as before.
+- [ ] Carnelian, Lapis Lazuli, Onyx, Citrine and Moonstone (Wk1: 1059180, 1059280, 1059320, 1059190, 1059310) tinker jewelry with Jewelcrafting: +2% of the untinkered Ward and +0.125% to their modifiers (Attack; War and Life Magic; Physical and Magic Defense; Health, Stamina and Mana Regeneration; Mana Conversion). The appraisal and the character window show the bonus while worn, and a Scouring Stone takes it off. They're refused on weapons and armor.

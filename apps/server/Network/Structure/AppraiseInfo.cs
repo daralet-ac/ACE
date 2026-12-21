@@ -888,6 +888,7 @@ public class AppraiseInfo
         SetCrushingBlowUseLongText(wo);
 
         SetCriticalStrikeUseLongText(wo);
+        SetJewelryImbueLongText(wo);
         SetBitingStrikeUseLongText(wo);
         SetSlayerUseLongText(wo);
 
@@ -947,7 +948,7 @@ public class AppraiseInfo
         SetGearRatingText(wo, PropertyInt.GearPyrealFind, "Prosperity", $"Grants a 5% chance for a monster to drop an extra item, plus an additional 0.25% per equipped rating ((ONE) total).", 0.25f, 1.0f, 5, 0, true);
         SetGearRatingText(wo, PropertyInt.GearNullification, "Nullification", $"Grants up to 10% reduced magic damage taken, plus an additional 0.5% per equipped rating ((ONE) total). The amount builds up from 0%, based on how often you have been hit with a damaging spell.", 0.5f, 1.0f, 10, 0, true);
         SetGearRatingText(wo, PropertyInt.GearWardPen, "Ruthless Discernment", $"Grants up to 20% ward penetration, plus an additional 1% per equipped rating ((ONE) total). The Amount builds up from 0%, based on how often you have hit your target.", 1.0f, 1.0f, 20, 0, true);
-        SetGearRatingText(wo, PropertyInt.GearHardenedDefense, "Hardened Fortification", $"Grants up to 20% reduced physical damage taken, plus an additional 1% per equipped rating ((ONE) total). Th amount builds up from 0%, based on how often you have been hit with a damaging physical attack.", 1.0f, 10f, 20, 0, true);
+        SetGearRatingText(wo, PropertyInt.GearHardenedDefense, "Hardened Fortification", $"Grants up to 10% reduced physical damage taken, plus an additional 0.5% per equipped rating ((ONE) total). The amount builds up from 0%, based on how often you have been hit with a damaging physical attack.", 0.5f, 10f, 10, 0, true);
         SetGearRatingText(wo, PropertyInt.GearReprisal, "Vicious Reprisal", $"Grants a 5% chance to evade an incoming critical hit, plus an additional 0.25% per equipped rating ((ONE) total). Your next attack after a the evade is a guaranteed critical.", 0.25f, 1.0f, 5, 0, true);
         SetGearRatingText(wo, PropertyInt.GearElementalist, "Elementalist", $"Grants up to a 20% damage bonus to war spells, plus an additional 1% per equipped rating ((ONE) total). The amount builds up from 0%, based on how often you have hit your target.", 1.0f, 1.0f, 20, 0, true);
         SetGearRatingText(wo, PropertyInt.GearToughness, "Toughness", $"Grants +20 physical defense, plus an additional 1 per equipped rating ((ONE) total).", 1.0f, 1.0f, 20);
@@ -2192,6 +2193,21 @@ public class AppraiseInfo
             $"~ {slayerCreatureType} Slayer: Deals +{bonusPercent}% damage against {slayerCreatureType} creatures.\n";
     }
 
+    private void SetJewelryImbueLongText(WorldObject wo)
+    {
+        var imbue = JewelryImbues.GetImbue(wo);
+
+        if (imbue == JewelryImbue.None)
+        {
+            return;
+        }
+
+        _hasExtraPropertiesText = true;
+
+        _additionalPropertiesLongDescriptionsText +=
+            $"~ {JewelryImbues.GetName(imbue)}: {JewelryImbues.GetDescription(imbue)}\n";
+    }
+
     private void SetCriticalStrikeUseLongText(WorldObject wo)
     {
         if (!PropertiesInt.TryGetValue(PropertyInt.ImbuedEffect, out var imbuedEffectCriticalStrike) ||
@@ -2618,15 +2634,23 @@ public class AppraiseInfo
 
         _hasAdditionalProperties = true;
 
+        var baseScale = 1.0f;
         var ratingFromAllEquippedItems = 0.0f;
         if (worldObject.Wielder is Player wielder)
         {
-            ratingFromAllEquippedItems = wielder.GetEquippedAndActivatedItemRatingSum(propertyInt);
+            (baseScale, ratingFromAllEquippedItems) = wielder.GetJewelEffectRating(propertyInt);
         }
 
         var percentSign = percent ? "%" : "";
-        var amountOne = Math.Round(baseOne + ratingFromAllEquippedItems * multiplierOne, 2);
-        var amountTwo = Math.Round(baseTwo + ratingFromAllEquippedItems * multiplierTwo, 2);
+        var amountOne = Math.Round(baseOne * baseScale + ratingFromAllEquippedItems * multiplierOne, 2);
+
+        // whole points, such as a ring's attribute bonus
+        if (!percent && multiplierOne == 1.0f)
+        {
+            amountOne = Math.Round(amountOne, MidpointRounding.AwayFromZero);
+        }
+
+        var amountTwo = Math.Round(baseTwo * baseScale + ratingFromAllEquippedItems * multiplierTwo, 2);
 ;
         var desc = description.Replace("(ONE)", $"{amountOne}{percentSign}");
         desc = desc.Replace("(TWO)", $"{amountTwo}{percentSign}");

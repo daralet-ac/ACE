@@ -456,10 +456,15 @@ public class RecipeBookTests
 
         // only the Jewelcrafting gems that do something are listed
         var jewelcrafting = string.Join("\n", TinkeringGuide.GetBlocks(Skill.Jewelcrafting));
-        StringAssert.Contains(jewelcrafting, "Moonstone\n");
+        StringAssert.Contains(jewelcrafting, "Moonstone\n+2% Ward, +0.125% Mana Conversion.");
         StringAssert.Contains(jewelcrafting, "White Jade\n");
+        StringAssert.Contains(jewelcrafting, "Carnelian\n+2% Ward, +0.125% Attack.");
+        StringAssert.Contains(jewelcrafting, "Citrine\n");
         Assert.IsFalse(jewelcrafting.Contains("Agate"));
         Assert.IsFalse(jewelcrafting.Contains("Cold Rending"));
+        Assert.IsFalse(jewelcrafting.Contains("Critical Strike"));
+        StringAssert.Contains(jewelcrafting, "Black Opal: Resonance.");
+        StringAssert.Contains(jewelcrafting, "Tourmaline: Deep Well.");
 
         // hides on light armor, fabrics on cloth armor; armor imbues only, no weapon-only gems
         var leatherworking = string.Join("\n", TinkeringGuide.GetBlocks(Skill.Leatherworking));

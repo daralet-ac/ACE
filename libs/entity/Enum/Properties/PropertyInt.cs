@@ -1411,6 +1411,12 @@ public enum PropertyInt : ushort
     /// </summary>
     GadgetManaCost = 556,
 
+    /// <summary>
+    /// On a ring, bracelet or necklace: its Jewelcrafting imbue (a JewelryImbue: Resonance, Afterglow, Second Wind or
+    /// Deep Well)
+    /// </summary>
+    JewelryImbue = 557,
+
     PCAPRecordedAutonomousMovement = 8007,
     PCAPRecordedMaxVelocityEstimated = 8030,
     PCAPRecordedPlacement = 8041,

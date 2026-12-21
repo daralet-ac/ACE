@@ -680,6 +680,33 @@ partial class Creature
         return ratingAmount;
     }
 
+    /// <summary>
+    /// The rating worn gear gives a jewel effect, and the scale of the effect's base amount, with Resonance counted: a
+    /// Resonance piece's jewels give 25% more of both. The base amount counts once however many jewels give the effect,
+    /// so one Resonance piece among them is enough to raise it.
+    /// </summary>
+    public (float BaseScale, float Rating) GetJewelEffectRating(PropertyInt rating)
+    {
+        var strength = (BaseScale: 1.0f, Rating: (float)GetEquippedAndActivatedItemRatingSum(rating));
+
+        if (strength.Rating <= 0)
+        {
+            return (1.0f, 0.0f);
+        }
+
+        foreach (var item in EquippedObjects.Values)
+        {
+            if (!JewelryImbues.HasImbue(item, JewelryImbue.Resonance) || (item.SpecialPropertiesRequireMana && item.ItemCurMana == 0))
+            {
+                continue;
+            }
+
+            strength = JewelryImbues.AddResonance(strength, GetRatingFromSocketedJewels(rating, item));
+        }
+
+        return strength;
+    }
+
     protected static int GetRatingFromSocketedJewels(PropertyInt rating, WorldObject item)
     {
         // Delegates to the shared resolver so the combat path and the appraisal display can never
