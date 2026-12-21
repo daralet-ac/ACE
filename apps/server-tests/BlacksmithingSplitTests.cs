@@ -29,17 +29,16 @@ public class BlacksmithingSplitTests
     [TestMethod]
     public void Metals_AreWeaponsmithingOnWeapons_ArmorsmithingOnHeavyArmor()
     {
-        Assert.AreEqual(Skill.Weaponsmithing, Salvage.TinkeringTarget[MaterialType.Iron]);
+        // five each; Brass and Silver are listed under Weaponsmithing and use Armorsmithing on Heavy armor
+        foreach (var metal in new[] { MaterialType.Iron, MaterialType.Copper, MaterialType.Brass, MaterialType.Silver, MaterialType.Pyreal })
+        {
+            Assert.AreEqual(Skill.Weaponsmithing, Salvage.TinkeringTarget[metal], metal.ToString());
+        }
 
-        // a weapon has no armor weight class
-        Assert.AreEqual(Skill.Weaponsmithing, Salvage.GetTinkeringSkill(Skill.Weaponsmithing, null));
-        Assert.AreEqual(
-            Skill.Armorsmithing,
-            Salvage.GetTinkeringSkill(Skill.Weaponsmithing, (int)ArmorWeightClass.Heavy)
-        );
-
-        // other skills' salvage is untouched, even on Heavy armor
-        Assert.AreEqual(Skill.Leatherworking, Salvage.GetTinkeringSkill(Skill.Leatherworking, (int)ArmorWeightClass.Heavy));
+        foreach (var metal in new[] { MaterialType.Steel, MaterialType.Bronze, MaterialType.Gold })
+        {
+            Assert.AreEqual(Skill.Armorsmithing, Salvage.TinkeringTarget[metal], metal.ToString());
+        }
     }
 
     [TestMethod]

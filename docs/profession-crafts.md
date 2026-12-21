@@ -123,7 +123,7 @@ Each of the 9 families has seven items. Loot tiers 1 and 2 both drop tier 1; abo
 | Golem Rubble | Crumbling | Loose | Rough | Compact | Dense | Weighty | Heavy |
 | Spirit Residue | Faint | Wispy | Dim | Lingering | Potent | Vivid | Pure |
 | Beast Sinew | Frayed | Slack | Wiry | Taut | Tough | Corded | Supple |
-| Feather | Ragged | Bent | Intact | Smooth | Sleek | Glossy | Immaculate |
+| Wing | Torn | Creased | Veined | Translucent | Shimmering | Iridescent | Gossamer |
 
 Values double each tier, 25 up to 1,600; the Trophy Collector buys them at value. It is the only buyer: the Aluvian Ivory Collector and Leather Crafter that paid pyreals for them are gone.**Craft values.** A made item is valued at the materials it took (vendors still won't buy them; the value shows on appraisal and in market listings). Permanent mods (Armor Padding, Armor Reinforcement, Arcane Weave, Balanced and Weighted Grips, Lacquer) are tier² × the tier's value, so 25 at grade 1 and 78,400 at grade 7. Treatments (Sharpening and Weight Stones, Arcane Oil, Tempering Compound, Fur Lining) are one material's value. Woven Bandages and Hide Dubbin add 10 for the Linen Thread or Tanner's Oil. Leather and fur carry the value of the hide they came from (25 up to 1,600). Like the materials, they are bonded (kept on death) but not attuned, so players can trade them and list them on the market; vendors don't buy them.
 
@@ -133,7 +133,7 @@ Each material shows its tier on its icon: IconOverlay (DataId 50) is retail's Ti
 
 Masterwork comes only from tier 7, which only loot-tier-8 creatures (level 100 and up) drop.
 
-Golem Rubble also carves into arrowheads, one rubble per bundle, at the rubble's own tier (docs/ammo-crafting.md). Feathers have no crafts yet.
+Golem Rubble also carves into arrowheads, one rubble per bundle, at the rubble's own tier (docs/ammo-crafting.md). Wings (dropped by Zefirs and Phyntos Wasps) were Feathers until 2026-12-20: same items and recipes, renamed. Birds get a Feather family with the expansion.
 
 The Leatherworker's and Weaver's Recipe Books list 10600-10602 and 10604-10606 through their include lists; the other new recipes are listed by skill.
 

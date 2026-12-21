@@ -382,6 +382,23 @@ public enum PropertyFloat : ushort
     /// </summary>
     HealkitHealOverTimeMod = 213,
 
+    /// <summary>
+    /// On a Sigil Trinket: seconds Gearcrafting tinkers (Hematite) took off its cooldown. Kept apart from the rolled
+    /// cooldown so the Stabilization clamp and the untinker can see what tinkering added.
+    /// </summary>
+    SigilTrinketTinkerCooldown = 214,
+
+    /// <summary>
+    /// On a Sigil Trinket: trigger chance Gearcrafting tinkers (Tiger Eye) added
+    /// </summary>
+    SigilTrinketTinkerTriggerChance = 215,
+
+    /// <summary>
+    /// On a Sigil Trinket: the product of the multipliers Gearcrafting tinkers (Bloodstone) put on its reserved vitals.
+    /// Missing means 1.
+    /// </summary>
+    SigilTrinketTinkerReservedMultiplier = 216,
+
     PCAPRecordedWorkmanship = 8004,
     PCAPRecordedVelocityX = 8010,
     PCAPRecordedVelocityY = 8011,

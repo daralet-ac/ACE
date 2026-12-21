@@ -1394,6 +1394,23 @@ public enum PropertyInt : ushort
     /// </summary>
     CraftAttunedCreatureType = 553,
 
+    /// <summary>
+    /// On a Sigil Trinket: its Gearcrafting imbue (a SigilTrinketImbue: Echo, Siphon, Lingering or Desperation)
+    /// </summary>
+    SigilTrinketImbue = 554,
+
+    /// <summary>
+    /// On a Gearcrafting gadget: which gadget it is (a GadgetKind: Horn of Leadership, Medal of Vigor, Medal of Intellect,
+    /// Lens or Mask of Guile). Gem.UseGem hands these to Gadgets.Use.
+    /// </summary>
+    GadgetKind = 555,
+
+    /// <summary>
+    /// On a Gearcrafting gadget: the mana (ItemCurMana) each use spends. A gadget with less than this left can't be used
+    /// until a mana stone refills it.
+    /// </summary>
+    GadgetManaCost = 556,
+
     PCAPRecordedAutonomousMovement = 8007,
     PCAPRecordedMaxVelocityEstimated = 8030,
     PCAPRecordedPlacement = 8041,

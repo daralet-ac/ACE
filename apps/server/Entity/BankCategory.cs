@@ -33,6 +33,10 @@ public enum BankCategory : long
     Currency = 1L << 47,
     Misc = 1L << 48,
 
+    // Salvage for Gearcrafting (the stones, on Sigil Trinkets). A salvage kind like the ones below; numbered last
+    // because it came last.
+    Gearcrafting = 1L << 49,
+
     // The kinds below are never an item's own category, only narrower tags inside one, and a pack tagged for a kind
     // beats a pack tagged for its whole category ("swords" before "weapons", "imbue" before "salvage").
 
@@ -83,7 +87,7 @@ public enum BankCategory : long
     Tier7 = 1L << 46,
 
     Gear = Weapons | Armor | Jewelry | Trinkets,
-    SalvageKinds = Blacksmithing | Tailoring | Spellcrafting | Woodworking | Jewelcrafting | Imbue,
+    SalvageKinds = Blacksmithing | Tailoring | Spellcrafting | Woodworking | Jewelcrafting | Gearcrafting | Imbue,
     WeaponKinds = Swords | Maces | Axes | Spears | Daggers | Staffs | Unarmed | TwoHanded | Bows | Crossbows | Atlatls | Thrown | Casters,
     ArmorKinds = HeavyArmor | LightArmor | ClothArmor | Clothing,
     JewelryKinds = Necklaces | Rings | Bracelets,
@@ -132,6 +136,7 @@ public static class BankCategories
         BankCategory.Spellcrafting,
         BankCategory.Woodworking,
         BankCategory.Jewelcrafting,
+        BankCategory.Gearcrafting,
         BankCategory.Imbue,
         BankCategory.Swords,
         BankCategory.Maces,
@@ -234,6 +239,8 @@ public static class BankCategories
         { "woodwork", BankCategory.Woodworking },
         { "jewelcrafting", BankCategory.Jewelcrafting },
         { "jewelcraft", BankCategory.Jewelcrafting },
+        { "gearcrafting", BankCategory.Gearcrafting },
+        { "gearcraft", BankCategory.Gearcrafting },
         { "imbue", BankCategory.Imbue },
         { "imbues", BankCategory.Imbue },
         { "imbuing", BankCategory.Imbue },
@@ -615,13 +622,14 @@ public static class BankCategories
             Skill.Spellcrafting => BankCategory.Spellcrafting,
             Skill.Woodworking => BankCategory.Woodworking,
             Skill.Jewelcrafting => BankCategory.Jewelcrafting,
+            Skill.Gearcrafting => BankCategory.Gearcrafting,
             _ => BankCategory.None,
         };
     }
 
     /// <summary>
     /// Crafting materials (once called animal parts) are the creature parts in LootTables.AnimalPartsLootMatrix.
-    /// kind: 0 hide, 1 bone, 2 meat, 3 chitin, 4 crystal splinter, 5 golem rubble, 6 spirit residue, 7 beast sinew, 8 feather.
+    /// kind: 0 hide, 1 bone, 2 meat, 3 chitin, 4 crystal splinter, 5 golem rubble, 6 spirit residue, 7 beast sinew, 8 wing.
     /// quality: the tier less one, 0 (tattered, cracked, gristly and so on) up to 6 (rugged, pristine, choice and so on).
     /// </summary>
     public static bool TryGetAnimalPart(uint weenieClassId, out int kind, out int quality)

@@ -141,9 +141,13 @@ public static class SigilTrinketWcids
 
     static SigilTrinketWcids()
     {
-        foreach (var color in SigilScarabWcids)
+        // every trinket type, so /lootgen (MutateItem) rolls workmanship, material and effects for all of them, not just Scarabs
+        foreach (var list in new[] { SigilCompassWcids, SigilPuzzleBoxWcids, SigilScarabWcids, SigilPocketWatchWcids, SigilTopWcids, SigilGoggleWcids })
         {
-            Combined.Add(color);
+            foreach (var color in list)
+            {
+                Combined.Add(color);
+            }
         }
     }
 

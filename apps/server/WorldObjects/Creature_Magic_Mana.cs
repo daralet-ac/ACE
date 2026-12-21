@@ -272,26 +272,22 @@ partial class Creature
     }
 
     /// <summary>
-    /// Mana Conversion skill, scaled by the caster's weapon and robe Mana Conversion mods
+    /// Mana Conversion skill, scaled by the caster's weapon Mana Conversion mod and the gear's (armor, clothing and
+    /// jewelry). A player's gear mod is the Mana Conversion Bonus enchantment, so it is already in Current
     /// </summary>
     private uint GetEffectiveManaConversionSkill(CreatureSkill manaConversion, ManaUsageTrace debugTrace)
     {
-        var robeManaConversionMod = 0.0;
-        var robe = EquippedObjects.Values.FirstOrDefault(e => e.CurrentWieldedLocation == EquipMask.Armor);
-        if (robe != null)
-        {
-            robeManaConversionMod = robe.ManaConversionMod ?? 0;
-        }
+        var gearManaConversionMod = GetGearSkillModNotInCurrent(Skill.ManaConversion);
 
         var weaponManaConversionMod = GetWeaponManaConversionModifier(this);
 
         var mana_conversion_skill = (uint)
-            Math.Round(manaConversion.Current * (weaponManaConversionMod + robeManaConversionMod));
+            Math.Round(manaConversion.Current * (weaponManaConversionMod + gearManaConversionMod));
 
         if (debugTrace != null)
         {
             debugTrace.WeaponManaConversionMod = weaponManaConversionMod;
-            debugTrace.RobeManaConversionMod = robeManaConversionMod;
+            debugTrace.GearManaConversionMod = gearManaConversionMod;
             debugTrace.EffectiveManaConversionSkill = mana_conversion_skill;
         }
 
@@ -318,7 +314,7 @@ partial class Creature
         public bool ManaConversionApplied = true;
         public string ManaConversionSkipReason;
         public float WeaponManaConversionMod;
-        public double RobeManaConversionMod;
+        public double GearManaConversionMod;
         public uint EffectiveManaConversionSkill;
         public double SkillChanceCeiling;
         public double RollFloor;
@@ -360,7 +356,7 @@ partial class Creature
 
             var gap = (long)t.EffectiveManaConversionSkill - t.Difficulty;
             lines.Add(
-                $"[ManaDbg]  MC {t.ManaConversionCurrent} x(wpn {t.WeaponManaConversionMod:F3} + robe {t.RobeManaConversionMod:F3})"
+                $"[ManaDbg]  MC {t.ManaConversionCurrent} x(wpn {t.WeaponManaConversionMod:F3} + gear {t.GearManaConversionMod:F3})"
                     + $" = eff {t.EffectiveManaConversionSkill} vs {t.Difficulty}  gap {gap}"
                     + $"  c {t.SkillChanceCeiling:F3} roll {t.RawRoll:F3} in[{t.RollFloor:F3},{t.SkillChanceCeiling:F3}]"
                     + $" frac {t.ReductionFraction:F3}  saved {t.SavedMana}/{t.CostBeforeConversion}"

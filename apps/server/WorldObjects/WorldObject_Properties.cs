@@ -4195,6 +4195,38 @@ partial class WorldObject
         }
     }
 
+    public int? GadgetKind
+    {
+        get => GetProperty(PropertyInt.GadgetKind);
+        set
+        {
+            if (!value.HasValue)
+            {
+                RemoveProperty(PropertyInt.GadgetKind);
+            }
+            else
+            {
+                SetProperty(PropertyInt.GadgetKind, value.Value);
+            }
+        }
+    }
+
+    public int? GadgetManaCost
+    {
+        get => GetProperty(PropertyInt.GadgetManaCost);
+        set
+        {
+            if (!value.HasValue)
+            {
+                RemoveProperty(PropertyInt.GadgetManaCost);
+            }
+            else
+            {
+                SetProperty(PropertyInt.GadgetManaCost, value.Value);
+            }
+        }
+    }
+
     public int? CombatAbilityId
     {
         get => GetProperty(PropertyInt.CombatAbilityId);

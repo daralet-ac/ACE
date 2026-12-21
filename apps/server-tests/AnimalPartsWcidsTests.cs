@@ -46,6 +46,18 @@ public class AnimalPartsWcidsTests
     }
 
     [TestMethod]
+    public void ZefirsAndPhyntosWasps_DropWings_BirdsDoNot()
+    {
+        CollectionAssert.AreEqual(new[] { AnimalPartFamily.Wing }, AnimalPartsWcids.GetFamilies(CreatureType.Zefir).ToArray());
+        CollectionAssert.AreEquivalent(
+            new[] { AnimalPartFamily.Chitin, AnimalPartFamily.Wing },
+            AnimalPartsWcids.GetFamilies(CreatureType.PhyntosWasp).ToArray()
+        );
+        CollectionAssert.DoesNotContain(AnimalPartsWcids.GetFamilies(CreatureType.Chicken).ToArray(), AnimalPartFamily.Wing);
+        CollectionAssert.DoesNotContain(AnimalPartsWcids.GetFamilies(CreatureType.Penguin).ToArray(), AnimalPartFamily.Wing);
+    }
+
+    [TestMethod]
     public void Humanoids_DropNothing()
     {
         Assert.AreEqual(0, AnimalPartsWcids.GetFamilies(CreatureType.Drudge).Count);
@@ -104,7 +116,7 @@ public class AnimalPartsWcidsTests
     public void PlacedCreaturesWithLoot_GetBonusPart()
     {
         Assert.IsTrue(AnimalPartsWcids.GetsBonusPart(CreatureType.Olthoi));
-        Assert.IsTrue(AnimalPartsWcids.GetsBonusPart(CreatureType.Penguin));
+        Assert.IsTrue(AnimalPartsWcids.GetsBonusPart(CreatureType.Zefir));
         Assert.IsTrue(AnimalPartsWcids.GetsBonusPart(CreatureType.Tusker));
 
         Assert.IsFalse(AnimalPartsWcids.GetsBonusPart(CreatureType.Golem));
@@ -116,9 +128,9 @@ public class AnimalPartsWcidsTests
     [TestMethod]
     public void Contains_KnowsEveryPart()
     {
-        Assert.IsTrue(AnimalPartsWcids.Contains(WeenieClassName.feather_immaculate));
+        Assert.IsTrue(AnimalPartsWcids.Contains(WeenieClassName.wing_gossamer));
         Assert.IsTrue(AnimalPartsWcids.Contains(WeenieClassName.beasthide_tattered));
-        Assert.IsTrue(AnimalPartsWcids.Contains(WeenieClassName.feather_glossy));
+        Assert.IsTrue(AnimalPartsWcids.Contains(WeenieClassName.wing_iridescent));
         Assert.IsFalse(AnimalPartsWcids.Contains(WeenieClassName.undef));
     }
 }

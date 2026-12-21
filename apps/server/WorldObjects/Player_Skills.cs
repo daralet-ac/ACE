@@ -192,6 +192,16 @@ partial class Player
                     );
                     Session.Network.EnqueueSend(new GameMessagePrivateUpdateSkill(this, creatureSkill));
                     return false;
+                case Skill.Gearcrafting:
+                    Session.Network.EnqueueSend(
+                        new GameMessageSystemChat(
+                            cannotRaiseMsg
+                            + " You gain experience towards it when tinkering Sigil Trinkets and performing Gearcrafting recipes. You may also purchase training from a Gearcrafter.",
+                            ChatMessageType.Advancement
+                        )
+                    );
+                    Session.Network.EnqueueSend(new GameMessagePrivateUpdateSkill(this, creatureSkill));
+                    return false;
                 case Skill.Spellcrafting:
                     Session.Network.EnqueueSend(
                         new GameMessageSystemChat(
@@ -1557,6 +1567,7 @@ partial class Player
             || skill == Skill.Jewelcrafting
             || skill == Skill.Weaponsmithing
             || skill == Skill.Armorsmithing
+            || skill == Skill.Gearcrafting
         )
         {
             return true;
@@ -1603,6 +1614,7 @@ partial class Player
         PlayerSkills.Add(Skill.Weaving); // Weaving
         PlayerSkills.Add(Skill.Spellcrafting); // Spellcrafting
         PlayerSkills.Add(Skill.Jewelcrafting); // Jewelcrafting
+        PlayerSkills.Add(Skill.Gearcrafting); // Gearcrafting (was the retired Gearcraft)
         PlayerSkills.Add(Skill.PortalMagic);
 
         PlayerSkills.Remove(Skill.AssessPerson);

@@ -60,8 +60,9 @@ public class SigilTrinketEvent
             return false;
         }
 
+        // Desperation doubles the trigger chance while the wearer's health is low
         var rollAgainstTrigger = ThreadSafeRandom.Next(0.0f, 1.0f);
-        if (sigilTrinket.SigilTrinketTriggerChance < rollAgainstTrigger)
+        if (TrinketTinkering.EffectiveTriggerChance(sigilTrinket, Player) < rollAgainstTrigger)
         {
             return false;
         }
@@ -87,9 +88,22 @@ public class SigilTrinketEvent
             }
         }
 
+        sigilTrinket.DecreaseStructure(1, Player);
+
+        // Siphon gives back the vitals the trinket reserves
+        TrinketTinkering.ApplySiphon(sigilTrinket, Player);
+
+        // Echo: a chance this trigger doesn't start the cooldown
+        if (TrinketTinkering.RollEcho(sigilTrinket))
+        {
+            Player.Session.Network.EnqueueSend(
+                new GameMessageSystemChat($"Your {sigilTrinket.Name} echoes, and is ready again!", ChatMessageType.Magic)
+            );
+            return true;
+        }
+
         sigilTrinket.NextTrinketTriggerTime = Time.GetUnixTime() + sigilTrinket.CooldownDuration ?? 20.0;
         sigilTrinket.StartCooldown(Player);
-        sigilTrinket.DecreaseStructure(1, Player);
 
         // Also stamp the player with a cooldown time for each slot, to prevent swapping trinkets to bypass cooldown.
         switch (sigilTrinket.SigilTrinketColor)
@@ -556,7 +570,11 @@ public class SigilTrinketEvent
         var castSpell = new Spell(castSpellId)
         {
             SpellPowerMod = sigilTrinket.SpellIntensityMultiplier,
-            SpellStatModVal = sigilTrinket.SpellStatModValMultiplier
+            SpellStatModVal = sigilTrinket.SpellStatModValMultiplier,
+            // Lingering makes the trinket's spells last longer
+            SpellDurationMod = TrinketTinkering.HasImbue(sigilTrinket, SigilTrinketImbue.Lingering)
+                ? TrinketTinkering.LingeringDurationMod
+                : 1.0f
         };
 
         var spellChain = new ActionChain();

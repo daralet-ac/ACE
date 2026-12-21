@@ -189,11 +189,11 @@ public partial class MarketRepository
 
     // MaterialType (PropertyInt.MaterialType) -> which item category the salvage can actually be
     // applied to, derived from Salvage.CheckTinkerType's real eligibility gates (not the tinkering
-    // skill/discipline — a material can be eligible for more than one target, e.g. the smithing
-    // metals work on weapons (Weaponsmithing) and on Heavy armor (Armorsmithing) per Salvage.GetTinkeringSkill):
-    //  - Smithing metals (Brass/Bronze/Copper/Gold/Iron/Pyreal/Silver/Steel): MeleeWeapon,
-    //    MissileWeapon, or ArmorWeightClass==Heavy -> targets Weapon AND Armor.
-    //  - Leatherworking hides (Leather/ArmoredilloHide/GromnieHide/ReedSharkHide) on Light armor, Weaving fabrics (Linen/Satin/Silk/
+    // skill/discipline — a material can be eligible for more than one target, e.g. Brass and Silver
+    // work on weapons (Weaponsmithing) and on Heavy armor (Armorsmithing) per TinkerEffects.SkillFor):
+    //  - Weapon metals (Iron/Copper/Brass/Silver/Pyreal): melee and thrown weapons -> Weapon.
+    //  - Armor metals (Steel/Bronze/Brass/Silver/Gold): ArmorWeightClass==Heavy -> Armor.
+    //  - Leatherworking hides (Leather/ArmoredilloHide/GromnieHide/ReedSharkHide/MattekarHide) on Light armor, Weaving fabrics (Linen/Satin/Silk/
     //    Velvet/Wool) on Cloth armor -> targets Armor only.
     //  - Woodworking woods: WeenieType.MissileLauncher -> targets Weapon only.
     //  - Spellcrafting gems (weapon-only-imbue set, general ImbueSalvage set, and the "wands only"
@@ -201,26 +201,32 @@ public partial class MarketRepository
     //  - Jewelcrafting gems: ItemType.Jewelry only -> targets Jewelry only.
     private static readonly HashSet<int> SalvageWeaponTargetMaterials = new()
     {
-        // Weaponsmithing metals
-        57, 58, 59, 60, 61, 62, 63, 64,
+        // Weaponsmithing metals: Brass, Copper, Iron, Pyreal, Silver
+        57, 59, 61, 62, 63,
         // Woodworking
-        72, 73, 74, 75, 76, 77,
+        73, 74, 75, 76, 77,
         // Spellcrafting (all gates on MeleeWeapon/MissileWeapon/Caster — see CheckTinkerType)
-        12, 13, 15, 16, 21, 22, 23, 26, 27, 29, 30, 33, 35, 37, 41, 43, 47,
+        12, 13, 15, 16, 21, 22, 23, 26, 27, 29, 30, 33, 35, 41, 43, 47,
     };
 
     private static readonly HashSet<int> SalvageArmorTargetMaterials = new()
     {
-        // Armorsmithing metals (Heavy armor only)
-        57, 58, 59, 60, 61, 62, 63, 64,
+        // Armorsmithing metals (Heavy armor only): Brass, Bronze, Gold, Silver, Steel
+        57, 58, 60, 63, 64,
         // Leatherworking hides (Light armor) and Weaving fabrics (Cloth armor)
-        52, 53, 54, 55, 4, 5, 6, 7, 8,
+        52, 53, 54, 55, 72, 4, 5, 6, 7, 8,
     };
 
     private static readonly HashSet<int> SalvageJewelryTargetMaterials = new()
     {
         // Jewelcrafting
-        10, 11, 14, 17, 18, 19, 20, 24, 25, 28, 31, 32, 34, 36, 38, 39, 71, 40, 42, 44, 45, 46, 48, 49, 50,
+        10, 14, 18, 19, 24, 28, 31, 32, 34, 36, 37, 71, 40, 44, 45, 46, 48, 49, 50,
+    };
+
+    private static readonly HashSet<int> SalvageSigilTrinketTargetMaterials = new()
+    {
+        // Gearcrafting: Hematite, Tiger Eye, Bloodstone; imbues Sapphire, Ruby, Amber, Diamond
+        25, 42, 17, 39, 38, 11, 20,
     };
 
     private static List<string> GetSalvageTargetTypes(int materialId)
@@ -238,6 +244,10 @@ public partial class MarketRepository
         {
             targets.Add("Jewelry");
         }
+        if (SalvageSigilTrinketTargetMaterials.Contains(materialId))
+        {
+            targets.Add("SigilTrinket");
+        }
         return targets;
     }
 
@@ -252,10 +262,11 @@ public partial class MarketRepository
         [35] = "RedGarnet", [36] = "RedJade", [37] = "RoseQuartz", [38] = "Ruby", [39] = "Sapphire",
         [40] = "SmokeyQuartz", [41] = "Sunstone", [42] = "TigerEye", [43] = "Tourmaline", [44] = "Turquoise",
         [45] = "WhiteJade", [46] = "WhiteQuartz", [47] = "WhiteSapphire", [48] = "YellowGarnet",
-        [49] = "YellowTopaz", [50] = "Zircon", [52] = "Leather", [53] = "ArmoredilloHide",
+        [49] = "YellowTopaz", [50] = "Zircon", [51] = "Ivory", [52] = "Leather", [53] = "ArmoredilloHide",
         [54] = "GromnieHide", [55] = "ReedSharkHide", [57] = "Brass", [58] = "Bronze", [59] = "Copper",
-        [60] = "Gold", [61] = "Iron", [62] = "Pyreal", [63] = "Silver", [64] = "Steel", [71] = "Serpentine",
-        [72] = "Wood", [73] = "Ebony", [74] = "Mahogany", [75] = "Oak", [76] = "Pine", [77] = "Teak",
+        [60] = "Gold", [61] = "Iron", [62] = "Pyreal", [63] = "Silver", [64] = "Steel", [66] = "Alabaster",
+        [67] = "Granite", [68] = "Marble", [69] = "Obsidian", [70] = "Sandstone", [71] = "Serpentine",
+        [72] = "MattekarHide", [73] = "Ebony", [74] = "Mahogany", [75] = "Oak", [76] = "Pine", [77] = "Teak",
     };
 
     // ImbuedEffect (PropertyInt.ImbuedEffect) flags — ACE.Entity.Enum.ImbuedEffectType (subset actually
@@ -468,7 +479,7 @@ public partial class MarketRepository
         [26] = "Weaving", [27] = "Perception", [28] = "Weaponsmithing", [29] = "Leatherworking", [30] = "Spellcrafting",
         [31] = "Creature Enchantment", [32] = "Portal Magic", [33] = "Life Magic", [34] = "War Magic", [35] = "Leadership",
         [36] = "Loyalty", [37] = "Woodworking", [38] = "Alchemy", [39] = "Cooking", [40] = "Salvaging",
-        [41] = "Two Handed Combat", [42] = "Gearcraft", [43] = "Void Magic", [44] = "Martial Weapons", [45] = "Light Weapons",
+        [41] = "Two Handed Combat", [42] = "Gearcrafting", [43] = "Void Magic", [44] = "Martial Weapons", [45] = "Light Weapons",
         [46] = "Finesse Weapons", [47] = "Missile Weapons", [48] = "Shield", [49] = "Dual Wield", [50] = "Recklessness",
         [51] = "Sneak Attack", [52] = "Dirty Fighting", [53] = "Challenge", [54] = "Summoning",
     };

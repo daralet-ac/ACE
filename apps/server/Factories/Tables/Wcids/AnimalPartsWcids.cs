@@ -20,7 +20,7 @@ public enum AnimalPartFamily
     GolemRubble,
     SpiritResidue,
     BeastSinew,
-    Feather,
+    Wing,
 }
 
 /// <summary>
@@ -66,9 +66,9 @@ public static class AnimalPartsWcids
         [
             WeenieClassName.beastsinew_frayed, WeenieClassName.beastsinew_slack, WeenieClassName.beastsinew_normal, WeenieClassName.beastsinew_taut, WeenieClassName.beastsinew_tough, WeenieClassName.beastsinew_corded, WeenieClassName.beastsinew_supple,
         ],
-        [AnimalPartFamily.Feather] =
+        [AnimalPartFamily.Wing] =
         [
-            WeenieClassName.feather_ragged, WeenieClassName.feather_bent, WeenieClassName.feather_normal, WeenieClassName.feather_smooth, WeenieClassName.feather_sleek, WeenieClassName.feather_glossy, WeenieClassName.feather_immaculate,
+            WeenieClassName.wing_torn, WeenieClassName.wing_creased, WeenieClassName.wing_veined, WeenieClassName.wing_translucent, WeenieClassName.wing_shimmering, WeenieClassName.wing_iridescent, WeenieClassName.wing_gossamer,
         ],
     };
 
@@ -120,7 +120,8 @@ public static class AnimalPartsWcids
             CreatureType.Tusker, CreatureType.Auroch, CreatureType.Mattekar, CreatureType.Shreth,
             CreatureType.Monouga, CreatureType.Ursuin, CreatureType.Burun,
         ],
-        [AnimalPartFamily.Feather] = [CreatureType.Chicken, CreatureType.Penguin, CreatureType.Zefir, CreatureType.Fiun],
+        // Birds (Chicken, Penguin, Fiun) get a Feather family with the expansion
+        [AnimalPartFamily.Wing] = [CreatureType.Zefir, CreatureType.PhyntosWasp],
     };
 
     /// <summary>

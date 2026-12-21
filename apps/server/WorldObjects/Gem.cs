@@ -37,6 +37,33 @@ public class Gem : Stackable
     private void SetEphemeralValues() { }
 
     /// <summary>
+    /// A Gearcrafting gadget without the mana for one use is refused here, before the use starts its shared cooldown.
+    /// </summary>
+    public override ActivationResult CheckUseRequirements(WorldObject activator)
+    {
+        var result = base.CheckUseRequirements(activator);
+
+        if (!result.Success || (GadgetKind ?? 0) <= 0)
+        {
+            return result;
+        }
+
+        if (!Gadgets.HasManaForUse(ItemCurMana, GadgetManaCost))
+        {
+            if (activator is Player player)
+            {
+                player.Session.Network.EnqueueSend(
+                    new GameMessageSystemChat(Gadgets.OutOfManaMessage(Name), ChatMessageType.Broadcast)
+                );
+            }
+
+            return new ActivationResult(false);
+        }
+
+        return result;
+    }
+
+    /// <summary>
     /// This is raised by Player.HandleActionUseItem.<para />
     /// The item should be in the players possession.
     ///
@@ -143,6 +170,12 @@ public class Gem : Stackable
         {
             //player.SendWeenieError(WeenieError.ObjectGone);   // results in 'Unable to move object!' transient error
             player.SendTransientError($"Cannot find the {Name}"); // custom message
+            return;
+        }
+
+        if (GadgetKind > 0)
+        {
+            Gadgets.Use(player, this);
             return;
         }
 

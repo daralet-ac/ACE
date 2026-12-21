@@ -9,7 +9,7 @@ namespace ACE.Server.WorldObjects;
 /// <summary>
 /// The tinkering pages at the back of each Recipe Book (see RecipeBookService): which salvage a skill applies and what
 /// each one does. Which skill a salvage uses comes from Salvage.TinkeringTarget, so moving a material to another skill
-/// moves it to that skill's book; the effect text below is written by hand from Salvage.HandleTinkering and has to be
+/// moves it to that skill's book; the effect text below is written by hand from TinkerEffects and TrinketTinkering and has to be
 /// kept in step with it. Materials with no effect there (most Jewelcrafting gems) are left out.
 /// </summary>
 public static class TinkeringGuide
@@ -18,73 +18,54 @@ public static class TinkeringGuide
 
     private static readonly Dictionary<MT, Effect> Effects = new()
     {
-        // Metals: Weaponsmithing's book shows the weapon half, Armorsmithing's the armor half (ForSkill)
-        [MT.Brass] = new("Brass", "Weapon: +1% Physical Defense. Armor: +0.25% Physical Defense and Shield per slot."),
-        [MT.Bronze] = new(
-            "Bronze",
-            "Weapon: +5% Damage, +0.5% Physical Defense. Armor: +5% Armor, +0.125% Physical Defense and Shield per slot."
-        ),
-        [MT.Copper] = new("Copper", "Weapon: +1% Attack. Armor: +0.25% Attack and Two-Handed Combat per slot."),
-        [MT.Gold] = new(
-            "Gold",
-            "Weapon: +5% Damage, +0.5% Attack. Armor: +5% Armor, +0.125% Attack and Two-Handed Combat per slot."
-        ),
-        [MT.Iron] = new(
-            "Iron",
-            "Weapon: +7.5% Damage but +5% Weapon Time. Armor: +7.5% Armor but +0.25% Resource Penalty per slot."
-        ),
-        [MT.Pyreal] = new("Pyreal", "Weapon: +5% Damage, +0.5% Magic Defense. Armor: +3% Armor, +3% Ward."),
-        [MT.Silver] = new("Silver", "Weapon: +1% Magic Defense. Armor: +5% Ward, +0.25% Health Regeneration per slot."),
-        [MT.Steel] = new(
-            "Steel",
-            "Weapon: +0.5% Attack and Physical Defense. Armor: +5% Armor, +0.25% Health Regeneration per slot."
-        ),
+        // Weaponsmithing (melee and thrown weapons): +5% Damage and a secondary, or +7.5% and slower Weapon Time for Iron
+        [MT.Iron] = new("Iron", "+7.5% Damage, +2.5% Weapon Time."),
+        [MT.Copper] = new("Copper", "+5% Damage, +2.5% Attack."),
+        [MT.Brass] = new("Brass", "+5% Damage, +2.5% Physical Defense."),
+        [MT.Silver] = new("Silver", "+5% Damage, +2.5% Magic Defense."),
+        [MT.Pyreal] = new("Pyreal", "+5% Damage, -2.5% Weapon Time."),
 
-        // Leatherworking (hides, light armor only) and Weaving (fabrics, cloth armor only). The cloth effects of hides
-        // and the light-armor effects of fabrics in HandleTinkering can't be reached since the split, so they're left out.
-        [MT.Leather] = new("Leather", "+7.5% Armor."),
-        [MT.ArmoredilloHide] = new("Armoredillo Hide", "+10% Armor but +0.25% Resource Penalty per slot."),
-        [MT.GromnieHide] = new(
-            "Gromnie Hide",
-            "+5% Armor, +0.25% Stamina Regeneration per slot."
-        ),
-        [MT.ReedSharkHide] = new(
-            "Reedshark Hide",
-            "+5% Armor, +0.125% Attack and Dual Wield per slot."
-        ),
-        [MT.Linen] = new("Linen", "+5% Armor, -0.25% Resource Penalty per slot. Only on armor with a Resource Penalty."),
-        [MT.Satin] = new(
-            "Satin",
-            "+0.25% Life Magic, Perception and Mana Regeneration per slot."
-        ),
-        [MT.Silk] = new("Silk", "+5% Armor, +0.25% Perception and Deception per slot."),
-        [MT.Velvet] = new(
-            "Velvet",
-            "+0.25% War Magic, Life Magic and Deception per slot."
-        ),
-        [MT.Wool] = new(
-            "Wool",
-            "+0.25% Mana and Mana Regeneration per slot."
-        ),
+        // Armorsmithing (Heavy), Leatherworking (Light), Weaving (Cloth): +5% Armor and Ward and a per-slot secondary
+        [MT.Steel] = new("Steel", "+7.5% Armor and Ward, +0.5% stamina/mana cost penalty per slot."),
+        [MT.Bronze] = new("Bronze", "+5% Armor and Ward, +0.125% Attack and Two-Handed Combat (or Shield) per slot."),
+        [MT.Gold] = new("Gold", "+5% Armor and Ward, +0.125% Perception and Health Regeneration per slot."),
+        [MT.Leather] = new("Leather", "+7.5% Armor and Ward, +0.5% stamina/mana cost penalty per slot."),
+        [MT.ArmoredilloHide] = new("Armoredillo Hide", "+5% Armor and Ward, +0.125% Attack and Dual Wield (or Shield) per slot."),
+        [MT.ReedSharkHide] = new("Reedshark Hide", "+5% Armor and Ward, +0.25% Run per slot."),
+        [MT.MattekarHide] = new("Mattekar Hide", "+5% Armor and Ward, +0.125% Perception and Stamina Regeneration per slot."),
+        [MT.GromnieHide] = new("Gromnie Hide", "+5% Armor and Ward, +0.125% Deception and Stamina Regeneration per slot."),
+        [MT.Linen] = new("Linen", "+7.5% Armor and Ward, +0.5% stamina/mana cost penalty per slot."),
+        [MT.Velvet] = new("Velvet", "+5% Armor and Ward, +0.125% War Magic and Mana Conversion per slot."),
+        [MT.Silk] = new("Silk", "+5% Armor and Ward, +0.125% Life Magic and Mana Conversion per slot."),
+        [MT.Wool] = new("Wool", "+5% Armor and Ward, +0.125% Perception and Mana Regeneration per slot."),
+        [MT.Satin] = new("Satin", "+5% Armor and Ward, +0.125% Deception and Mana Regeneration per slot."),
 
-        // Woodworking (missile launchers)
-        [MT.Ebony] = new("Ebony", "+1% Magic Defense."),
-        [MT.Mahogany] = new("Mahogany", "+7.5% of the untinkered Damage Modifier."),
-        [MT.Oak] = new("Oak", "+1% Physical Defense."),
-        [MT.Pine] = new("Pine", "+1% Attack."),
-        [MT.Teak] = new("Teak", "+0.5% Attack and Physical Defense."),
+        // Woodworking (missile launchers): +5% of the untinkered Damage Modifier and a secondary
+        [MT.Mahogany] = new("Mahogany", "+7.5% of the untinkered Damage Modifier, +2.5% Weapon Time."),
+        [MT.Pine] = new("Pine", "+5% of the untinkered Damage Modifier, +2.5% Attack."),
+        [MT.Oak] = new("Oak", "+5% of the untinkered Damage Modifier, -2.5% Weapon Time."),
+        [MT.Teak] = new("Teak", "+5% of the untinkered Damage Modifier, +2.5% Physical Defense."),
+        [MT.Ebony] = new("Ebony", "+5% of the untinkered Damage Modifier, +2.5% Magic Defense."),
 
-        // Spellcrafting (wands)
-        [MT.GreenGarnet] = new("Green Garnet", "+7.5% of the untinkered Elemental Damage Modifier."),
-        [MT.Opal] = new("Opal", "+5% of the untinkered Elemental Damage Modifier, +5% Mana Conversion."),
-        [MT.Malachite] = new("Malachite", "+1% Physical Defense."),
-        [MT.Amethyst] = new("Amethyst", "+1% Magic Defense."),
-        [MT.LavenderJade] = new("Lavender Jade", "+7.5% of the untinkered Restoration Modifier."),
-        [MT.RoseQuartz] = new("Rose Quartz", "+5% of the untinkered Restoration Modifier, +5% Mana Conversion."),
+        // Spellcrafting (casters): +5% of the untinkered Elemental Damage and Restoration Modifiers and a secondary
+        [MT.GreenGarnet] = new("Green Garnet", "+5% of the untinkered Elemental Damage and Restoration Modifiers, +2.5% War Magic."),
+        [MT.LavenderJade] = new("Lavender Jade", "+5% of the untinkered Elemental Damage and Restoration Modifiers, +2.5% Life Magic."),
+        [MT.Malachite] = new("Malachite", "+5% of the untinkered Elemental Damage and Restoration Modifiers, +2.5% Physical Defense."),
+        [MT.Amethyst] = new("Amethyst", "+5% of the untinkered Elemental Damage and Restoration Modifiers, +2.5% Magic Defense."),
+        [MT.Opal] = new("Opal", "+5% of the untinkered Elemental Damage and Restoration Modifiers, +2.5% Mana Conversion."),
 
         // Jewelcrafting
         [MT.Moonstone] = new("Moonstone", "+250 Maximum Mana."),
         [MT.WhiteJade] = new("White Jade", "+3% Ward."),
+
+        // Gearcrafting (Sigil Trinkets only, TrinketTinkering)
+        [MT.Hematite] = new("Hematite", "-0.5 seconds Cooldown, down to 5 seconds."),
+        [MT.TigerEye] = new("Tiger Eye", "+5% Trigger Chance, up to 100%."),
+        [MT.Bloodstone] = new("Bloodstone", "-10% of the Vitals it Reserves."),
+        [MT.Sapphire] = new("Sapphire", "Imbue - Echo: a 25% chance that a trigger doesn't start the cooldown."),
+        [MT.Ruby] = new("Ruby", "Imbue - Siphon: each trigger gives back the vitals the trinket reserves."),
+        [MT.Amber] = new("Amber", "Imbue - Lingering: the spells the trinket casts last 50% longer."),
+        [MT.Diamond] = new("Diamond", "Imbue - Desperation: double Trigger Chance while your health is under 30%."),
     };
 
     private sealed record Imbue(MT Material, string Name, string WeaponEffect, string ArmorEffect);
@@ -130,17 +111,28 @@ public static class TinkeringGuide
     /// <summary>
     /// The tinkering blocks for a skill's book, or none when the skill doesn't tinker.
     /// </summary>
+    /// <summary>
+    /// Brass and Silver on Heavy armor (Armorsmithing); TinkeringTarget lists them under Weaponsmithing
+    /// </summary>
+    private static readonly Dictionary<MT, Effect> SharedArmorEffects = new()
+    {
+        [MT.Brass] = new("Brass", "+5% Armor and Ward, +0.125% Physical Defense and Magic Defense per slot."),
+        [MT.Silver] = new("Silver", "+5% Armor and Ward, +0.125% Deception and Health Regeneration per slot."),
+    };
+
     public static List<string> GetBlocks(Skill skill)
     {
         var blocks = new List<string>();
 
-        // the metals are listed as Weaponsmithing's, and are Armorsmithing's on Heavy armor (Salvage.GetTinkeringSkill)
-        var materialSkill = skill == Skill.Armorsmithing ? Skill.Weaponsmithing : skill;
-
         var materials = Salvage
-            .TinkeringTarget.Where(t => t.Value == materialSkill && t.Key.HasValue && Effects.ContainsKey(t.Key.Value))
-            .Select(t => ForSkill(Effects[t.Key.Value], skill))
+            .TinkeringTarget.Where(t => t.Value == skill && t.Key.HasValue && Effects.ContainsKey(t.Key.Value))
+            .Select(t => Effects[t.Key.Value])
             .ToList();
+
+        if (skill == Skill.Armorsmithing)
+        {
+            materials.AddRange(SharedArmorEffects.Values);
+        }
 
         ImbueTargets.TryGetValue(skill, out var imbueTargets);
         var hasImbues = imbueTargets.Items != null;
@@ -163,29 +155,6 @@ public static class TinkeringGuide
         }
 
         return blocks;
-    }
-
-    /// <summary>
-    /// A metal's text covers weapons and armor ("Weapon: ... Armor: ..."); each smithing book keeps its own half.
-    /// </summary>
-    private static Effect ForSkill(Effect effect, Skill skill)
-    {
-        const string weapon = "Weapon: ";
-        const string armor = " Armor: ";
-
-        var armorAt = effect.Text.IndexOf(armor);
-
-        if (!effect.Text.StartsWith(weapon) || armorAt < 0)
-        {
-            return effect;
-        }
-
-        return skill switch
-        {
-            Skill.Weaponsmithing => effect with { Text = effect.Text[weapon.Length..armorAt] },
-            Skill.Armorsmithing => effect with { Text = effect.Text[(armorAt + armor.Length)..] },
-            _ => effect,
-        };
     }
 
     private static string GetImbueBlock(string items, bool weapons, bool armor)

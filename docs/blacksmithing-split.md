@@ -116,7 +116,7 @@ Hourly treatments and consumables are made from creature parts. Permanent modifi
 | Armorsmithing | Chitin (olthoi, armoredillos, reedsharks, niffis) | Tempering Compound | Armor Reinforcement (all 8 metals again) |
 | Weaponsmithing | Crystal Splinters (crystals, statues, idols) and Golem Rubble (golems, rockslides, Gear Knights, Enchanted Arms) | Sharpening Stones from Crystal Splinters, Weight Stones from Golem Rubble (no longer made from stone salvage) | none: Woodworking's Grips cover weapons |
 | Spellcrafting | Spirit Residue (ghosts, wisps, elementals) | Arcane Oil (no longer made from gem salvage) | none |
-| Woodworking | Beast Sinew (beasts) and Feathers (birds) | none yet: they drop and sell; later Barbed Arrowheads and Flight Feathers (found recipes). Ammo Sharpening needs no material | Balanced or Weighted Grip, Lacquer |
+| Woodworking | Beast Sinew (beasts) and Wings (zefirs, phyntos wasps) | none yet: they drop and sell; later Barbed Arrowheads and Flight Feathers (found recipes). Ammo Sharpening needs no material | Balanced or Weighted Grip, Lacquer |
 | Jewelcrafting | none needed: gems already drop from salvaging and loot | none | Jewels |
 
 This replaces the metal split above: the metals all go back to Reinforcement, and Tempering is made from Chitin.
@@ -136,7 +136,7 @@ Today `CreateAnimalParts` ignores the creature: any death that rolls Animal Part
 | Golem Rubble | Weaponsmithing | Golem, Rockslide, Gear Knight, Enchanted Arms |
 | Spirit Residue | Spellcrafting | Ghost, Apparition, Energy, Wisp, every Elemental (Fire, Frost, Lightning, Acid, plain) |
 | Beast Sinew | Woodworking | Tusker, Auroch, Mattekar, Shreth, Monouga, Ursuin, Burun |
-| Feathers | Woodworking | Chicken, Penguin, Zefir, Fiun |
+| Wings (Feathers until 2026-12-20; birds get a Feather family with the expansion) | Woodworking | Zefir, Phyntos Wasp |
 
 - **No generated loot for the Crystal Splinter, Golem Rubble and Spirit Residue creatures.** Golems, crystals, statues and the other constructs, and ghosts, wisps and elementals, lose their generated loot; the server swaps their death treasure for the parts-only profile at death (treasure 10037: 1-3 parts of the creature's tier), so no weenies change. Golems keep their hearts and pyreal motes. Undead, Virindi and Shadows keep their generated loot and drop no Spirit Residue. (The names Ectoplasm and Lugian Sinew belong to existing trophies, hence Spirit Residue and Beast Sinew.)
 - Humanoids (Drudge, Banderling, Mosswart, Lugian, Tumerok, Human and the like) drop no animal parts. They drop found recipes instead ([found-recipes.md](found-recipes.md)).
@@ -153,7 +153,7 @@ The new part items, four qualities each (low, normal, high, top), are 1052600-10
 | 1052608-1052611 | Crumbling Golem Rubble, Golem Rubble, Dense Golem Rubble, Heavy Golem Rubble |
 | 1052612-1052615 | Faint Spirit Residue, Spirit Residue, Potent Spirit Residue, Pure Spirit Residue |
 | 1052616-1052619 | Frayed Beast Sinew, Beast Sinew, Tough Beast Sinew, Supple Beast Sinew |
-| 1052620-1052623 | Ragged Feather, Feather, Sleek Feather, Immaculate Feather |
+| 1052620-1052623 | Torn Wing, Veined Wing, Shimmering Wing, Gossamer Wing (first Ragged Feather, Feather, Sleek Feather, Immaculate Feather) |
 
 - **Selling parts:** every creature part is ItemType Useless, like trophies, and sells to the Trophy Collector (3920) at its value: 25 pyreals at tier 1, doubling each tier to 1,600 at tier 7. Parts have no TrophyQuality, so the bank still files them as animal parts and trophy packs and essences ignore them. The Leather Trader, Ivory Trader and Butcher (1010070-1010081, currency shops that traded parts for Boxed Trade Notes) are removed: 77 placements and 9 generator rows. The Tanning Kit, Furrier's Kit, Smithing Hammer and Spellcrafter's Mortar target Misc and Useless items (TargetType 1152). The Aluvian Ivory Collector (3925) and Leather Crafter (4213), which also bought parts for pyreals, are removed too (2026-12-17); their Gharundim and Sho counterparts (3926, 4214, 4215) stay for the retail trophy turn-ins. The Trophy Collector stands only in the three capitals, by design.
 

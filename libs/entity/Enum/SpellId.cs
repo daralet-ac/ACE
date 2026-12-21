@@ -6883,6 +6883,10 @@ public enum SpellId : uint
     CampfireRest9Percent,
     CampfireRest10Percent,
 
+    // gear Mana Conversion bonus (cloth armor, jewelry), see Creature.UpdateArmorModBuffs(). Clear of the food and
+    // gadget spells that follow 6870
+    ManaConversionBonus = 6950,
+
     NumSpells = 8192,
 
     // shared cooldowns, (0x8000 | shared cooldown id)

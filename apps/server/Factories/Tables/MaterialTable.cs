@@ -60,6 +60,7 @@ public static class MaterialTable
         { MaterialType.ArmoredilloHide, 1.25f }, // scarce
         { MaterialType.GromnieHide, 1.1f }, // uncommon
         { MaterialType.ReedSharkHide, 1.25f }, // scarce
+        { MaterialType.MattekarHide, 1.1f }, // uncommon
         { MaterialType.Brass, 1.0f }, // low
         { MaterialType.Bronze, 1.0f }, // common
         { MaterialType.Copper, 1.1f }, // uncommon

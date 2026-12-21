@@ -30,6 +30,9 @@ public static class CraftingReagents
 
         // Tanner's Oil, Linen Thread
         1052676, 1052677,
+
+        // Gearcrafting: Smelting Pot, Lense Frame
+        1069006, 1069005,
     ];
 
     /// <summary>

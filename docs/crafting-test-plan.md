@@ -989,3 +989,53 @@ In-game results 2026-12-16 (+Trader, Home Cooking 1052637):
 ## Phase 5: unique crafts
 
 Each batch gets its own checks when it's built: the effect works, its numbers match what was decided, it takes the right slot, and it doesn't stack with that slot's other crafts.
+
+## Gearcrafting (feature/gearcrafting, see gearcrafting.md)
+
+Needs dat iteration 30121 (SkillTable entry 42 and the skill icon) on the client, with 30120 built first or alongside.
+
+### Skill and trainer
+```
+/telepoi Hebian-to
+```
+- [ ] Gearcrafting shows in the skill panel as untrained, with the cog icon, and costs 1000 / 1000 credits.
+- [ ] Shirushi Ren, Sigil Tinkerer (1010213) in Hebian-to still trades Sigil Trinkets for Sigil Dust and now also teaches Gearcrafting.
+- [ ] `/use Shirushi Ren` trains Gearcrafting after the yes/no prompt, then gives the Gearcrafter's Recipe Book and the Gearwright's Toolkit.
+- [ ] Gearcrafting counts toward the two-trade-skill limit.
+- [ ] The Prismatic Golem sells a Gearcrafting Gem of Forgetfulness, and it untrains the skill.
+- [ ] The Recipe Book's tinkering page lists the seven gems and what each does.
+
+### Trinket tinkering
+Get a trinket with `/lootgen` (a Sigil Trinket of tier 3 or higher) and gem salvage stacks (`/create` Wk1: Hematite 1059250, Tiger Eye 1059420, Bloodstone 1059170, Sapphire 1059390, Ruby 1059380, Amber 1059110, Diamond 1059200; add 0-9 for Wk1-10).
+- [ ] A new loot trinket shows a workmanship and a gem material (Hematite, Tiger Eye or Bloodstone). A trinket from before the update gets both on the next login; a vendor or boxed trinket with no level requirement gets neither.
+- [ ] Salvaging a loot trinket gives salvage of its gem.
+- [ ] Each tinker gem can be dragged onto a trinket, shows the chance prompt, and on success says what it changed: Hematite −0.5 s cooldown, Tiger Eye +5% trigger chance, Bloodstone −10% reserved vitals.
+- [ ] Bloodstone on a trinket that reserves no vital is refused with a message, and nothing is used up.
+- [ ] An imbue gem (Sapphire, Ruby, Amber, Diamond) on a trinket that isn't fully tinkered is refused ("must be fully tinkered"). On a fully tinkered one it imbues; a second imbue is refused ("already been imbued").
+- [ ] Echo (Sapphire): some triggers say "echoes, and is ready again!" and the trinket shows no cooldown after them.
+- [ ] Siphon (Ruby): a trigger refills the reserved vital by the reserved share (watch the vital bar).
+- [ ] Lingering (Amber): a buff the trinket casts lasts 50% longer than from an unimbued trinket.
+- [ ] Desperation (Diamond): under 30% health the trinket triggers noticeably more often.
+- [ ] Any other salvage on a trinket (a metal, a weapon imbue gem) is refused with the "can only be tinkered with Hematite, ..." message.
+- [ ] A trinket gem on a weapon, armor or jewelry is refused ("can only be applied to Sigil Trinkets").
+- [ ] The trinket takes at most its workmanship in tinkers, and each tinker uses its workmanship in units.
+- [ ] A Stabilization Device on a tinkered trinket keeps the tinkered gains.
+- [ ] A Scouring Stone undoes every gem tinker and the imbue.
+- [ ] The seven gem salvage stacks bank under Gearcrafting, and the market lists them as "SigilTrinket" salvage.
+
+## Tinker rework (2026-12-19, feature/gearcrafting)
+
+Every weapon, launcher, caster and armor salvage gives its kind's main bonus plus one secondary (see `TinkerEffects` and salvage-audit.md). Gold and Silver now drop from loot. Get loot with `/lootgen` and salvage with `/create` (Iron 1059610, Brass 1059570, Steel 1059640, Pyreal 1059620, Oak 1059750, Opal 1059330, Velvet 1059070, Wk1).
+- [ ] Iron, Copper and Pyreal tinker melee and thrown weapons only: Iron +7.5% Damage and 2.5% slower Weapon Time; Copper +5% Damage and +2.5% Attack; Pyreal +5% Damage and 2.5% less Weapon Time. They're refused on armor.
+- [ ] Steel, Bronze and Gold tinker Heavy armor only, under Armorsmithing: +5% Armor and Ward (Steel +7.5% and +0.5% stamina/mana cost penalty per slot), and their secondary: Bronze Attack and Two-Handed, Gold Perception and Health Regeneration. They're refused on weapons.
+- [ ] Bronze on a Heavy piece with a Shield modifier, and Armoredillo on a shield, raise Shield instead of Two-Handed or Dual Wield.
+- [ ] Brass and Silver on a weapon use Weaponsmithing (+5% Damage, +2.5% Physical or Magic Defense); on Heavy armor they use Armorsmithing (Brass: +5% Armor and Ward, Physical and Magic Defense per slot; Silver: +5% Armor and Ward, Deception and Health Regeneration per slot); on Light or Cloth armor they're refused.
+- [ ] Hides on Light armor and cloth on Cloth armor give +5% Armor and Ward (Leather and Linen +7.5%, with +0.5% stamina/mana cost penalty per slot) and their secondary (Reedshark Run alone at 0.25% per slot; Mattekar Perception, Gromnie Deception, each with Stamina Regeneration; Velvet War Magic, Silk Life Magic, each with Mana Conversion; Wool Perception, Satin Deception, each with Mana Regeneration). Linen now works on armor with no Resource Penalty.
+- [ ] Woods on bows: +5% Damage modifier (Mahogany +7.5% and 2.5% slower Weapon Time), Pine Attack, Oak Weapon Time, Teak Physical Defense, Ebony Magic Defense.
+- [ ] Spellcrafting gems on a war wand and a life wand: +5% of the Elemental Damage or Restoration bonus, and their secondary: Green Garnet War Magic, Lavender Jade Life Magic, Malachite Physical Defense, Amethyst Magic Defense, Opal Mana Conversion. Rose Quartz no longer tinkers.
+- [ ] Cloth gloves or a hat with a Mana Conversion mod give the Mana Conversion Bonus enchantment and raise the Mana Conversion skill in the character window; removing them takes it off. Needs dat iteration 30121 and spell 6950 in the world db.
+- [ ] Mattekar Hide (needs dat iteration 30122): Light armor drops with Mattekar Hide as its material and shows the name on appraisal; salvaging it gives a Salvage stack (WCIDs 1059720-1059729) with the Small Mattekar Hide overlay; it tinkers Light armor with Leatherworking for Perception and Stamina Regeneration, and Salvage combine and the bank sort it with the other hides.
+- [ ] Every salvage stack's Use text matches what it does.
+- [ ] A Scouring Stone still reverts an item tinkered before the update to its untinkered stats.
+- [ ] Weaponsmithing's and Armorsmithing's Recipe Books each list their five metals, with Brass and Silver in both.
+- [ ] Gold and Silver salvage turns up from heavy armor, melee weapons and jewelry.

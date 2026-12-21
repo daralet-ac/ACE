@@ -244,6 +244,7 @@ public static class VendorBaseItems
     public static readonly List<(int, bool, int, uint, int, double, int)> ArmorerItems =
     [
         (0, false, HeritageAny, 1054004, 0, 0.0, -1), // Upgrade Kit
+        (0, false, HeritageAny, 1069006, 0, 0.0, -1), // Smelting Pot (Gearcrafting)
     ];
 
     // <(tier, onlyThisTier, heritage, wcid, paletteTemplate, shade, stackSize)>
@@ -253,6 +254,7 @@ public static class VendorBaseItems
     public static readonly List<(int, bool, int, uint, int, double, int)> BlacksmithItems =
     [
         (0, false, HeritageAny, 1054004, 0, 0.0, -1), // Upgrade Kit
+        (0, false, HeritageAny, 1069006, 0, 0.0, -1), // Smelting Pot (Gearcrafting)
     ];
 
     // <(tier, onlyThisTier, heritage, wcid, paletteTemplate, shade, stackSize)>
@@ -591,6 +593,11 @@ public static class VendorBaseItems
     public static readonly List<(int, bool, int, uint, int, double, int)> JewelerItems =
     [
         (0, false, HeritageAny, 1053975, 0, 0.0, -1), // Bezel Fragment
+        (0, false, HeritageAny, 1069001, 0, 0.0, -1), // Sheet Metal Form (Gearcrafting)
+        (0, false, HeritageAny, 1069002, 0, 0.0, -1), // Medal Mold
+        (0, false, HeritageAny, 1069003, 0, 0.0, -1), // Handle Mold
+        (0, false, HeritageAny, 1069004, 0, 0.0, -1), // Mask Mold
+        (0, false, HeritageAny, 1069005, 0, 0.0, -1), // Lense Frame
     ];
 
     // <(tier, onlyThisTier, heritage, wcid, paletteTemplate, shade, stackSize)>
@@ -675,6 +682,7 @@ public static class VendorBaseItems
     // <(tier, onlyThisTier, heritage, wcid, paletteTemplate, shade, stackSize)>
     public static readonly List<(int, bool, int, uint, int, double, int)> WeaponsmithItems =
     [
-        (0, false, HeritageAny, 1054004, 0, 0.0, -1) // Upgrade Kit
+        (0, false, HeritageAny, 1054004, 0, 0.0, -1), // Upgrade Kit
+        (0, false, HeritageAny, 1069006, 0, 0.0, -1), // Smelting Pot (Gearcrafting)
     ];
 }

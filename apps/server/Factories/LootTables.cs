@@ -86,7 +86,7 @@ public static class LootTables
         { 69, 1.8 }, // Obsidian
         { 70, 1.0 }, // Sandstone
         { 71, 2.0 }, // Serpentine
-        { 72, 1.0 }, // Wood ====
+        { 72, 1.2 }, // Mattekar Hide (Daralet, in the generic Wood slot)
         { 73, 2.0 }, // Ebony
         { 74, 1.8 }, // Mahogany
         { 75, 1.4 }, // Oak
@@ -1290,7 +1290,7 @@ public static class LootTables
         new int[] { 1052608, 1052699, 1052609, 1052700, 1052610, 1052701, 1052611 }, // Golem Rubble
         new int[] { 1052612, 1052703, 1052613, 1052704, 1052614, 1052705, 1052615 }, // Spirit Residue
         new int[] { 1052616, 1052707, 1052617, 1052708, 1052618, 1052709, 1052619 }, // Beast Sinew
-        new int[] { 1052620, 1052711, 1052621, 1052712, 1052622, 1052713, 1052623 }, // Feather
+        new int[] { 1052620, 1052711, 1052621, 1052712, 1052622, 1052713, 1052623 }, // Wing
     };
 
     // Level 8 spell components
@@ -2767,6 +2767,8 @@ public static class LootTables
             (int)MaterialType.Bronze,
             (int)MaterialType.Brass,
             (int)MaterialType.Pyreal,
+            (int)MaterialType.Gold,
+            (int)MaterialType.Silver,
         },
         // Common Gems
         new int[]
@@ -2804,7 +2806,8 @@ public static class LootTables
             (int)MaterialType.Leather,
             (int)MaterialType.ArmoredilloHide,
             (int)MaterialType.GromnieHide,
-            (int)MaterialType.ReedSharkHide
+            (int)MaterialType.ReedSharkHide,
+            (int)MaterialType.MattekarHide
         },
         // Imbue Gems
         new int[]

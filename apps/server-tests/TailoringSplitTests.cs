@@ -33,6 +33,7 @@ public class TailoringSplitTests
         Assert.AreEqual(Skill.Leatherworking, Salvage.TinkeringTarget[MaterialType.ArmoredilloHide]);
         Assert.AreEqual(Skill.Leatherworking, Salvage.TinkeringTarget[MaterialType.GromnieHide]);
         Assert.AreEqual(Skill.Leatherworking, Salvage.TinkeringTarget[MaterialType.ReedSharkHide]);
+        Assert.AreEqual(Skill.Leatherworking, Salvage.TinkeringTarget[MaterialType.MattekarHide]);
 
         Assert.AreEqual(Skill.Weaving, Salvage.TinkeringTarget[MaterialType.Linen]);
         Assert.AreEqual(Skill.Weaving, Salvage.TinkeringTarget[MaterialType.Satin]);

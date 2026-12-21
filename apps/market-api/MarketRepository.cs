@@ -557,6 +557,7 @@ public partial class MarketRepository
                         "Weapon" => SalvageWeaponTargetMaterials,
                         "Armor" => SalvageArmorTargetMaterials,
                         "Jewelry" => SalvageJewelryTargetMaterials,
+                        "SigilTrinket" => SalvageSigilTrinketTargetMaterials,
                         _ => null,
                     };
                     if (targetSet is { Count: > 0 })
