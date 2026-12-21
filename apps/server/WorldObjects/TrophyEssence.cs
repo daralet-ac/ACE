@@ -683,7 +683,7 @@ public class TrophyEssence : WorldObject
                         successChance
                     );
 
-                    Player.TryAwardCraftingXp(player, player.GetCreatureSkill(craftSkill), craftSkill, difficulty, fail: true);
+                    Player.TryAwardCraftingXp(player, player.GetCreatureSkill(craftSkill), craftSkill, difficulty, bonusMod: CraftingXp.TrophyEssenceMod, fail: true);
                     return;
                 }
 
@@ -734,7 +734,7 @@ public class TrophyEssence : WorldObject
                     successChance
                 );
 
-                Player.TryAwardCraftingXp(player, player.GetCreatureSkill(craftSkill), craftSkill, difficulty);
+                Player.TryAwardCraftingXp(player, player.GetCreatureSkill(craftSkill), craftSkill, difficulty, bonusMod: CraftingXp.TrophyEssenceMod);
             }
         );
 

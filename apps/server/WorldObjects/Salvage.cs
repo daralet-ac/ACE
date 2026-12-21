@@ -922,7 +922,7 @@ public class Salvage : Stackable
             }
         }
 
-        Player.TryAwardCraftingXp(player, skill, tinkeringSkill, difficulty, armorSlots, fail: !success);
+        Player.TryAwardCraftingXp(player, skill, tinkeringSkill, difficulty, armorSlots, CraftingXp.GetTinkerMod(source.MaterialType), fail: !success);
         BroadcastTinkering(player, source, target, successChance, success, successAmount);
         TinkeringCleanup(player, source, target);
     }

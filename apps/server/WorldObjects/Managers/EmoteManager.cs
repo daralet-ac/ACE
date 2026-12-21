@@ -215,7 +215,8 @@ public class EmoteManager
                     var skill = player.GetCreatureSkill(playerSkill);
                     var difficulty = emote.Amount ?? 0;
 
-                    Player.TryAwardCraftingXp(player, skill, playerSkill, difficulty);
+                    // only the Campfire and the Alchemy Table use this emote
+                    Player.TryAwardCraftingXp(player, skill, playerSkill, difficulty, bonusMod: CraftingXp.StationMod);
                 }
                 break;
 

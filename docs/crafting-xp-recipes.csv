@@ -1,0 +1,666 @@
+Recipe,Skill,Difficulty,Craft,Materials used,Material value (p),Bought reagents (p),Est. seconds,Old mod,New mod
+1053958,Alchemy,1,Health Draught,0.5,12,20,13,1,1.25
+1053959,Alchemy,1,Stamina Draught,0.5,12,20,13,1,1.25
+1064014,Alchemy,25,Health Brew,0.5,25,20,13,1,0.92
+1064015,Alchemy,25,Stamina Brew,0.5,25,20,13,1,0.92
+1053962,Alchemy,50,Health Potion,0.5,50,20,13,1,0.74
+1053963,Alchemy,50,Stamina Potion,0.5,50,20,13,1,0.74
+1,Alchemy,55,Lightning Infusion,0.0,0,0,3,1,0.15
+1064018,Alchemy,75,Health Philter,0.5,100,20,13,1,0.66
+1064019,Alchemy,75,Stamina Philter,0.5,100,20,13,1,0.66
+1654,Alchemy,100,Crushed Verdalim Plant,0.5,200,0,13,1,0.57
+1655,Alchemy,100,Crushed Berimphur Plant,0.5,200,0,13,1,0.57
+1656,Alchemy,100,Crushed Hennacin Plant,0.5,200,0,13,1,0.57
+1657,Alchemy,100,Vial of Verdalim Dye,0.5,200,50,13,1,0.68
+1658,Alchemy,100,Vial of Hennacin Dye,0.5,200,50,13,1,0.68
+1659,Alchemy,100,Vial of Berimphur Dye,0.5,200,50,13,1,0.68
+1760,Alchemy,100,Crushed Lapyan Plant,0.5,200,0,13,1,0.57
+1761,Alchemy,100,Crushed Minalim Plant,0.5,200,0,13,1,0.57
+1762,Alchemy,100,Crushed Argenory Plant,0.5,200,0,13,1,0.57
+1763,Alchemy,100,Vial of Lapyan Dye,0.5,200,50,13,1,0.68
+1764,Alchemy,100,Vial of Argenory Dye,0.5,200,50,13,1,0.68
+1765,Alchemy,100,Vial of Minalim Dye,0.5,200,50,13,1,0.68
+2226,Alchemy,100,Crushed Colban Plant,0.5,200,0,13,1,0.57
+2227,Alchemy,100,Crushed Thananim Plant,0.5,200,0,13,1,0.57
+2228,Alchemy,100,Crushed Relanim Plant,0.5,200,0,13,1,0.57
+2229,Alchemy,100,Vial of Colban Dye,0.5,200,50,13,1,0.68
+2230,Alchemy,100,Vial of Relanim Dye,0.5,200,50,13,1,0.68
+2231,Alchemy,100,Vial of Thananim Dye,0.5,200,50,13,1,0.68
+1053966,Alchemy,100,Health Tonic,0.5,200,20,13,1,0.62
+1053967,Alchemy,100,Stamina Tonic,0.5,200,20,13,1,0.62
+1064022,Alchemy,125,Health Elixir,0.5,400,20,13,1,0.6
+1064023,Alchemy,125,Stamina Elixir,0.5,400,20,13,1,0.6
+1053970,Alchemy,150,Health Tincture,0.5,800,20,13,1,0.59
+1053971,Alchemy,150,Stamina Tincture,0.5,800,20,13,1,0.59
+10406,Armorsmithing,1,Armor Reinforcement,1.0,25,0,23,1,1.0
+10442,Armorsmithing,1,Tempering Compound,1.0,25,0,23,1,1.0
+10693,Armorsmithing,1,Shield Boss,2.0,50,0,43,1,1.85
+10700,Armorsmithing,1,Bulwark Plating,2.0,50,0,43,1,1.85
+10707,Armorsmithing,1,Spiked Plating,2.0,50,0,43,1,1.85
+10714,Armorsmithing,1,Quenched Steel,2.0,50,0,43,1,1.85
+10608,Armorsmithing,25,Refined Tempering Compound,1.0,50,0,23,1,1.0
+10630,Armorsmithing,25,Refined Armor Reinforcement,4.0,200,0,83,1,3.55
+10694,Armorsmithing,25,Refined Shield Boss,5.0,250,0,103,1,4.4
+10701,Armorsmithing,25,Refined Bulwark Plating,5.0,250,0,103,1,4.4
+10708,Armorsmithing,25,Refined Spiked Plating,2.0,100,0,43,1,1.85
+10715,Armorsmithing,25,Refined Quenched Steel,2.0,100,0,43,1,1.85
+10407,Armorsmithing,50,Superior Armor Reinforcement,9.0,900,0,183,1,7.8
+10443,Armorsmithing,50,Superior Tempering Compound,1.0,100,0,23,1,1.0
+10695,Armorsmithing,50,Superior Shield Boss,10.0,1000,0,203,1,8.65
+10702,Armorsmithing,50,Superior Bulwark Plating,10.0,1000,0,203,1,8.65
+10709,Armorsmithing,50,Superior Spiked Plating,2.0,200,0,43,1,1.85
+10716,Armorsmithing,50,Superior Quenched Steel,2.0,200,0,43,1,1.85
+10609,Armorsmithing,75,Superb Tempering Compound,1.0,200,0,23,1,1.0
+10631,Armorsmithing,75,Superb Armor Reinforcement,16.0,3200,0,323,1,13.75
+10696,Armorsmithing,75,Superb Shield Boss,17.0,3400,0,343,1,14.6
+10703,Armorsmithing,75,Superb Bulwark Plating,17.0,3400,0,343,1,14.6
+10710,Armorsmithing,75,Superb Spiked Plating,2.0,400,0,43,1,1.85
+10717,Armorsmithing,75,Superb Quenched Steel,2.0,400,0,43,1,1.85
+10408,Armorsmithing,100,Exquisite Armor Reinforcement,25.0,10000,0,503,1,21.4
+10444,Armorsmithing,100,Exquisite Tempering Compound,1.0,400,0,23,1,1.0
+10697,Armorsmithing,100,Exquisite Shield Boss,26.0,10400,0,523,1,22.25
+10704,Armorsmithing,100,Exquisite Bulwark Plating,26.0,10400,0,523,1,22.25
+10711,Armorsmithing,100,Exquisite Spiked Plating,2.0,800,0,43,1,1.85
+10718,Armorsmithing,100,Exquisite Quenched Steel,2.0,800,0,43,1,1.85
+10610,Armorsmithing,125,Grand Tempering Compound,1.0,800,0,23,1,1.0
+10632,Armorsmithing,125,Grand Armor Reinforcement,36.0,28800,0,723,1,30.75
+10698,Armorsmithing,125,Grand Shield Boss,37.0,29600,0,743,1,31.6
+10705,Armorsmithing,125,Grand Bulwark Plating,37.0,29600,0,743,1,31.6
+10712,Armorsmithing,125,Grand Spiked Plating,2.0,1600,0,43,1,1.85
+10719,Armorsmithing,125,Grand Quenched Steel,2.0,1600,0,43,1,1.85
+10409,Armorsmithing,150,Masterwork Armor Reinforcement,49.0,78400,0,983,1,41.8
+10445,Armorsmithing,150,Masterwork Tempering Compound,1.0,1600,0,23,1,1.0
+10699,Armorsmithing,150,Masterwork Shield Boss,50.0,80000,0,1003,1,42.65
+10706,Armorsmithing,150,Masterwork Bulwark Plating,50.0,80000,0,1003,1,42.65
+10713,Armorsmithing,150,Masterwork Spiked Plating,2.0,3200,0,43,1,1.85
+10720,Armorsmithing,150,Masterwork Quenched Steel,2.0,3200,0,43,1,1.85
+1053938,Cooking,1,Gristly Pepper Steak,0.5,12,20,13,1,1.25
+1053939,Cooking,1,Gristly Brined Steak,0.5,12,20,13,1,1.25
+1064002,Cooking,15,Stringy Pepper Steak,0.5,12,20,13,1,1.25
+1064003,Cooking,15,Stringy Brined Steak,0.5,12,20,13,1,1.25
+1053942,Cooking,30,Pepper Steak,0.5,25,20,13,1,0.92
+1053943,Cooking,30,Brined Steak,0.5,25,20,13,1,0.92
+1064006,Cooking,45,Lean Pepper Steak,0.5,25,20,13,1,0.92
+1064007,Cooking,45,Lean Brined Steak,0.5,25,20,13,1,0.92
+1053946,Cooking,60,Tender Pepper Steak,0.5,50,20,13,1,0.74
+1053947,Cooking,60,Tender Brined Steak,0.5,50,20,13,1,0.74
+1064010,Cooking,80,Marbled Pepper Steak,0.5,100,20,13,1,0.66
+1064011,Cooking,80,Marbled Brined Steak,0.5,100,20,13,1,0.66
+1660,Cooking,100,Verdalim Dye Pot,0.0,0,0,3,1,0.15
+1661,Cooking,100,Berimphur Dye Pot,0.0,0,0,3,1,0.15
+1662,Cooking,100,Hennacin Dye Pot,0.0,0,0,3,1,0.15
+1766,Cooking,100,Lapyan Dye Pot,0.0,0,0,3,1,0.15
+1767,Cooking,100,Minalim Dye Pot,0.0,0,0,3,1,0.15
+1768,Cooking,100,Argenory Dye Pot,0.0,0,0,3,1,0.15
+2232,Cooking,100,Colban Dye Pot,0.0,0,0,3,1,0.15
+2233,Cooking,100,Thananim Dye Pot,0.0,0,0,3,1,0.15
+2234,Cooking,100,Relanim Dye Pot,0.0,0,0,3,1,0.15
+3844,Cooking,100,Cooking Pot,0.0,0,0,3,1,0.15
+1053950,Cooking,100,Choice Pepper Steak,0.5,200,20,13,1,0.62
+1053951,Cooking,100,Choice Brined Steak,0.5,200,20,13,1,0.62
+10820,Gearcrafting,1,Smelting Pot of Lead,0.0,0,35,3,1,1.34
+10821,Gearcrafting,1,Lead Sheet Metal,0.0,0,0,3,1,0.15
+10822,Gearcrafting,1,Lead Horn,0.0,0,0,3,1,0.15
+10823,Gearcrafting,1,Lead Horn of Leadership,0.5,12,0,13,1,0.57
+10824,Gearcrafting,1,Lead Medal,0.0,0,0,3,1,0.15
+10825,Gearcrafting,1,Lead Medal of Vigor,1.0,25,0,23,1,1.0
+10826,Gearcrafting,1,Lead Medal of Intellect,1.0,25,0,23,1,1.0
+10827,Gearcrafting,1,Lead Handle,0.0,0,0,3,1,0.15
+10828,Gearcrafting,1,Framed Cloudy Lense,1.0,25,25,23,1,1.85
+10829,Gearcrafting,1,Lead Lens,0.0,0,0,3,1,0.15
+10830,Gearcrafting,1,Lead Mask,0.0,0,0,3,1,0.15
+10831,Gearcrafting,1,Lead Mask of Guile,1.0,25,0,23,1,1.0
+10832,Gearcrafting,25,Smelting Pot of Iron,0.0,0,75,3,1,1.42
+10833,Gearcrafting,25,Iron Sheet Metal,0.0,0,0,3,1,0.15
+10834,Gearcrafting,25,Iron Horn,0.0,0,0,3,1,0.15
+10835,Gearcrafting,25,Iron Horn of Leadership,0.5,25,0,13,1,0.57
+10836,Gearcrafting,25,Iron Medal,0.0,0,0,3,1,0.15
+10837,Gearcrafting,25,Iron Medal of Vigor,1.0,50,0,23,1,1.0
+10838,Gearcrafting,25,Iron Medal of Intellect,1.0,50,0,23,1,1.0
+10839,Gearcrafting,25,Iron Handle,0.0,0,0,3,1,0.15
+10840,Gearcrafting,25,Framed Hazy Lense,1.0,50,25,23,1,1.42
+10841,Gearcrafting,25,Iron Lens,0.0,0,0,3,1,0.15
+10842,Gearcrafting,25,Iron Mask,0.0,0,0,3,1,0.15
+10843,Gearcrafting,25,Iron Mask of Guile,1.0,50,0,23,1,1.0
+10844,Gearcrafting,50,Smelting Pot of Copper,0.0,0,125,3,1,1.21
+10845,Gearcrafting,50,Copper Sheet Metal,0.0,0,0,3,1,0.15
+10846,Gearcrafting,50,Copper Horn,0.0,0,0,3,1,0.15
+10847,Gearcrafting,50,Copper Horn of Leadership,0.5,50,0,13,1,0.57
+10848,Gearcrafting,50,Copper Medal,0.0,0,0,3,1,0.15
+10849,Gearcrafting,50,Copper Medal of Vigor,1.0,100,0,23,1,1.0
+10850,Gearcrafting,50,Copper Medal of Intellect,1.0,100,0,23,1,1.0
+10851,Gearcrafting,50,Copper Handle,0.0,0,0,3,1,0.15
+10852,Gearcrafting,50,Framed Pale Lense,1.0,100,25,23,1,1.21
+10853,Gearcrafting,50,Copper Lens,0.0,0,0,3,1,0.15
+10854,Gearcrafting,50,Copper Mask,0.0,0,0,3,1,0.15
+10855,Gearcrafting,50,Copper Mask of Guile,1.0,100,0,23,1,1.0
+10856,Gearcrafting,75,Smelting Pot of Silver,0.0,0,275,3,1,1.32
+10857,Gearcrafting,75,Silver Sheet Metal,0.0,0,0,3,1,0.15
+10858,Gearcrafting,75,Silver Horn,0.0,0,0,3,1,0.15
+10859,Gearcrafting,75,Silver Horn of Leadership,0.5,100,0,13,1,0.57
+10860,Gearcrafting,75,Silver Medal,0.0,0,0,3,1,0.15
+10861,Gearcrafting,75,Silver Medal of Vigor,1.0,200,0,23,1,1.0
+10862,Gearcrafting,75,Silver Medal of Intellect,1.0,200,0,23,1,1.0
+10863,Gearcrafting,75,Silver Handle,0.0,0,0,3,1,0.15
+10864,Gearcrafting,75,Framed Bright Lense,1.0,200,25,23,1,1.11
+10865,Gearcrafting,75,Silver Lens,0.0,0,0,3,1,0.15
+10866,Gearcrafting,75,Silver Mask,0.0,0,0,3,1,0.15
+10867,Gearcrafting,75,Silver Mask of Guile,1.0,200,0,23,1,1.0
+10868,Gearcrafting,100,Smelting Pot of Gold,0.0,0,525,3,1,1.27
+10869,Gearcrafting,100,Gold Sheet Metal,0.0,0,0,3,1,0.15
+10870,Gearcrafting,100,Gold Horn,0.0,0,0,3,1,0.15
+10871,Gearcrafting,100,Gold Horn of Leadership,0.5,200,0,13,1,0.57
+10872,Gearcrafting,100,Gold Medal,0.0,0,0,3,1,0.15
+10873,Gearcrafting,100,Gold Medal of Vigor,1.0,400,0,23,1,1.0
+10874,Gearcrafting,100,Gold Medal of Intellect,1.0,400,0,23,1,1.0
+10875,Gearcrafting,100,Gold Handle,0.0,0,0,3,1,0.15
+10876,Gearcrafting,100,Framed Clear Lense,1.0,400,25,23,1,1.05
+10877,Gearcrafting,100,Gold Lens,0.0,0,0,3,1,0.15
+10878,Gearcrafting,100,Gold Mask,0.0,0,0,3,1,0.15
+10879,Gearcrafting,100,Gold Mask of Guile,1.0,400,0,23,1,1.0
+10880,Gearcrafting,125,Smelting Pot of Pyreal,0.0,0,1025,3,1,1.24
+10881,Gearcrafting,125,Pyreal Sheet Metal,0.0,0,0,3,1,0.15
+10882,Gearcrafting,125,Pyreal Horn,0.0,0,0,3,1,0.15
+10883,Gearcrafting,125,Pyreal Horn of Leadership,0.5,400,0,13,1,0.57
+10884,Gearcrafting,125,Pyreal Medal,0.0,0,0,3,1,0.15
+10885,Gearcrafting,125,Pyreal Medal of Vigor,1.0,800,0,23,1,1.0
+10886,Gearcrafting,125,Pyreal Medal of Intellect,1.0,800,0,23,1,1.0
+10887,Gearcrafting,125,Pyreal Handle,0.0,0,0,3,1,0.15
+10888,Gearcrafting,125,Framed Gleaming Lense,1.0,800,25,23,1,1.03
+10889,Gearcrafting,125,Pyreal Lens,0.0,0,0,3,1,0.15
+10890,Gearcrafting,125,Pyreal Mask,0.0,0,0,3,1,0.15
+10891,Gearcrafting,125,Pyreal Mask of Guile,1.0,800,0,23,1,1.0
+10892,Gearcrafting,150,Smelting Pot of Platinum,0.0,0,40025,3,1,1.85
+10893,Gearcrafting,150,Platinum Sheet Metal,0.0,0,0,3,1,0.15
+10894,Gearcrafting,150,Platinum Horn,0.0,0,0,3,1,0.15
+10895,Gearcrafting,150,Platinum Horn of Leadership,0.5,800,0,13,1,0.57
+10896,Gearcrafting,150,Platinum Medal,0.0,0,0,3,1,0.15
+10897,Gearcrafting,150,Platinum Medal of Vigor,1.0,1600,0,23,1,1.0
+10898,Gearcrafting,150,Platinum Medal of Intellect,1.0,1600,0,23,1,1.0
+10899,Gearcrafting,150,Platinum Handle,0.0,0,0,3,1,0.15
+10900,Gearcrafting,150,Framed Flawless Lense,1.0,1600,25,23,1,1.01
+10901,Gearcrafting,150,Platinum Lens,0.0,0,0,3,1,0.15
+10902,Gearcrafting,150,Platinum Mask,0.0,0,0,3,1,0.15
+10903,Gearcrafting,150,Platinum Mask of Guile,1.0,1600,0,23,1,1.0
+10798,Jewelcrafting,1,Jeweler's Polish,2.0,50,0,43,1,1.85
+10805,Jewelcrafting,1,Twin Setting,2.0,50,0,43,1,1.85
+10799,Jewelcrafting,25,Refined Jeweler's Polish,2.0,100,0,43,1,1.85
+10806,Jewelcrafting,25,Refined Twin Setting,5.0,250,0,103,1,4.4
+10800,Jewelcrafting,50,Superior Jeweler's Polish,2.0,200,0,43,1,1.85
+10807,Jewelcrafting,50,Superior Twin Setting,10.0,1000,0,203,1,8.65
+10801,Jewelcrafting,75,Superb Jeweler's Polish,2.0,400,0,43,1,1.85
+10808,Jewelcrafting,75,Superb Twin Setting,17.0,3400,0,343,1,14.6
+10802,Jewelcrafting,100,Exquisite Jeweler's Polish,2.0,800,0,43,1,1.85
+10809,Jewelcrafting,100,Exquisite Twin Setting,26.0,10400,0,523,1,22.25
+10812,Jewelcrafting,100,Gemcutter's Loupe,26.0,10400,0,523,1,22.25
+10803,Jewelcrafting,125,Grand Jeweler's Polish,2.0,1600,0,43,1,1.85
+10810,Jewelcrafting,125,Grand Twin Setting,37.0,29600,0,743,1,31.6
+10804,Jewelcrafting,150,Masterwork Jeweler's Polish,2.0,3200,0,43,1,1.85
+10811,Jewelcrafting,150,Masterwork Twin Setting,50.0,80000,0,1003,1,42.65
+10012,Leatherworking,1,Rough Leather,0.5,12,0,13,1,0.57
+10016,Leatherworking,1,Armor Padding,0.5,12,0,13,1,0.57
+10438,Leatherworking,1,Hide Dubbin,0.5,12,10,13,1,0.92
+10651,Leatherworking,1,Featherweight Padding,1.5,38,0,33,1,1.42
+10658,Leatherworking,1,Stalker's Dubbin,1.5,38,0,33,1,1.42
+10665,Leatherworking,1,Hunter's Wraps,1.5,38,0,33,1,1.42
+10600,Leatherworking,25,Stiff Leather,0.5,25,0,13,1,0.57
+10624,Leatherworking,25,Refined Armor Padding,2.0,100,0,43,1,1.85
+10645,Leatherworking,25,Refined Hide Dubbin,0.5,25,10,13,1,0.74
+10652,Leatherworking,25,Refined Featherweight Padding,3.0,150,0,63,1,2.7
+10659,Leatherworking,25,Refined Stalker's Dubbin,1.5,75,0,33,1,1.42
+10666,Leatherworking,25,Refined Hunter's Wraps,1.5,75,0,33,1,1.42
+10013,Leatherworking,50,Cured Leather,0.5,50,0,13,1,0.57
+10017,Leatherworking,50,Superior Armor Padding,4.5,450,0,93,1,3.97
+10439,Leatherworking,50,Superior Hide Dubbin,0.5,50,10,13,1,0.66
+10653,Leatherworking,50,Superior Featherweight Padding,5.5,550,0,113,1,4.83
+10660,Leatherworking,50,Superior Stalker's Dubbin,1.5,150,0,33,1,1.42
+10667,Leatherworking,50,Superior Hunter's Wraps,1.5,150,0,33,1,1.42
+10601,Leatherworking,75,Oiled Leather,0.5,100,0,13,1,0.57
+10625,Leatherworking,75,Superb Armor Padding,8.0,1600,0,163,1,6.95
+10646,Leatherworking,75,Superb Hide Dubbin,0.5,100,10,13,1,0.62
+10654,Leatherworking,75,Superb Featherweight Padding,9.0,1800,0,183,1,7.8
+10661,Leatherworking,75,Superb Stalker's Dubbin,1.5,300,0,33,1,1.42
+10668,Leatherworking,75,Superb Hunter's Wraps,1.5,300,0,33,1,1.42
+10014,Leatherworking,100,Supple Leather,0.5,200,0,13,1,0.57
+10018,Leatherworking,100,Exquisite Armor Padding,12.5,5000,0,253,1,10.78
+10440,Leatherworking,100,Exquisite Hide Dubbin,0.5,200,10,13,1,0.6
+10655,Leatherworking,100,Exquisite Featherweight Padding,13.5,5400,0,273,1,11.62
+10662,Leatherworking,100,Exquisite Stalker's Dubbin,1.5,600,0,33,1,1.42
+10669,Leatherworking,100,Exquisite Hunter's Wraps,1.5,600,0,33,1,1.42
+10602,Leatherworking,125,Burnished Leather,0.5,400,0,13,1,0.57
+10626,Leatherworking,125,Grand Armor Padding,18.0,14400,0,363,1,15.45
+10647,Leatherworking,125,Grand Hide Dubbin,0.5,400,10,13,1,0.59
+10656,Leatherworking,125,Grand Featherweight Padding,19.0,15200,0,383,1,16.3
+10663,Leatherworking,125,Grand Stalker's Dubbin,1.5,1200,0,33,1,1.42
+10670,Leatherworking,125,Grand Hunter's Wraps,1.5,1200,0,33,1,1.42
+10015,Leatherworking,150,Fine Leather,0.5,800,0,13,1,0.57
+10019,Leatherworking,150,Masterwork Armor Padding,24.5,39200,0,493,1,20.97
+10441,Leatherworking,150,Masterwork Hide Dubbin,0.5,800,10,13,1,0.58
+10657,Leatherworking,150,Masterwork Featherweight Padding,25.5,40800,0,513,1,21.82
+10664,Leatherworking,150,Masterwork Stalker's Dubbin,1.5,2400,0,33,1,1.42
+10671,Leatherworking,150,Masterwork Hunter's Wraps,1.5,2400,0,33,1,1.42
+10422,Spellcrafting,1,Arcane Oil,1.0,25,0,23,1,1.0
+10770,Spellcrafting,1,Volatile Oil,2.0,50,0,43,1,1.85
+10777,Spellcrafting,1,Siphon Oil,2.0,50,0,43,1,1.85
+10784,Spellcrafting,1,Spell Etching,2.0,50,0,43,1,1.85
+10791,Spellcrafting,1,Focusing Lens,2.0,50,0,43,1,1.85
+10620,Spellcrafting,25,Refined Arcane Oil,1.0,50,0,23,1,1.0
+10771,Spellcrafting,25,Refined Volatile Oil,2.0,100,0,43,1,1.85
+10778,Spellcrafting,25,Refined Siphon Oil,2.0,100,0,43,1,1.85
+10785,Spellcrafting,25,Refined Spell Etching,5.0,250,0,103,1,4.4
+10792,Spellcrafting,25,Refined Focusing Lens,5.0,250,0,103,1,4.4
+10423,Spellcrafting,50,Superior Arcane Oil,1.0,100,0,23,1,1.0
+10772,Spellcrafting,50,Superior Volatile Oil,2.0,200,0,43,1,1.85
+10779,Spellcrafting,50,Superior Siphon Oil,2.0,200,0,43,1,1.85
+10786,Spellcrafting,50,Superior Spell Etching,10.0,1000,0,203,1,8.65
+10793,Spellcrafting,50,Superior Focusing Lens,10.0,1000,0,203,1,8.65
+10621,Spellcrafting,75,Superb Arcane Oil,1.0,200,0,23,1,1.0
+10773,Spellcrafting,75,Superb Volatile Oil,2.0,400,0,43,1,1.85
+10780,Spellcrafting,75,Superb Siphon Oil,2.0,400,0,43,1,1.85
+10787,Spellcrafting,75,Superb Spell Etching,17.0,3400,0,343,1,14.6
+10794,Spellcrafting,75,Superb Focusing Lens,17.0,3400,0,343,1,14.6
+10424,Spellcrafting,100,Exquisite Arcane Oil,1.0,400,0,23,1,1.0
+10774,Spellcrafting,100,Exquisite Volatile Oil,2.0,800,0,43,1,1.85
+10781,Spellcrafting,100,Exquisite Siphon Oil,2.0,800,0,43,1,1.85
+10788,Spellcrafting,100,Exquisite Spell Etching,26.0,10400,0,523,1,22.25
+10795,Spellcrafting,100,Exquisite Focusing Lens,26.0,10400,0,523,1,22.25
+10622,Spellcrafting,125,Grand Arcane Oil,1.0,800,0,23,1,1.0
+10775,Spellcrafting,125,Grand Volatile Oil,2.0,1600,0,43,1,1.85
+10782,Spellcrafting,125,Grand Siphon Oil,2.0,1600,0,43,1,1.85
+10789,Spellcrafting,125,Grand Spell Etching,37.0,29600,0,743,1,31.6
+10796,Spellcrafting,125,Grand Focusing Lens,37.0,29600,0,743,1,31.6
+10425,Spellcrafting,150,Masterwork Arcane Oil,1.0,1600,0,23,1,1.0
+10776,Spellcrafting,150,Masterwork Volatile Oil,2.0,3200,0,43,1,1.85
+10783,Spellcrafting,150,Masterwork Siphon Oil,2.0,3200,0,43,1,1.85
+10790,Spellcrafting,150,Masterwork Spell Etching,50.0,80000,0,1003,1,42.65
+10797,Spellcrafting,150,Masterwork Focusing Lens,50.0,80000,0,1003,1,42.65
+10410,Weaponsmithing,1,Sharpening Stone,1.0,25,0,23,1,1.0
+10414,Weaponsmithing,1,Weight Stone,1.0,25,0,23,1,1.0
+10721,Weaponsmithing,1,Serrated Edge,2.0,50,0,43,1,1.85
+10728,Weaponsmithing,1,Rending Stone,2.0,50,0,43,1,1.85
+10735,Weaponsmithing,1,Slayer's Edge,2.0,50,0,43,1,1.85
+10742,Weaponsmithing,1,Honed Edge,2.0,50,0,43,1,1.85
+10612,Weaponsmithing,25,Refined Sharpening Stone,1.0,50,0,23,1,1.0
+10616,Weaponsmithing,25,Refined Weight Stone,1.0,50,0,23,1,1.0
+10722,Weaponsmithing,25,Refined Serrated Edge,2.0,100,0,43,1,1.85
+10729,Weaponsmithing,25,Refined Rending Stone,2.0,100,0,43,1,1.85
+10736,Weaponsmithing,25,Refined Slayer's Edge,2.0,100,0,43,1,1.85
+10743,Weaponsmithing,25,Refined Honed Edge,2.0,100,0,43,1,1.85
+10411,Weaponsmithing,50,Superior Sharpening Stone,1.0,100,0,23,1,1.0
+10415,Weaponsmithing,50,Superior Weight Stone,1.0,100,0,23,1,1.0
+10723,Weaponsmithing,50,Superior Serrated Edge,2.0,200,0,43,1,1.85
+10730,Weaponsmithing,50,Superior Rending Stone,2.0,200,0,43,1,1.85
+10737,Weaponsmithing,50,Superior Slayer's Edge,2.0,200,0,43,1,1.85
+10744,Weaponsmithing,50,Superior Honed Edge,2.0,200,0,43,1,1.85
+10613,Weaponsmithing,75,Superb Sharpening Stone,1.0,200,0,23,1,1.0
+10617,Weaponsmithing,75,Superb Weight Stone,1.0,200,0,23,1,1.0
+10724,Weaponsmithing,75,Superb Serrated Edge,2.0,400,0,43,1,1.85
+10731,Weaponsmithing,75,Superb Rending Stone,2.0,400,0,43,1,1.85
+10738,Weaponsmithing,75,Superb Slayer's Edge,2.0,400,0,43,1,1.85
+10745,Weaponsmithing,75,Superb Honed Edge,2.0,400,0,43,1,1.85
+10412,Weaponsmithing,100,Exquisite Sharpening Stone,1.0,400,0,23,1,1.0
+10416,Weaponsmithing,100,Exquisite Weight Stone,1.0,400,0,23,1,1.0
+10725,Weaponsmithing,100,Exquisite Serrated Edge,2.0,800,0,43,1,1.85
+10732,Weaponsmithing,100,Exquisite Rending Stone,2.0,800,0,43,1,1.85
+10739,Weaponsmithing,100,Exquisite Slayer's Edge,2.0,800,0,43,1,1.85
+10746,Weaponsmithing,100,Exquisite Honed Edge,2.0,800,0,43,1,1.85
+10614,Weaponsmithing,125,Grand Sharpening Stone,1.0,800,0,23,1,1.0
+10618,Weaponsmithing,125,Grand Weight Stone,1.0,800,0,23,1,1.0
+10726,Weaponsmithing,125,Grand Serrated Edge,2.0,1600,0,43,1,1.85
+10733,Weaponsmithing,125,Grand Rending Stone,2.0,1600,0,43,1,1.85
+10740,Weaponsmithing,125,Grand Slayer's Edge,2.0,1600,0,43,1,1.85
+10747,Weaponsmithing,125,Grand Honed Edge,2.0,1600,0,43,1,1.85
+10413,Weaponsmithing,150,Masterwork Sharpening Stone,1.0,1600,0,23,1,1.0
+10417,Weaponsmithing,150,Masterwork Weight Stone,1.0,1600,0,23,1,1.0
+10727,Weaponsmithing,150,Masterwork Serrated Edge,2.0,3200,0,43,1,1.85
+10734,Weaponsmithing,150,Masterwork Rending Stone,2.0,3200,0,43,1,1.85
+10741,Weaponsmithing,150,Masterwork Slayer's Edge,2.0,3200,0,43,1,1.85
+10748,Weaponsmithing,150,Masterwork Honed Edge,2.0,3200,0,43,1,1.85
+10020,Weaving,1,Woven Bandage,0.5,12,10,13,1,0.92
+10028,Weaving,1,Coarse Fur,0.5,12,0,13,1,0.57
+10418,Weaving,1,Arcane Weave,1.0,25,0,23,1,1.0
+10446,Weaving,1,Fur Lining,0.5,12,0,13,1,0.57
+10672,Weaving,1,Spellweave,1.5,38,0,33,1,1.42
+10679,Weaving,1,Gossamer Lining,1.5,38,0,33,1,1.42
+10686,Weaving,1,Mender's Bandage,1.0,25,10,23,1,1.34
+10604,Weaving,25,Shaggy Fur,0.5,25,0,13,1,0.57
+10627,Weaving,25,Refined Woven Bandage,0.5,25,10,13,1,0.74
+10633,Weaving,25,Refined Arcane Weave,4.0,200,0,83,1,3.55
+10648,Weaving,25,Refined Fur Lining,0.5,25,0,13,1,0.57
+10673,Weaving,25,Refined Spellweave,3.0,150,0,63,1,2.7
+10680,Weaving,25,Refined Gossamer Lining,1.5,75,0,33,1,1.42
+10687,Weaving,25,Refined Mender's Bandage,1.0,50,10,23,1,1.17
+10021,Weaving,50,Superior Woven Bandage,0.5,50,10,13,1,0.66
+10029,Weaving,50,Fur,0.5,50,0,13,1,0.57
+10419,Weaving,50,Superior Arcane Weave,9.0,900,0,183,1,7.8
+10447,Weaving,50,Superior Fur Lining,0.5,50,0,13,1,0.57
+10674,Weaving,50,Superior Spellweave,5.5,550,0,113,1,4.83
+10681,Weaving,50,Superior Gossamer Lining,1.5,150,0,33,1,1.42
+10688,Weaving,50,Superior Mender's Bandage,1.0,100,10,23,1,1.08
+10605,Weaving,75,Dense Fur,0.5,100,0,13,1,0.57
+10628,Weaving,75,Superb Woven Bandage,0.5,100,10,13,1,0.62
+10634,Weaving,75,Superb Arcane Weave,16.0,3200,0,323,1,13.75
+10649,Weaving,75,Superb Fur Lining,0.5,100,0,13,1,0.57
+10675,Weaving,75,Superb Spellweave,9.0,1800,0,183,1,7.8
+10682,Weaving,75,Superb Gossamer Lining,1.5,300,0,33,1,1.42
+10689,Weaving,75,Superb Mender's Bandage,1.0,200,10,23,1,1.04
+10022,Weaving,100,Exquisite Woven Bandage,0.5,200,10,13,1,0.6
+10030,Weaving,100,Thick Fur,0.5,200,0,13,1,0.57
+10420,Weaving,100,Exquisite Arcane Weave,25.0,10000,0,503,1,21.4
+10448,Weaving,100,Exquisite Fur Lining,0.5,200,0,13,1,0.57
+10676,Weaving,100,Exquisite Spellweave,13.5,5400,0,273,1,11.62
+10683,Weaving,100,Exquisite Gossamer Lining,1.5,600,0,33,1,1.42
+10690,Weaving,100,Exquisite Mender's Bandage,1.0,400,10,23,1,1.02
+10606,Weaving,125,Plush Fur,0.5,400,0,13,1,0.57
+10629,Weaving,125,Grand Woven Bandage,0.5,400,10,13,1,0.59
+10635,Weaving,125,Grand Arcane Weave,36.0,28800,0,723,1,30.75
+10650,Weaving,125,Grand Fur Lining,0.5,400,0,13,1,0.57
+10677,Weaving,125,Grand Spellweave,19.0,15200,0,383,1,16.3
+10684,Weaving,125,Grand Gossamer Lining,1.5,1200,0,33,1,1.42
+10691,Weaving,125,Grand Mender's Bandage,1.0,800,10,23,1,1.01
+10023,Weaving,150,Masterwork Woven Bandage,0.5,800,10,13,1,0.58
+10031,Weaving,150,Lustrous Fur,0.5,800,0,13,1,0.57
+10421,Weaving,150,Masterwork Arcane Weave,49.0,78400,0,983,1,41.8
+10449,Weaving,150,Masterwork Fur Lining,0.5,800,0,13,1,0.57
+10678,Weaving,150,Masterwork Spellweave,25.5,40800,0,513,1,21.82
+10685,Weaving,150,Masterwork Gossamer Lining,1.5,2400,0,33,1,1.42
+10692,Weaving,150,Masterwork Mender's Bandage,1.0,1600,10,23,1,1.01
+398,Woodworking,1,Wrapped Bundle of Quarrelshafts,0.0,0,0,3,1,0.05
+399,Woodworking,1,Wrapped Bundle of Arrowshafts,0.0,0,0,3,1,0.05
+2585,Woodworking,1,Wrapped Bundle of Atlatl Dartshafts,0.0,0,0,3,1,0.05
+10426,Woodworking,1,Balanced Grip,1.0,25,0,23,1,1.0
+10430,Woodworking,1,Weighted Grip,1.0,25,0,23,1,1.0
+10434,Woodworking,1,Lacquer,1.0,25,0,23,1,1.0
+10450,Woodworking,1,Bundle of Arrow Sticks,0.0,0,0,3,1,0.05
+10451,Woodworking,1,Bundle of Quarrel Sticks,0.0,0,0,3,1,0.05
+10452,Woodworking,1,Wrapped Bundle of Blunt Arrowheads,1.0,25,0,23,1,1.0
+10459,Woodworking,1,Wrapped Bundle of Frog Crotch Arrowheads,0.0,0,0,3,1,0.15
+10460,Woodworking,1,Wrapped Bundle of Armor Piercing Arrowheads,0.0,0,0,3,1,0.15
+10473,Woodworking,1,Wrapped Bundle of Acid Arrowheads,0.0,0,20,3,1,0.83
+10474,Woodworking,1,Wrapped Bundle of Acid Arrowheads,0.0,0,20,3,1,0.83
+10475,Woodworking,1,Wrapped Bundle of Acid Arrowheads,0.0,0,20,3,1,0.83
+10494,Woodworking,1,Wrapped Bundle of Fire Arrowheads,0.0,0,20,3,1,0.83
+10495,Woodworking,1,Wrapped Bundle of Fire Arrowheads,0.0,0,20,3,1,0.83
+10496,Woodworking,1,Wrapped Bundle of Fire Arrowheads,0.0,0,20,3,1,0.83
+10515,Woodworking,1,Wrapped Bundle of Frost Arrowheads,0.0,0,20,3,1,0.83
+10516,Woodworking,1,Wrapped Bundle of Frost Arrowheads,0.0,0,20,3,1,0.83
+10517,Woodworking,1,Wrapped Bundle of Frost Arrowheads,0.0,0,20,3,1,0.83
+10536,Woodworking,1,Wrapped Bundle of Lightning Arrowheads,0.0,0,20,3,1,0.83
+10537,Woodworking,1,Wrapped Bundle of Lightning Arrowheads,0.0,0,20,3,1,0.83
+10538,Woodworking,1,Wrapped Bundle of Lightning Arrowheads,0.0,0,20,3,1,0.83
+10749,Woodworking,1,Composite Limbs,2.0,50,0,43,1,1.85
+10756,Woodworking,1,Barbed Arrowheads,2.0,50,0,43,1,1.85
+10763,Woodworking,1,Flight Feathers,2.0,50,0,43,1,1.85
+1052001,Woodworking,1,Frog Crotch Arrow,0.0,0,0,3,1,0.15
+1052002,Woodworking,1,Armor Piercing Arrow,0.0,0,0,3,1,0.15
+1052003,Woodworking,1,Blunt Arrow,0.0,0,0,3,1,0.15
+1052004,Woodworking,1,Acid Arrow,0.0,0,0,3,1,0.15
+1052005,Woodworking,1,Fire Arrow,0.0,0,0,3,1,0.15
+1052006,Woodworking,1,Frost Arrow,0.0,0,0,3,1,0.15
+1052007,Woodworking,1,Lightning Arrow,0.0,0,0,3,1,0.15
+1052051,Woodworking,1,Frog Crotch Quarrel,0.0,0,0,3,1,0.15
+1052052,Woodworking,1,Armor Piercing Quarrel,0.0,0,0,3,1,0.15
+1052053,Woodworking,1,Blunt Quarrel,0.0,0,0,3,1,0.15
+1052054,Woodworking,1,Acid Quarrel,0.0,0,0,3,1,0.15
+1052055,Woodworking,1,Fire Quarrel,0.0,0,0,3,1,0.15
+1052056,Woodworking,1,Frost Quarrel,0.0,0,0,3,1,0.15
+1052057,Woodworking,1,Lightning Quarrel,0.0,0,0,3,1,0.15
+1052101,Woodworking,1,Frog Crotch Atlatl Dart,0.0,0,0,3,1,0.15
+1052102,Woodworking,1,Armor Piercing Atlatl Dart,0.0,0,0,3,1,0.15
+1052103,Woodworking,1,Blunt Atlatl Dart,0.0,0,0,3,1,0.15
+1052104,Woodworking,1,Acid Atlatl Dart,0.0,0,0,3,1,0.15
+1052105,Woodworking,1,Fire Atlatl Dart,0.0,0,0,3,1,0.15
+1052106,Woodworking,1,Frost Atlatl Dart,0.0,0,0,3,1,0.15
+1052107,Woodworking,1,Lightning Atlatl Dart,0.0,0,0,3,1,0.15
+10453,Woodworking,25,Wrapped Bundle of Quality Blunt Arrowheads,1.0,50,0,23,1,1.0
+10461,Woodworking,25,Wrapped Bundle of Quality Frog Crotch Arrowheads,0.0,0,0,3,1,0.15
+10462,Woodworking,25,Wrapped Bundle of Quality Armor Piercing Arrowheads,0.0,0,0,3,1,0.15
+10476,Woodworking,25,Wrapped Bundle of Quality Acid Arrowheads,0.0,0,80,3,1,1.51
+10477,Woodworking,25,Wrapped Bundle of Quality Acid Arrowheads,0.0,0,80,3,1,1.51
+10478,Woodworking,25,Wrapped Bundle of Quality Acid Arrowheads,0.0,0,80,3,1,1.51
+10497,Woodworking,25,Wrapped Bundle of Quality Fire Arrowheads,0.0,0,80,3,1,1.51
+10498,Woodworking,25,Wrapped Bundle of Quality Fire Arrowheads,0.0,0,80,3,1,1.51
+10499,Woodworking,25,Wrapped Bundle of Quality Fire Arrowheads,0.0,0,80,3,1,1.51
+10518,Woodworking,25,Wrapped Bundle of Quality Frost Arrowheads,0.0,0,80,3,1,1.51
+10519,Woodworking,25,Wrapped Bundle of Quality Frost Arrowheads,0.0,0,80,3,1,1.51
+10520,Woodworking,25,Wrapped Bundle of Quality Frost Arrowheads,0.0,0,80,3,1,1.51
+10539,Woodworking,25,Wrapped Bundle of Quality Lightning Arrowheads,0.0,0,80,3,1,1.51
+10540,Woodworking,25,Wrapped Bundle of Quality Lightning Arrowheads,0.0,0,80,3,1,1.51
+10541,Woodworking,25,Wrapped Bundle of Quality Lightning Arrowheads,0.0,0,80,3,1,1.51
+10636,Woodworking,25,Refined Balanced Grip,4.0,200,0,83,1,3.55
+10639,Woodworking,25,Refined Weighted Grip,4.0,200,0,83,1,3.55
+10642,Woodworking,25,Refined Lacquer,4.0,200,0,83,1,3.55
+10750,Woodworking,25,Refined Composite Limbs,5.0,250,0,103,1,4.4
+10757,Woodworking,25,Refined Barbed Arrowheads,2.0,100,0,43,1,1.85
+10764,Woodworking,25,Refined Flight Feathers,2.0,100,0,43,1,1.85
+1052008,Woodworking,25,Quality Frog Crotch Arrow,0.0,0,0,3,1,0.15
+1052009,Woodworking,25,Quality Armor Piercing Arrow,0.0,0,0,3,1,0.15
+1052010,Woodworking,25,Quality Blunt Arrow,0.0,0,0,3,1,0.15
+1052011,Woodworking,25,Quality Acid Arrow,0.0,0,0,3,1,0.15
+1052012,Woodworking,25,Quality Fire Arrow,0.0,0,0,3,1,0.15
+1052013,Woodworking,25,Quality Frost Arrow,0.0,0,0,3,1,0.15
+1052014,Woodworking,25,Quality Lightning Arrow,0.0,0,0,3,1,0.15
+1052058,Woodworking,25,Quality Frog Crotch Quarrel,0.0,0,0,3,1,0.15
+1052059,Woodworking,25,Quality Armor Piercing Quarrel,0.0,0,0,3,1,0.15
+1052060,Woodworking,25,Quality Blunt Quarrel,0.0,0,0,3,1,0.15
+1052061,Woodworking,25,Quality Acid Quarrel,0.0,0,0,3,1,0.15
+1052062,Woodworking,25,Quality Fire Quarrel,0.0,0,0,3,1,0.15
+1052063,Woodworking,25,Quality Frost Quarrel,0.0,0,0,3,1,0.15
+1052064,Woodworking,25,Quality Lightning Quarrel,0.0,0,0,3,1,0.15
+1052108,Woodworking,25,Quality Frog Crotch Atlatl Dart,0.0,0,0,3,1,0.15
+1052109,Woodworking,25,Quality Armor Piercing Atlatl Dart,0.0,0,0,3,1,0.15
+1052110,Woodworking,25,Quality Blunt Atlatl Dart,0.0,0,0,3,1,0.15
+1052111,Woodworking,25,Quality Acid Atlatl Dart,0.0,0,0,3,1,0.15
+1052112,Woodworking,25,Quality Fire Atlatl Dart,0.0,0,0,3,1,0.15
+1052113,Woodworking,25,Quality Frost Atlatl Dart,0.0,0,0,3,1,0.15
+1052114,Woodworking,25,Quality Lightning Atlatl Dart,0.0,0,0,3,1,0.15
+10427,Woodworking,50,Superior Balanced Grip,9.0,900,0,183,1,7.8
+10431,Woodworking,50,Superior Weighted Grip,9.0,900,0,183,1,7.8
+10435,Woodworking,50,Superior Lacquer,9.0,900,0,183,1,7.8
+10454,Woodworking,50,Wrapped Bundle of Greater Blunt Arrowheads,1.0,100,0,23,1,1.0
+10463,Woodworking,50,Wrapped Bundle of Greater Frog Crotch Arrowheads,0.0,0,0,3,1,0.15
+10464,Woodworking,50,Wrapped Bundle of Greater Armor Piercing Arrowheads,0.0,0,0,3,1,0.15
+10479,Woodworking,50,Wrapped Bundle of Greater Acid Arrowheads,0.0,0,180,3,1,1.68
+10480,Woodworking,50,Wrapped Bundle of Greater Acid Arrowheads,0.0,0,180,3,1,1.68
+10481,Woodworking,50,Wrapped Bundle of Greater Acid Arrowheads,0.0,0,180,3,1,1.68
+10500,Woodworking,50,Wrapped Bundle of Greater Fire Arrowheads,0.0,0,180,3,1,1.68
+10501,Woodworking,50,Wrapped Bundle of Greater Fire Arrowheads,0.0,0,180,3,1,1.68
+10502,Woodworking,50,Wrapped Bundle of Greater Fire Arrowheads,0.0,0,180,3,1,1.68
+10521,Woodworking,50,Wrapped Bundle of Greater Frost Arrowheads,0.0,0,180,3,1,1.68
+10522,Woodworking,50,Wrapped Bundle of Greater Frost Arrowheads,0.0,0,180,3,1,1.68
+10523,Woodworking,50,Wrapped Bundle of Greater Frost Arrowheads,0.0,0,180,3,1,1.68
+10542,Woodworking,50,Wrapped Bundle of Greater Lightning Arrowheads,0.0,0,180,3,1,1.68
+10543,Woodworking,50,Wrapped Bundle of Greater Lightning Arrowheads,0.0,0,180,3,1,1.68
+10544,Woodworking,50,Wrapped Bundle of Greater Lightning Arrowheads,0.0,0,180,3,1,1.68
+10751,Woodworking,50,Superior Composite Limbs,10.0,1000,0,203,1,8.65
+10758,Woodworking,50,Superior Barbed Arrowheads,2.0,200,0,43,1,1.85
+10765,Woodworking,50,Superior Flight Feathers,2.0,200,0,43,1,1.85
+1052015,Woodworking,50,Greater Frog Crotch Arrow,0.0,0,0,3,1,0.15
+1052016,Woodworking,50,Greater Armor Piercing Arrow,0.0,0,0,3,1,0.15
+1052017,Woodworking,50,Greater Blunt Arrow,0.0,0,0,3,1,0.15
+1052018,Woodworking,50,Greater Acid Arrow,0.0,0,0,3,1,0.15
+1052019,Woodworking,50,Greater Fire Arrow,0.0,0,0,3,1,0.15
+1052020,Woodworking,50,Greater Frost Arrow,0.0,0,0,3,1,0.15
+1052021,Woodworking,50,Greater Lightning Arrow,0.0,0,0,3,1,0.15
+1052065,Woodworking,50,Greater Frog Crotch Quarrel,0.0,0,0,3,1,0.15
+1052066,Woodworking,50,Greater Armor Piercing Quarrel,0.0,0,0,3,1,0.15
+1052067,Woodworking,50,Greater Blunt Quarrel,0.0,0,0,3,1,0.15
+1052068,Woodworking,50,Greater Acid Quarrel,0.0,0,0,3,1,0.15
+1052069,Woodworking,50,Greater Fire Quarrel,0.0,0,0,3,1,0.15
+1052070,Woodworking,50,Greater Frost Quarrel,0.0,0,0,3,1,0.15
+1052071,Woodworking,50,Greater Lightning Quarrel,0.0,0,0,3,1,0.15
+1052115,Woodworking,50,Greater Frog Crotch Atlatl Dart,0.0,0,0,3,1,0.15
+1052116,Woodworking,50,Greater Armor Piercing Atlatl Dart,0.0,0,0,3,1,0.15
+1052117,Woodworking,50,Greater Blunt Atlatl Dart,0.0,0,0,3,1,0.15
+1052118,Woodworking,50,Greater Acid Atlatl Dart,0.0,0,0,3,1,0.15
+1052119,Woodworking,50,Greater Fire Atlatl Dart,0.0,0,0,3,1,0.15
+1052120,Woodworking,50,Greater Frost Atlatl Dart,0.0,0,0,3,1,0.15
+1052121,Woodworking,50,Greater Lightning Atlatl Dart,0.0,0,0,3,1,0.15
+10455,Woodworking,75,Wrapped Bundle of Deadly Blunt Arrowheads,1.0,200,0,23,1,1.0
+10465,Woodworking,75,Wrapped Bundle of Deadly Frog Crotch Arrowheads,0.0,0,0,3,1,0.15
+10466,Woodworking,75,Wrapped Bundle of Deadly Armor Piercing Arrowheads,0.0,0,0,3,1,0.15
+10482,Woodworking,75,Wrapped Bundle of Deadly Acid Arrowheads,0.0,0,320,3,1,1.51
+10483,Woodworking,75,Wrapped Bundle of Deadly Acid Arrowheads,0.0,0,320,3,1,1.51
+10484,Woodworking,75,Wrapped Bundle of Deadly Acid Arrowheads,0.0,0,320,3,1,1.51
+10503,Woodworking,75,Wrapped Bundle of Deadly Fire Arrowheads,0.0,0,320,3,1,1.51
+10504,Woodworking,75,Wrapped Bundle of Deadly Fire Arrowheads,0.0,0,320,3,1,1.51
+10505,Woodworking,75,Wrapped Bundle of Deadly Fire Arrowheads,0.0,0,320,3,1,1.51
+10524,Woodworking,75,Wrapped Bundle of Deadly Frost Arrowheads,0.0,0,320,3,1,1.51
+10525,Woodworking,75,Wrapped Bundle of Deadly Frost Arrowheads,0.0,0,320,3,1,1.51
+10526,Woodworking,75,Wrapped Bundle of Deadly Frost Arrowheads,0.0,0,320,3,1,1.51
+10545,Woodworking,75,Wrapped Bundle of Deadly Lightning Arrowheads,0.0,0,320,3,1,1.51
+10546,Woodworking,75,Wrapped Bundle of Deadly Lightning Arrowheads,0.0,0,320,3,1,1.51
+10547,Woodworking,75,Wrapped Bundle of Deadly Lightning Arrowheads,0.0,0,320,3,1,1.51
+10637,Woodworking,75,Superb Balanced Grip,16.0,3200,0,323,1,13.75
+10640,Woodworking,75,Superb Weighted Grip,16.0,3200,0,323,1,13.75
+10643,Woodworking,75,Superb Lacquer,16.0,3200,0,323,1,13.75
+10752,Woodworking,75,Superb Composite Limbs,17.0,3400,0,343,1,14.6
+10759,Woodworking,75,Superb Barbed Arrowheads,2.0,400,0,43,1,1.85
+10766,Woodworking,75,Superb Flight Feathers,2.0,400,0,43,1,1.85
+1052022,Woodworking,75,Deadly Frog Crotch Arrow,0.0,0,0,3,1,0.15
+1052023,Woodworking,75,Deadly Armor Piercing Arrow,0.0,0,0,3,1,0.15
+1052024,Woodworking,75,Deadly Blunt Arrow,0.0,0,0,3,1,0.15
+1052025,Woodworking,75,Deadly Acid Arrow,0.0,0,0,3,1,0.15
+1052026,Woodworking,75,Deadly Fire Arrow,0.0,0,0,3,1,0.15
+1052027,Woodworking,75,Deadly Frost Arrow,0.0,0,0,3,1,0.15
+1052028,Woodworking,75,Deadly Lightning Arrow,0.0,0,0,3,1,0.15
+1052072,Woodworking,75,Deadly Frog Crotch Quarrel,0.0,0,0,3,1,0.15
+1052073,Woodworking,75,Deadly Armor Piercing Quarrel,0.0,0,0,3,1,0.15
+1052074,Woodworking,75,Deadly Blunt Quarrel,0.0,0,0,3,1,0.15
+1052075,Woodworking,75,Deadly Acid Quarrel,0.0,0,0,3,1,0.15
+1052076,Woodworking,75,Deadly Fire Quarrel,0.0,0,0,3,1,0.15
+1052077,Woodworking,75,Deadly Frost Quarrel,0.0,0,0,3,1,0.15
+1052078,Woodworking,75,Deadly Lightning Quarrel,0.0,0,0,3,1,0.15
+1052122,Woodworking,75,Deadly Frog Crotch Atlatl Dart,0.0,0,0,3,1,0.15
+1052123,Woodworking,75,Deadly Armor Piercing Atlatl Dart,0.0,0,0,3,1,0.15
+1052124,Woodworking,75,Deadly Blunt Atlatl Dart,0.0,0,0,3,1,0.15
+1052125,Woodworking,75,Deadly Acid Atlatl Dart,0.0,0,0,3,1,0.15
+1052126,Woodworking,75,Deadly Fire Atlatl Dart,0.0,0,0,3,1,0.15
+1052127,Woodworking,75,Deadly Frost Atlatl Dart,0.0,0,0,3,1,0.15
+1052128,Woodworking,75,Deadly Lightning Atlatl Dart,0.0,0,0,3,1,0.15
+10428,Woodworking,100,Exquisite Balanced Grip,25.0,10000,0,503,1,21.4
+10432,Woodworking,100,Exquisite Weighted Grip,25.0,10000,0,503,1,21.4
+10436,Woodworking,100,Exquisite Lacquer,25.0,10000,0,503,1,21.4
+10456,Woodworking,100,Wrapped Bundle of Greater Deadly Blunt Arrowheads,1.0,400,0,23,1,1.0
+10467,Woodworking,100,Wrapped Bundle of Greater Deadly Frog Crotch Arrowheads,0.0,0,0,3,1,0.15
+10468,Woodworking,100,Wrapped Bundle of Greater Deadly Armor Piercing Arrowheads,0.0,0,0,3,1,0.15
+10485,Woodworking,100,Wrapped Bundle of Greater Deadly Acid Arrowheads,0.0,0,500,3,1,1.21
+10486,Woodworking,100,Wrapped Bundle of Greater Deadly Acid Arrowheads,0.0,0,500,3,1,1.21
+10487,Woodworking,100,Wrapped Bundle of Greater Deadly Acid Arrowheads,0.0,0,500,3,1,1.21
+10506,Woodworking,100,Wrapped Bundle of Greater Deadly Fire Arrowheads,0.0,0,500,3,1,1.21
+10507,Woodworking,100,Wrapped Bundle of Greater Deadly Fire Arrowheads,0.0,0,500,3,1,1.21
+10508,Woodworking,100,Wrapped Bundle of Greater Deadly Fire Arrowheads,0.0,0,500,3,1,1.21
+10527,Woodworking,100,Wrapped Bundle of Greater Deadly Frost Arrowheads,0.0,0,500,3,1,1.21
+10528,Woodworking,100,Wrapped Bundle of Greater Deadly Frost Arrowheads,0.0,0,500,3,1,1.21
+10529,Woodworking,100,Wrapped Bundle of Greater Deadly Frost Arrowheads,0.0,0,500,3,1,1.21
+10548,Woodworking,100,Wrapped Bundle of Greater Deadly Lightning Arrowheads,0.0,0,500,3,1,1.21
+10549,Woodworking,100,Wrapped Bundle of Greater Deadly Lightning Arrowheads,0.0,0,500,3,1,1.21
+10550,Woodworking,100,Wrapped Bundle of Greater Deadly Lightning Arrowheads,0.0,0,500,3,1,1.21
+10753,Woodworking,100,Exquisite Composite Limbs,26.0,10400,0,523,1,22.25
+10760,Woodworking,100,Exquisite Barbed Arrowheads,2.0,800,0,43,1,1.85
+10767,Woodworking,100,Exquisite Flight Feathers,2.0,800,0,43,1,1.85
+1052029,Woodworking,100,Greater Deadly Frog Crotch Arrow,0.0,0,0,3,1,0.15
+1052030,Woodworking,100,Greater Deadly Armor Piercing Arrow,0.0,0,0,3,1,0.15
+1052031,Woodworking,100,Greater Deadly Blunt Arrow,0.0,0,0,3,1,0.15
+1052032,Woodworking,100,Greater Deadly Acid Arrow,0.0,0,0,3,1,0.15
+1052033,Woodworking,100,Greater Deadly Fire Arrow,0.0,0,0,3,1,0.15
+1052034,Woodworking,100,Greater Deadly Frost Arrow,0.0,0,0,3,1,0.15
+1052035,Woodworking,100,Greater Deadly Lightning Arrow,0.0,0,0,3,1,0.15
+1052079,Woodworking,100,Greater Deadly Frog Crotch Quarrel,0.0,0,0,3,1,0.15
+1052080,Woodworking,100,Greater Deadly Armor Piercing Quarrel,0.0,0,0,3,1,0.15
+1052081,Woodworking,100,Greater Deadly Blunt Quarrel,0.0,0,0,3,1,0.15
+1052082,Woodworking,100,Greater Deadly Acid Quarrel,0.0,0,0,3,1,0.15
+1052083,Woodworking,100,Greater Deadly Fire Quarrel,0.0,0,0,3,1,0.15
+1052084,Woodworking,100,Greater Deadly Frost Quarrel,0.0,0,0,3,1,0.15
+1052085,Woodworking,100,Greater Deadly Lightning Quarrel,0.0,0,0,3,1,0.15
+1052129,Woodworking,100,Greater Deadly Frog Crotch Atlatl Dart,0.0,0,0,3,1,0.15
+1052130,Woodworking,100,Greater Deadly Armor Piercing Atlatl Dart,0.0,0,0,3,1,0.15
+1052131,Woodworking,100,Greater Deadly Blunt Atlatl Dart,0.0,0,0,3,1,0.15
+1052132,Woodworking,100,Greater Deadly Acid Atlatl Dart,0.0,0,0,3,1,0.15
+1052133,Woodworking,100,Greater Deadly Fire Atlatl Dart,0.0,0,0,3,1,0.15
+1052134,Woodworking,100,Greater Deadly Frost Atlatl Dart,0.0,0,0,3,1,0.15
+1052135,Woodworking,100,Greater Deadly Lightning Atlatl Dart,0.0,0,0,3,1,0.15
+10457,Woodworking,125,Wrapped Bundle of Lethal Blunt Arrowheads,1.0,800,0,23,1,1.0
+10469,Woodworking,125,Wrapped Bundle of Lethal Frog Crotch Arrowheads,0.0,0,0,3,1,0.15
+10470,Woodworking,125,Wrapped Bundle of Lethal Armor Piercing Arrowheads,0.0,0,0,3,1,0.15
+10488,Woodworking,125,Wrapped Bundle of Lethal Acid Arrowheads,0.0,0,720,3,1,0.92
+10489,Woodworking,125,Wrapped Bundle of Lethal Acid Arrowheads,0.0,0,720,3,1,0.92
+10490,Woodworking,125,Wrapped Bundle of Lethal Acid Arrowheads,0.0,0,720,3,1,0.92
+10509,Woodworking,125,Wrapped Bundle of Lethal Fire Arrowheads,0.0,0,720,3,1,0.92
+10510,Woodworking,125,Wrapped Bundle of Lethal Fire Arrowheads,0.0,0,720,3,1,0.92
+10511,Woodworking,125,Wrapped Bundle of Lethal Fire Arrowheads,0.0,0,720,3,1,0.92
+10530,Woodworking,125,Wrapped Bundle of Lethal Frost Arrowheads,0.0,0,720,3,1,0.92
+10531,Woodworking,125,Wrapped Bundle of Lethal Frost Arrowheads,0.0,0,720,3,1,0.92
+10532,Woodworking,125,Wrapped Bundle of Lethal Frost Arrowheads,0.0,0,720,3,1,0.92
+10551,Woodworking,125,Wrapped Bundle of Lethal Lightning Arrowheads,0.0,0,720,3,1,0.92
+10552,Woodworking,125,Wrapped Bundle of Lethal Lightning Arrowheads,0.0,0,720,3,1,0.92
+10553,Woodworking,125,Wrapped Bundle of Lethal Lightning Arrowheads,0.0,0,720,3,1,0.92
+10638,Woodworking,125,Grand Balanced Grip,36.0,28800,0,723,1,30.75
+10641,Woodworking,125,Grand Weighted Grip,36.0,28800,0,723,1,30.75
+10644,Woodworking,125,Grand Lacquer,36.0,28800,0,723,1,30.75
+10754,Woodworking,125,Grand Composite Limbs,37.0,29600,0,743,1,31.6
+10761,Woodworking,125,Grand Barbed Arrowheads,2.0,1600,0,43,1,1.85
+10768,Woodworking,125,Grand Flight Feathers,2.0,1600,0,43,1,1.85
+1052036,Woodworking,125,Lethal Frog Crotch Arrow,0.0,0,0,3,1,0.15
+1052037,Woodworking,125,Lethal Armor Piercing Arrow,0.0,0,0,3,1,0.15
+1052038,Woodworking,125,Lethal Blunt Arrow,0.0,0,0,3,1,0.15
+1052039,Woodworking,125,Lethal Acid Arrow,0.0,0,0,3,1,0.15
+1052040,Woodworking,125,Lethal Fire Arrow,0.0,0,0,3,1,0.15
+1052041,Woodworking,125,Lethal Frost Arrow,0.0,0,0,3,1,0.15
+1052042,Woodworking,125,Lethal Lightning Arrow,0.0,0,0,3,1,0.15
+1052086,Woodworking,125,Lethal Frog Crotch Quarrel,0.0,0,0,3,1,0.15
+1052087,Woodworking,125,Lethal Armor Piercing Quarrel,0.0,0,0,3,1,0.15
+1052088,Woodworking,125,Lethal Blunt Quarrel,0.0,0,0,3,1,0.15
+1052089,Woodworking,125,Lethal Acid Quarrel,0.0,0,0,3,1,0.15
+1052090,Woodworking,125,Lethal Fire Quarrel,0.0,0,0,3,1,0.15
+1052091,Woodworking,125,Lethal Frost Quarrel,0.0,0,0,3,1,0.15
+1052092,Woodworking,125,Lethal Lightning Quarrel,0.0,0,0,3,1,0.15
+1052136,Woodworking,125,Lethal Frog Crotch Atlatl Dart,0.0,0,0,3,1,0.15
+1052137,Woodworking,125,Lethal Armor Piercing Atlatl Dart,0.0,0,0,3,1,0.15
+1052138,Woodworking,125,Lethal Blunt Atlatl Dart,0.0,0,0,3,1,0.15
+1052139,Woodworking,125,Lethal Acid Atlatl Dart,0.0,0,0,3,1,0.15
+1052140,Woodworking,125,Lethal Fire Atlatl Dart,0.0,0,0,3,1,0.15
+1052141,Woodworking,125,Lethal Frost Atlatl Dart,0.0,0,0,3,1,0.15
+1052142,Woodworking,125,Lethal Lightning Atlatl Dart,0.0,0,0,3,1,0.15
+10429,Woodworking,150,Masterwork Balanced Grip,49.0,78400,0,983,1,41.8
+10433,Woodworking,150,Masterwork Weighted Grip,49.0,78400,0,983,1,41.8
+10437,Woodworking,150,Masterwork Lacquer,49.0,78400,0,983,1,41.8
+10458,Woodworking,150,Wrapped Bundle of Crushing Arrowheads,1.0,1600,0,23,1,1.0
+10471,Woodworking,150,Wrapped Bundle of Eviscerating Arrowheads,0.0,0,0,3,1,0.15
+10472,Woodworking,150,Wrapped Bundle of Thrusting Arrowheads,0.0,0,0,3,1,0.15
+10491,Woodworking,150,Wrapped Bundle of Searing Arrowheads,0.0,0,980,3,1,0.67
+10492,Woodworking,150,Wrapped Bundle of Searing Arrowheads,0.0,0,980,3,1,0.67
+10493,Woodworking,150,Wrapped Bundle of Searing Arrowheads,0.0,0,980,3,1,0.67
+10512,Woodworking,150,Wrapped Bundle of Infernae Arrowheads,0.0,0,980,3,1,0.67
+10513,Woodworking,150,Wrapped Bundle of Infernae Arrowheads,0.0,0,980,3,1,0.67
+10514,Woodworking,150,Wrapped Bundle of Infernae Arrowheads,0.0,0,980,3,1,0.67
+10533,Woodworking,150,Wrapped Bundle of Frozen Arrowheads,0.0,0,980,3,1,0.67
+10534,Woodworking,150,Wrapped Bundle of Frozen Arrowheads,0.0,0,980,3,1,0.67
+10535,Woodworking,150,Wrapped Bundle of Frozen Arrowheads,0.0,0,980,3,1,0.67
+10554,Woodworking,150,Wrapped Bundle of Tempest Arrowheads,0.0,0,980,3,1,0.67
+10555,Woodworking,150,Wrapped Bundle of Tempest Arrowheads,0.0,0,980,3,1,0.67
+10556,Woodworking,150,Wrapped Bundle of Tempest Arrowheads,0.0,0,980,3,1,0.67
+10755,Woodworking,150,Masterwork Composite Limbs,50.0,80000,0,1003,1,42.65
+10762,Woodworking,150,Masterwork Barbed Arrowheads,2.0,3200,0,43,1,1.85
+10769,Woodworking,150,Masterwork Flight Feathers,2.0,3200,0,43,1,1.85
+1052043,Woodworking,150,Eviscerating Arrow,0.0,0,0,3,1,0.15
+1052044,Woodworking,150,Thrusting Arrow,0.0,0,0,3,1,0.15
+1052045,Woodworking,150,Crushing Arrow,0.0,0,0,3,1,0.15
+1052046,Woodworking,150,Searing Arrow,0.0,0,0,3,1,0.15
+1052047,Woodworking,150,Infernae Arrow,0.0,0,0,3,1,0.15
+1052048,Woodworking,150,Frozen Arrow,0.0,0,0,3,1,0.15
+1052049,Woodworking,150,Tempest Arrow,0.0,0,0,3,1,0.15
+1052093,Woodworking,150,Eviscerating Quarrel,0.0,0,0,3,1,0.15
+1052094,Woodworking,150,Thrusting Quarrel,0.0,0,0,3,1,0.15
+1052095,Woodworking,150,Crushing Quarrel,0.0,0,0,3,1,0.15
+1052096,Woodworking,150,Searing Quarrel,0.0,0,0,3,1,0.15
+1052097,Woodworking,150,Infernae Quarrel,0.0,0,0,3,1,0.15
+1052098,Woodworking,150,Frozen Quarrel,0.0,0,0,3,1,0.15
+1052099,Woodworking,150,Tempest Quarrel,0.0,0,0,3,1,0.15
+1052143,Woodworking,150,Eviscerating Atlatl Dart,0.0,0,0,3,1,0.15
+1052144,Woodworking,150,Thrusting Atlatl Dart,0.0,0,0,3,1,0.15
+1052145,Woodworking,150,Crushing Atlatl Dart,0.0,0,0,3,1,0.15
+1052146,Woodworking,150,Searing Atlatl Dart,0.0,0,0,3,1,0.15
+1052147,Woodworking,150,Infernae Atlatl Dart,0.0,0,0,3,1,0.15
+1052148,Woodworking,150,Frozen Atlatl Dart,0.0,0,0,3,1,0.15
+1052149,Woodworking,150,Tempest Atlatl Dart,0.0,0,0,3,1,0.15

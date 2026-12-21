@@ -1,7 +1,9 @@
+using System;
 using ACE.Entity;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
+using ACE.Server.Entity;
 using ACE.Server.Network.GameMessages.Messages;
 
 namespace ACE.Server.WorldObjects;
@@ -58,7 +60,8 @@ public class Ammunition : Stackable
             return;
         }
 
-        var playerskill = (int)player.GetCreatureSkill((Skill.Woodworking)).Current;
+        var woodworking = player.GetCreatureSkill(Skill.Woodworking);
+        var playerskill = (int)woodworking.Current;
         var difficulty = GetSharpenDifficulty(target.WieldDifficulty ?? 0);
 
         if (playerskill < difficulty)
@@ -72,11 +75,75 @@ public class Ammunition : Stackable
         }
         else
         {
-            var maxUses = target.AmmoType is ACE.Entity.Enum.AmmoType.Arrow ? 1000 : 500;
+            var maxUses = GetMaxEffectUses(target);
+
+            // ammo that is still sharp can be sharpened again, but pays nothing
+            if (!(target.GetProperty(PropertyInt.AmmoEffectUsesRemaining) > 0))
+            {
+                Player.TryAwardCraftingXp(
+                    player,
+                    woodworking,
+                    Skill.Woodworking,
+                    difficulty,
+                    bonusMod: CraftingXp.SharpenMod
+                );
+            }
 
             target.SetProperty(PropertyInt.AmmoEffect, (int)WorldObjects.AmmoEffect.Sharpened);
             target.SetProperty(PropertyInt.AmmoEffectUsesRemaining, maxUses);
         }
+    }
+
+    /// <summary>
+    /// How many shots a craft on a stack of ammo lasts
+    /// </summary>
+    private static int GetMaxEffectUses(WorldObject ammo)
+    {
+        return ammo.AmmoType is ACE.Entity.Enum.AmmoType.Arrow ? 1000 : 500;
+    }
+
+    /// <summary>
+    /// The share of a stack's crafted shots that goes with the part of it being moved, rounded up
+    /// </summary>
+    public static int GetMovedEffectUses(int uses, int stackSize, int amount)
+    {
+        if (uses <= 0 || amount <= 0 || stackSize <= 0)
+        {
+            return 0;
+        }
+
+        return amount >= stackSize ? uses : (int)(((long)uses * amount + stackSize - 1) / stackSize);
+    }
+
+    /// <summary>
+    /// Sharpened, barbed or fletched shots go with their ammo when part of a stack (stackSize before the move) is split off
+    /// or merged into another. Ammo that already has a different craft keeps its own.
+    /// </summary>
+    public static void MoveEffect(WorldObject from, WorldObject to, int stackSize, int amount)
+    {
+        if (from is not Ammunition { AmmoEffectUsesRemaining: > 0 } source || to is not Ammunition dest)
+        {
+            return;
+        }
+
+        var uses = source.AmmoEffectUsesRemaining.Value;
+        var moved = GetMovedEffectUses(uses, stackSize, amount);
+
+        // a stack that moved whole is gone
+        if (amount < stackSize)
+        {
+            source.AmmoEffectUsesRemaining = uses > moved ? uses - moved : null;
+        }
+
+        var destUses = dest.AmmoEffectUsesRemaining ?? 0;
+
+        if (destUses > 0 && dest.AmmoEffect != source.AmmoEffect)
+        {
+            return;
+        }
+
+        dest.AmmoEffect = source.AmmoEffect;
+        dest.AmmoEffectUsesRemaining = Math.Min(destUses + moved, GetMaxEffectUses(dest));
     }
 
     private static int GetSharpenDifficulty(int targetWieldDifficulty)

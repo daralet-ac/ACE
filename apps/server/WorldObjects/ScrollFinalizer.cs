@@ -197,7 +197,7 @@ public static class ScrollFinalizer
                     new GameMessageSystemChat($"You successfully write a Scroll of {spellName}.", ChatMessageType.Craft)
                 );
 
-                Player.TryAwardCraftingXp(player, spellcraftSkill, Skill.Spellcrafting, requiredSkill);
+                Player.TryAwardCraftingXp(player, spellcraftSkill, Skill.Spellcrafting, requiredSkill, bonusMod: CraftingXp.GetScrollMod(level));
 
                 SpellTomeService.RecordDiscoveredFormula(player, spell);
             }
