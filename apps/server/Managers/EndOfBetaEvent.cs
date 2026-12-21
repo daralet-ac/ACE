@@ -291,6 +291,90 @@ public static class EndOfBetaEvent
         return PlayerManager.FindByGuid(characterGuid)?.Account?.AccountId ?? 0;
     }
 
+    // ---- logging in ----
+
+    /// <summary>
+    /// The lone reward for logging in while the event is on: one flag, no points
+    /// </summary>
+    public const string LoginReward = "Login";
+
+    /// <summary>
+    /// ACCOUNT_BetaLogin: stamped on an account the first time one of its characters is in the world while the event is on
+    /// </summary>
+    public static string LoginQuest => $"{AccountQuestManager.Prefix}Beta{LoginReward}";
+
+    public static bool HasLoginReward(AccountQuests quests) => quests?.GetQuest(LoginQuest) != null;
+
+    /// <summary>
+    /// A character entered the world: during the event, its account earns the login reward
+    /// </summary>
+    public static void OnPlayerEnteredWorld(Player player)
+    {
+        if (!IsActive || player == null)
+        {
+            return;
+        }
+
+        // told a few seconds in, so the message isn't lost among the login messages
+        var chain = new ACE.Server.Entity.Actions.ActionChain();
+        chain.AddDelaySeconds(5.0f);
+        chain.AddAction(player, () => GiveLoginReward(player));
+        chain.EnqueueChain();
+    }
+
+    /// <summary>
+    /// The event was started: everyone already in the world earns the login reward
+    /// </summary>
+    public static void OnEventStarted()
+    {
+        foreach (var player in PlayerManager.GetAllOnline().Where(p => p.Session != null))
+        {
+            GiveLoginReward(player);
+        }
+    }
+
+    private static void GiveLoginReward(Player player)
+    {
+        try
+        {
+            var accountId = player.Account?.AccountId ?? 0;
+
+            if (accountId == 0 || !IsActive)
+            {
+                return;
+            }
+
+            var quests = AccountQuestManager.Get(accountId);
+
+            lock (awardLock)
+            {
+                if (HasLoginReward(quests))
+                {
+                    return;
+                }
+
+                var entry = quests.GetOrCreateQuest(LoginQuest, out _);
+                entry.NumTimesCompleted = 1;
+                entry.LastTimeCompleted = (uint)Time.GetUnixTime();
+                quests.Save(entry);
+            }
+
+            _log.Information("[END OF BETA] Account {AccountId}: login reward", accountId);
+
+            foreach (var online in OnlineCharacters(accountId))
+            {
+                online.SendMessage(
+                    "[End of Beta] Welcome to the Daralet End of Beta Event! Logging in has earned your whole account a cloak style. Type /endofbeta to see how to earn more.",
+                    ChatMessageType.Broadcast
+                );
+            }
+        }
+        catch (Exception ex)
+        {
+            _log.Error(ex, "[END OF BETA] Couldn't give the login reward to {Player}", player?.Name);
+        }
+    }
+
     // ---- hooks ----
 
     /// <summary>

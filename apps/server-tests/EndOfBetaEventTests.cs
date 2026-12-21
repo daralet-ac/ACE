@@ -101,6 +101,8 @@ public class EndOfBetaEventTests
         Assert.AreEqual("ACCOUNT_BetaCapstone10", EndOfBetaEvent.UnlockQuest(EndOfBetaEvent.CapstoneReward, 10));
         Assert.AreEqual("ACCOUNT_BetaMarket100", EndOfBetaEvent.UnlockQuest(EndOfBetaEvent.MarketReward, 100));
         Assert.IsTrue(AccountQuestManager.IsAccountQuest(EndOfBetaEvent.UnlockQuest(EndOfBetaEvent.MarketReward, 50)));
+        Assert.AreEqual("ACCOUNT_BetaLogin", EndOfBetaEvent.LoginQuest);
+        Assert.IsTrue(AccountQuestManager.IsAccountQuest(EndOfBetaEvent.LoginQuest));
     }
 
     [TestMethod]
@@ -128,6 +130,7 @@ public class EndOfBetaEventTests
 
         var lines = EndOfBetaCommand.Lines(quests);
 
+        Assert.AreEqual("Login: log in while the event is on", lines.Single(l => l.StartsWith("Login")));
         StringAssert.StartsWith(lines.Single(l => l.StartsWith("Arena")), "Arena: 12/50 (10 unlocked)");
         StringAssert.StartsWith(lines.Single(l => l.StartsWith("Capstone")), "Capstone: 100/100 (10, 50, 100 unlocked)");
         StringAssert.Contains(lines.Single(l => l.StartsWith("Market")), "Market: 54/100 (10, 50 unlocked)");

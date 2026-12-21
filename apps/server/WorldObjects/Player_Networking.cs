@@ -278,6 +278,8 @@ partial class Player
         }
 
         AccountWealthTracker.Update(this);
+
+        EndOfBetaEvent.OnPlayerEnteredWorld(this);
     }
 
     public void SendTurbineChatChannels(bool breakAllegiance = false)
