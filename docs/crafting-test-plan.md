@@ -1000,7 +1000,7 @@ Needs dat iteration 30121 (SkillTable entry 42 and the skill icon) on the client
 ```
 - [ ] Gearcrafting shows in the skill panel as untrained, with the cog icon, and costs 1000 / 1000 credits.
 - [ ] Shirushi Ren, Sigil Tinkerer (1010213) in Hebian-to still trades Sigil Trinkets for Sigil Dust and now also teaches Gearcrafting.
-- [ ] `/use Shirushi Ren` trains Gearcrafting after the yes/no prompt, then gives the Gearcrafter's Recipe Book and the Gearwright's Toolkit.
+- [ ] `/use Shirushi Ren` trains Gearcrafting after the yes/no prompt, then gives the Gearcrafter's Recipe Book and the Gearcrafter's Toolkit.
 - [ ] Gearcrafting counts toward the two-trade-skill limit.
 - [ ] The Prismatic Golem sells a Gearcrafting Gem of Forgetfulness, and it untrains the skill.
 - [ ] The Recipe Book's tinkering page lists the seven gems and what each does.

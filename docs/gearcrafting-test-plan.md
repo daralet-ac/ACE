@@ -52,7 +52,7 @@ Tinker with `/usewith <salvage> on <item>` and answer the chance prompt. Each ch
 |---|---|---|
 | B1 | Open the skill panel | Gearcrafting listed as untrained, with the cog icon; trained cost 1000 / 1000 credits. |
 | B2 | `/telepoi Hebian-to`, find Shirushi Ren, Sigil Tinkerer | The Sigil Dust trader; she now also teaches Gearcrafting. |
-| B3 | `/use Shirushi Ren`, answer yes | Gearcrafting trained; gives the Gearcrafter's Recipe Book and the Gearwright's Toolkit. |
+| B3 | `/use Shirushi Ren`, answer yes | Gearcrafting trained; gives the Gearcrafter's Recipe Book and the Gearcrafter's Toolkit. |
 | B4 | With two trade skills already trained, `/use Shirushi Ren` | Refused: Gearcrafting counts toward the trade-skill limit. |
 | B5 | Read the Recipe Book's tinkering page | Lists the seven gems with what each does. |
 | B6 | Buy a Gearcrafting Gem of Forgetfulness from the Prismatic Golem and use it | Gearcrafting goes back to untrained. Retrain it for C. |
