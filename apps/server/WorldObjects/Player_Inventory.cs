@@ -3863,6 +3863,8 @@ partial class Player
             return false;
         }
 
+        Ammunition.MoveEffect(stack, newStack, (stack.StackSize ?? 0) + amount, amount);
+
         CheckForBankSplitStack(stack, newStack, container, stackFoundInContainer, containerRootOwner, stackRootOwner);
 
         Session.Network.EnqueueSend(
@@ -4057,6 +4059,7 @@ partial class Player
                 }
 
                 newStack.SetStackSize(amount);
+                Ammunition.MoveEffect(stack, newStack, (stack.StackSize ?? 0) + amount, amount);
 
                 Session.Network.EnqueueSend(
                     new GameMessagePrivateUpdatePropertyInt(this, PropertyInt.EncumbranceVal, EncumbranceVal ?? 0)
@@ -4076,6 +4079,8 @@ partial class Player
                     // restore original stack
                     if (AdjustStack(stack, amount, stackFoundInContainer, stackRootOwner))
                     {
+                        Ammunition.MoveEffect(newStack, stack, amount, amount);
+
                         Session.Network.EnqueueSend(
                             new GameMessagePrivateUpdatePropertyInt(
                                 this,
@@ -4371,6 +4376,7 @@ partial class Player
 
                             newStack.SetStackSize(amount);
                             CopyMutatedStackProperties(stack, newStack);
+                            Ammunition.MoveEffect(stack, newStack, (stack.StackSize ?? 0) + amount, amount);
 
                             if (
                                 DoHandleActionGetAndWieldItem(
@@ -4473,6 +4479,7 @@ partial class Player
 
             newStack.SetStackSize(amount);
             CopyMutatedStackProperties(stack, newStack);
+            Ammunition.MoveEffect(stack, newStack, (stack.StackSize ?? 0) + amount, amount);
 
             if (
                 !DoHandleActionGetAndWieldItem(
@@ -4969,6 +4976,7 @@ partial class Player
 
         var sourceContainer = sourceStack.Container as Container;
         var targetContainer = targetStack.Container as Container;
+        var sourceStackSize = sourceStack.StackSize ?? 1;
 
         if (
             amount == sourceStack.StackSize
@@ -5086,6 +5094,8 @@ partial class Player
                 Session.Network.EnqueueSend(new GameMessageSetStackSize(targetStack));
             }
         }
+
+        Ammunition.MoveEffect(sourceStack, targetStack, sourceStackSize, amount);
 
         CheckForBankSplitAndMerge(
             sourceStack,
@@ -5940,6 +5950,7 @@ partial class Player
 
             newStack.SetStackSize(amount);
             CopyMutatedStackProperties(item, newStack);
+            Ammunition.MoveEffect(item, newStack, (item.StackSize ?? 0) + amount, amount);
 
             Session.Network.EnqueueSend(
                 new GameMessagePrivateUpdatePropertyInt(this, PropertyInt.EncumbranceVal, EncumbranceVal ?? 0)

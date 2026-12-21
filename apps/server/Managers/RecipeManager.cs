@@ -555,6 +555,10 @@ public partial class RecipeManager
             }
         }
 
+        // crafting XP goes by what was used up, which may be gone after this
+        var sourceWcid = source.WeenieClassId;
+        var targetWcid = target.WeenieClassId;
+
         var modified = CreateDestroyItems(player, recipe, source, target, successChance, success, confirmed);
 
         if (modified != null)
@@ -576,9 +580,20 @@ public partial class RecipeManager
             var skillType = (Skill)recipe.Skill;
             var skill = player.GetCreatureSkill(skillType);
 
-            if (success || skillType == Skill.Alchemy || skillType == Skill.Cooking)
+            if (player.IsTradeSkill(skillType))
             {
-                Player.TryAwardCraftingXp(player, skill, skillType, (int)recipe.Difficulty, fail: !success);
+                Player.TryAwardCraftingXp(
+                    player,
+                    skill,
+                    skillType,
+                    CraftingXp.GetRecipeDifficulty(recipe.Id, recipe.Difficulty, skill.Current),
+                    bonusMod: CraftingXp.GetRecipeMod(recipe, sourceWcid, targetWcid, success),
+                    fail: !success
+                );
+            }
+            else if (success)
+            {
+                Player.TryAwardCraftingXp(player, skill, skillType, (int)recipe.Difficulty);
             }
         }
     }
@@ -1071,6 +1086,15 @@ public partial class RecipeManager
                 {
                     player.Session.Network.EnqueueSend(new GameMessageSystemChat(
                         "The armor has already reached its maximum Frigid Resistance capacity.", ChatMessageType.Craft));
+                    return false;
+                }
+                break;
+
+            case 10403: // Ammo Sharpening
+                if ((target.StackSize ?? 1) < (target.MaxStackSize ?? 1))
+                {
+                    player.Session.Network.EnqueueSend(new GameMessageSystemChat(
+                        $"You need a full stack of {target.MaxStackSize:N0} to sharpen the {target.Name}.", ChatMessageType.Craft));
                     return false;
                 }
                 break;

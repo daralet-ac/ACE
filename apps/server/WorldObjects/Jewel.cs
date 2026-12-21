@@ -411,11 +411,11 @@ partial class Jewel : WorldObject
                 jewelRelativeQuality = (float)modifiedQuality / baseValue;
             }
 
-            Player.TryAwardCraftingXp(player, skill, Skill.Jewelcrafting, (int)difficulty, bonusMod: 3.0f, fail: true);
+            Player.TryAwardCraftingXp(player, skill, Skill.Jewelcrafting, (int)difficulty, bonusMod: CraftingXp.GemCarvingMod, fail: true);
         }
         else
         {
-            Player.TryAwardCraftingXp(player, skill, Skill.Jewelcrafting, (int)difficulty, 1, 3.0f);
+            Player.TryAwardCraftingXp(player, skill, Skill.Jewelcrafting, (int)difficulty, bonusMod: CraftingXp.GemCarvingMod);
         }
 
         jewel.Value = Convert.ToInt32(target.Value * jewelRelativeQuality);

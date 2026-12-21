@@ -349,7 +349,7 @@ public class TrophySolvent : Stackable
                         successChance
                     );
 
-                    Player.TryAwardCraftingXp(player, player.GetCreatureSkill(mapEntry.Skill), mapEntry.Skill, difficulty, fail: true);
+                    Player.TryAwardCraftingXp(player, player.GetCreatureSkill(mapEntry.Skill), mapEntry.Skill, difficulty, bonusMod: CraftingXp.TrophySolventMod, fail: true);
                     return;
                 }
 
@@ -377,7 +377,7 @@ public class TrophySolvent : Stackable
 
                 BroadcastTrophyConversion(player, target.NameWithMaterial, essenceName, solventName, finalAmountToConsume, true);
 
-                Player.TryAwardCraftingXp(player, player.GetCreatureSkill(mapEntry.Skill), mapEntry.Skill, difficulty);
+                Player.TryAwardCraftingXp(player, player.GetCreatureSkill(mapEntry.Skill), mapEntry.Skill, difficulty, bonusMod: CraftingXp.TrophySolventMod);
             }
         );
 
