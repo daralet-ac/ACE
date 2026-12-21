@@ -810,6 +810,7 @@ public static class MarketBroker
                 if (!listing.IsCancelled)
                 {
                     MarketServiceLocator.PlayerMarketRepository.CancelListing(listing);
+                    EndOfBetaEvent.OnListingCancelled(listing);
                 }
 
                 continue;
@@ -833,6 +834,7 @@ public static class MarketBroker
                             listing.SellerAccountId);
 
                         MarketServiceLocator.PlayerMarketRepository.MarkListingReturned(listing, DateTime.UtcNow);
+                        EndOfBetaEvent.OnListingNotReturned(listing);
                         alreadyBack++;
                         continue;
                     }
@@ -864,6 +866,8 @@ public static class MarketBroker
                 {
                     MarketServiceLocator.PlayerMarketRepository.CancelListing(listing);
                 }
+
+                EndOfBetaEvent.OnListingNotReturned(listing);
 
                 continue;
             }
@@ -900,6 +904,8 @@ public static class MarketBroker
             }
 
             MarketServiceLocator.PlayerMarketRepository.MarkListingReturned(listing, DateTime.UtcNow);
+
+            EndOfBetaEvent.OnListingExpired(listing);
 
             returned++;
         }
@@ -1151,6 +1157,7 @@ public static class MarketBroker
         // Returned as well as cancelled: otherwise it comes back as an expired listing to claim once its time is up, for an
         // item the player already has.
         MarketServiceLocator.PlayerMarketRepository.MarkListingReturned(listing, DateTime.UtcNow);
+        EndOfBetaEvent.OnListingCancelled(listing);
         var display = requestedIndex.HasValue ? requestedIndex.Value : listingId;
         SendTell(player, $"Cancelled listing #{display}." + (cancelChargeAmount > 0 ? $" Cancellation fee: {cancelChargeAmount:N0} pyreals." : ""));
     }
@@ -1290,7 +1297,7 @@ public static class MarketBroker
 
         try
         {
-            MarketServiceLocator.PlayerMarketRepository.CreateListingFromWorldObject(
+            var created = MarketServiceLocator.PlayerMarketRepository.CreateListingFromWorldObject(
                 player,
                 item,
                 price,
@@ -1298,6 +1305,8 @@ public static class MarketBroker
                 vendorTier,
                 wieldReq,
                 itemTier);
+
+            EndOfBetaEvent.OnListingCreated(player, created);
         }
         catch (Exception ex)
         {
