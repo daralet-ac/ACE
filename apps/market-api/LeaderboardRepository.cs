@@ -52,6 +52,7 @@ public class LeaderboardRepository
         ("Spellcrafting", 30),
         ("Jewelcrafting", 18),
         ("Woodworking", 37),
+        ("Gearcrafting", 42),
         ("Alchemy", 38),
         ("Cooking", 39),
     };

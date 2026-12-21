@@ -187,7 +187,7 @@ partial class Spell
             }
             else
             {
-                return _spellBase.Duration * SpellPowerMod;
+                return _spellBase.Duration * SpellPowerMod * SpellDurationMod;
             }
         }
     }
@@ -346,6 +346,11 @@ partial class Spell
     }
 
     public float SpellPowerMod;
+
+    /// <summary>
+    /// Multiplies an enchantment's duration on top of SpellPowerMod, e.g. a Lingering Sigil Trinket's spells (1.5)
+    /// </summary>
+    public float SpellDurationMod = 1.0f;
     public float SpellStatModVal;
 
     //==================================

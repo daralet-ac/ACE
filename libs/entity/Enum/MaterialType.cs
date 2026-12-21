@@ -74,10 +74,12 @@ public enum MaterialType : uint
     Obsidian = 0x00000045,
     Sandstone = 0x00000046,
     Serpentine = 0x00000047,
-    Wood = 0x00000048,
+    // Daralet: takes the unused generic Wood slot, since acclient only knows materials up to Teak (0x4D)
+    MattekarHide = 0x00000048,
     Ebony = 0x00000049,
     Mahogany = 0x0000004A,
     Oak = 0x0000004B,
     Pine = 0x0000004C,
     Teak = 0x0000004D,
+
 }

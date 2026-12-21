@@ -490,6 +490,9 @@ public class SigilTrinket : WorldObject
         : base(biota)
     {
         SetEphemeralValues();
+
+        // trinkets from before Gearcrafting have no workmanship to limit their tinkers, nor a material to salvage into
+        TrinketTinkering.MigrateGearcrafting(this);
     }
 
     private void SetEphemeralValues()
@@ -752,14 +755,8 @@ public class SigilTrinket : WorldObject
 
     public static bool IsSigilTrinket(uint wcid)
     {
-        uint[] trinketWcids =
-        {
-            (int)Factories.Enum.WeenieClassName.sigilScarabBlue,
-            (int)Factories.Enum.WeenieClassName.sigilScarabYellow,
-            (int)Factories.Enum.WeenieClassName.sigilScarabRed
-        };
-
-        return trinketWcids.Contains(wcid);
+        // every trinket type (Compass, Puzzle Box, Scarab, Pocket Watch, Top, Goggles), not just Scarabs
+        return Factories.Tables.Wcids.SigilTrinketWcids.Contains((Factories.Enum.WeenieClassName)wcid);
     }
 
     public static string GetEffectName(Skill skill, int effectId)

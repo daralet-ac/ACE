@@ -859,4 +859,5 @@ public enum SpellCategory : uint
     BonusAttackBow = 861,
     BonusAttackThrownWeapon = 862,
     GuardsGratitude = 865,
+    BonusManaConversion = 880,
 }

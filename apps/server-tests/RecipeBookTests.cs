@@ -429,10 +429,11 @@ public class RecipeBookTests
     [TestMethod]
     public void TinkeringGuide_ListsEachSkillsSalvage()
     {
-        // the metals are in both smithing books: the weapon half for Weaponsmithing, the armor half for Armorsmithing
+        // five metals in each smithing book; Brass and Silver are in both
         var weaponsmithing = string.Join("\n", TinkeringGuide.GetBlocks(Skill.Weaponsmithing));
-        StringAssert.Contains(weaponsmithing, "Iron\n+7.5% Damage but +5% Weapon Time.");
-        StringAssert.Contains(weaponsmithing, "Steel\n");
+        StringAssert.Contains(weaponsmithing, "Iron\n+7.5% Damage, +2.5% Weapon Time.");
+        StringAssert.Contains(weaponsmithing, "Brass\n+5% Damage, +2.5% Physical Defense.");
+        Assert.IsFalse(weaponsmithing.Contains("Steel\n"));
         StringAssert.Contains(weaponsmithing, "imbues melee and thrown weapons");
         StringAssert.Contains(weaponsmithing, "Aquamarine: Cold Rending");
         Assert.IsFalse(weaponsmithing.Contains("Resource Penalty"));
@@ -440,7 +441,10 @@ public class RecipeBookTests
         Assert.IsFalse(weaponsmithing.Contains("Moonstone"));
 
         var armorsmithing = string.Join("\n", TinkeringGuide.GetBlocks(Skill.Armorsmithing));
-        StringAssert.Contains(armorsmithing, "Iron\n+7.5% Armor but +0.25% Resource Penalty per slot.");
+        StringAssert.Contains(armorsmithing, "Steel\n+7.5% Armor and Ward, +0.5% stamina/mana cost penalty per slot.");
+        StringAssert.Contains(armorsmithing, "Brass\n+5% Armor and Ward, +0.125% Physical Defense and Magic Defense per slot.");
+        Assert.IsFalse(armorsmithing.Contains("Copper\n"));
+        Assert.IsFalse(armorsmithing.Contains("Iron\n"));
         StringAssert.Contains(armorsmithing, "imbues heavy armor");
         StringAssert.Contains(armorsmithing, "Sunstone: Armor Tempering");
         Assert.IsFalse(armorsmithing.Contains("Weapon Time"));
@@ -460,6 +464,8 @@ public class RecipeBookTests
         // hides on light armor, fabrics on cloth armor; armor imbues only, no weapon-only gems
         var leatherworking = string.Join("\n", TinkeringGuide.GetBlocks(Skill.Leatherworking));
         StringAssert.Contains(leatherworking, "Gromnie Hide\n");
+        StringAssert.Contains(leatherworking, "Mattekar Hide\n");
+        StringAssert.Contains(leatherworking, "+0.25% Run per slot");
         StringAssert.Contains(leatherworking, "imbues light armor");
         StringAssert.Contains(leatherworking, "Sunstone: Armor Tempering");
         Assert.IsFalse(leatherworking.Contains("Wool"));
@@ -482,18 +488,16 @@ public class RecipeBookTests
         // a description in some book, so a new material can't be silently missing from the books
         var allText = string.Join(
             "\n",
-            new[] { Skill.Weaponsmithing, Skill.Armorsmithing, Skill.Leatherworking, Skill.Woodworking, Skill.Spellcrafting, Skill.Jewelcrafting, Skill.Weaving }
+            new[] { Skill.Weaponsmithing, Skill.Armorsmithing, Skill.Leatherworking, Skill.Woodworking, Skill.Spellcrafting, Skill.Jewelcrafting, Skill.Weaving, Skill.Gearcrafting }
                 .SelectMany(TinkeringGuide.GetBlocks)
         );
 
         var inertJewels = new[]
         {
-            MaterialType.Agate, MaterialType.Amber, MaterialType.Azurite, MaterialType.Bloodstone, MaterialType.Carnelian,
-            MaterialType.Citrine, MaterialType.Diamond, MaterialType.GreenJade, MaterialType.Hematite,
-            MaterialType.LapisLazuli, MaterialType.Onyx, MaterialType.Peridot, MaterialType.RedJade, MaterialType.Ruby,
-            MaterialType.Sapphire, MaterialType.Serpentine, MaterialType.SmokeyQuartz, MaterialType.TigerEye,
+            MaterialType.Agate, MaterialType.Carnelian, MaterialType.LapisLazuli, MaterialType.RoseQuartz, MaterialType.Azurite, MaterialType.Citrine, MaterialType.GreenJade, MaterialType.Onyx,
+            MaterialType.Peridot, MaterialType.RedJade, MaterialType.Serpentine, MaterialType.SmokeyQuartz,
             MaterialType.Turquoise, MaterialType.WhiteQuartz, MaterialType.YellowGarnet, MaterialType.YellowTopaz,
-            MaterialType.Zircon, MaterialType.Wood,
+            MaterialType.Zircon,
         };
 
         foreach (var material in Salvage.TinkeringTarget.Keys.Where(k => k.HasValue).Select(k => k.Value))

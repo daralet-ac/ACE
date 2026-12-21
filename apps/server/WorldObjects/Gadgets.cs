@@ -1,0 +1,232 @@
+using System;
+using System.Collections.Generic;
+using ACE.Entity.Enum;
+using ACE.Entity.Enum.Properties;
+using ACE.Server.Entity;
+using ACE.Server.Network.GameMessages.Messages;
+
+namespace ACE.Server.WorldObjects;
+
+/// <summary>
+/// A Gearcrafting gadget (PropertyInt.GadgetKind). docs/gearcrafting.md, "Gadgets".
+/// </summary>
+public enum GadgetKind
+{
+    None = 0,
+    HornOfLeadership = 1,
+    MedalOfVigor = 2,
+    MedalOfIntellect = 3,
+    Lens = 4,
+    MaskOfGuile = 5,
+}
+
+/// <summary>
+/// Using a gadget from the pack: it casts its spell (SpellDID) on the fellowship or the user, and spends GadgetManaCost of
+/// its mana (ItemCurMana; a mana stone refills it). The Horn adds the user's Leadership, the Medals each fellow's Loyalty.
+/// The shared cooldown (SharedCooldown, CooldownDuration) and the level requirement (UseRequiresLevel) are the usual
+/// use checks in WorldObject_Use, and Gem.CheckUseRequirements refuses a gadget without the mana for a use; all before this.
+/// </summary>
+public static class Gadgets
+{
+    /// <summary>
+    /// Fellowship gadgets reach every member this close to the user (radar range in retail)
+    /// </summary>
+    public const float FellowshipRange = 40.0f;
+
+    public static bool IsFellowshipGadget(GadgetKind kind)
+    {
+        return kind is GadgetKind.HornOfLeadership or GadgetKind.MedalOfVigor or GadgetKind.MedalOfIntellect;
+    }
+
+    /// <summary>
+    /// Who a gadget's spell lands on: for a fellowship gadget, the user and every living fellow within range (only the
+    /// user when not in a fellowship); otherwise only the user.
+    /// </summary>
+    public static List<Player> GetTargets(Player player, GadgetKind kind)
+    {
+        var targets = new List<Player> { player };
+
+        if (!IsFellowshipGadget(kind) || player.Fellowship == null)
+        {
+            return targets;
+        }
+
+        foreach (var fellow in player.Fellowship.GetFellowshipMembers().Values)
+        {
+            if (fellow == player || fellow.IsDead || fellow.CurrentLandblock == null)
+            {
+                continue;
+            }
+
+            if (player.GetDistance(fellow) <= FellowshipRange)
+            {
+                targets.Add(fellow);
+            }
+        }
+
+        return targets;
+    }
+
+    /// <summary>
+    /// Leadership (Horn) or Loyalty (Medals) counts toward the bonus up to this much skill
+    /// </summary>
+    public const int BonusSkillCap = 200;
+
+    /// <summary>
+    /// Each gadget's grade I spell; grades II-VII follow it in order (docs/gearcrafting.md, IDs)
+    /// </summary>
+    private static readonly Dictionary<GadgetKind, uint> FirstSpell = new()
+    {
+        [GadgetKind.HornOfLeadership] = 6895,
+        [GadgetKind.MedalOfVigor] = 6902,
+        [GadgetKind.MedalOfIntellect] = 6909,
+        [GadgetKind.Lens] = 6916,
+        [GadgetKind.MaskOfGuile] = 6923,
+    };
+
+    /// <summary>
+    /// A gadget's grade, 1 (Lead) to 7 (Platinum), from its spell; 0 when the spell isn't one of its seven
+    /// </summary>
+    public static int GetGrade(GadgetKind kind, uint spellId)
+    {
+        if (!FirstSpell.TryGetValue(kind, out var first) || spellId < first || spellId > first + 6)
+        {
+            return 0;
+        }
+
+        return (int)(spellId - first) + 1;
+    }
+
+    /// <summary>
+    /// The skill that adds to a gadget's buff: the user's Leadership for the Horn, each fellow's own Loyalty for the
+    /// Medals. Lens and Mask have none.
+    /// </summary>
+    public static Skill? BonusSkill(GadgetKind kind)
+    {
+        return kind switch
+        {
+            GadgetKind.HornOfLeadership => Skill.Leadership,
+            GadgetKind.MedalOfVigor or GadgetKind.MedalOfIntellect => Skill.Loyalty,
+            _ => null,
+        };
+    }
+
+    /// <summary>
+    /// The bonus to the buff: grade × skill / 100, counting skill up to BonusSkillCap
+    /// (Leadership 200 adds 14 to a Platinum Horn's 28)
+    /// </summary>
+    public static int SkillBonus(int grade, int skill)
+    {
+        if (grade <= 0 || skill <= 0)
+        {
+            return 0;
+        }
+
+        return grade * Math.Min(skill, BonusSkillCap) / 100;
+    }
+
+    public static bool HasManaForUse(int? curMana, int? manaCost)
+    {
+        var cost = manaCost ?? 0;
+
+        return cost <= 0 || (curMana ?? 0) >= cost;
+    }
+
+    /// <summary>
+    /// The mana left after one use: never below zero
+    /// </summary>
+    public static int ManaAfterUse(int? curMana, int? manaCost)
+    {
+        return Math.Max((curMana ?? 0) - (manaCost ?? 0), 0);
+    }
+
+    public static string OutOfManaMessage(string gadgetName)
+    {
+        return $"Your {gadgetName} is out of mana. Use a Mana Charge on it to refill it.";
+    }
+
+    public static void Use(Player player, Gem gadget)
+    {
+        var kind = (GadgetKind)(gadget.GadgetKind ?? 0);
+
+        if (kind == GadgetKind.None || gadget.SpellDID == null)
+        {
+            return;
+        }
+
+        var spellId = gadget.SpellDID.Value;
+        var spell = new Spell(spellId);
+
+        if (spell.NotFound || spell._spell == null)
+        {
+            player.Session.Network.EnqueueSend(
+                new GameMessageSystemChat($"The {gadget.Name} doesn't seem to work.", ChatMessageType.Broadcast)
+            );
+            return;
+        }
+
+        var grade = GetGrade(kind, spellId);
+        var bonusSkill = BonusSkill(kind);
+        var targets = GetTargets(player, kind);
+
+        // the Horn's bonus is the user's Leadership, the same for everyone it reaches
+        var hornBonus =
+            bonusSkill == Skill.Leadership ? SkillBonus(grade, (int)player.GetCreatureSkill(Skill.Leadership).Current) : 0;
+
+        foreach (var target in targets)
+        {
+            var bonus = hornBonus;
+
+            if (bonusSkill == Skill.Loyalty)
+            {
+                bonus = SkillBonus(grade, (int)target.GetCreatureSkill(Skill.Loyalty).Current);
+            }
+
+            var targetSpell = spell;
+
+            if (bonus > 0 && spell.BaseStatModVal > 0)
+            {
+                targetSpell = new Spell(spellId);
+                targetSpell.SpellStatModVal = (spell.BaseStatModVal + bonus) / spell.BaseStatModVal;
+            }
+
+            player.TryCastSpell_Inner(targetSpell, target, gadget, tryResist: false);
+
+            if (bonus > 0)
+            {
+                var skillName = bonusSkill == Skill.Leadership ? "Leadership" : "Loyalty";
+                var whose = bonusSkill == Skill.Leadership && target != player ? $"{player.Name}'s" : "Your";
+                target.Session.Network.EnqueueSend(
+                    new GameMessageSystemChat(
+                        $"{whose} {skillName} adds {bonus} to {spell.Name}.",
+                        ChatMessageType.Broadcast
+                    )
+                );
+            }
+        }
+
+        if (IsFellowshipGadget(kind) && player.Fellowship != null)
+        {
+            var others = targets.Count - 1;
+            var reached = others == 1 ? "1 fellow" : $"{others} fellows";
+            player.Session.Network.EnqueueSend(
+                new GameMessageSystemChat($"Your {gadget.Name} reaches you and {reached}.", ChatMessageType.Broadcast)
+            );
+        }
+
+        if (gadget.UseSound > 0)
+        {
+            player.Session.Network.EnqueueSend(new GameMessageSound(player.Guid, gadget.UseSound));
+        }
+
+        var mana = ManaAfterUse(gadget.ItemCurMana, gadget.GadgetManaCost);
+        player.UpdateProperty(gadget, PropertyInt.ItemCurMana, mana);
+
+        if (!HasManaForUse(mana, gadget.GadgetManaCost))
+        {
+            player.Session.Network.EnqueueSend(
+                new GameMessageSystemChat(OutOfManaMessage(gadget.Name), ChatMessageType.Broadcast)
+            );
+        }
+    }
+}

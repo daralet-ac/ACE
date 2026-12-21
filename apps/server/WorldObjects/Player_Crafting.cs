@@ -95,7 +95,7 @@ partial class Player
         { 69, 21063 }, // Obsidian
         { 70, 21073 }, // Sandstone
         { 71, 21075 }, // Serpentine
-        { 72, 0 }, // ======= Wood =======
+        { 72, 1059720 }, // Mattekar Hide (Daralet, generic Wood slot; no legacy bag: its tier 1 stack)
         { 73, 21047 }, // Ebony
         { 74, 20988 }, // Mahogany
         { 75, 20989 }, // Oak
@@ -128,7 +128,8 @@ partial class Player
         Skill.Armorsmithing,
         Skill.Jewelcrafting,
         Skill.Spellcrafting,
-        Skill.Woodworking
+        Skill.Woodworking,
+        Skill.Gearcrafting
     };
 
     private bool ToolIsValidUst(uint tool)

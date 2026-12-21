@@ -385,6 +385,7 @@ public partial class RecipeManager
             case MaterialType.Moonstone:
             case MaterialType.Opal:
             case MaterialType.Pine:
+            case MaterialType.MattekarHide:
             case MaterialType.ReedSharkHide:
             case MaterialType.Velvet:
             case MaterialType.Wool:

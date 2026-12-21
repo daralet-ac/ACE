@@ -41,7 +41,7 @@ public class NamedPacksTests
     public void ReagentPack_TakesMaterialsReagentsAndFletchingParts()
     {
         Assert.IsTrue(NamedPacks.Takes(NamedPackKind.ReagentPack, WeenieType.Stackable, false, 1052608)); // Crumbling Golem Rubble
-        Assert.IsTrue(NamedPacks.Takes(NamedPackKind.ReagentPack, WeenieType.Stackable, false, 1052713)); // Glossy Feather
+        Assert.IsTrue(NamedPacks.Takes(NamedPackKind.ReagentPack, WeenieType.Stackable, false, 1052713)); // Iridescent Wing
         Assert.IsTrue(NamedPacks.Takes(NamedPackKind.ReagentPack, WeenieType.CraftTool, false, 5330)); // Acid Oil
         Assert.IsTrue(NamedPacks.Takes(NamedPackKind.ReagentPack, WeenieType.Stackable, false, 8037)); // Verdalim Plant
         Assert.IsTrue(NamedPacks.Takes(NamedPackKind.ReagentPack, WeenieType.CraftTool, false, 1052676)); // Tanner's Oil

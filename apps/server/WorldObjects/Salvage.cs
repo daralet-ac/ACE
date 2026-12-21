@@ -20,7 +20,10 @@ namespace ACE.Server.WorldObjects;
 public class Salvage : Stackable
 {
     // Per-tink amounts. Quest item mutation bakes a full set of these into quest gear, which can't be
-    // tinkered, so changing one here changes quest gear too.
+    // tinkered, so changing one here changes quest gear too. Since the 2026-12-19 tinker rework (TinkerEffects) Iron,
+    // Silver, Pyreal, Green Garnet and Lavender Jade no longer give these amounts to players' tinkers: the Iron, Silver,
+    // Green Garnet and Lavender Jade values stay as quest gear's baseline, and the Pyreal ones are what old tinker logs
+    // are migrated with (TierPowerMigration). Mahogany's is still both.
     public const double IronTinkPercent = 0.075; // of the untinkered Damage or Armor Level
     public const double IronTinkWeaponTimePercent = 0.05; // of the untinkered WeaponTime
     public const double MahoganyTinkPercent = 0.075; // of the untinkered Damage modifier (GetModTinkBonus)
@@ -201,8 +204,25 @@ public class Salvage : Stackable
 
         var message = "";
 
+        // Sigil Trinkets take only Gearcrafting's gems: no other tinkers, and no weapon or armor imbues
+        if (!combineSalvage && target is SigilTrinket && !TrinketTinkering.IsTrinketMaterial(source.MaterialType))
+        {
+            player.Session.Network.EnqueueSend(
+                new GameMessageSystemChat(
+                    $"The {target.Name} can only be tinkered with {TrinketTinkering.MaterialNames}, using Gearcrafting.",
+                    ChatMessageType.Broadcast
+                )
+            );
+            player.SendUseDoneEvent(WeenieError.YouDoNotPassCraftingRequirements);
+            return;
+        }
+
+        // Gearcrafting's imbue gems are imbues on Sigil Trinkets (and are turned away from anything else further on)
+        var isImbue = IsImbueSource(source.MaterialType)
+            || (target is SigilTrinket && TrinketTinkering.IsTrinketImbue(source.MaterialType));
+
         // check workmanship max
-        if (!combineSalvage && !IsImbueSource(source.MaterialType) && target.NumTimesTinkered >= target.Workmanship)
+        if (!combineSalvage && !isImbue && target.NumTimesTinkered >= target.Workmanship)
         {
             player.Session.Network.EnqueueSend(
                 new GameMessageSystemChat(
@@ -215,7 +235,7 @@ public class Salvage : Stackable
         }
 
         // imbue materials can only be applied to a fully tinkered item
-        if (!combineSalvage && IsImbueSource(source.MaterialType) && target.NumTimesTinkered < target.Workmanship)
+        if (!combineSalvage && isImbue && target.NumTimesTinkered < target.Workmanship)
         {
             player.Session.Network.EnqueueSend(
                 new GameMessageSystemChat(
@@ -276,7 +296,8 @@ public class Salvage : Stackable
             }
             else
             {
-                tinkeringSkill = GetTinkeringSkill(tinkeringSkill, target.ArmorWeightClass);
+                // Brass and Silver: Weaponsmithing on weapons, Armorsmithing on Heavy armor
+                tinkeringSkill = TinkerEffects.SkillFor(tinkeringSkill, source.MaterialType.Value, target);
             }
 
             var skill = player.GetCreatureSkill(tinkeringSkill);
@@ -523,6 +544,36 @@ public class Salvage : Stackable
 
     public static bool CheckTinkerType(Player player, WorldObject source, WorldObject target, Skill tinkeringSkill)
     {
+        // Gearcrafting's stones go on Sigil Trinkets, and Sigil Trinkets take nothing else
+        if (target is SigilTrinket sigilTrinket)
+        {
+            if (tinkeringSkill != Skill.Gearcrafting || source.MaterialType == null)
+            {
+                return false;
+            }
+
+            var whyNot = TrinketTinkering.WhyNot(sigilTrinket, source.MaterialType.Value);
+
+            if (whyNot != null)
+            {
+                player.Session.Network.EnqueueSend(new GameMessageSystemChat(whyNot, ChatMessageType.Broadcast));
+                return false;
+            }
+
+            return true;
+        }
+
+        if (tinkeringSkill == Skill.Gearcrafting)
+        {
+            player.Session.Network.EnqueueSend(
+                new GameMessageSystemChat(
+                    $"{RecipeManager.GetMaterialName(source.MaterialType ?? ACE.Entity.Enum.MaterialType.Unknown)} can only be applied to Sigil Trinkets.",
+                    ChatMessageType.Broadcast
+                )
+            );
+            return false;
+        }
+
         // weapon-only imbues are not yet implemented for armor or jewelry
         if (IsWeaponOnlyImbueSource(source.MaterialType))
         {
@@ -533,55 +584,10 @@ public class Salvage : Stackable
                 || target.WeenieType == WeenieType.MissileLauncher;
         }
 
-        // Weaponsmithing tinkers melee and thrown weapons; Armorsmithing tinkers Heavy armor.
-        if (tinkeringSkill == Skill.Weaponsmithing && (
-            target.ItemType == ItemType.MeleeWeapon
-            || target.WeenieType == WeenieType.Missile))
-        {
-            return true;
-        }
+        var material = source.MaterialType ?? ACE.Entity.Enum.MaterialType.Unknown;
 
-        if (tinkeringSkill == Skill.Armorsmithing && target.ArmorWeightClass == (int)ACE.Entity.Enum.ArmorWeightClass.Heavy)
-        {
-            return true;
-        }
-
-        if (tinkeringSkill == Skill.Jewelcrafting && target.ItemType == ItemType.Jewelry)
-        {
-            return true;
-        }
-
-        if (source.MaterialType == ACE.Entity.Enum.MaterialType.Linen)
-        {
-            if (target.ArmorResourcePenalty == null || target.ArmorResourcePenalty <= 0)
-            {
-                player.Session.Network.EnqueueSend(
-                    new GameMessageSystemChat(
-                        $"The {target.Name} has no Resource Penalty to reduce!",
-                        ChatMessageType.Broadcast
-                    )
-                );
-                return false;
-            }
-        }
-
-        // Leatherworking tinkers Light armor only; Weaving tinkers Cloth armor (with innate armor) only.
-        if (tinkeringSkill == Skill.Leatherworking && target.ArmorWeightClass == (int)ACE.Entity.Enum.ArmorWeightClass.Light)
-        {
-            return true;
-        }
-
-        if (tinkeringSkill == Skill.Weaving && target.ArmorWeightClass == (int)ACE.Entity.Enum.ArmorWeightClass.Cloth && target.ArmorLevel > 0)
-        {
-            return true;
-        }
-
-        if (tinkeringSkill == Skill.Woodworking && target.WeenieType == WeenieType.MissileLauncher)
-        {
-            return true;
-        }
-
-        if (ImbueSalvage.Contains((MaterialType)source.MaterialType))
+        // imbues: tinkeringSkill is the item's own skill here (GetOffensiveImbuingSkill)
+        if (ImbueSalvage.Contains(material))
         {
             if (
                 target.ItemType == ItemType.MeleeWeapon
@@ -591,41 +597,54 @@ public class Salvage : Stackable
             {
                 return true;
             }
+
+            return tinkeringSkill switch
+            {
+                Skill.Armorsmithing => target.ArmorWeightClass == (int)ACE.Entity.Enum.ArmorWeightClass.Heavy,
+                Skill.Leatherworking => target.ArmorWeightClass == (int)ACE.Entity.Enum.ArmorWeightClass.Light,
+                Skill.Weaving => target.ArmorWeightClass == (int)ACE.Entity.Enum.ArmorWeightClass.Cloth && target.ArmorLevel > 0,
+                Skill.Jewelcrafting => target.ItemType == ItemType.Jewelry,
+                _ => false,
+            };
         }
 
-        // wand checks
-        if (target.ItemType == ItemType.Caster)
+        // Weaponsmithing's metals tinker melee and thrown weapons; Armorsmithing's metals tinker Heavy armor (Brass and
+        // Silver are both, by SkillFor).
+        if (tinkeringSkill == Skill.Weaponsmithing && TinkerEffects.IsWeaponMetal(material))
         {
-            if (
-                source.MaterialType == ACE.Entity.Enum.MaterialType.Malachite
-                || source.MaterialType == ACE.Entity.Enum.MaterialType.Amethyst
-                || source.MaterialType == ACE.Entity.Enum.MaterialType.Tourmaline
-            )
-            {
-                return true;
-            }
+            return target.ItemType == ItemType.MeleeWeapon || target.WeenieType == WeenieType.Missile;
         }
 
-        if (
-            source.MaterialType == ACE.Entity.Enum.MaterialType.GreenGarnet
-            || source.MaterialType == ACE.Entity.Enum.MaterialType.Opal
-        )
+        if (tinkeringSkill == Skill.Armorsmithing && TinkerEffects.IsArmorMetal(material))
         {
-            if (target.ElementalDamageMod.HasValue)
-            {
-                return true;
-            }
+            return target.ArmorWeightClass == (int)ACE.Entity.Enum.ArmorWeightClass.Heavy;
         }
 
-        if (
-            source.MaterialType == ACE.Entity.Enum.MaterialType.LavenderJade
-            || source.MaterialType == ACE.Entity.Enum.MaterialType.RoseQuartz
-        )
+        if (tinkeringSkill == Skill.Jewelcrafting && target.ItemType == ItemType.Jewelry)
         {
-            if (target.WeaponRestorationSpellsMod.HasValue)
-            {
-                return true;
-            }
+            return true;
+        }
+
+        // Leatherworking tinkers Light armor only; Weaving tinkers Cloth armor (with innate armor) only.
+        if (tinkeringSkill == Skill.Leatherworking && TinkerEffects.IsArmorSalvage(material))
+        {
+            return target.ArmorWeightClass == (int)ACE.Entity.Enum.ArmorWeightClass.Light;
+        }
+
+        if (tinkeringSkill == Skill.Weaving && TinkerEffects.IsArmorSalvage(material))
+        {
+            return target.ArmorWeightClass == (int)ACE.Entity.Enum.ArmorWeightClass.Cloth && target.ArmorLevel > 0;
+        }
+
+        if (tinkeringSkill == Skill.Woodworking && TinkerEffects.IsWood(material))
+        {
+            return target.WeenieType == WeenieType.MissileLauncher;
+        }
+
+        // casters
+        if (target.ItemType == ItemType.Caster && TinkerEffects.IsCasterGem(material))
+        {
+            return TinkerEffects.CanTinkerCaster(target, material);
         }
 
         return false;
@@ -654,509 +673,53 @@ public class Salvage : Stackable
         var successAmount = "";
         var success = ThreadSafeRandom.Next(0.0f, 1.0f) < successChance;
 
-        if (success)
+        if (success && target is SigilTrinket tinkeredTrinket && TrinketTinkering.IsTrinketMaterial(source.MaterialType))
+        {
+            successAmount = TrinketTinkering.Apply(tinkeredTrinket, source.MaterialType.Value);
+        }
+        else if (success)
         {
             switch (source.MaterialType)
             {
-                // Weapon - 1% Defense | Armor - 0.25% Defense + Shield Mod
-                case ACE.Entity.Enum.MaterialType.Brass: // Brass
-                    if (target.ItemType == ItemType.MeleeWeapon || target.WeenieType == WeenieType.Missile)
-                    {
-                        if (target.WeaponPhysicalDefense == null)
-                        {
-                            target.WeaponPhysicalDefense = 1.01;
-                        }
-                        else
-                        {
-                            target.WeaponPhysicalDefense += 0.01;
-                        }
-
-                        successAmount = "raising its Physical Defense modifier by 1%";
-                    }
-                    if (target.ItemType == ItemType.Armor)
-                    {
-                        target.ArmorPhysicalDefMod += (0.0025 * armorSlots);
-                        target.ArmorShieldMod += (0.0025 * armorSlots);
-
-                        successAmount = $"raising its Physical Defense and Shield modifiers by {0.25 * armorSlots}%";
-                    }
+                // Brass and Silver: Heavy armor or a weapon
+                case MT.Brass:
+                case MT.Silver:
+                    successAmount = TinkerEffects.TinkersAsArmor(source.MaterialType.Value, target)
+                        ? TinkerEffects.TinkerArmor(target, source.MaterialType.Value, armorSlots)
+                        : TinkerEffects.TinkerWeapon(target, source.MaterialType.Value);
                     break;
 
-                // Weapon - 5% base damage + 0.5% Defense | Armor - 0.125% Defense + Shield Mod and 5% Armor Level
-                case ACE.Entity.Enum.MaterialType.Bronze: // Bronze
-                    if (target.ItemType == ItemType.MeleeWeapon || target.WeenieType == WeenieType.Missile)
-                    {
-                        if (target.WeaponPhysicalDefense == null)
-                        {
-                            target.WeaponPhysicalDefense = 1.005;
-                        }
-                        else
-                        {
-                            target.WeaponPhysicalDefense += 0.005;
-                        }
-
-                        var damageBonus = (int)(target.BaseDamage * 0.05) < 1 ? 1 : (int)(target.BaseDamage * 0.05);
-                        target.Damage += damageBonus;
-
-                        successAmount =
-                            $"raising its Damage by {damageBonus} and its Physical Defense modifier by 0.5%";
-                    }
-                    if (target.ItemType == ItemType.Armor)
-                    {
-                        var armorBonus = (int)(target.BaseArmor * 0.05) < 1 ? 1 : (int)(target.BaseArmor * 0.05);
-                        target.ArmorLevel += armorBonus;
-
-                        target.ArmorPhysicalDefMod += (0.00125 * armorSlots);
-                        target.ArmorShieldMod += (0.00125 * armorSlots);
-                        successAmount =
-                            $"raising its Armor by {armorBonus} and its Physical Defense and Shield modifiers by {0.25 * armorSlots}%";
-                    }
+                // Weaponsmithing: melee and thrown weapons (TinkerEffects)
+                case MT.Iron:
+                case MT.Copper:
+                case MT.Pyreal:
+                    successAmount = TinkerEffects.TinkerWeapon(target, source.MaterialType.Value);
                     break;
 
-                // Weapon - 1% attack | Armor - 0.25% AttackMod + 2H mod
-                case ACE.Entity.Enum.MaterialType.Copper: // Copper
-                    if (target.ItemType == ItemType.MeleeWeapon || target.WeenieType == WeenieType.Missile)
-                    {
-                        if (target.WeaponOffense == null)
-                        {
-                            target.WeaponOffense = 1.01;
-                        }
-                        else
-                        {
-                            target.WeaponOffense += 0.01;
-                        }
-
-                        successAmount = $"raising its Attack modifier by 1%";
-                    }
-                    if (target.ItemType == ItemType.Armor)
-                    {
-                        target.ArmorAttackMod += (0.0025 * armorSlots);
-                        target.ArmorTwohandedCombatMod += (0.0025 * armorSlots);
-
-                        successAmount = $"raising its Attack and Two-Handed Combat modifiers by {0.25 * armorSlots}%";
-                    }
+                // Armorsmithing (Heavy), Leatherworking (Light) and Weaving (Cloth) armor (TinkerEffects)
+                case MT.Steel:
+                case MT.Bronze:
+                case MT.Gold:
+                case MT.Leather:
+                case MT.ArmoredilloHide:
+                case MT.ReedSharkHide:
+                case MT.GromnieHide:
+                case MT.MattekarHide:
+                case MT.Linen:
+                case MT.Velvet:
+                case MT.Silk:
+                case MT.Wool:
+                case MT.Satin:
+                    successAmount = TinkerEffects.TinkerArmor(target, source.MaterialType.Value, armorSlots);
                     break;
 
-                // Weapon - 0.5% Attack and 5% damage | Armor - 0.125% Attack and 2h Mods + 5% ArmorLevel
-                case ACE.Entity.Enum.MaterialType.Gold: // Gold
-                    if (target.ItemType == ItemType.MeleeWeapon || target.WeenieType == WeenieType.Missile)
-                    {
-                        if (target.WeaponOffense == null)
-                        {
-                            target.WeaponOffense = 1.005;
-                        }
-                        else
-                        {
-                            target.WeaponOffense += 0.005;
-                        }
-
-                        var damageBonus = (int)(target.BaseDamage * 0.05) < 1 ? 1 : (int)(target.BaseDamage * 0.05);
-                        target.Damage += damageBonus;
-
-                        successAmount = $"raising its Damage by {damageBonus} and its Attack modifier by 0.5%";
-                    }
-                    if (target.ItemType == ItemType.Armor)
-                    {
-                        var armorBonus = (int)(target.BaseArmor * 0.05) < 1 ? 1 : (int)(target.BaseArmor * 0.05);
-                        target.ArmorLevel += armorBonus;
-
-                        target.ArmorAttackMod += (0.00125 * armorSlots);
-                        target.ArmorTwohandedCombatMod += (0.00125 * armorSlots);
-
-                        successAmount =
-                            $"raising its Armor by {armorBonus} and its Attack and Two-Handed Combat modifiers by {0.25 * armorSlots}%";
-                    }
-                    break;
-
-                // Weapon - 7.5% Damage but +5% WeaponTime | Armor - 7.5% ArmorLevel but -0.25% Stam Penalty
-                case ACE.Entity.Enum.MaterialType.Iron: // Iron
-                    if (target.ItemType == ItemType.MeleeWeapon || target.WeenieType == WeenieType.Missile)
-                    {
-                        var damageBonus = (int)(target.BaseDamage * IronTinkPercent) < 1 ? 1 : (int)(target.BaseDamage * IronTinkPercent);
-                        target.Damage += damageBonus;
-                        var baseWeaponTime = target.BaseWeaponTime is > 0 ? target.BaseWeaponTime.Value : target.WeaponTime ?? 0;
-                        var weaponTimePenalty = Math.Max(1, (int)Math.Round(baseWeaponTime * IronTinkWeaponTimePercent));
-                        target.WeaponTime += weaponTimePenalty;
-
-                        successAmount = $"raising its Damage by {damageBonus}, but increasing its Weapon Time by {weaponTimePenalty}";
-                    }
-                    if (target.ItemType == ItemType.Armor)
-                    {
-                        var armorBonus = (int)(target.BaseArmor * IronTinkPercent) < 1 ? 1 : (int)(target.BaseArmor * IronTinkPercent);
-                        target.ArmorLevel += armorBonus;
-
-                        target.ArmorResourcePenalty += (0.0025 * armorSlots);
-
-                        successAmount =
-                            $"raising its Armor by {armorBonus}, but increasing its Resource Penalty by {0.25 * armorSlots}%";
-                    }
-                    break;
-
-                // Weapon - 0.5% MagicD Mod + 5% Damage | Armor - 3% Ward and 3% ArmorLevel
-                case ACE.Entity.Enum.MaterialType.Pyreal: // Pyreal
-                    if (target.ItemType == ItemType.MeleeWeapon || target.WeenieType == WeenieType.Missile)
-                    {
-                        if (target.WeaponMagicalDefense == null)
-                        {
-                            target.WeaponMagicalDefense = 1.005;
-                        }
-                        else
-                        {
-                            target.WeaponMagicalDefense += 0.005;
-                        }
-
-                        var damageBonus = (int)(target.BaseDamage * 0.05) < 1 ? 1 : (int)(target.BaseDamage * 0.05);
-                        target.Damage += damageBonus;
-
-                        successAmount = $"raising its Damage by {damageBonus} and its Magic Defense modifier by 0.5%";
-                    }
-                    if (target.ItemType == ItemType.Armor)
-                    {
-                        var wardBonus = GetWardTinkBonus(target, PyrealTinkWardPercent);
-                        target.WardLevel += wardBonus;
-                        var armorBonus = (int)(target.BaseArmor * PyrealTinkArmorPercent) < 1 ? 1 : (int)(target.BaseArmor * PyrealTinkArmorPercent);
-                        target.ArmorLevel += armorBonus;
-
-                        successAmount = $"raising its Armor by {armorBonus} and its Ward Level by {wardBonus}";
-                    }
-                    break;
-
-                // Weapon - 1% MagicD Mod | Armor - 5% Ward + 0.25% HP Regen
-                case ACE.Entity.Enum.MaterialType.Silver: // Silver
-                    if (target.ItemType == ItemType.MeleeWeapon || target.WeenieType == WeenieType.Missile)
-                    {
-                        if (target.WeaponMagicalDefense == null)
-                        {
-                            target.WeaponMagicalDefense = 1.01;
-                        }
-                        else
-                        {
-                            target.WeaponMagicalDefense += 0.01;
-                        }
-
-                        successAmount = $"raising its Magic Defense modifier by 1%";
-                    }
-                    if (target.ItemType == ItemType.Armor)
-                    {
-                        var wardBonus = GetWardTinkBonus(target, SilverTinkWardPercent);
-                        target.WardLevel += wardBonus;
-                        target.ArmorHealthRegenMod += (0.0025 * armorSlots);
-
-                        successAmount =
-                            $"raising its Ward Level by {wardBonus} and its Health Regeneration modifier by {0.25 * armorSlots}%";
-                    }
-                    break;
-
-                // Weapon - 0.5% Defense + 0.5% Offense    | Armor - 5% Armor + 0.25% HP Regen
-                case ACE.Entity.Enum.MaterialType.Steel: // Steel
-                    if (target.ItemType == ItemType.MeleeWeapon || target.WeenieType == WeenieType.Missile)
-                    {
-                        if (target.WeaponOffense == null)
-                        {
-                            target.WeaponOffense = 1.005;
-                        }
-                        else
-                        {
-                            target.WeaponOffense += 0.005;
-                        }
-
-                        if (target.WeaponPhysicalDefense == null)
-                        {
-                            target.WeaponPhysicalDefense = 1.005;
-                        }
-                        else
-                        {
-                            target.WeaponPhysicalDefense += 0.005;
-                        }
-
-                        successAmount = $"raising its Attack and Physical Defense modifiers by 0.5%";
-                    }
-                    if (target.ItemType == ItemType.Armor)
-                    {
-                        var armorBonus = (int)(target.BaseArmor * 0.05) < 1 ? 1 : (int)(target.BaseArmor * 0.05);
-                        target.ArmorLevel += armorBonus;
-
-                        target.ArmorHealthRegenMod += (0.0025 * armorSlots);
-
-                        successAmount =
-                            $"raising its Armor by {armorBonus} and its Health Regeneration modifier by {0.25 * armorSlots}%";
-                    }
-                    break;
-
-                // Leatherworking: hides on Light armor (WeightClass 2) | Weaving: fabrics on Cloth armor (WeightClass 1)
-
-                // 7.5% Armor
-                case ACE.Entity.Enum.MaterialType.Leather:
-                    {
-                        var armorBonus = (int)(target.BaseArmor * 0.075) < 1 ? 1 : (int)(target.BaseArmor * 0.075);
-                        target.ArmorLevel += armorBonus;
-
-                        successAmount = $"raising its Armor by {armorBonus}";
-                    }
-                    break;
-
-                // 10% bonus Armor but -0.25% resource penalty
-                case ACE.Entity.Enum.MaterialType.ArmoredilloHide:
-                    {
-                        var armorBonus = (int)(target.BaseArmor * 0.1) < 1 ? 1 : (int)(target.BaseArmor * 0.1);
-                        target.ArmorLevel += armorBonus;
-
-                        target.ArmorResourcePenalty += (0.0025 * armorSlots);
-
-                        successAmount =
-                            $"raising its Armor by {armorBonus}, but increasing its Resource Penalty by {0.25 * armorSlots}%";
-                    }
-                    break;
-
-                // Cloth - 5% Armor + 0.125% Mana + 0.125% ManaRegen | Leather - 5% Armor + 0.125% stam + 0.125% Stam Regen
-                case ACE.Entity.Enum.MaterialType.GromnieHide:
-                    if (target.ArmorWeightClass == 1)
-                    {
-                        var armorBonus = (int)(target.BaseArmor * 0.05) < 1 ? 1 : (int)(target.BaseArmor * 0.05);
-                        target.ArmorLevel += armorBonus;
-
-                        target.ArmorManaRegenMod += (0.0025 * armorSlots);
-
-                        successAmount =
-                            $"raising its Armor by {armorBonus} and its Mana Regeneration modifier by {0.25 * armorSlots}%";
-                    }
-                    if (target.ArmorWeightClass == 2)
-                    {
-                        var armorBonus = (int)(target.BaseArmor * 0.05) < 1 ? 1 : (int)(target.BaseArmor * 0.05);
-                        target.ArmorLevel += armorBonus;
-
-                        target.ArmorStaminaRegenMod += (0.0025 * armorSlots);
-
-                        successAmount =
-                            $"raising its Armor by {armorBonus} and its Stamina Regeneration modifier by {0.25 * armorSlots}%";
-                    }
-                    break;
-
-                // Leather - 5% Armor + 0.125% ArmorAttackMod  |   Cloth - 5% Armor + 0.125% War Magic Mod
-                case ACE.Entity.Enum.MaterialType.ReedSharkHide:
-                    if (target.ArmorWeightClass == 1)
-                    {
-                        var armorBonus = (int)(target.BaseArmor * 0.05) < 1 ? 1 : (int)(target.BaseArmor * 0.05);
-                        target.ArmorLevel += armorBonus;
-
-                        target.ArmorWarMagicMod += (0.00125 * armorSlots);
-
-                        successAmount =
-                            $"raising its Armor by {armorBonus} and its War Magic modifier by {0.125 * armorSlots}%";
-                    }
-                    if (target.ArmorWeightClass == 2)
-                    {
-                        var armorBonus = (int)(target.BaseArmor * 0.05) < 1 ? 1 : (int)(target.BaseArmor * 0.05);
-                        target.ArmorLevel += armorBonus;
-
-                        target.ArmorAttackMod += (0.00125 * armorSlots);
-                        target.ArmorDualWieldMod += (0.00125 * armorSlots);
-
-                        successAmount =
-                            $"raising its Armor by {armorBonus} and its Attack and Dual-Wield modifiers by {0.125 * armorSlots}%";
-                    }
-
-                    break;
-
-                // 5% Armor and 0.25% Reduced Resource Penalty
-                case ACE.Entity.Enum.MaterialType.Linen:
-                    if (target.ArmorWeightClass == 1)
-                    {
-                        var armorBonus = (int)(target.BaseArmor * 0.05) < 1 ? 1 : (int)(target.BaseArmor * 0.05);
-                        target.ArmorLevel += armorBonus;
-
-                        target.ArmorResourcePenalty -= (0.0025 * armorSlots);
-
-                        successAmount =
-                            $"raising its Armor by {armorBonus} and reducing its Resource Penalty by {0.25 * armorSlots}%";
-                    }
-                    if (target.ArmorWeightClass == 2)
-                    {
-                        var armorBonus = (int)(target.BaseArmor * 0.05) < 1 ? 1 : (int)(target.BaseArmor * 0.05);
-                        target.ArmorLevel += armorBonus;
-
-                        target.ArmorResourcePenalty -= (0.0025 * armorSlots);
-
-                        successAmount =
-                            $"raising its Armor by {armorBonus} and reducing its Resource Penalty by {0.25 * armorSlots}%";
-                    }
-                    break;
-                // Leather - 5% Armor and 0.25% to Deception | Cloth - 0.25% LifeMagic + 0.25% ManaCon and 0.25% Perception
-                case ACE.Entity.Enum.MaterialType.Satin:
-                    if (target.ArmorWeightClass == 1)
-                    {
-                        target.ArmorLifeMagicMod += (0.0025 * armorSlots);
-                        target.ArmorPerceptionMod += (0.0025 * armorSlots);
-                        target.ArmorManaRegenMod += (0.0025 * armorSlots);
-
-                        successAmount =
-                            $"raising its Life Magic, Perception, and Mana Regeneration modifiers by {0.25 * armorSlots}%";
-                    }
-                    if (target.ArmorWeightClass == 2)
-                    {
-                        var armorBonus = (int)(target.BaseArmor * 0.05) < 1 ? 1 : (int)(target.BaseArmor * 0.05);
-                        target.ArmorLevel += armorBonus;
-
-                        target.ArmorDeceptionMod += (0.0025 * armorSlots);
-
-                        successAmount =
-                            $"raising its Armor by {armorBonus} and its Deception modifier by {0.25 * armorSlots}%";
-                    }
-                    break;
-
-                // Cloth - 5% Armor + 0.125% Life Magic and 0.25% Mana Mod | Leather - 5% Armor + 0.25% Perception + 0.25% Deception
-                case ACE.Entity.Enum.MaterialType.Silk:
-                    if (target.ArmorWeightClass == 1)
-                    {
-                        var armorBonus = (int)(target.BaseArmor * 0.05) < 1 ? 1 : (int)(target.BaseArmor * 0.05);
-                        target.ArmorLevel += armorBonus;
-
-                        target.ArmorPerceptionMod += (0.0025 * armorSlots);
-                        target.ArmorDeceptionMod += (0.0025 * armorSlots);
-
-                        successAmount =
-                            $"raising its Armor by {armorBonus} and its Perception and Deception modifiers by {0.25 * armorSlots}%";
-                    }
-                    if (target.ArmorWeightClass == 2)
-                    {
-                        var armorBonus = (int)(target.BaseArmor * 0.05) < 1 ? 1 : (int)(target.BaseArmor * 0.05);
-                        target.ArmorLevel += armorBonus;
-
-                        target.ArmorPerceptionMod += (0.0025 * armorSlots);
-                        target.ArmorDeceptionMod += (0.0025 * armorSlots);
-
-                        successAmount =
-                            $"raising its Armor by {armorBonus} and its Perception and Deception modifiers by {0.25 * armorSlots}%";
-                    }
-                    break;
-                // Cloth - 0.25% War Magic + 0.25% Mana + 0.25% Deception | Leather - 0.25% Attack, 0.25% Dual Wield, 0.25% Deception
-                case ACE.Entity.Enum.MaterialType.Velvet:
-                    if (target.ArmorWeightClass == 1)
-                    {
-                        target.ArmorWarMagicMod += (0.0025 * armorSlots);
-                        target.ArmorLifeMagicMod += (0.0025 * armorSlots);
-                        target.ArmorDeceptionMod += (0.0025 * armorSlots);
-
-                        successAmount =
-                            $"raising its War Magic, Life Magic, and Deception modifiers by {0.25 * armorSlots}%";
-                    }
-                    if (target.ArmorWeightClass == 2)
-                    {
-                        target.ArmorAttackMod += (0.0025 * armorSlots);
-                        target.ArmorDualWieldMod += (0.0025 * armorSlots);
-                        target.ArmorPerceptionMod += (0.0025 * armorSlots);
-
-                        successAmount =
-                            $"raising its Attack, Dual-Wield, and Perception modifiers by {0.25 * armorSlots}%";
-                    }
-                    break;
-                // Cloth - 0.25% Mana + 0.25% ManaRegen | Leather - Armor + 0.25% stam + 0.25% Stam Regen
-                case ACE.Entity.Enum.MaterialType.Wool:
-                    if (target.ArmorWeightClass == 1)
-                    {
-                        if (target.ArmorManaMod == null)
-                        {
-                            target.ArmorManaMod = (0.0025 * armorSlots);
-                        }
-                        else
-                        {
-                            target.ArmorManaMod += (0.0025 * armorSlots);
-                        }
-
-                        target.ArmorManaRegenMod += (0.0025 * armorSlots);
-
-                        successAmount = $"raising its Mana and Mana Regeneration modifiers by {0.25 * armorSlots}%";
-                    }
-                    if (target.ArmorWeightClass == 2)
-                    {
-                        if (target.ArmorStaminaMod == null)
-                        {
-                            target.ArmorStaminaMod = (0.0025 * armorSlots);
-                        }
-                        else
-                        {
-                            target.ArmorStaminaMod += (0.0025 * armorSlots);
-                        }
-
-                        target.ArmorStaminaRegenMod += (0.0025 * armorSlots);
-
-                        successAmount =
-                            $"raising its Stamina and Stamina Regeneration modifiers by {0.25 * armorSlots}%";
-                    }
-                    break;
-
-                // Woodworking
-
-                // 1% MagicD Mod
-                case ACE.Entity.Enum.MaterialType.Ebony: // Ebony
-                    if (target.WeaponMagicalDefense == null)
-                    {
-                        target.WeaponMagicalDefense = 1.01;
-                    }
-                    else
-                    {
-                        target.WeaponMagicalDefense += 0.01;
-                    }
-
-                    successAmount = $"raising its Magic Defense modifier by 1%";
-
-                    break;
-                // 7.5% of the untinkered Damage modifier
-                case ACE.Entity.Enum.MaterialType.Mahogany: // Mahogany
-                    {
-                        var damageModBonus = GetModTinkBonus(target.BaseDamageMod, MahoganyTinkPercent);
-                        target.DamageMod += damageModBonus;
-
-                        successAmount = $"raising its Damage modifier by {FormatModTinkBonus(damageModBonus)}";
-                    }
-                    break;
-                //  1% Defense Mod
-                case ACE.Entity.Enum.MaterialType.Oak: // Oak
-                    if (target.WeaponPhysicalDefense == null)
-                    {
-                        target.WeaponPhysicalDefense = 1.01;
-                    }
-                    else
-                    {
-                        target.WeaponPhysicalDefense += 0.01;
-                    }
-
-                    successAmount = $"raising its Physical Defense modifier by 1%";
-                    break;
-                // 1% Offense Mod
-                case ACE.Entity.Enum.MaterialType.Pine: // Pine
-                    if (target.WeaponOffense == null)
-                    {
-                        target.WeaponOffense = 1.01;
-                    }
-                    else
-                    {
-                        target.WeaponOffense += 0.01;
-                    }
-
-                    successAmount = $"raising its Attack modifier by 1%";
-                    break;
-                // 0.5% Offense and 0.5% Defense
-                case ACE.Entity.Enum.MaterialType.Teak: // Teak
-                    if (target.WeaponOffense == null)
-                    {
-                        target.WeaponOffense = 1.005;
-                    }
-                    else
-                    {
-                        target.WeaponOffense += 0.005;
-                    }
-
-                    if (target.WeaponPhysicalDefense == null)
-                    {
-                        target.WeaponPhysicalDefense = 1.005;
-                    }
-                    else
-                    {
-                        target.WeaponPhysicalDefense += 0.005;
-                    }
-
-                    successAmount = $"raising its Attack and Physical Defense modifiers by 1%";
+                // Woodworking: missile launchers (TinkerEffects)
+                case MT.Mahogany:
+                case MT.Pine:
+                case MT.Oak:
+                case MT.Teak:
+                case MT.Ebony:
+                    successAmount = TinkerEffects.TinkerLauncher(target, source.MaterialType.Value);
                     break;
 
                 // Spellcraft
@@ -1258,78 +821,13 @@ public class Salvage : Stackable
                     target.SetProperty(PropertyBool.AttuneOnEquip, true);
                     break;
 
-                // Wands ONLY
-
-                // Pure Damage - 7.5% of the untinkered Elemental Damage modifier
-                case ACE.Entity.Enum.MaterialType.GreenGarnet:
-                    {
-                        var elementalDamageModBonus = GetModTinkBonus(target.BaseElementalDamageMod, GreenGarnetTinkPercent);
-                        target.ElementalDamageMod = (target.ElementalDamageMod ?? 0.0f) + elementalDamageModBonus;
-
-                        successAmount = $"raising its Elemental Damage modifier by {FormatModTinkBonus(elementalDamageModBonus)}";
-                    }
-                    break;
-
-                // 5% of the untinkered Elemental Damage modifier and 5% Mana conversion
-                case ACE.Entity.Enum.MaterialType.Opal:
-                    {
-                        var elementalDamageModBonus = GetModTinkBonus(target.BaseElementalDamageMod, 0.05);
-                        target.ElementalDamageMod = (target.ElementalDamageMod ?? 0.0f) + elementalDamageModBonus;
-                        target.ManaConversionMod = (target.ManaConversionMod ?? 0.0f) + 0.05f;
-
-                        successAmount =
-                            $"raising its Elemental Damage modifier by {FormatModTinkBonus(elementalDamageModBonus)} and its Mana Conversion modifier by 5%";
-                    }
-                    break;
-
-                // 1% Physical Defense
-                case ACE.Entity.Enum.MaterialType.Malachite:
-                    if (target.WeaponPhysicalDefense == null)
-                    {
-                        target.WeaponPhysicalDefense = 1.01;
-                    }
-                    else
-                    {
-                        target.WeaponPhysicalDefense += 0.01;
-                    }
-
-                    successAmount = $"raising its Physical Defense modifier by 1%";
-                    break;
-
-                // 1% Magic Defense
-                case ACE.Entity.Enum.MaterialType.Amethyst:
-                    if (target.WeaponMagicalDefense == null)
-                    {
-                        target.WeaponMagicalDefense = 1.01;
-                    }
-                    else
-                    {
-                        target.WeaponMagicalDefense += 0.01;
-                    }
-
-                    successAmount = $"raising its Magic Defense modifier by 1%";
-                    break;
-
-                // 7.5% of the untinkered Restoration Mod
-                case ACE.Entity.Enum.MaterialType.LavenderJade:
-                    {
-                        var restorationModBonus = GetModTinkBonus(target.BaseWeaponRestorationSpellsMod, LavenderJadeTinkPercent);
-                        target.WeaponRestorationSpellsMod += restorationModBonus;
-
-                        successAmount = $"raising its Restoration modifier by {FormatModTinkBonus(restorationModBonus)}";
-                    }
-                    break;
-
-                // 5% of the untinkered Restoration Mod and 5% Mana Conversion
-                case ACE.Entity.Enum.MaterialType.RoseQuartz:
-                    {
-                        var restorationModBonus = GetModTinkBonus(target.BaseWeaponRestorationSpellsMod, 0.05);
-                        target.WeaponRestorationSpellsMod += restorationModBonus;
-                        target.ManaConversionMod = (target.ManaConversionMod ?? 0.0f) + 0.05f;
-
-                        successAmount =
-                            $"raising its Restoration modifier by {FormatModTinkBonus(restorationModBonus)} and its Mana Conversion modifier by 5%";
-                    }
+                // Spellcrafting: casters (TinkerEffects)
+                case MT.GreenGarnet:
+                case MT.LavenderJade:
+                case MT.Malachite:
+                case MT.Amethyst:
+                case MT.Opal:
+                    successAmount = TinkerEffects.TinkerCaster(target, source.MaterialType.Value);
                     break;
 
                 // Jewelcrafting
@@ -1552,6 +1050,11 @@ public class Salvage : Stackable
     /// </summary>
     internal static void RevertTinkeredStats(WorldObject target)
     {
+        if (target is SigilTrinket sigilTrinket)
+        {
+            TrinketTinkering.Revert(sigilTrinket);
+        }
+
         if (target.WardLevel != null)
         {
             if (target.WardPatchAmount != null)
@@ -1871,6 +1374,7 @@ public class Salvage : Stackable
             { MT.ArmoredilloHide, SalvageBagCategory.Hide },
             { MT.GromnieHide, SalvageBagCategory.Hide },
             { MT.ReedSharkHide, SalvageBagCategory.Hide },
+            { MT.MattekarHide, SalvageBagCategory.Hide },
             { MT.Ceramic, SalvageBagCategory.Ceramic },
             { MT.Porcelain, SalvageBagCategory.Ceramic },
             { MT.Alabaster, SalvageBagCategory.Stone },
@@ -1986,30 +1490,23 @@ public class Salvage : Stackable
         { ACE.Entity.Enum.MaterialType.Malachite, Skill.Spellcrafting },
         { ACE.Entity.Enum.MaterialType.Opal, Skill.Spellcrafting },
         { ACE.Entity.Enum.MaterialType.RedGarnet, Skill.Spellcrafting },
-        { ACE.Entity.Enum.MaterialType.RoseQuartz, Skill.Spellcrafting },
         { ACE.Entity.Enum.MaterialType.Sunstone, Skill.Spellcrafting },
         { ACE.Entity.Enum.MaterialType.Tourmaline, Skill.Spellcrafting },
         { ACE.Entity.Enum.MaterialType.WhiteSapphire, Skill.Spellcrafting },
         // Jewelcrafting
         { ACE.Entity.Enum.MaterialType.Agate, Skill.Jewelcrafting },
-        { ACE.Entity.Enum.MaterialType.Amber, Skill.Jewelcrafting },
-        { ACE.Entity.Enum.MaterialType.Azurite, Skill.Jewelcrafting },
-        { ACE.Entity.Enum.MaterialType.Bloodstone, Skill.Jewelcrafting },
         { ACE.Entity.Enum.MaterialType.Carnelian, Skill.Jewelcrafting },
-        { ACE.Entity.Enum.MaterialType.Citrine, Skill.Jewelcrafting },
-        { ACE.Entity.Enum.MaterialType.Diamond, Skill.Jewelcrafting },
-        { ACE.Entity.Enum.MaterialType.GreenJade, Skill.Jewelcrafting },
-        { ACE.Entity.Enum.MaterialType.Hematite, Skill.Jewelcrafting },
+        { ACE.Entity.Enum.MaterialType.RoseQuartz, Skill.Jewelcrafting },
         { ACE.Entity.Enum.MaterialType.LapisLazuli, Skill.Jewelcrafting },
+        { ACE.Entity.Enum.MaterialType.Azurite, Skill.Jewelcrafting },
+        { ACE.Entity.Enum.MaterialType.Citrine, Skill.Jewelcrafting },
+        { ACE.Entity.Enum.MaterialType.GreenJade, Skill.Jewelcrafting },
         { ACE.Entity.Enum.MaterialType.Moonstone, Skill.Jewelcrafting },
         { ACE.Entity.Enum.MaterialType.Onyx, Skill.Jewelcrafting },
         { ACE.Entity.Enum.MaterialType.Peridot, Skill.Jewelcrafting },
         { ACE.Entity.Enum.MaterialType.RedJade, Skill.Jewelcrafting },
-        { ACE.Entity.Enum.MaterialType.Ruby, Skill.Jewelcrafting },
-        { ACE.Entity.Enum.MaterialType.Sapphire, Skill.Jewelcrafting },
         { ACE.Entity.Enum.MaterialType.Serpentine, Skill.Jewelcrafting },
         { ACE.Entity.Enum.MaterialType.SmokeyQuartz, Skill.Jewelcrafting },
-        { ACE.Entity.Enum.MaterialType.TigerEye, Skill.Jewelcrafting },
         { ACE.Entity.Enum.MaterialType.Turquoise, Skill.Jewelcrafting },
         { ACE.Entity.Enum.MaterialType.WhiteJade, Skill.Jewelcrafting },
         { ACE.Entity.Enum.MaterialType.WhiteQuartz, Skill.Jewelcrafting },
@@ -2021,21 +1518,31 @@ public class Salvage : Stackable
         { ACE.Entity.Enum.MaterialType.ArmoredilloHide, Skill.Leatherworking },
         { ACE.Entity.Enum.MaterialType.GromnieHide, Skill.Leatherworking },
         { ACE.Entity.Enum.MaterialType.ReedSharkHide, Skill.Leatherworking },
+        { ACE.Entity.Enum.MaterialType.MattekarHide, Skill.Leatherworking },
         { ACE.Entity.Enum.MaterialType.Linen, Skill.Weaving },
         { ACE.Entity.Enum.MaterialType.Satin, Skill.Weaving },
         { ACE.Entity.Enum.MaterialType.Silk, Skill.Weaving },
         { ACE.Entity.Enum.MaterialType.Velvet, Skill.Weaving },
         { ACE.Entity.Enum.MaterialType.Wool, Skill.Weaving },
-        // Weaponsmithing on weapons, Armorsmithing on Heavy armor (GetTinkeringSkill)
-        { ACE.Entity.Enum.MaterialType.Brass, Skill.Weaponsmithing },
-        { ACE.Entity.Enum.MaterialType.Bronze, Skill.Weaponsmithing },
-        { ACE.Entity.Enum.MaterialType.Copper, Skill.Weaponsmithing },
-        { ACE.Entity.Enum.MaterialType.Gold, Skill.Weaponsmithing },
+        // Weaponsmithing (melee and thrown weapons) / Armorsmithing (Heavy armor). Brass and Silver do both: listed under
+        // Weaponsmithing, Armorsmithing on Heavy armor (TinkerEffects.SkillFor).
         { ACE.Entity.Enum.MaterialType.Iron, Skill.Weaponsmithing },
-        { ACE.Entity.Enum.MaterialType.Pyreal, Skill.Weaponsmithing },
+        { ACE.Entity.Enum.MaterialType.Copper, Skill.Weaponsmithing },
+        { ACE.Entity.Enum.MaterialType.Brass, Skill.Weaponsmithing },
         { ACE.Entity.Enum.MaterialType.Silver, Skill.Weaponsmithing },
-        { ACE.Entity.Enum.MaterialType.Steel, Skill.Weaponsmithing },
-        // Stoneworking
+        { ACE.Entity.Enum.MaterialType.Pyreal, Skill.Weaponsmithing },
+        { ACE.Entity.Enum.MaterialType.Steel, Skill.Armorsmithing },
+        { ACE.Entity.Enum.MaterialType.Bronze, Skill.Armorsmithing },
+        { ACE.Entity.Enum.MaterialType.Gold, Skill.Armorsmithing },
+        // Gearcrafting: gems on Sigil Trinkets (TrinketTinkering), three tinkers and four imbues
+        { ACE.Entity.Enum.MaterialType.Hematite, Skill.Gearcrafting },
+        { ACE.Entity.Enum.MaterialType.TigerEye, Skill.Gearcrafting },
+        { ACE.Entity.Enum.MaterialType.Bloodstone, Skill.Gearcrafting },
+        { ACE.Entity.Enum.MaterialType.Sapphire, Skill.Gearcrafting },
+        { ACE.Entity.Enum.MaterialType.Ruby, Skill.Gearcrafting },
+        { ACE.Entity.Enum.MaterialType.Amber, Skill.Gearcrafting },
+        { ACE.Entity.Enum.MaterialType.Diamond, Skill.Gearcrafting },
+        // retail Stoneworking
         /*
         {ACE.Entity.Enum.MaterialType.Alabaster, "Stoneworking"},
         {ACE.Entity.Enum.MaterialType.Granite, "Stoneworking"},
@@ -2047,7 +1554,6 @@ public class Salvage : Stackable
         {ACE.Entity.Enum.MaterialType.Ivory, "Stoneworking"}, */
 
         // Woodworking
-        { ACE.Entity.Enum.MaterialType.Wood, Skill.Woodworking },
         { ACE.Entity.Enum.MaterialType.Ebony, Skill.Woodworking },
         { ACE.Entity.Enum.MaterialType.Mahogany, Skill.Woodworking },
         { ACE.Entity.Enum.MaterialType.Oak, Skill.Woodworking },
@@ -2066,20 +1572,6 @@ public class Salvage : Stackable
         material == ACE.Entity.Enum.MaterialType.Jet ||
         material == ACE.Entity.Enum.MaterialType.RedGarnet ||
         material == ACE.Entity.Enum.MaterialType.WhiteSapphire;
-
-    /// <summary>
-    /// The skill a non-imbue salvage tinkers with on this target. TinkeringTarget gives each material one skill; the
-    /// metals are listed as Weaponsmithing, and on Heavy armor they're Armorsmithing's.
-    /// </summary>
-    public static Skill GetTinkeringSkill(Skill materialSkill, int? targetArmorWeightClass)
-    {
-        if (materialSkill == Skill.Weaponsmithing && targetArmorWeightClass == (int)ACE.Entity.Enum.ArmorWeightClass.Heavy)
-        {
-            return Skill.Armorsmithing;
-        }
-
-        return materialSkill;
-    }
 
     private static Skill GetOffensiveImbuingSkill(WorldObject target)
     {

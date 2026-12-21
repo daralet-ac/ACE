@@ -52,7 +52,7 @@ public enum Skill
     Cooking,
     Salvaging,
     TwoHandedCombat,
-    Gearcraft, /* Retired */
+    Gearcrafting, /* retail Gearcraft (retired); Daralet trade skill: Sigil Trinkets and gadgets */
     VoidMagic,
     MartialWeapons,
     LightWeapons,
@@ -111,7 +111,7 @@ public enum NewSkillNames
     Cooking,
     Salvaging,
     TwoHandedCombat,
-    Gearcraft, /* Retired */
+    Gearcrafting, /* retail Gearcraft (retired); Daralet trade skill: Sigil Trinkets and gadgets */
     VoidMagic,
     MartialWeapons,
     LightWeapons,
@@ -240,8 +240,8 @@ public static class SkillExtensions
                 return "Salvaging";
             case Skill.TwoHandedCombat:
                 return "Two Handed Combat";
-            case Skill.Gearcraft:
-                return "Gearcraft";
+            case Skill.Gearcrafting:
+                return "Gearcrafting";
             case Skill.VoidMagic:
                 return "Void Magic";
             case Skill.MartialWeapons:
@@ -334,6 +334,7 @@ public static class SkillHelper
         Skill.Weaving, // Weaving (ID 26, was the unused ArmsAndArmorRepair)
         Skill.Spellcrafting, // Spellcrafting
         Skill.Jewelcrafting, // Jewelcrafting
+        Skill.Gearcrafting, // Gearcrafting (ID 42, was the retired Gearcraft)
 
         //Skill.Axe,
         //Skill.Crossbow,

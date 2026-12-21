@@ -80,7 +80,10 @@ public class God
             {
                 if (godString.StartsWith("1"))
                 {
-                    ChatPacket.SendServerMessage(session, "You are already a god.", ChatMessageType.Broadcast);
+                    // a skill added since (Gearcrafting) still gets maxed; /ungod leaves it maxed, as it wasn't in the saved state
+                    var topped = GodSkills(session.Player);
+                    var toppedText = topped > 0 ? $" Maxed {topped} skill{(topped == 1 ? "" : "s")} that weren't yet." : "";
+                    ChatPacket.SendServerMessage(session, $"You are already a god.{toppedText}", ChatMessageType.Broadcast);
                     return;
                 }
             }
@@ -190,16 +193,7 @@ public class God
 
         currentPlayer.Session.Network.EnqueueSend(levelMsg, expMsg, skMsg, totalExpMsg);
 
-        foreach (var s in currentPlayer.Skills)
-        {
-            currentPlayer.TrainSkill(s.Key, 0);
-            currentPlayer.SpecializeSkill(s.Key, 0);
-            var playerSkill = currentPlayer.Skills[s.Key];
-            playerSkill.Ranks = 226;
-            playerSkill.ExperienceSpent = 4100490438u;
-            playerSkill.InitLevel = 5000;
-            currentPlayer.Session.Network.EnqueueSend(new GameMessagePrivateUpdateSkill(currentPlayer, playerSkill));
-        }
+        GodSkills(currentPlayer);
 
         foreach (var a in currentPlayer.Attributes)
         {
@@ -228,5 +222,40 @@ public class God
         currentPlayer.SetMaxVitals();
 
         ChatPacket.SendServerMessage(session, "You are now a god!!!", ChatMessageType.Broadcast);
+    }
+
+    private const int GodSkillLevel = 5000;
+
+    /// <summary>
+    /// Trains, specializes and maxes every player skill, adding the ones a character made before
+    /// they existed (Gearcrafting) doesn't have yet. Returns how many skills changed.
+    /// </summary>
+    private static int GodSkills(ACE.Server.WorldObjects.Player player)
+    {
+        foreach (var skill in ACE.Server.WorldObjects.Player.PlayerSkills)
+        {
+            player.GetCreatureSkill(skill);
+        }
+
+        var changed = 0;
+
+        foreach (var s in player.Skills)
+        {
+            var playerSkill = s.Value;
+            if (playerSkill.AdvancementClass == SkillAdvancementClass.Specialized && playerSkill.InitLevel == GodSkillLevel)
+            {
+                continue;
+            }
+
+            player.TrainSkill(s.Key, 0);
+            player.SpecializeSkill(s.Key, 0);
+            playerSkill.Ranks = 226;
+            playerSkill.ExperienceSpent = 4100490438u;
+            playerSkill.InitLevel = GodSkillLevel;
+            player.Session.Network.EnqueueSend(new GameMessagePrivateUpdateSkill(player, playerSkill));
+            changed++;
+        }
+
+        return changed;
     }
 }

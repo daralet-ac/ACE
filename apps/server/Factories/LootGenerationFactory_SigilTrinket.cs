@@ -4,6 +4,7 @@ using ACE.Common;
 using ACE.Database.Models.World;
 using ACE.Entity.Enum;
 using ACE.Server.Entity;
+using ACE.Server.Factories.Tables;
 using ACE.Server.Factories.Tables.Wcids;
 using ACE.Server.WorldObjects;
 using static ACE.Server.Factories.SigilTrinketConfig;
@@ -44,6 +45,12 @@ public static partial class LootGenerationFactory
         sigilTrinket.WieldRequirements2 = WieldRequirement.Level;
         sigilTrinket.WieldDifficulty2 = GetRequiredLevelPerTier(profile.Tier);
         sigilTrinket.WieldSkillType2 = 0;
+
+        // limits how many times Gearcrafting can tinker it
+        sigilTrinket.ItemWorkmanship = WorkmanshipChance.Roll(profile.Tier, profile.LootQualityMod);
+
+        // made of one of Gearcrafting's tinker gems, so salvaging it gives back a gem that tinkers trinkets
+        sigilTrinket.MaterialType = TrinketTinkering.RollMaterial();
 
         sigilTrinket.ItemMaxLevel = RollSigilTrinketLevel(profile);
         sigilTrinket.ItemBaseXp = GetBaseLevelCost(tier);

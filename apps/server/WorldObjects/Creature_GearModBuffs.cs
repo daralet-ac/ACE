@@ -32,6 +32,7 @@ partial class Creature
         { Skill.Deception, SpellId.DeceptionBonus },
         { Skill.WarMagic, SpellId.WarMagicBonus },
         { Skill.LifeMagic, SpellId.LifeMagicBonus },
+        { Skill.ManaConversion, SpellId.ManaConversionBonus },
     };
 
     /// <summary>
@@ -83,8 +84,28 @@ partial class Creature
             Skill.Deception => GetArmorDeceptionMod() ?? 0,
             Skill.WarMagic => (GetArmorWarMagicMod() ?? 0) + (GetWeaponWarMagicMod() ?? 0),
             Skill.LifeMagic => (GetArmorLifeMagicMod() ?? 0) + (GetWeaponLifeMagicMod() ?? 0),
+            Skill.ManaConversion => GetGearManaConversionMod(),
             _ => 0,
         };
+    }
+
+    /// <summary>
+    /// The Mana Conversion mods of equipped armor, clothing and jewelry, summed. A wielded caster's own Mana Conversion
+    /// mod is separate: it applies in combat mode only (GetWeaponManaConversionModifier).
+    /// </summary>
+    public double GetGearManaConversionMod()
+    {
+        var mod = 0.0;
+
+        foreach (var item in EquippedObjects.Values)
+        {
+            if (item.ItemType is ItemType.Armor or ItemType.Clothing or ItemType.Jewelry)
+            {
+                mod += item.ManaConversionMod ?? 0;
+            }
+        }
+
+        return mod;
     }
 
     /// <summary>

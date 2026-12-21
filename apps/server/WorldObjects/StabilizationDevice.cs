@@ -380,7 +380,18 @@ public class StabilizationDevice : WorldObject
         return true;
     }
 
+    /// <summary>
+    /// Clamps the trinket's rolled stats to the loot ranges. What Gearcrafting tinkers added is taken out first and put
+    /// back after, so a tinkered trinket keeps its gains.
+    /// </summary>
     internal static void ClampSigilStatsToGenerationBounds(SigilTrinket sigilTrinket)
+    {
+        TrinketTinkering.RemoveTinkerParts(sigilTrinket);
+        ClampRolledSigilStats(sigilTrinket);
+        TrinketTinkering.RestoreTinkerParts(sigilTrinket);
+    }
+
+    private static void ClampRolledSigilStats(SigilTrinket sigilTrinket)
     {
         ResolveReservedBounds(sigilTrinket, out var healthMin, out var healthMax, out var staminaMin, out var staminaMax, out var manaMin, out var manaMax);
 

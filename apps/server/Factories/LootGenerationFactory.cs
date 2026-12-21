@@ -1096,6 +1096,9 @@ public static partial class LootGenerationFactory
                 }
 
                 break;
+            case WeenieType.SigilTrinket:
+                material = TrinketTinkering.RollMaterial();
+                break;
             default:
                 material = MaterialType.Unknown;
                 _log.Error("Material type is unknown for: {WorldObject}", wo.Name);

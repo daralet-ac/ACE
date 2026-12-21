@@ -1159,12 +1159,12 @@ partial class Jewel
         { ACE.Entity.Enum.MaterialType.Obsidian, "Obsidian" },
         { ACE.Entity.Enum.MaterialType.Sandstone, "Sandstone" },
         { ACE.Entity.Enum.MaterialType.Serpentine, "Serpentine" },
-        { ACE.Entity.Enum.MaterialType.Wood, "Wood" },
         { ACE.Entity.Enum.MaterialType.Ebony, "Ebony" },
         { ACE.Entity.Enum.MaterialType.Mahogany, "Mahogany" },
         { ACE.Entity.Enum.MaterialType.Oak, "Oak" },
         { ACE.Entity.Enum.MaterialType.Pine, "Pine" },
-        { ACE.Entity.Enum.MaterialType.Teak, "Teak" }
+        { ACE.Entity.Enum.MaterialType.Teak, "Teak" },
+        { ACE.Entity.Enum.MaterialType.MattekarHide, "Mattekar Hide" }
     };
 
     public static readonly Dictionary<string, MaterialType> StringToMaterialType = new()
@@ -1241,12 +1241,12 @@ partial class Jewel
         { "Obsidian", ACE.Entity.Enum.MaterialType.Obsidian },
         { "Sandstone", ACE.Entity.Enum.MaterialType.Sandstone },
         { "Serpentine", ACE.Entity.Enum.MaterialType.Serpentine },
-        { "Wood", ACE.Entity.Enum.MaterialType.Wood },
         { "Ebony", ACE.Entity.Enum.MaterialType.Ebony },
         { "Mahogany", ACE.Entity.Enum.MaterialType.Mahogany },
         { "Oak", ACE.Entity.Enum.MaterialType.Oak },
         { "Pine", ACE.Entity.Enum.MaterialType.Pine },
-        { "Teak", ACE.Entity.Enum.MaterialType.Teak }
+        { "Teak", ACE.Entity.Enum.MaterialType.Teak },
+        { "Mattekar Hide", ACE.Entity.Enum.MaterialType.MattekarHide }
     };
 
     public static readonly Dictionary<PropertyInt, MaterialType> JewelTypeToMaterial = new()

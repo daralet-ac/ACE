@@ -195,7 +195,9 @@ public class BankCategoryTests
         Assert.AreEqual(BankCategory.Imbue, BankCategories.SalvageKindOf(MaterialType.RedGarnet));
         Assert.AreEqual(BankCategory.Imbue, BankCategories.SalvageKindOf(MaterialType.Sunstone));
 
+        Assert.AreEqual(BankCategory.Gearcrafting, BankCategories.SalvageKindOf(MaterialType.Hematite));
         Assert.AreEqual(BankCategory.None, BankCategories.SalvageKindOf(MaterialType.Granite));
+        Assert.AreEqual(BankCategory.None, BankCategories.SalvageKindOf(MaterialType.Porcelain));
         Assert.AreEqual(BankCategory.None, BankCategories.SalvageKindOf(null));
     }
 
