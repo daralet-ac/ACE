@@ -101,7 +101,7 @@ public class EndOfBetaEventTests
         Assert.AreEqual("ACCOUNT_BetaCapstone10", EndOfBetaEvent.UnlockQuest(EndOfBetaEvent.CapstoneReward, 10));
         Assert.AreEqual("ACCOUNT_BetaMarket100", EndOfBetaEvent.UnlockQuest(EndOfBetaEvent.MarketReward, 100));
         Assert.IsTrue(AccountQuestManager.IsAccountQuest(EndOfBetaEvent.UnlockQuest(EndOfBetaEvent.MarketReward, 50)));
-        Assert.AreEqual("ACCOUNT_BetaLogin", EndOfBetaEvent.LoginQuest);
+        Assert.AreEqual("ACCOUNT_EndOfBetaEventLogin", EndOfBetaEvent.LoginQuest);
         Assert.IsTrue(AccountQuestManager.IsAccountQuest(EndOfBetaEvent.LoginQuest));
     }
 

@@ -299,9 +299,9 @@ public static class EndOfBetaEvent
     public const string LoginReward = "Login";
 
     /// <summary>
-    /// ACCOUNT_BetaLogin: stamped on an account the first time one of its characters is in the world while the event is on
+    /// ACCOUNT_EndOfBetaEventLogin: stamped on an account the first time one of its characters is in the world while the event is on
     /// </summary>
-    public static string LoginQuest => $"{AccountQuestManager.Prefix}Beta{LoginReward}";
+    public static string LoginQuest => QuestPrefix + "EventLogin";
 
     public static bool HasLoginReward(AccountQuests quests) => quests?.GetQuest(LoginQuest) != null;
 
