@@ -29,11 +29,12 @@ All are `ACCOUNT_` quests, so content and `/style` (an ItemStyles QuestFlag) can
 
 - Points (NumTimesCompleted is the count): `ACCOUNT_EndOfBetaArenaPoints`, `ACCOUNT_EndOfBetaCapstonePoints`, `ACCOUNT_EndOfBetaMarketListingsPoints`, `ACCOUNT_EndOfBetaMarketPurchasesPoints`
 - Listed items: `ACCOUNT_EndOfBetaListedItem<biota id>`, 1 while its point is pending, 2 once earned. Erased when a pending point is taken away.
+- Login: `ACCOUNT_BetaLogin`, stamped the first time any of the account's characters is in the world while the event is on (characters already online get it when the event starts).
 - Unlocks: `ACCOUNT_Beta<Arena|Capstone|Market><10|50|100>`, e.g. `ACCOUNT_BetaArena10`, `ACCOUNT_BetaCapstone50`, `ACCOUNT_BetaMarket100`. Every tier reached is stamped, and a tier missed earlier is caught up on the next point.
 
 ## Rewards
 
-Each track has three tiers, at 10, 50 and 100 points. The rewards are /style looks for cloaks: 10 alternate cloak styles in the dat, each locked to one of the tiers' flags by its `ItemStyles` entry on the cloak weenies (`ClothingBase|Name|QuestFlag|`, e.g. `0x10xxxxxx|Delver's Mantle|ACCOUNT_BetaCapstone100|`). Which style goes with which tier is set there, in the world database, not in code.
+Each track has three tiers, at 10, 50 and 100 points, and logging in during the event is a tenth reward. The rewards are /style looks for cloaks: 10 alternate cloak styles in the dat (clothing tables 0x100407EB to 0x100D07EB), each locked to one of the 9 tier flags or ACCOUNT_BetaLogin by its `ItemStyles` entry on the cloak weenies (`ClothingBase|Name|QuestFlag|`, e.g. `0x10xxxxxx|Delver's Mantle|ACCOUNT_BetaCapstone100|`). Which style goes with which tier is set there, in the world database, not in code.
 
 Content also gives the 10-point arena and capstone tiers a weapon /style recolour on the elemental weapons: `|Gladiator|ACCOUNT_BetaArena10|palette=1001` and `|Delver|ACCOUNT_BetaCapstone10|palette=1002`.
 
