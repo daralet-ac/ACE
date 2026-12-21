@@ -1020,6 +1020,8 @@ public class AppraiseInfo
 
         SetSalvageBagUseText(wo);
 
+        SetGadgetManaCostUseText(wo);
+
         // -------- EMPOWERED SCARABS --------
 
         SetSigilTrinketUseText(wo);
@@ -1845,6 +1847,20 @@ public class AppraiseInfo
             _additionalPropertiesLongDescriptionsText += $"{propertyDescription}";
             _hasExtraPropertiesText = true;
         }
+    }
+
+    /// <summary>
+    /// What one use of a Gearcrafting gadget costs. Not sent as ItemManaCost: the client would add that Mana Conversion reduces it.
+    /// </summary>
+    private void SetGadgetManaCostUseText(WorldObject wo)
+    {
+        if (wo.GadgetManaCost is not { } gadgetManaCost)
+        {
+            return;
+        }
+
+        _extraPropertiesText += $"Mana Cost: {gadgetManaCost:N0} per use\n";
+        _hasExtraPropertiesText = true;
     }
 
     private void SetSpellProcRateUseText(WorldObject wo)
