@@ -239,9 +239,26 @@ public class Food : Stackable
         }
     }
 
+    /// <summary>
+    /// The hour-long foods and potions, the ones without a cooldown (see TryDispelPreviousLongEssenceBuff)
+    /// </summary>
+    public bool IsLongBuffConsumable =>
+        CooldownId is null or 0
+        && (TrophyEssence.IsCookConsumable(WeenieClassId) || TrophyEssence.IsAlchConsumable(WeenieClassId));
+
+    /// <summary>
+    /// Afterglow (Fire Opal on jewelry) makes the hour-long buffs last longer
+    /// </summary>
+    private float GetSpellDurationMod(Player player)
+    {
+        return IsLongBuffConsumable && JewelryImbues.IsWearing(player, JewelryImbue.Afterglow)
+            ? JewelryImbues.AfterglowDurationMod
+            : 1.0f;
+    }
+
     public void CastSpell(Player player)
     {
-        var spell = new Spell(SpellDID.Value);
+        var spell = new Spell(SpellDID.Value) { SpellDurationMod = GetSpellDurationMod(player) };
 
         if (spell.NotFound)
         {
@@ -269,7 +286,7 @@ public class Food : Stackable
 
     public void CastAddedSpell(Player player)
     {
-        var spell = new Spell(Spell2.Value);
+        var spell = new Spell(Spell2.Value) { SpellDurationMod = GetSpellDurationMod(player) };
 
         if (spell.NotFound)
         {

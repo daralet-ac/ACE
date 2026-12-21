@@ -307,7 +307,7 @@ partial class Player
 
         foreach (var (ratingProperty, value, effect, secondaryEffect) in StatsSheetJewelEffects)
         {
-            var rating = GetEquippedAndActivatedItemRatingSum(ratingProperty);
+            var (baseScale, rating) = GetJewelEffectRating(ratingProperty);
 
             if (rating <= 0 || !Jewel.JewelTypeToMaterial.TryGetValue(ratingProperty, out var material))
             {
@@ -322,11 +322,11 @@ partial class Player
                 info = Jewel.JewelEffectInfoMain[material];
             }
 
-            var amount = info.BasePrimary + info.BonusPrimary * rating;
+            var amount = info.BasePrimary * baseScale + info.BonusPrimary * rating;
 
             var text = value switch
             {
-                StatsSheetJewelValue.Flat => $"+{Math.Round(amount, 2)} {effect}",
+                StatsSheetJewelValue.Flat => $"+{Math.Round(amount, MidpointRounding.AwayFromZero)} {effect}",
                 StatsSheetJewelValue.Protection => $"+{amount / 100:0.00} {effect}",
                 StatsSheetJewelValue.UpToPercent => $"up to {Math.Round(amount, 2)}% {effect}",
                 _ => $"{Math.Round(amount, 2)}% {effect}",
@@ -334,7 +334,7 @@ partial class Player
 
             if (secondaryEffect != null)
             {
-                var secondaryAmount = info.BaseSecondary + info.BonusSecondary * rating;
+                var secondaryAmount = info.BaseSecondary * baseScale + info.BonusSecondary * rating;
                 text += $", {Math.Round(secondaryAmount, 2)}% {secondaryEffect}";
             }
 

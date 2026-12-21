@@ -578,7 +578,8 @@ partial class Player
             return;
         }
 
-        var totalRating = GetEquippedAndActivatedItemRatingSum(propertyInt);
+        var strength = GetJewelEffectRating(propertyInt);
+        var totalRating = strength.Rating;
 
         if (totalRating > 0 && EnchantmentManager.GetEnchantment((uint)spellId) is null)
         {
@@ -596,10 +597,12 @@ partial class Player
             return;
         }
 
+        var bonus = JewelryImbues.GetAttributeBonus(strength);
+
         {
             foreach (var enchantment in allEnchantments)
             {
-                EnchantmentManager.SetStatModValue(enchantment, 10 + totalRating);
+                EnchantmentManager.SetStatModValue(enchantment, bonus);
                 enchantment.Duration = -1;
                 Session.Network.EnqueueSend(
                     new GameEventMagicUpdateEnchantment(Session, new Enchantment(this, enchantment)));

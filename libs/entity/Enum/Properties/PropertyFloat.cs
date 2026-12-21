@@ -622,6 +622,17 @@ public enum PropertyFloat : ushort
     /// the time since. Saved.
     /// </summary>
     RestedXpTimestamp = 20059,
+
+    /// <summary>
+    /// On a player: when the Second Wind jewelry imbue can restore stamina again (unix time). Saved, so logging out
+    /// doesn't reset it.
+    /// </summary>
+    SecondWindReadyAt = 20060,
+
+    /// <summary>
+    /// On a player: when the Deep Well jewelry imbue can restore mana again (unix time). Saved.
+    /// </summary>
+    DeepWellReadyAt = 20061,
 }
 
 public static class PropertyFloatExtensions

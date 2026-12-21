@@ -86,6 +86,62 @@ public static class TinkerEffects
                 or MT.Wool
                 or MT.Satin;
 
+    /// <summary>
+    /// Jewelcrafting's gems that give jewelry Ward and a skill modifier, as armor tinks do per slot; a piece counts as one
+    /// slot. White Jade (Ward alone) is in Salvage.HandleTinkering.
+    /// </summary>
+    public static bool IsJewelryGem(MT material) => material is MT.Carnelian or MT.LapisLazuli or MT.Onyx or MT.Citrine or MT.Moonstone;
+
+    public const double JewelryWardPercent = 0.02;
+
+    /// <summary>
+    /// Carnelian Attack, Lapis Lazuli War and Life Magic, Onyx Physical and Magic Defense, Citrine all three
+    /// regenerations, Moonstone Mana Conversion: +2% of the untinkered Ward, and SkillModPerSlot to each modifier
+    /// </summary>
+    public static string TinkerJewelry(WorldObject target, MT material)
+    {
+        var text = "";
+
+        if (target.WardLevel != null)
+        {
+            var wardBonus = Salvage.GetWardTinkBonus(target, JewelryWardPercent);
+            target.WardLevel += wardBonus;
+            text = $"raising its Ward Level by {wardBonus}, and ";
+        }
+        else
+        {
+            text = "raising ";
+        }
+
+        var skillMod = SkillModPerSlot;
+        var skillText = $"{skillMod * 100:0.###}%";
+
+        switch (material)
+        {
+            case MT.Carnelian:
+                target.ArmorAttackMod = Plus(target.ArmorAttackMod, skillMod);
+                return $"{text}its Attack modifier by {skillText}";
+            case MT.LapisLazuli:
+                target.ArmorWarMagicMod = Plus(target.ArmorWarMagicMod, skillMod);
+                target.ArmorLifeMagicMod = Plus(target.ArmorLifeMagicMod, skillMod);
+                return $"{text}its War Magic and Life Magic modifiers by {skillText}";
+            case MT.Onyx:
+                target.ArmorPhysicalDefMod = Plus(target.ArmorPhysicalDefMod, skillMod);
+                target.ArmorMagicDefMod = Plus(target.ArmorMagicDefMod, skillMod);
+                return $"{text}its Physical Defense and Magic Defense modifiers by {skillText}";
+            case MT.Moonstone:
+                target.ManaConversionMod = Plus(target.ManaConversionMod, skillMod);
+                return $"{text}its Mana Conversion modifier by {skillText}";
+            case MT.Citrine:
+                target.ArmorHealthRegenMod = Plus(target.ArmorHealthRegenMod, skillMod);
+                target.ArmorStaminaRegenMod = Plus(target.ArmorStaminaRegenMod, skillMod);
+                target.ArmorManaRegenMod = Plus(target.ArmorManaRegenMod, skillMod);
+                return $"{text}its Health, Stamina and Mana Regeneration modifiers by {skillText}";
+        }
+
+        return "";
+    }
+
     public static bool IsWood(MT material) => material is MT.Mahogany or MT.Pine or MT.Oak or MT.Teak or MT.Ebony;
 
     public static bool IsCasterGem(MT material) =>

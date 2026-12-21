@@ -55,8 +55,12 @@ public static class TinkeringGuide
         [MT.Opal] = new("Opal", "+5% of the untinkered Elemental Damage and Restoration Modifiers, +2.5% Mana Conversion."),
 
         // Jewelcrafting
-        [MT.Moonstone] = new("Moonstone", "+250 Maximum Mana."),
+        [MT.Moonstone] = new("Moonstone", "+2% Ward, +0.125% Mana Conversion."),
         [MT.WhiteJade] = new("White Jade", "+3% Ward."),
+        [MT.Carnelian] = new("Carnelian", "+2% Ward, +0.125% Attack."),
+        [MT.LapisLazuli] = new("Lapis Lazuli", "+2% Ward, +0.125% War Magic and Life Magic."),
+        [MT.Onyx] = new("Onyx", "+2% Ward, +0.125% Physical Defense and Magic Defense."),
+        [MT.Citrine] = new("Citrine", "+2% Ward, +0.125% Health, Stamina and Mana Regeneration."),
 
         // Gearcrafting (Sigil Trinkets only, TrinketTinkering)
         [MT.Hematite] = new("Hematite", "-0.5 seconds Cooldown, down to 5 seconds."),
@@ -100,7 +104,7 @@ public static class TinkeringGuide
         [Skill.Spellcrafting] = ("wands, orbs and staves", true, false),
         [Skill.Leatherworking] = ("light armor", false, true),
         [Skill.Weaving] = ("cloth armor", false, true),
-        [Skill.Jewelcrafting] = ("jewelry", true, false),
+        [Skill.Jewelcrafting] = ("jewelry", false, false),
     };
 
     private const string Introduction =
@@ -181,10 +185,10 @@ public static class TinkeringGuide
             }
             else if (items == "jewelry")
             {
-                // Jewelry takes only the gems that aren't weapon-only, with their weapon effect
-                if (imbue.ArmorEffect != null)
+                // Jewelry takes only the gems that aren't weapon-only, with effects of its own
+                if (JewelryImbues.ImbueGems.TryGetValue(imbue.Material, out var jewelryImbue))
                 {
-                    sb.Append($"\n{imbue.Name}: {imbue.WeaponEffect}");
+                    sb.Append($"\n{imbue.Name}: {JewelryImbues.GetName(jewelryImbue)}. {JewelryImbues.GetDescription(jewelryImbue)}");
                 }
             }
             else

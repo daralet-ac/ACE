@@ -26,7 +26,7 @@ partial class Jewel
             return 0.0f;
         }
 
-        var rating = player.GetEquippedAndActivatedItemRatingSum(propertyInt);
+        var (baseScale, rating) = player.GetJewelEffectRating(propertyInt);
 
         if (rating <= 0)
         {
@@ -48,6 +48,8 @@ partial class Jewel
             baseMod = (float)jewelEffectInfo.BaseSecondary / 100;
             bonusPerRating = jewelEffectInfo.BonusSecondary / 100;
         }
+
+        baseMod *= baseScale;
 
         var rampPercentage = rampQuestString is "" ? 1.0f : 0.0f;
 

@@ -153,6 +153,13 @@ partial class Player
             return 0;
         }
 
+        // Second Wind and Deep Well: restoring runs through here again, which sends the final value. Done before the
+        // exhaustion check, so Second Wind catches a hit that would have exhausted the player.
+        if (change < 0 && JewelryImbues.TryRestore(this, vital))
+        {
+            return change;
+        }
+
         Session.Network.EnqueueSend(new GameMessagePrivateUpdateAttribute2ndLevel(this, vital.ToEnum(), vital.Current));
 
         if (Fellowship != null)

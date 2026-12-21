@@ -280,7 +280,7 @@ public partial class DamageEvent
 
     /// <summary>
     /// RATING - Hardened Defense: Ramping Physical Damage Reduction.
-    /// Up to +20% + 1% per rating (at max quest stamps).
+    /// Up to +10% + 0.5% per rating (at max quest stamps), as Jewel.JewelEffectInfoMain has it.
     /// (JEWEL - Diamond)
     /// </summary>
     private static float GetRatingHardenedDefenseDamageResistanceBonus(Player playerDefender)
@@ -290,7 +290,7 @@ public partial class DamageEvent
             return 0.0f;
         }
 
-        var rating = playerDefender.GetEquippedAndActivatedItemRatingSum(PropertyInt.GearHardenedDefense);
+        var (baseScale, rating) = playerDefender.GetJewelEffectRating(PropertyInt.GearHardenedDefense);
 
         if (rating <= 0)
         {
@@ -300,10 +300,10 @@ public partial class DamageEvent
         var rampPercentage =
             (float)playerDefender.QuestManager.GetCurrentSolves($"{playerDefender.Name},Hardened Defense") / 100;
 
-        const float baseMod = 0.2f;
-        const float bonusPerRating = 0.01f;
+        const float baseMod = 0.1f;
+        const float bonusPerRating = 0.005f;
 
-        return rampPercentage * (baseMod + bonusPerRating * rating);
+        return rampPercentage * (baseMod * baseScale + bonusPerRating * rating);
     }
 
     private float GetDamageResistRatingMod()

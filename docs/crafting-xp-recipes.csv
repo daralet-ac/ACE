@@ -76,16 +76,16 @@ Recipe,Skill,Difficulty,Craft,Materials used,Material value (p),Bought reagents 
 10720,Armorsmithing,150,Masterwork Quenched Steel,2.0,3200,0,43,1,1.85
 1053938,Cooking,1,Gristly Pepper Steak,0.5,12,20,13,1,1.25
 1053939,Cooking,1,Gristly Brined Steak,0.5,12,20,13,1,1.25
-1064002,Cooking,15,Stringy Pepper Steak,0.5,12,20,13,1,1.25
-1064003,Cooking,15,Stringy Brined Steak,0.5,12,20,13,1,1.25
-1053942,Cooking,30,Pepper Steak,0.5,25,20,13,1,0.92
-1053943,Cooking,30,Brined Steak,0.5,25,20,13,1,0.92
-1064006,Cooking,45,Lean Pepper Steak,0.5,25,20,13,1,0.92
-1064007,Cooking,45,Lean Brined Steak,0.5,25,20,13,1,0.92
-1053946,Cooking,60,Tender Pepper Steak,0.5,50,20,13,1,0.74
-1053947,Cooking,60,Tender Brined Steak,0.5,50,20,13,1,0.74
-1064010,Cooking,80,Marbled Pepper Steak,0.5,100,20,13,1,0.66
-1064011,Cooking,80,Marbled Brined Steak,0.5,100,20,13,1,0.66
+1064002,Cooking,25,Stringy Pepper Steak,0.5,12,20,13,1,1.25
+1064003,Cooking,25,Stringy Brined Steak,0.5,12,20,13,1,1.25
+1053942,Cooking,50,Pepper Steak,0.5,25,20,13,1,0.92
+1053943,Cooking,50,Brined Steak,0.5,25,20,13,1,0.92
+1064006,Cooking,75,Lean Pepper Steak,0.5,25,20,13,1,0.92
+1064007,Cooking,75,Lean Brined Steak,0.5,25,20,13,1,0.92
+1053946,Cooking,100,Tender Pepper Steak,0.5,50,20,13,1,0.74
+1053947,Cooking,100,Tender Brined Steak,0.5,50,20,13,1,0.74
+1064010,Cooking,125,Marbled Pepper Steak,0.5,100,20,13,1,0.66
+1064011,Cooking,125,Marbled Brined Steak,0.5,100,20,13,1,0.66
 1660,Cooking,100,Verdalim Dye Pot,0.0,0,0,3,1,0.15
 1661,Cooking,100,Berimphur Dye Pot,0.0,0,0,3,1,0.15
 1662,Cooking,100,Hennacin Dye Pot,0.0,0,0,3,1,0.15
@@ -96,8 +96,8 @@ Recipe,Skill,Difficulty,Craft,Materials used,Material value (p),Bought reagents 
 2233,Cooking,100,Thananim Dye Pot,0.0,0,0,3,1,0.15
 2234,Cooking,100,Relanim Dye Pot,0.0,0,0,3,1,0.15
 3844,Cooking,100,Cooking Pot,0.0,0,0,3,1,0.15
-1053950,Cooking,100,Choice Pepper Steak,0.5,200,20,13,1,0.62
-1053951,Cooking,100,Choice Brined Steak,0.5,200,20,13,1,0.62
+1053950,Cooking,150,Choice Pepper Steak,0.5,200,20,13,1,0.62
+1053951,Cooking,150,Choice Brined Steak,0.5,200,20,13,1,0.62
 10820,Gearcrafting,1,Smelting Pot of Lead,0.0,0,35,3,1,1.34
 10821,Gearcrafting,1,Lead Sheet Metal,0.0,0,0,3,1,0.15
 10822,Gearcrafting,1,Lead Horn,0.0,0,0,3,1,0.15
