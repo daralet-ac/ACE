@@ -1,6 +1,7 @@
 using System.Linq;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
+using ACE.Entity.Models;
 using ACE.Server.Entity;
 using ACE.Server.Factories.Tables;
 using ACE.Server.WorldObjects;
@@ -100,6 +101,36 @@ public class GadgetsTests
         Assert.IsTrue(Gadgets.IsFellowshipBuff(6915));
         Assert.IsFalse(Gadgets.IsFellowshipBuff(6916)); // Lens
         Assert.IsFalse(Gadgets.IsFellowshipBuff(6929)); // Mask
+    }
+
+    [TestMethod]
+    public void JoiningAFellowship_SharesTheBestBuffOfEachKind()
+    {
+        static PropertiesEnchantmentRegistry Buff(int spellId, ushort category, uint power, double start) =>
+            new()
+            {
+                SpellId = spellId,
+                SpellCategory = (SpellCategory)category,
+                PowerLevel = power,
+                Duration = 1800,
+                StartTime = start,
+            };
+
+        var lowHorn = Buff(6895, 609, 1, 0);
+        var horn = Buff(6901, 609, 7, -600);
+        var olderHorn = Buff(6901, 609, 7, -900);
+        var medal = Buff(6902, 610, 1, -60);
+        var expired = Buff(6909, 611, 1, -1800);
+        var lens = Buff(6916, 612, 1, 0);
+        var fellows = new[] { lowHorn, olderHorn, horn, medal, expired, lens };
+
+        CollectionAssert.AreEquivalent(new[] { horn, medal }, Gadgets.GetBuffsToShare(fellows, []));
+
+        // their own is as strong and lasts longer
+        CollectionAssert.AreEquivalent(new[] { medal }, Gadgets.GetBuffsToShare(fellows, [Buff(6901, 609, 7, -10)]));
+
+        // their own is weaker
+        CollectionAssert.AreEquivalent(new[] { horn, medal }, Gadgets.GetBuffsToShare(fellows, [lowHorn]));
     }
 
     [TestMethod]

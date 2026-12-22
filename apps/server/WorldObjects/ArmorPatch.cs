@@ -1,4 +1,5 @@
 using System;
+using System.Text.RegularExpressions;
 using ACE.Entity;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
@@ -196,8 +197,9 @@ public class ArmorPatch : Stackable
 
     public static ArmorCraftEffect GetEffect(ArmorCraftKind kind, WorldObject target)
     {
-        var baseArmor = target.BaseArmor is > 0 ? target.BaseArmor.Value : target.ArmorLevel ?? 0;
-        var baseWard = target.BaseWard is > 0 ? target.BaseWard.Value : target.WardLevel ?? 0;
+        // without the modification it already has, which this one would replace
+        var baseArmor = target.BaseArmor is > 0 ? target.BaseArmor.Value : (target.ArmorLevel ?? 0) - (target.ArmorPatchAmount ?? 0);
+        var baseWard = target.BaseWard is > 0 ? target.BaseWard.Value : (target.WardLevel ?? 0) - (target.WardPatchAmount ?? 0);
 
         return GetEffect(kind, baseArmor, baseWard, target.ArmorSlots ?? 1);
     }
@@ -292,18 +294,18 @@ public class ArmorPatch : Stackable
             return;
         }
 
-        if (target.ArmorCraftApplied == true)
+        // armor from before the crafts recorded their kind has an old flat amount, so any craft can replace that
+        if (target.ArmorCraftApplied == true && target.GetProperty(PropertyInt.ArmorCraftKind) == (int)kind)
         {
-            SendCraftMessage(
-                player,
-                $"The {target.NameWithMaterial} already has an armor modification (padding, plating or a weave), and can't take another."
-            );
+            SendCraftMessage(player, $"The {target.NameWithMaterial} already has {GetCraftName(kind)}.");
             return;
         }
 
-        if (target.GetProperty(PropertyBool.TwinSetting) == true)
+        var twinSettingError = WeaponTreatment.GetTwinSettingRemovalError(target);
+
+        if (twinSettingError != null)
         {
-            SendCraftMessage(player, $"The {target.NameWithMaterial} has a Twin Setting, and can't take another permanent modification.");
+            SendCraftMessage(player, twinSettingError);
             return;
         }
 
@@ -340,7 +342,7 @@ public class ArmorPatch : Stackable
             if (
                 !player.ConfirmationManager.EnqueueSend(
                     new Confirmation_CraftInteration(player.Guid, source.Guid, target.Guid),
-                    $"Applying {plural} to {target.NameWithMaterial}: {DescribeEffect(effect)}. Armor can only take one padding, plating, weave or other armor modification."
+                    $"Applying {plural} to {target.NameWithMaterial}: {DescribeEffect(effect)}.\n\n{GetReplaceWarning(target, craftName)}"
                 )
             )
             {
@@ -399,10 +401,88 @@ public class ArmorPatch : Stackable
     }
 
     /// <summary>
-    /// Puts the craft's effect on the armor and records it, so reverting tinkers can keep it.
+    /// What the question before applying a craft says about the modification it replaces
+    /// </summary>
+    public static string GetReplaceWarning(WorldObject target, string craftName)
+    {
+        if (target.GetProperty(PropertyBool.TwinSetting) == true)
+        {
+            return $"WARNING: The {target.NameWithMaterial} has a Twin Setting. The {craftName} replaces it: the Twin Setting and its extra jewel socket are lost.";
+        }
+
+        if (target.ArmorCraftApplied == true)
+        {
+            var current = GetCraftName(GetKind(target));
+
+            return $"WARNING: The {target.NameWithMaterial} has {current}. The {craftName} replaces it, and the {current} is lost.";
+        }
+
+        return "Armor holds one permanent modification at a time.";
+    }
+
+    /// <summary>
+    /// Takes the armor modification off, with everything it changed. Does nothing to armor without one.
+    /// </summary>
+    public static void Remove(WorldObject target)
+    {
+        if (target.ArmorCraftApplied != true)
+        {
+            return;
+        }
+
+        if (target.ArmorPatchAmount != null)
+        {
+            target.ArmorLevel = Math.Max(0, (target.ArmorLevel ?? 0) - target.ArmorPatchAmount.Value);
+            target.ArmorPatchAmount = null;
+        }
+
+        if (target.WardPatchAmount != null)
+        {
+            target.WardLevel = Math.Max(0, (target.WardLevel ?? 0) - target.WardPatchAmount.Value);
+            target.WardPatchAmount = null;
+        }
+
+        if (target.ArmorResourcePenaltyPatch != null)
+        {
+            var penalty = (target.ArmorResourcePenalty ?? 0) - target.ArmorResourcePenaltyPatch.Value;
+            target.ArmorResourcePenalty = Math.Abs(penalty) < 1e-6 ? null : penalty;
+            target.ArmorResourcePenaltyPatch = null;
+        }
+
+        var burdenPercent = GetEffect(GetKind(target), 0, 0, 1).BurdenPercent;
+
+        if (burdenPercent != 0 && (target.EncumbranceVal ?? 0) > 0)
+        {
+            target.EncumbranceVal = Math.Max(1, (int)Math.Round(target.EncumbranceVal.Value / (1 + burdenPercent)));
+        }
+
+        target.RemoveProperty(PropertyInt.ArmorCraftKind);
+        target.ArmorCraftApplied = null;
+
+        if (target.LongDesc != null)
+        {
+            var longDesc = AppliedText.Replace(target.LongDesc, "");
+            target.LongDesc = longDesc.Length > 0 ? longDesc : null;
+        }
+    }
+
+    /// <summary>
+    /// The line Apply adds to the item's description, in each wording it has had
+    /// </summary>
+    private static readonly Regex AppliedText = new(
+        @"\n\nThis item has [^\n]*?(?: and cannot (?:receive another|be reinforced again|take another [^\n]*?)|, which another permanent modification would replace)\.",
+        RegexOptions.Compiled
+    );
+
+    /// <summary>
+    /// Puts the craft's effect on the armor in place of any other permanent modification, and records it, so reverting
+    /// tinkers can keep it and another craft can replace it.
     /// </summary>
     public static void Apply(WorldObject target, ArmorCraftKind kind, ArmorCraftEffect effect)
     {
+        Remove(target);
+        WeaponTreatment.RemoveTwinSetting(target);
+
         if (effect.ArmorLevel != 0)
         {
             target.ArmorLevel += effect.ArmorLevel;
@@ -428,7 +508,7 @@ public class ArmorPatch : Stackable
 
         target.SetProperty(PropertyInt.ArmorCraftKind, (int)kind);
         target.ArmorCraftApplied = true;
-        target.LongDesc += $"\n\nThis item has {GetAppliedText(kind)} and cannot take another armor modification.";
+        target.LongDesc += $"\n\nThis item has {GetAppliedText(kind)}, which another permanent modification would replace.";
     }
 
     private static string GetAppliedText(ArmorCraftKind kind)

@@ -128,23 +128,41 @@ public partial class DamageEvent
 
         totalDamage /= Math.Max(tickMitigation, 0.1f);
 
-        var enchantments = _defender.EnchantmentManager;
-        var previous = enchantments.GetEnchantment(spell.Id, _playerAttacker.Guid.Full);
-
-        if (previous != null)
-        {
-            totalDamage += previous.StatModValue * GetBleedTicksLeft(previous.Duration, previous.StartTime, _defender.HeartbeatInterval ?? 5.0);
-            enchantments.Dispel(previous);
-        }
-
-        var bleed = enchantments.Add(spell, _playerAttacker, Weapon).Enchantment;
-        bleed.StatModValue = totalDamage / Math.Max(1, enchantments.GetNumTicks(bleed));
+        AddBleed(spell, totalDamage);
 
         _defender.EnqueueBroadcast(new GameMessageScript(_defender.Guid, PlayScript.DirtyFightingDamageOverTime));
 
         _playerAttacker.Session.Network.EnqueueSend(
             new GameMessageSystemChat($"You cause {_defender.Name} to bleed!", ChatMessageType.Broadcast)
         );
+    }
+
+    /// <summary>
+    /// Puts this player's bleed on the target: totalDamage over its ticks, or what the spell itself gives if null. Each
+    /// player has one bleed on a target, next to other players' (EnchantmentManager.WithEveryPlayersBleeds). What was left
+    /// of this player's last one is added to the new one.
+    /// </summary>
+    private void AddBleed(Spell spell, float? totalDamage = null)
+    {
+        var enchantments = _defender.EnchantmentManager;
+        var previous = enchantments.GetEnchantment(spell.Id, _playerAttacker.Guid.Full);
+        var unspent = 0.0f;
+
+        if (previous != null)
+        {
+            unspent = previous.StatModValue * GetBleedTicksLeft(previous.Duration, previous.StartTime, _defender.HeartbeatInterval ?? 5.0);
+            enchantments.Dispel(previous);
+        }
+
+        var bleed = enchantments.Add(spell, _playerAttacker, Weapon).Enchantment;
+        var ticks = Math.Max(1, enchantments.GetNumTicks(bleed));
+
+        if (totalDamage != null)
+        {
+            bleed.StatModValue = totalDamage.Value / ticks;
+        }
+
+        bleed.StatModValue += unspent / ticks;
     }
 
     /// <summary>
@@ -344,7 +362,7 @@ public partial class DamageEvent
 
         spell.SpellStatModVal = powerLevel * weaponDamageScale;
 
-        _defender.EnchantmentManager.Add(spell, _playerAttacker, Weapon);
+        AddBleed(spell);
         _defender.EnqueueBroadcast(new GameMessageScript(_defender.Guid, PlayScript.DirtyFightingDamageOverTime));
 
         _playerAttacker.Session.Network.EnqueueSend(

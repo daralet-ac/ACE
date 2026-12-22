@@ -7,7 +7,9 @@ using ACE.Entity.Models;
 using ACE.Server.Arena;
 using ACE.Server.Entity;
 using ACE.Server.Entity.Actions;
+using ACE.Server.Network.GameEvent.Events;
 using ACE.Server.Network.GameMessages.Messages;
+using ACE.Server.Network.Structure;
 
 namespace ACE.Server.WorldObjects;
 
@@ -100,6 +102,105 @@ public static class Gadgets
         player.Session?.Network.EnqueueSend(
             new GameMessageSystemChat("You lose your fellows' Horn and Medal buffs as you leave the fellowship.", ChatMessageType.Magic)
         );
+    }
+
+    /// <summary>
+    /// The Horn and Medal buff of each kind a new fellow gets: the strongest, then the one with the most time left. None of
+    /// a kind they already have as strong for as long.
+    /// </summary>
+    internal static List<PropertiesEnchantmentRegistry> GetBuffsToShare(
+        IEnumerable<PropertiesEnchantmentRegistry> fellowsBuffs,
+        IReadOnlyCollection<PropertiesEnchantmentRegistry> ownBuffs
+    )
+    {
+        return fellowsBuffs
+            .Where(entry => entry.SpellId > 0 && IsFellowshipBuff((uint)entry.SpellId) && SecondsLeft(entry) > 0)
+            .GroupBy(entry => entry.SpellCategory)
+            .Select(kind => kind.OrderByDescending(entry => entry.PowerLevel).ThenByDescending(SecondsLeft).First())
+            .Where(entry =>
+                !ownBuffs.Any(own =>
+                    own.SpellCategory == entry.SpellCategory
+                    && own.PowerLevel >= entry.PowerLevel
+                    && SecondsLeft(own) >= SecondsLeft(entry)
+                )
+            )
+            .ToList();
+    }
+
+    /// <summary>
+    /// StartTime counts down from 0 as an enchantment runs
+    /// </summary>
+    private static double SecondsLeft(PropertiesEnchantmentRegistry entry)
+    {
+        return entry.Duration + entry.StartTime;
+    }
+
+    /// <summary>
+    /// Someone who joins a fellowship gets the Horn and Medal buffs its members have, for the time those have left. The
+    /// Horn's bonus is still its user's Leadership, and a Medal's is the new fellow's own Loyalty. Runs in their own tick.
+    /// </summary>
+    public static void ShareActiveBuffs(Player player, Fellowship fellowship)
+    {
+        if (player.Fellowship != fellowship || player.IsDead || player.IsLoggingOut || player.Session == null)
+        {
+            return;
+        }
+
+        var fellowsBuffs = fellowship
+            .GetFellowshipMembers()
+            .Values.Where(fellow =>
+                fellow != player && ArenaManager.CheckPlayerVsPlayer(fellow, player, harmful: false) != ArenaVerdict.Refused
+            )
+            .SelectMany(fellow => fellow.Biota.PropertiesEnchantmentRegistry.Clone(fellow.BiotaDatabaseLock) ?? []);
+        var ownBuffs = player.Biota.PropertiesEnchantmentRegistry.Clone(player.BiotaDatabaseLock) ?? [];
+
+        foreach (var buff in GetBuffsToShare(fellowsBuffs, ownBuffs))
+        {
+            var spellId = (uint)buff.SpellId;
+            var spell = new Spell(spellId);
+
+            if (spell.NotFound || spell._spell == null)
+            {
+                continue;
+            }
+
+            var value = buff.StatModValue;
+
+            foreach (var kind in new[] { GadgetKind.MedalOfVigor, GadgetKind.MedalOfIntellect })
+            {
+                var grade = GetGrade(kind, spellId);
+
+                if (grade > 0)
+                {
+                    value = spell.BaseStatModVal + SkillBonus(kind, grade, (int)player.GetCreatureSkill(Skill.Loyalty).Current);
+                }
+            }
+
+            // an older buff from the same gadget
+            var older = player.EnchantmentManager.GetEnchantment(spellId, buff.CasterObjectId);
+
+            if (older != null)
+            {
+                player.EnchantmentManager.Dispel(older);
+            }
+
+            var entry = player.EnchantmentManager.Add(spell, null, null).Enchantment;
+
+            // from the same gadget, so leaving the fellowship takes it off (RemoveFellowshipBuffs)
+            entry.CasterObjectId = buff.CasterObjectId;
+            entry.StatModValue = value;
+            entry.Duration = buff.Duration;
+            entry.StartTime = buff.StartTime;
+
+            player.Session.Network.EnqueueSend(
+                new GameEventMagicUpdateEnchantment(player.Session, new Enchantment(player, entry)),
+                new GameMessageSystemChat(
+                    $"You share your fellowship's {spell.Name}, with {WeaponTreatment.FormatTime(SecondsLeft(entry))} left.",
+                    ChatMessageType.Magic
+                )
+            );
+            player.HandleSpellHooks(spell);
+        }
     }
 
     /// <summary>

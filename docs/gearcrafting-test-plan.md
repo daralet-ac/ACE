@@ -200,7 +200,7 @@ Needs dat 30123 on the client and the server, and the world-db gadget content. C
 | L5 | A grade 2 material on a grade 1 intermediate (Stiff Leather on a Lead Horn) | No recipe: nothing happens |
 | L6 | Use the Lead Horn solo (Leadership under 100) | Horn of Leadership I (+4 max Health) on you for 30 min; mana 500 → 450 |
 | L7 | Use a Medal of Vigor right after | "You have used this item too recently" (shared cooldown 10078); a Lens still works (10079) |
-| L8 | In a fellowship: one fellow next to you, one in another town; use a Horn, then the far fellow leaves the fellowship | Everyone gets it, wherever they are; chat says it reached 2 fellows. The one who leaves loses the buff; the Horn's user keeps it on leaving |
+| L8 | In a fellowship: one fellow next to you, one in another town; use a Horn, then the far fellow leaves the fellowship | Everyone gets it, wherever they are; chat says it reached 2 fellows. The one who leaves loses the buff, and gets it back with the time left on rejoining; the Horn's user keeps it on leaving |
 | L9 | Use a gadget with exactly one use of mana left, then try again after the cooldown | The use works and says "Your … is out of mana. Use a Mana Charge on it to refill it."; the next try is refused with that line and no cooldown starts; the gadget stays |
 | L10 | A level 20 character uses a Platinum gadget | Refused: level 100 required |
 | L11 | Horn of Leadership VII with Food - Max Health VII | Both buffs stand (separate categories) |

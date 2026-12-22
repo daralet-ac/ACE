@@ -563,7 +563,7 @@ Wk8 Iron, to tinker the armor before scouring
 - [ ] Reinforcement adds 15% of base armor and raises the penalty by 1% per slot.
 - [ ] Weave adds 10% of base ward, and refuses armor with no ward.
 - [ ] Multi-slot armor uses one craft per slot.
-- [ ] Armor takes only one of the three. A second is refused.
+- [ ] Armor holds one permanent modification. A second warns that the first is lost, then replaces it, and the first one's armor, ward, penalty and burden come off.
 - [ ] Reverting tinkers (scouring stone) keeps the craft's bonus.
 - [ ] Armor Reinforcements made before the change (now Armor Padding) still apply.
 - [ ] Stamina and mana costs actually change in play with a negative penalty.

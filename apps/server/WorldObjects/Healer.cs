@@ -307,10 +307,21 @@ public class Healer : WorldObject
     }
 
     /// <summary>
-    /// The most a Mender's Bandage multiplies the heal over time by. Its 10% kit bonus multiplies it too, so with both the
-    /// heal over time is 20% stronger. Kits bandaged while it was 50% count as this much.
+    /// What a Mender's Bandage multiplies the heal over time by. It doesn't change the initial heal.
     /// </summary>
-    private const double MaxHealOverTimeMod = 1.2 / 1.1;
+    internal const double MendersHealOverTimeMod = 1.2;
+
+    /// <summary>
+    /// The kit's bonus to its initial heal and heal over time, and Mender's Bandage's to the heal over time only. Kits
+    /// bandaged while Mender's was +50% also got 10% on the whole kit: that's taken off, and they count as the bandage is now.
+    /// </summary>
+    internal static (double Kit, double HealOverTime) GetKitMods(double? healkitMod, double? healOverTimeMod)
+    {
+        var kit = healkitMod ?? 1.0;
+        var healOverTime = healOverTimeMod ?? 1.0;
+
+        return healOverTime > MendersHealOverTimeMod + 0.001 ? (kit / 1.1, MendersHealOverTimeMod) : (kit, healOverTime);
+    }
 
     private void TryStartHealOverTime(Player healer, Player target, Spell spell)
     {
@@ -319,14 +330,12 @@ public class Healer : WorldObject
         var normalized = 1 - Math.Exp(-0.001 * healingSkillCurrent);
         var healingSkillMod = (0.1 + (10.0 - 0.1) * normalized);
 
-        var healkitMod = (HealkitMod ?? 1.0);
+        // the bandage mod is Mender's Bandage (Weaving) on the kit
+        var (healkitMod, bandageMod) = GetKitMods(HealkitMod, GetProperty(PropertyFloat.HealkitHealOverTimeMod));
 
         // SPEC BONUS: Healing - Heal-over-time increased by 50%.
         var specialized = healer.GetCreatureSkill(Skill.Healing).AdvancementClass is SkillAdvancementClass.Specialized;
         var specMod = specialized ? 1.5f : 1.0f;
-
-        // Mender's Bandage (Weaving) on the kit
-        var bandageMod = Math.Min(GetProperty(PropertyFloat.HealkitHealOverTimeMod) ?? 1.0, MaxHealOverTimeMod);
 
         spell.SpellStatModVal = (float)healkitMod * (float)healingSkillMod * specMod * (float)bandageMod;
 
@@ -352,7 +361,7 @@ public class Healer : WorldObject
         var healMax = 100 * healingSkillMod;
         var healAmount = ThreadSafeRandom.Next((float)healMin, (float)healMax);
 
-        var healKitMod = (float)(HealkitMod ?? 1.0);
+        var healKitMod = (float)GetKitMods(HealkitMod, GetProperty(PropertyFloat.HealkitHealOverTimeMod)).Kit;
         healAmount *= healKitMod;
 
         // chance for critical healing

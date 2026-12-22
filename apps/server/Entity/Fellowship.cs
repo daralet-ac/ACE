@@ -309,6 +309,8 @@ public class Fellowship
 
         UpdateAllMembers();
 
+        player.EnqueueAction(new ActionEventDelegate(() => Gadgets.ShareActiveBuffs(player, this)));
+
         var accountIds = new List<uint> { };
         foreach (var member in fellowshipMembers.Values)
         {
