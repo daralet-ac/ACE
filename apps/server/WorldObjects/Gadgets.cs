@@ -1,9 +1,15 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
+using ACE.Entity.Models;
+using ACE.Server.Arena;
 using ACE.Server.Entity;
+using ACE.Server.Entity.Actions;
+using ACE.Server.Network.GameEvent.Events;
 using ACE.Server.Network.GameMessages.Messages;
+using ACE.Server.Network.Structure;
 
 namespace ACE.Server.WorldObjects;
 
@@ -28,19 +34,14 @@ public enum GadgetKind
 /// </summary>
 public static class Gadgets
 {
-    /// <summary>
-    /// Fellowship gadgets reach every member this close to the user (radar range in retail)
-    /// </summary>
-    public const float FellowshipRange = 40.0f;
-
     public static bool IsFellowshipGadget(GadgetKind kind)
     {
         return kind is GadgetKind.HornOfLeadership or GadgetKind.MedalOfVigor or GadgetKind.MedalOfIntellect;
     }
 
     /// <summary>
-    /// Who a gadget's spell lands on: for a fellowship gadget, the user and every living fellow within range (only the
-    /// user when not in a fellowship); otherwise only the user.
+    /// Who a gadget's spell lands on: for a fellowship gadget, the user and every living fellow, wherever they are (only
+    /// the user when not in a fellowship); otherwise only the user. The arena keeps its fighters' buffs to their own side.
     /// </summary>
     public static List<Player> GetTargets(Player player, GadgetKind kind)
     {
@@ -53,18 +54,153 @@ public static class Gadgets
 
         foreach (var fellow in player.Fellowship.GetFellowshipMembers().Values)
         {
-            if (fellow == player || fellow.IsDead || fellow.CurrentLandblock == null)
+            if (fellow == player || fellow.IsDead)
             {
                 continue;
             }
 
-            if (player.GetDistance(fellow) <= FellowshipRange)
+            if (ArenaManager.CheckPlayerVsPlayer(player, fellow, harmful: false) == ArenaVerdict.Refused)
             {
-                targets.Add(fellow);
+                continue;
             }
+
+            targets.Add(fellow);
         }
 
         return targets;
+    }
+
+    /// <summary>
+    /// True for the Horn's and Medals' spells
+    /// </summary>
+    public static bool IsFellowshipBuff(uint spellId)
+    {
+        return FirstSpell.Any(gadget => IsFellowshipGadget(gadget.Key) && spellId >= gadget.Value && spellId <= gadget.Value + 6);
+    }
+
+    /// <summary>
+    /// The Horn and Medal buffs last only while the player is in the fellowship: takes off the ones that came from someone
+    /// else's gadget. Buffs from the player's own gadgets stay, since those work without a fellowship.
+    /// </summary>
+    public static void RemoveFellowshipBuffs(Player player)
+    {
+        var buffs = player
+            .Biota.PropertiesEnchantmentRegistry.Clone(player.BiotaDatabaseLock)
+            ?.Where(entry =>
+                entry.SpellId > 0
+                && IsFellowshipBuff((uint)entry.SpellId)
+                && player.GetInventoryItem(entry.CasterObjectId) == null
+            )
+            .ToList();
+
+        if (buffs == null || buffs.Count == 0)
+        {
+            return;
+        }
+
+        player.EnchantmentManager.Dispel(buffs);
+        player.Session?.Network.EnqueueSend(
+            new GameMessageSystemChat("You lose your fellows' Horn and Medal buffs as you leave the fellowship.", ChatMessageType.Magic)
+        );
+    }
+
+    /// <summary>
+    /// The Horn and Medal buff of each kind a new fellow gets: the strongest, then the one with the most time left. None of
+    /// a kind they already have as strong for as long.
+    /// </summary>
+    internal static List<PropertiesEnchantmentRegistry> GetBuffsToShare(
+        IEnumerable<PropertiesEnchantmentRegistry> fellowsBuffs,
+        IReadOnlyCollection<PropertiesEnchantmentRegistry> ownBuffs
+    )
+    {
+        return fellowsBuffs
+            .Where(entry => entry.SpellId > 0 && IsFellowshipBuff((uint)entry.SpellId) && SecondsLeft(entry) > 0)
+            .GroupBy(entry => entry.SpellCategory)
+            .Select(kind => kind.OrderByDescending(entry => entry.PowerLevel).ThenByDescending(SecondsLeft).First())
+            .Where(entry =>
+                !ownBuffs.Any(own =>
+                    own.SpellCategory == entry.SpellCategory
+                    && own.PowerLevel >= entry.PowerLevel
+                    && SecondsLeft(own) >= SecondsLeft(entry)
+                )
+            )
+            .ToList();
+    }
+
+    /// <summary>
+    /// StartTime counts down from 0 as an enchantment runs
+    /// </summary>
+    private static double SecondsLeft(PropertiesEnchantmentRegistry entry)
+    {
+        return entry.Duration + entry.StartTime;
+    }
+
+    /// <summary>
+    /// Someone who joins a fellowship gets the Horn and Medal buffs its members have, for the time those have left. The
+    /// Horn's bonus is still its user's Leadership, and a Medal's is the new fellow's own Loyalty. Runs in their own tick.
+    /// </summary>
+    public static void ShareActiveBuffs(Player player, Fellowship fellowship)
+    {
+        if (player.Fellowship != fellowship || player.IsDead || player.IsLoggingOut || player.Session == null)
+        {
+            return;
+        }
+
+        var fellowsBuffs = fellowship
+            .GetFellowshipMembers()
+            .Values.Where(fellow =>
+                fellow != player && ArenaManager.CheckPlayerVsPlayer(fellow, player, harmful: false) != ArenaVerdict.Refused
+            )
+            .SelectMany(fellow => fellow.Biota.PropertiesEnchantmentRegistry.Clone(fellow.BiotaDatabaseLock) ?? []);
+        var ownBuffs = player.Biota.PropertiesEnchantmentRegistry.Clone(player.BiotaDatabaseLock) ?? [];
+
+        foreach (var buff in GetBuffsToShare(fellowsBuffs, ownBuffs))
+        {
+            var spellId = (uint)buff.SpellId;
+            var spell = new Spell(spellId);
+
+            if (spell.NotFound || spell._spell == null)
+            {
+                continue;
+            }
+
+            var value = buff.StatModValue;
+
+            foreach (var kind in new[] { GadgetKind.MedalOfVigor, GadgetKind.MedalOfIntellect })
+            {
+                var grade = GetGrade(kind, spellId);
+
+                if (grade > 0)
+                {
+                    value = spell.BaseStatModVal + SkillBonus(kind, grade, (int)player.GetCreatureSkill(Skill.Loyalty).Current);
+                }
+            }
+
+            // an older buff from the same gadget
+            var older = player.EnchantmentManager.GetEnchantment(spellId, buff.CasterObjectId);
+
+            if (older != null)
+            {
+                player.EnchantmentManager.Dispel(older);
+            }
+
+            var entry = player.EnchantmentManager.Add(spell, null, null).Enchantment;
+
+            // from the same gadget, so leaving the fellowship takes it off (RemoveFellowshipBuffs)
+            entry.CasterObjectId = buff.CasterObjectId;
+            entry.StatModValue = value;
+            entry.Duration = buff.Duration;
+            entry.StartTime = buff.StartTime;
+
+            player.Session.Network.EnqueueSend(
+                new GameEventMagicUpdateEnchantment(player.Session, new Enchantment(player, entry)),
+                new GameMessageSystemChat(
+                    $"You share your fellowship's {spell.Name}, with {WeaponTreatment.FormatTime(SecondsLeft(entry))} left.",
+                    ChatMessageType.Magic
+                )
+            );
+            player.HandleSpellHooks(spell);
+        }
     }
 
     /// <summary>
@@ -112,17 +248,30 @@ public static class Gadgets
     }
 
     /// <summary>
-    /// The bonus to the buff: grade × skill / 100, counting skill up to BonusSkillCap
-    /// (Leadership 200 adds 14 to a Platinum Horn's 28)
+    /// What a gadget's buff gives per grade (the spells' own values)
     /// </summary>
-    public static int SkillBonus(int grade, int skill)
+    private static int BuffPerGrade(GadgetKind kind)
+    {
+        return kind switch
+        {
+            GadgetKind.HornOfLeadership => 4,
+            GadgetKind.MedalOfVigor or GadgetKind.MedalOfIntellect => 6,
+            _ => 0,
+        };
+    }
+
+    /// <summary>
+    /// The bonus to the buff: up to half of it at BonusSkillCap, and in proportion under that
+    /// (Leadership 200 adds 14 to a Platinum Horn's 28, Loyalty 200 adds 21 to a Platinum Medal's 42)
+    /// </summary>
+    public static int SkillBonus(GadgetKind kind, int grade, int skill)
     {
         if (grade <= 0 || skill <= 0)
         {
             return 0;
         }
 
-        return grade * Math.Min(skill, BonusSkillCap) / 100;
+        return BuffPerGrade(kind) * grade * Math.Min(skill, BonusSkillCap) / (2 * BonusSkillCap);
     }
 
     public static bool HasManaForUse(int? curMana, int? manaCost)
@@ -171,15 +320,16 @@ public static class Gadgets
 
         // the Horn's bonus is the user's Leadership, the same for everyone it reaches
         var hornBonus =
-            bonusSkill == Skill.Leadership ? SkillBonus(grade, (int)player.GetCreatureSkill(Skill.Leadership).Current) : 0;
+            bonusSkill == Skill.Leadership ? SkillBonus(kind, grade, (int)player.GetCreatureSkill(Skill.Leadership).Current) : 0;
 
-        foreach (var target in targets)
+        // a fellow can be anywhere, so the spell lands on them in their own tick (or once they're out of portal space)
+        void CastOn(Player target)
         {
             var bonus = hornBonus;
 
             if (bonusSkill == Skill.Loyalty)
             {
-                bonus = SkillBonus(grade, (int)target.GetCreatureSkill(Skill.Loyalty).Current);
+                bonus = SkillBonus(kind, grade, (int)target.GetCreatureSkill(Skill.Loyalty).Current);
             }
 
             var targetSpell = spell;
@@ -205,7 +355,28 @@ public static class Gadgets
             }
         }
 
-        if (IsFellowshipGadget(kind) && player.Fellowship != null)
+        var fellowship = player.Fellowship;
+
+        foreach (var target in targets)
+        {
+            if (target == player)
+            {
+                CastOn(player);
+                continue;
+            }
+
+            target.EnqueueAction(
+                new ActionEventDelegate(() =>
+                {
+                    if (target.Fellowship == fellowship && !target.IsLoggingOut && !player.IsLoggingOut && player.Session != null)
+                    {
+                        CastOn(target);
+                    }
+                })
+            );
+        }
+
+        if (IsFellowshipGadget(kind) && fellowship != null)
         {
             var others = targets.Count - 1;
             var reached = others == 1 ? "1 fellow" : $"{others} fellows";

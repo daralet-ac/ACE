@@ -1838,7 +1838,7 @@ public class AppraiseInfo
                     propertyDescription = "~Sharpened: Increases damage by 10%.";
                     break;
                 case AmmoEffect.Barbed:
-                    propertyDescription = $"~Barbed: Each hit has a {Math.Round(WeaponTreatment.BarbedBleedChance * 100)}% chance to make the target bleed for {Math.Round(WeaponTreatment.CraftBleedShare * 100)}% of the hit.";
+                    propertyDescription = $"~Barbed: Each hit has a {Math.Round(WeaponTreatment.CraftBleedChance * 100)}% chance to make the target bleed for {Math.Round(WeaponTreatment.CraftBleedShare * 100)}% of the hit.";
                     break;
                 case AmmoEffect.Fletched:
                     propertyDescription = $"~Fletched: Increases missile attack skill by {Math.Round((WeaponTreatment.FlightFeathersAttackMod - 1) * 100)}%.";

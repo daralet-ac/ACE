@@ -1,5 +1,9 @@
+using System.Collections.Generic;
 using System.Linq;
+using ACE.Entity;
 using ACE.Entity.Enum;
+using ACE.Entity.Enum.Properties;
+using ACE.Entity.Models;
 using ACE.Server.WorldObjects;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -62,6 +66,51 @@ public class SkillReworkTests
         Assert.AreEqual(1, SigilTrinket.MaxDeceptionEffectId);
         Assert.AreEqual("Treachery", SigilTrinket.GetEffectName(Skill.Deception, (int)SigilTrinketDeceptionEffect.Treachery));
         Assert.AreEqual("Exposure", SigilTrinket.GetEffectName(Skill.Perception, (int)SigilTrinketPerceptionEffect.Exposure));
+    }
+
+    [TestMethod]
+    public void TreacheryPuzzleBox_BecomesGoggles()
+    {
+        // made before the skill rework: a Thievery trinket with effect 0
+        var trinket = CreateTrinket(SkillRework.OldTreacheryAllowedSkills, SkillRework.OldTreacheryEffectId);
+
+        Assert.AreEqual("Sigil Goggles of Treachery", trinket.Name);
+        Assert.AreEqual((int)SigilTrinketType.Goggles, trinket.GetProperty(PropertyInt.SigilTrinketType));
+        Assert.AreEqual((int)SigilTrinketDeceptionEffect.Treachery, trinket.GetProperty(PropertyInt.SigilTrinketEffectId));
+        Assert.IsNull(trinket.GetProperty(PropertyFloat.SigilTrinketHealthReserved));
+        Assert.AreEqual(0.08, trinket.GetProperty(PropertyFloat.SigilTrinketManaReserved)!.Value, 1e-9);
+
+        // made after it
+        trinket = CreateTrinket(((int)Skill.Deception).ToString(), (int)SigilTrinketDeceptionEffect.Treachery);
+        Assert.AreEqual((int)SigilTrinketType.Goggles, trinket.GetProperty(PropertyInt.SigilTrinketType));
+
+        // any other Puzzle Box stays one
+        trinket = CreateTrinket("49,47", 0);
+        Assert.AreEqual((int)SigilTrinketType.PuzzleBox, trinket.GetProperty(PropertyInt.SigilTrinketType));
+        Assert.AreEqual(0.04, trinket.GetProperty(PropertyFloat.SigilTrinketHealthReserved)!.Value, 1e-9);
+    }
+
+    private static WorldObject CreateTrinket(string allowedSkills, int effectId)
+    {
+        var weenie = new Weenie
+        {
+            WeenieClassId = 1050256,
+            ClassName = "treacherytest",
+            WeenieType = WeenieType.SigilTrinket,
+            PropertiesInt = new Dictionary<PropertyInt, int>
+            {
+                [PropertyInt.SigilTrinketType] = (int)SigilTrinketType.PuzzleBox,
+                [PropertyInt.SigilTrinketEffectId] = effectId,
+            },
+            PropertiesFloat = new Dictionary<PropertyFloat, double> { [PropertyFloat.SigilTrinketHealthReserved] = 0.04 },
+            PropertiesString = new Dictionary<PropertyString, string>
+            {
+                [PropertyString.Name] = "Sigil Puzzle Box of Treachery",
+                [PropertyString.SigilTrinketAllowedSpecializedSkills] = allowedSkills,
+            },
+        };
+
+        return new GenericObject(weenie, new ObjectGuid(0x80000003));
     }
 
     [TestMethod]

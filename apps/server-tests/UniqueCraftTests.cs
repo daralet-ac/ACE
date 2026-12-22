@@ -4,8 +4,10 @@ using ACE.Entity;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
+using ACE.Server.Entity;
 using ACE.Server.Factories;
 using ACE.Server.WorldObjects;
+using ACE.Server.WorldObjects.Managers;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace ACE.Server.Tests;
@@ -22,10 +24,11 @@ public class UniqueCraftTests
         var feather = ArmorPatch.GetEffect(ArmorCraftKind.Featherweight, baseArmor: 500, baseWard: 40, armorSlots: 2);
         Assert.AreEqual(0, feather.ArmorLevel);
         Assert.AreEqual(-0.25, feather.BurdenPercent, 1e-9);
+        Assert.AreEqual(-0.02, feather.ResourcePenalty, 1e-9);
 
         var weave = ArmorPatch.GetEffect(ArmorCraftKind.Spellweave, baseArmor: 500, baseWard: 40, armorSlots: 3);
         Assert.AreEqual(0, weave.WardLevel);
-        Assert.AreEqual(0.03, weave.ManaCostReduction, 1e-9);
+        Assert.AreEqual(0.06, weave.ManaCostReduction, 1e-9);
 
         var boss = ArmorPatch.GetEffect(ArmorCraftKind.ShieldBoss, baseArmor: 400, baseWard: 0, armorSlots: 1);
         Assert.AreEqual(100, boss.ArmorLevel);
@@ -99,6 +102,7 @@ public class UniqueCraftTests
         Assert.IsTrue(WeaponTreatment.IsModification(WeaponTreatmentKind.CompositeLimbs));
         Assert.IsTrue(WeaponTreatment.IsModification(WeaponTreatmentKind.SpellEtching));
         Assert.IsTrue(WeaponTreatment.IsModification(WeaponTreatmentKind.FocusingLens));
+        Assert.IsTrue(WeaponTreatment.IsModification(WeaponTreatmentKind.HonedEdge));
         Assert.IsFalse(WeaponTreatment.IsModification(WeaponTreatmentKind.SerratedEdge));
         Assert.IsTrue(WeaponTreatment.IsOil(WeaponTreatmentKind.VolatileOil));
         Assert.IsTrue(WeaponTreatment.IsOil(WeaponTreatmentKind.SiphonOil));
@@ -117,7 +121,7 @@ public class UniqueCraftTests
 
         Assert.AreEqual(WeaponTreatmentKind.SerratedEdge, WeaponTreatment.GetActiveTreatment(sword, now).Kind);
         Assert.AreEqual(1.0f, WeaponTreatment.GetPhysicalDamageMod(sword), 1e-6);
-        Assert.AreEqual(WeaponTreatment.SerratedBleedChance, WeaponTreatment.GetBleedChance(sword), 1e-9);
+        Assert.AreEqual(WeaponTreatment.CraftBleedChance, WeaponTreatment.GetBleedChance(sword), 1e-9);
 
         WeaponTreatment.Apply(sword, WeaponTreatmentKind.RendingStone, now);
         Assert.AreEqual(0.0, WeaponTreatment.GetBleedChance(sword), 1e-9);
@@ -180,6 +184,168 @@ public class UniqueCraftTests
         Assert.AreEqual(limit + 1, LootGenerationFactory.ItemSocketLimit(armor));
         Assert.IsNotNull(WeaponTreatment.GetTargetError(WeaponTreatmentKind.TwinSetting, armor));
         Assert.IsNull(WeaponTreatment.GetActiveTreatment(armor).Kind);
+    }
+
+    [TestMethod]
+    public void HonedEdge_IsPermanent_AndLeavesRoomForATreatment()
+    {
+        var sword = CreateWeapon(WeenieType.MeleeWeapon, DamageType.Slash);
+        var now = Time.GetUnixTime();
+
+        WeaponTreatment.Apply(sword, WeaponTreatmentKind.HonedEdge, now);
+        WeaponTreatment.Apply(sword, WeaponTreatmentKind.SerratedEdge, now);
+
+        Assert.AreEqual(WeaponTreatment.HonedCritChance, WeaponTreatment.GetCritChanceBonus(sword), 1e-6);
+        Assert.AreEqual(WeaponTreatment.CraftBleedChance, WeaponTreatment.GetBleedChance(sword), 1e-9);
+
+        WeaponTreatment.Apply(sword, WeaponTreatmentKind.BalancedGrip, now);
+        Assert.AreEqual(0.0f, WeaponTreatment.GetCritChanceBonus(sword), 1e-6);
+    }
+
+    [TestMethod]
+    public void TwinSetting_TakesTheModificationSlot()
+    {
+        var now = Time.GetUnixTime();
+        var sword = CreateWeapon(WeenieType.MeleeWeapon, DamageType.Slash);
+        WeaponTreatment.Apply(sword, WeaponTreatmentKind.BalancedGrip, now);
+
+        // it asks before replacing a Grip, and a Grip asks before replacing it
+        Assert.IsNotNull(WeaponTreatment.GetConfirmQuestion(WeaponTreatmentKind.TwinSetting, sword, sword, now));
+        WeaponTreatment.Apply(sword, WeaponTreatmentKind.TwinSetting, now);
+
+        Assert.IsNull(WeaponTreatment.GetModification(sword));
+        Assert.IsNull(WeaponTreatment.GetTargetError(WeaponTreatmentKind.WeightedGrip, sword));
+        StringAssert.Contains(WeaponTreatment.GetConfirmQuestion(WeaponTreatmentKind.WeightedGrip, sword, sword, now), "Twin Setting");
+        Assert.IsNull(WeaponTreatment.GetConfirmQuestion(WeaponTreatmentKind.SharpeningStone, sword, sword, now));
+
+        WeaponTreatment.Apply(sword, WeaponTreatmentKind.WeightedGrip, now);
+        Assert.IsNull(sword.GetProperty(PropertyBool.TwinSetting));
+        Assert.AreEqual(WeaponTreatmentKind.WeightedGrip, WeaponTreatment.GetModification(sword));
+    }
+
+    [TestMethod]
+    public void ArmorModifications_ReplaceEachOther_WithoutAddingUp()
+    {
+        var armor = CreateArmor(200);
+        armor.SetProperty(PropertyInt.WardLevel, 40);
+        armor.EncumbranceVal = 401;
+        armor.LongDesc = "A fine coat.";
+
+        void Apply(ArmorCraftKind kind) => ArmorPatch.Apply(armor, kind, ArmorPatch.GetEffect(kind, armor));
+
+        Apply(ArmorCraftKind.Bulwark);
+        Assert.AreEqual(260, armor.ArmorLevel);
+        Assert.AreEqual(0.03, armor.ArmorResourcePenalty.Value, 1e-9);
+
+        Apply(ArmorCraftKind.Weave);
+        Assert.AreEqual(200, armor.ArmorLevel);
+        Assert.AreEqual(44, armor.WardLevel);
+        Assert.IsNull(armor.ArmorResourcePenalty);
+        Assert.AreEqual(401, armor.EncumbranceVal);
+
+        Apply(ArmorCraftKind.Featherweight);
+        Assert.AreEqual(40, armor.WardLevel);
+
+        Apply(ArmorCraftKind.Padding);
+        Assert.AreEqual(210, armor.ArmorLevel);
+        Assert.AreEqual(401, armor.EncumbranceVal);
+        Assert.AreEqual(1, armor.LongDesc.Split("This item has").Length - 1);
+
+        // a Twin Setting replaces it too, and takes its line off the description
+        StringAssert.Contains(
+            WeaponTreatment.GetConfirmQuestion(WeaponTreatmentKind.TwinSetting, armor, armor, 0),
+            "Armor Padding"
+        );
+        WeaponTreatment.Apply(armor, WeaponTreatmentKind.TwinSetting, 0);
+        Assert.AreEqual(200, armor.ArmorLevel);
+        Assert.AreEqual("A fine coat.", armor.LongDesc);
+        Assert.IsNull(armor.ArmorCraftApplied);
+
+        Apply(ArmorCraftKind.Padding);
+        Assert.IsNull(armor.GetProperty(PropertyBool.TwinSetting));
+    }
+
+    [TestMethod]
+    [DataRow("This item has had an armor patch applied and cannot receive another.")]
+    [DataRow("This item has been reinforced and cannot be reinforced again.")]
+    [DataRow("This item has been padded and cannot take another padding, reinforcement or weave.")]
+    [DataRow("This item has a Shield Boss and cannot take another armor modification.")]
+    public void RemovingAnArmorModification_TakesOffEachOldWording(string line)
+    {
+        var armor = CreateArmor(225);
+        armor.ArmorPatchAmount = 25;
+        armor.ArmorCraftApplied = true;
+        armor.LongDesc = "Old coat.\n\n" + line;
+
+        ArmorPatch.Remove(armor);
+
+        Assert.AreEqual(200, armor.ArmorLevel);
+        Assert.AreEqual("Old coat.", armor.LongDesc);
+    }
+
+    [TestMethod]
+    public void ReplacingATwinSetting_NeverLosesAJewel()
+    {
+        var sword = CreateWeapon(WeenieType.MeleeWeapon, DamageType.Slash);
+        WeaponTreatment.Apply(sword, WeaponTreatmentKind.TwinSetting, 0);
+        sword.JewelSockets = 2;
+        sword.SetProperty(PropertyInt.JewelSocket1Material, 10);
+        sword.SetProperty(PropertyInt.JewelSocket2Material, 20);
+        sword.SetProperty(PropertyInt.JewelSocket2Quality, 7);
+
+        // both sockets are full: refused
+        Assert.IsNotNull(WeaponTreatment.GetTargetError(WeaponTreatmentKind.HonedEdge, sword));
+
+        // the first is empty: the second's jewel moves there
+        sword.RemoveProperty(PropertyInt.JewelSocket1Material);
+        Assert.IsNull(WeaponTreatment.GetTargetError(WeaponTreatmentKind.HonedEdge, sword));
+        WeaponTreatment.Apply(sword, WeaponTreatmentKind.HonedEdge, 0);
+
+        Assert.AreEqual(1, sword.JewelSockets);
+        Assert.AreEqual(20, sword.GetProperty(PropertyInt.JewelSocket1Material));
+        Assert.AreEqual(7, sword.GetProperty(PropertyInt.JewelSocket1Quality));
+        Assert.IsNull(sword.GetProperty(PropertyInt.JewelSocket2Material));
+    }
+
+    [TestMethod]
+    public void MendersBandage_OnlyStrengthensTheHealOverTime()
+    {
+        Assert.AreEqual((1.5, 1.2), Healer.GetKitMods(1.5, 1.2));
+        Assert.AreEqual((1.5, 1.0), Healer.GetKitMods(1.5, null));
+
+        // a kit bandaged with the old one: +10% on the kit, 50% on the heal over time
+        var (kit, healOverTime) = Healer.GetKitMods(1.65, 1.5);
+        Assert.AreEqual(1.5, kit, 1e-9);
+        Assert.AreEqual(1.2, healOverTime, 1e-9);
+    }
+
+    [TestMethod]
+    public void Bleeds_FromDifferentPlayers_AllTick()
+    {
+        static PropertiesEnchantmentRegistry Entry(SpellCategory category, uint caster, float value, double start = 0) =>
+            new() { SpellCategory = category, CasterObjectId = caster, StatModValue = value, StartTime = start, Duration = 20 };
+
+        var bleeds = new List<PropertiesEnchantmentRegistry>
+        {
+            Entry(SpellCategory.BleedDamage, 1, 10),
+            Entry(SpellCategory.BleedDamage, 2, 20, -5),
+            Entry(SpellCategory.DFBleedDamage, 1, 30),
+        };
+        var other = Entry(SpellCategory.NetherDamageOverTimeRaising, 1, 40);
+
+        // the top layer has only one bleed of each kind
+        var ticking = EnchantmentManager.WithEveryPlayersBleeds([other, bleeds[0], bleeds[2]], bleeds);
+
+        CollectionAssert.AreEquivalent(new[] { other, bleeds[0], bleeds[1], bleeds[2] }, ticking);
+    }
+
+    [TestMethod]
+    public void BleedTicksLeft_CountsDownFromFour()
+    {
+        Assert.AreEqual(4, DamageEvent.GetBleedTicksLeft(20, 0, 5));
+        Assert.AreEqual(3, DamageEvent.GetBleedTicksLeft(20, -5, 5));
+        Assert.AreEqual(1, DamageEvent.GetBleedTicksLeft(20, -15, 5));
+        Assert.AreEqual(0, DamageEvent.GetBleedTicksLeft(20, -20, 5));
     }
 
     [TestMethod]

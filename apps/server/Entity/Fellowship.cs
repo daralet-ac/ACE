@@ -309,6 +309,8 @@ public class Fellowship
 
         UpdateAllMembers();
 
+        player.EnqueueAction(new ActionEventDelegate(() => Gadgets.ShareActiveBuffs(player, this)));
+
         var accountIds = new List<uint> { };
         foreach (var member in fellowshipMembers.Values)
         {
@@ -496,11 +498,36 @@ public class Fellowship
         player.Fellowship = null;
         player.FellowedWithPatron = false;
 
+        EndGadgetBuffs(player);
         CheckForFellowRequiredLandblock(player);
 
         CalculateXPSharing();
 
         UpdateAllMembers();
+    }
+
+    /// <summary>
+    /// Someone who leaves loses the buffs of their fellows' Horns and Medals. Not when logging out: they may be put back
+    /// into a locked fellowship, so logging in checks for it (CheckGadgetBuffsOnLogin).
+    /// </summary>
+    private static void EndGadgetBuffs(Player player)
+    {
+        if (!player.IsLoggingOut)
+        {
+            player.EnqueueAction(new ActionEventDelegate(() => Gadgets.RemoveFellowshipBuffs(player)));
+        }
+    }
+
+    /// <summary>
+    /// Called when a player enters the world (after TryRejoinOnLogin): without a fellowship, they lose the buffs of their
+    /// old fellows' Horns and Medals
+    /// </summary>
+    public static void CheckGadgetBuffsOnLogin(Player player)
+    {
+        if (player != null && player.Fellowship == null)
+        {
+            Gadgets.RemoveFellowshipBuffs(player);
+        }
     }
 
     private void CheckForFellowRequiredLandblock(Player player)
@@ -724,6 +751,7 @@ public class Fellowship
 
                     member.Fellowship = null;
                     member.FellowedWithPatron = false;
+                    EndGadgetBuffs(member);
                 }
             }
             else
@@ -741,6 +769,7 @@ public class Fellowship
 
                 player.Fellowship = null;
                 player.FellowedWithPatron = false;
+                EndGadgetBuffs(player);
 
                 player.Session.Network.EnqueueSend(new GameEventFellowshipQuit(player.Session, player.Guid.Full));
                 player.Session.Network.EnqueueSend(
@@ -837,6 +866,7 @@ public class Fellowship
             player.Fellowship = null;
             player.FellowedWithPatron = false;
 
+            EndGadgetBuffs(player);
             CheckForFellowRequiredLandblock(player);
 
             CalculateXPSharing();

@@ -285,37 +285,37 @@ Recipe,Skill,Difficulty,Craft,Materials used,Material value (p),Bought reagents 
 10722,Weaponsmithing,25,Refined Serrated Edge,2.0,100,0,43,1,1.85
 10729,Weaponsmithing,25,Refined Rending Stone,2.0,100,0,43,1,1.85
 10736,Weaponsmithing,25,Refined Slayer's Edge,2.0,100,0,43,1,1.85
-10743,Weaponsmithing,25,Refined Honed Edge,2.0,100,0,43,1,1.85
+10743,Weaponsmithing,25,Refined Honed Edge,5.0,250,0,103,1,4.4
 10411,Weaponsmithing,50,Superior Sharpening Stone,1.0,100,0,23,1,1.0
 10415,Weaponsmithing,50,Superior Weight Stone,1.0,100,0,23,1,1.0
 10723,Weaponsmithing,50,Superior Serrated Edge,2.0,200,0,43,1,1.85
 10730,Weaponsmithing,50,Superior Rending Stone,2.0,200,0,43,1,1.85
 10737,Weaponsmithing,50,Superior Slayer's Edge,2.0,200,0,43,1,1.85
-10744,Weaponsmithing,50,Superior Honed Edge,2.0,200,0,43,1,1.85
+10744,Weaponsmithing,50,Superior Honed Edge,10.0,1000,0,203,1,8.65
 10613,Weaponsmithing,75,Superb Sharpening Stone,1.0,200,0,23,1,1.0
 10617,Weaponsmithing,75,Superb Weight Stone,1.0,200,0,23,1,1.0
 10724,Weaponsmithing,75,Superb Serrated Edge,2.0,400,0,43,1,1.85
 10731,Weaponsmithing,75,Superb Rending Stone,2.0,400,0,43,1,1.85
 10738,Weaponsmithing,75,Superb Slayer's Edge,2.0,400,0,43,1,1.85
-10745,Weaponsmithing,75,Superb Honed Edge,2.0,400,0,43,1,1.85
+10745,Weaponsmithing,75,Superb Honed Edge,17.0,3400,0,343,1,14.6
 10412,Weaponsmithing,100,Exquisite Sharpening Stone,1.0,400,0,23,1,1.0
 10416,Weaponsmithing,100,Exquisite Weight Stone,1.0,400,0,23,1,1.0
 10725,Weaponsmithing,100,Exquisite Serrated Edge,2.0,800,0,43,1,1.85
 10732,Weaponsmithing,100,Exquisite Rending Stone,2.0,800,0,43,1,1.85
 10739,Weaponsmithing,100,Exquisite Slayer's Edge,2.0,800,0,43,1,1.85
-10746,Weaponsmithing,100,Exquisite Honed Edge,2.0,800,0,43,1,1.85
+10746,Weaponsmithing,100,Exquisite Honed Edge,26.0,10400,0,523,1,22.25
 10614,Weaponsmithing,125,Grand Sharpening Stone,1.0,800,0,23,1,1.0
 10618,Weaponsmithing,125,Grand Weight Stone,1.0,800,0,23,1,1.0
 10726,Weaponsmithing,125,Grand Serrated Edge,2.0,1600,0,43,1,1.85
 10733,Weaponsmithing,125,Grand Rending Stone,2.0,1600,0,43,1,1.85
 10740,Weaponsmithing,125,Grand Slayer's Edge,2.0,1600,0,43,1,1.85
-10747,Weaponsmithing,125,Grand Honed Edge,2.0,1600,0,43,1,1.85
+10747,Weaponsmithing,125,Grand Honed Edge,37.0,29600,0,743,1,31.6
 10413,Weaponsmithing,150,Masterwork Sharpening Stone,1.0,1600,0,23,1,1.0
 10417,Weaponsmithing,150,Masterwork Weight Stone,1.0,1600,0,23,1,1.0
 10727,Weaponsmithing,150,Masterwork Serrated Edge,2.0,3200,0,43,1,1.85
 10734,Weaponsmithing,150,Masterwork Rending Stone,2.0,3200,0,43,1,1.85
 10741,Weaponsmithing,150,Masterwork Slayer's Edge,2.0,3200,0,43,1,1.85
-10748,Weaponsmithing,150,Masterwork Honed Edge,2.0,3200,0,43,1,1.85
+10748,Weaponsmithing,150,Masterwork Honed Edge,50.0,80000,0,1003,1,42.65
 10020,Weaving,1,Woven Bandage,0.5,12,10,13,1,0.92
 10028,Weaving,1,Coarse Fur,0.5,12,0,13,1,0.57
 10418,Weaving,1,Arcane Weave,1.0,25,0,23,1,1.0

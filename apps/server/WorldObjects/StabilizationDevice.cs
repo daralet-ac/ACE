@@ -634,8 +634,7 @@ public class StabilizationDevice : WorldObject
                 [
                     ("dualWieldMissilePuzzleBox", new List<Skill> { Skill.DualWield, Skill.Bow }),
                     ("dualWieldPuzzleBox", new List<Skill> { Skill.DualWield }),
-                    ("missilePuzzleBox", new List<Skill> { Skill.Bow }),
-                    ("deceptionPuzzleBox", new List<Skill> { Skill.Deception })
+                    ("missilePuzzleBox", new List<Skill> { Skill.Bow })
                 ];
             case SigilTrinketType.Scarab:
                 return

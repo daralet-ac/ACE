@@ -563,7 +563,7 @@ Wk8 Iron, to tinker the armor before scouring
 - [ ] Reinforcement adds 15% of base armor and raises the penalty by 1% per slot.
 - [ ] Weave adds 10% of base ward, and refuses armor with no ward.
 - [ ] Multi-slot armor uses one craft per slot.
-- [ ] Armor takes only one of the three. A second is refused.
+- [ ] Armor holds one permanent modification. A second warns that the first is lost, then replaces it, and the first one's armor, ward, penalty and burden come off.
 - [ ] Reverting tinkers (scouring stone) keeps the craft's bonus.
 - [ ] Armor Reinforcements made before the change (now Armor Padding) still apply.
 - [ ] Stamina and mana costs actually change in play with a negative penalty.
@@ -1015,7 +1015,7 @@ Get a trinket with `/lootgen` (a Sigil Trinket of tier 3 or higher) and gem salv
 - [ ] Echo (Sapphire): some triggers say "echoes, and is ready again!" and the trinket shows no cooldown after them.
 - [ ] Siphon (Ruby): a trigger refills the reserved vital by the reserved share (watch the vital bar).
 - [ ] Lingering (Amber): a buff the trinket casts lasts 50% longer than from an unimbued trinket.
-- [ ] Desperation (Diamond): under 30% health the trinket triggers noticeably more often.
+- [ ] Desperation (Diamond): under 50% health the trinket triggers noticeably more often.
 - [ ] Any other salvage on a trinket (a metal, a weapon imbue gem) is refused with the "can only be tinkered with Hematite, ..." message.
 - [ ] A trinket gem on a weapon, armor or jewelry is refused ("can only be applied to Sigil Trinkets").
 - [ ] The trinket takes at most its workmanship in tinkers, and each tinker uses its workmanship in units.

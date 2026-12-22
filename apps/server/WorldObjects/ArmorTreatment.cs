@@ -169,7 +169,7 @@ public class ArmorTreatment : Stackable
     /// <summary>
     /// Stalker's Dubbin: Deception per treated worn piece
     /// </summary>
-    public const int StalkersDeceptionPerPiece = 2;
+    public const int StalkersDeceptionPerPiece = 5;
 
     /// <summary>
     /// Hunter's Wraps: damage taken from the attuned creature type, less per treated worn piece

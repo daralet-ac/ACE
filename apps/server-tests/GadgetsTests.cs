@@ -1,6 +1,7 @@
 using System.Linq;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
+using ACE.Entity.Models;
 using ACE.Server.Entity;
 using ACE.Server.Factories.Tables;
 using ACE.Server.WorldObjects;
@@ -76,15 +77,60 @@ public class GadgetsTests
     }
 
     [TestMethod]
-    public void SkillBonus_IsGradeTimesSkillOver100_CappedAt200()
+    public void SkillBonus_IsUpToHalfTheBuff_CappedAt200()
     {
-        Assert.AreEqual(2, Gadgets.SkillBonus(1, 200)); // Lead Horn 4 + 2
-        Assert.AreEqual(14, Gadgets.SkillBonus(7, 200)); // Platinum Horn 28 + 14
-        Assert.AreEqual(14, Gadgets.SkillBonus(7, 350)); // past the cap
-        Assert.AreEqual(7, Gadgets.SkillBonus(7, 100));
-        Assert.AreEqual(0, Gadgets.SkillBonus(1, 99)); // rounds down
-        Assert.AreEqual(0, Gadgets.SkillBonus(5, 0)); // no allegiance
-        Assert.AreEqual(0, Gadgets.SkillBonus(0, 200));
+        Assert.AreEqual(2, Gadgets.SkillBonus(GadgetKind.HornOfLeadership, 1, 200)); // Lead Horn 4 + 2
+        Assert.AreEqual(14, Gadgets.SkillBonus(GadgetKind.HornOfLeadership, 7, 200)); // Platinum Horn 28 + 14
+        Assert.AreEqual(14, Gadgets.SkillBonus(GadgetKind.HornOfLeadership, 7, 350)); // past the cap
+        Assert.AreEqual(7, Gadgets.SkillBonus(GadgetKind.HornOfLeadership, 7, 100));
+        Assert.AreEqual(0, Gadgets.SkillBonus(GadgetKind.HornOfLeadership, 1, 99)); // rounds down
+        Assert.AreEqual(0, Gadgets.SkillBonus(GadgetKind.HornOfLeadership, 5, 0)); // no allegiance
+        Assert.AreEqual(0, Gadgets.SkillBonus(GadgetKind.HornOfLeadership, 0, 200));
+
+        Assert.AreEqual(3, Gadgets.SkillBonus(GadgetKind.MedalOfVigor, 1, 200)); // Lead Medal 6 + 3
+        Assert.AreEqual(21, Gadgets.SkillBonus(GadgetKind.MedalOfVigor, 7, 200)); // Platinum Medal 42 + 21
+        Assert.AreEqual(21, Gadgets.SkillBonus(GadgetKind.MedalOfIntellect, 7, 500));
+        Assert.AreEqual(10, Gadgets.SkillBonus(GadgetKind.MedalOfIntellect, 7, 100)); // rounds down
+    }
+
+    [TestMethod]
+    public void HornAndMedalSpells_AreFellowshipBuffs()
+    {
+        Assert.IsFalse(Gadgets.IsFellowshipBuff(6894));
+        Assert.IsTrue(Gadgets.IsFellowshipBuff(6895));
+        Assert.IsTrue(Gadgets.IsFellowshipBuff(6915));
+        Assert.IsFalse(Gadgets.IsFellowshipBuff(6916)); // Lens
+        Assert.IsFalse(Gadgets.IsFellowshipBuff(6929)); // Mask
+    }
+
+    [TestMethod]
+    public void JoiningAFellowship_SharesTheBestBuffOfEachKind()
+    {
+        static PropertiesEnchantmentRegistry Buff(int spellId, ushort category, uint power, double start) =>
+            new()
+            {
+                SpellId = spellId,
+                SpellCategory = (SpellCategory)category,
+                PowerLevel = power,
+                Duration = 1800,
+                StartTime = start,
+            };
+
+        var lowHorn = Buff(6895, 609, 1, 0);
+        var horn = Buff(6901, 609, 7, -600);
+        var olderHorn = Buff(6901, 609, 7, -900);
+        var medal = Buff(6902, 610, 1, -60);
+        var expired = Buff(6909, 611, 1, -1800);
+        var lens = Buff(6916, 612, 1, 0);
+        var fellows = new[] { lowHorn, olderHorn, horn, medal, expired, lens };
+
+        CollectionAssert.AreEquivalent(new[] { horn, medal }, Gadgets.GetBuffsToShare(fellows, []));
+
+        // their own is as strong and lasts longer
+        CollectionAssert.AreEquivalent(new[] { medal }, Gadgets.GetBuffsToShare(fellows, [Buff(6901, 609, 7, -10)]));
+
+        // their own is weaker
+        CollectionAssert.AreEquivalent(new[] { horn, medal }, Gadgets.GetBuffsToShare(fellows, [lowHorn]));
     }
 
     [TestMethod]

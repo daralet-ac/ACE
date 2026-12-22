@@ -221,7 +221,8 @@ public class EnchantmentManager
             // for Stackable Spells cast from different GUIDs, make sure the newEntry receives the statModValue of the other modified entries
             foreach (var entry in entries)
             {
-                if (spell.Id == entry.SpellId)
+                // a bleed is as strong as its own hit, and a Horn or Medal buff as its own user's or fellow's skill
+                if (spell.Id == entry.SpellId && !IsBleed(spell.Category) && !Gadgets.IsFellowshipBuff(spell.Id))
                 {
                     newEntry.StatModValue = entry.StatModValue;
                     newEntry.SpellStacks = entry.SpellStacks;
@@ -1595,6 +1596,16 @@ public class EnchantmentManager
             SpellSet.SetSpells
         );
 
+        // bleeds from different casters all tick
+        var bleeds = new[] { SpellCategory.BleedDamage, SpellCategory.DFBleedDamage }
+            .SelectMany(category => GetEnchantments(category) ?? [])
+            .ToList();
+
+        if (bleeds.Count > 0)
+        {
+            topLayerEnchantments = WithEveryPlayersBleeds(topLayerEnchantments, bleeds);
+        }
+
         HeartBeat_DamageOverTime(topLayerEnchantments); // and Heal-over-time
 
         var expired = WorldObject.Biota.PropertiesEnchantmentRegistry.HeartBeatEnchantmentsAndReturnExpired(
@@ -1606,6 +1617,32 @@ public class EnchantmentManager
         {
             Remove(enchantment);
         }
+    }
+
+    /// <summary>
+    /// Weapon Master and crafted bleeds, and Dirty Fighting's
+    /// </summary>
+    public static bool IsBleed(SpellCategory category)
+    {
+        return category is SpellCategory.BleedDamage or SpellCategory.DFBleedDamage;
+    }
+
+    /// <summary>
+    /// The top layer enchantments, with the strongest bleed of each kind from every caster instead of only one bleed
+    /// </summary>
+    internal static List<PropertiesEnchantmentRegistry> WithEveryPlayersBleeds(
+        IEnumerable<PropertiesEnchantmentRegistry> topLayer,
+        IEnumerable<PropertiesEnchantmentRegistry> bleeds
+    )
+    {
+        return topLayer
+            .Where(e => !IsBleed(e.SpellCategory))
+            .Concat(
+                bleeds
+                    .GroupBy(e => (e.SpellCategory, e.CasterObjectId))
+                    .Select(g => g.OrderByDescending(e => e.PowerLevel).ThenByDescending(e => e.StartTime).First())
+            )
+            .ToList();
     }
 
     /// <summary>

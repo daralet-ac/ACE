@@ -70,7 +70,7 @@ Tinker with `/usewith <salvage> on <item>` and answer the chance prompt. Each ch
 | C7 | Sapphire on a trinket not fully tinkered | Refused: "must be fully tinkered". |
 | C8 | Tinker a trinket to its workmanship, then Sapphire | Imbued (Echo). A second imbue gem is refused: "already been imbued". |
 | C9 | Trigger an Echo trinket many times | Some triggers say it "echoes, and is ready again!" and start no cooldown. |
-| C10 | Ruby (Siphon), Amber (Lingering), Diamond (Desperation) on fully tinkered trinkets | Siphon refills the reserved vital on a trigger; Lingering's buffs last 50% longer; Desperation doubles the trigger chance under 30% health. |
+| C10 | Ruby (Siphon), Amber (Lingering), Diamond (Desperation) on fully tinkered trinkets | Siphon refills the reserved vital on a trigger; Lingering's buffs last 50% longer; Desperation doubles the trigger chance under 50% health. |
 | C11 | Iron on a trinket; Hematite on a sword | Both refused with the "can only…" messages. |
 | C12 | Count tinkers and units | At most workmanship tinkers; each uses the item's workmanship in units. |
 | C13 | Scouring Stone on a tinkered, imbued trinket | Every gem tinker and the imbue are undone. |
@@ -176,7 +176,7 @@ Armor and Ward bonuses are of the untinkered values; the per-slot mods are 0.125
 | L5 | Pass | Stiff Leather on the Lead Horn: "The Stiff Leather cannot be used on the Lead Horn." |
 | L6 | Pass | Solo: "You cast Horn of Leadership I on yourself"; max Health 99,999 → 100,003. Registry: spell 6895, category 609, 1800 s, +4. Horn Structure 10 → 9. |
 | L7 | Pass | Right after the Horn, the Medal of Vigor: "You have used this item too recently". The Lens: "You cast Lens Sight I on yourself". The Mask of Guile right after the Lens: "used too recently" (the self group shares 10079). Cooldown registry entry 42846 = 32768 + 10078. |
-| L8 | Not run | Needs two characters in a fellowship; the client forms fellowships only through its UI. GetTargets (40 m, alive, on a landblock) is not covered in game. |
+| L8 | Not run | Needs two characters in a fellowship; the client forms fellowships only through its UI. GetTargets is not covered in game. |
 | L9 | Pass | Medal of Intellect set to Structure 1 (`/setproperty`), cooldown cleared with `/dispel`: "You cast Medal of Intellect I on yourself" then "Your Lead Medal of Intellect is used up."; the item is gone from the shard. |
 | L10 | Pass (by another route) | +Trader is level 999, so the Platinum Horn's UseRequiresLevel (100) was raised to 1000 on that copy: "You are not high enough level to use that!", and no charge was spent. Set back to 100. |
 | L11 | Pass | `/castspell 6514` (Food - Max Health VII, category 810, +40) then the Platinum Horn (Horn of Leadership VII, 609, +28): max Health 99,999 → 100,039 → 100,067; both in the registry. |
@@ -184,7 +184,7 @@ Armor and Ward bonuses are of the untinkered values; the per-slot mods are 0.125
 | L9 (mana) | Pass | Lead Mask of Guile set to 50 mana (one use): it cast Mask of Guile I and said "Your Lead Mask of Guile is out of mana. Use a Mana Charge on it to refill it." After `/dispel`, the next use was refused with that line, nothing cast, and no cooldown entry (42846/42847) was saved. The gadget stayed. |
 | L12 | Pass | Mana Charge (100) on the empty Mask: "The Mana Stone gives 100 points of mana to the Lead Mask of Guile. The Mana Stone is destroyed." It cast again: mana 100 → 50. No Leadership/Loyalty line for the Mask. |
 | L13 | Pass (at the cap) | +Trader's Leadership is over 5,000 (god), so the 200 cap applies: "Your Leadership adds 14 to Horn of Leadership VII.", max Health 99,999 → 100,041 (28 + 14). Lower skill values are covered by GadgetsTests (SkillBonus). |
-| L14 | Pass (at the cap) | Loyalty over 5,000 too: "Your Loyalty adds 14 to Medal of Vigor VII."; registry spell 6908 stat value 56 (42 + 14). Loyalty 150 wasn't set up. Another fellow's Loyalty (each target's own) needs a fellowship, as L8. |
+| L14 | Pass (at the cap) | Loyalty over 5,000 too: "Your Loyalty adds 14 to Medal of Vigor VII."; registry spell 6908 stat value 56 (42 + 14; since 2026-12-22 it's 42 + 21). Loyalty 150 wasn't set up. Another fellow's Loyalty (each target's own) needs a fellowship, as L8. |
 | Scour coverage | Fixed | Asked for after C13: can every loot item be scoured? 164 WCIDs that the loot tables roll and that exist in ace_world had no recipe 10002 row: 120 melee weapons (the elemental and two-handed tables, plus Hatchet and other Legacy entries), 7 bows and 8 crossbows (the T5+ elemental and compound ones), the Javelin, 27 Olthoi armor pieces, the Olthoi shield and the Empyrean Over-robe. All added, so recipe 10002 now has 738 rows. No rollable gear WCID in ace_world is left out. Checked in game: an Oak Electric Compound Crossbow (31808) now gets the scour confirmation (declined, so it stays as rolled). |
 
 ## L. Gadgets
@@ -200,13 +200,13 @@ Needs dat 30123 on the client and the server, and the world-db gadget content. C
 | L5 | A grade 2 material on a grade 1 intermediate (Stiff Leather on a Lead Horn) | No recipe: nothing happens |
 | L6 | Use the Lead Horn solo (Leadership under 100) | Horn of Leadership I (+4 max Health) on you for 30 min; mana 500 → 450 |
 | L7 | Use a Medal of Vigor right after | "You have used this item too recently" (shared cooldown 10078); a Lens still works (10079) |
-| L8 | In a fellowship: one fellow next to you, one 60 m away; use a Horn | You and the near fellow get it; the far one doesn't; chat says it reached 1 fellow |
+| L8 | In a fellowship: one fellow next to you, one in another town; use a Horn, then the far fellow leaves the fellowship | Everyone gets it, wherever they are; chat says it reached 2 fellows. The one who leaves loses the buff, and gets it back with the time left on rejoining; the Horn's user keeps it on leaving |
 | L9 | Use a gadget with exactly one use of mana left, then try again after the cooldown | The use works and says "Your … is out of mana. Use a Mana Charge on it to refill it."; the next try is refused with that line and no cooldown starts; the gadget stays |
 | L10 | A level 20 character uses a Platinum gadget | Refused: level 100 required |
 | L11 | Horn of Leadership VII with Food - Max Health VII | Both buffs stand (separate categories) |
 | L12 | A Mana Charge on an empty gadget | The charge pours in (up to max mana); the gadget works again |
 | L13 | Platinum Horn with Leadership 200 | +42 max Health (28 + 14); "Your Leadership adds 14 to Horn of Leadership VII." |
-| L14 | Platinum Medal of Vigor with Loyalty 150 | +52 max Stamina (42 + 10); "Your Loyalty adds 10 to Medal of Vigor VII." |
+| L14 | Platinum Medal of Vigor with Loyalty 150 | +57 max Stamina (42 + 15); "Your Loyalty adds 15 to Medal of Vigor VII." |
 
 ## Results
 

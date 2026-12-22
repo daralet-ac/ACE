@@ -110,8 +110,8 @@ public enum SigilTrinketPerceptionEffect
 }
 
 /// <summary>
-/// Avoidance is on Goggles, Treachery on Puzzle Boxes. Treachery was the Thievery puzzle box's effect 0 until stealth
-/// moved to Deception; existing boxes are converted by WorldObject.MigrateThieveryTreacheryTrinket().
+/// Both are on Goggles. Treachery was the Thievery puzzle box's effect 0 until stealth moved to Deception; existing boxes
+/// are converted by WorldObject.MigrateThieveryTreacheryTrinket() and MigrateTreacheryPuzzleBox().
 /// </summary>
 public enum SigilTrinketDeceptionEffect
 {

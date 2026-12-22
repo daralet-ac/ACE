@@ -217,6 +217,7 @@ partial class Player
                 if (!IsLoggingOut)
                 {
                     ACE.Server.Entity.Fellowship.TryRejoinOnLogin(this);
+                    ACE.Server.Entity.Fellowship.CheckGadgetBuffsOnLogin(this);
                     ACE.Server.Entity.Fellowship.CheckFellowshipRequiredOnLogin(this);
                 }
             }
