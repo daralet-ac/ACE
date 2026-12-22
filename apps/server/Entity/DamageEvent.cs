@@ -119,7 +119,7 @@ public partial class DamageEvent
     }
 
     /// <summary>
-    /// Sigil Puzzle Box of Treachery: adds to a critical hit's damage multiplier (1.0 adds +100%)
+    /// Sigil Goggles of Treachery: adds to a critical hit's damage multiplier (1.0 adds +100%)
     /// </summary>
     public void AddTrinketCriticalDamageBonus(float bonus)
     {
@@ -185,7 +185,7 @@ public partial class DamageEvent
     /// <item>Damage: the base damage roll, then the damage modifiers, which roll for a sneak attack and use up Backstab
     /// and the stealth attack flag. The critical hit check uses up the attacker's Reprisal stamp, then rolls the critical
     /// hit, the defender's critical defense augmentation and Perception, the Sigil Compass of Might (which can force the
-    /// critical hit) and the Sigil Puzzle Box of Treachery (critical damage), and then the defender's Reprisal.</item>
+    /// critical hit) and the Sigil Goggles of Treachery (critical damage), and then the defender's Reprisal.</item>
     /// <item>Mitigation rolls the body part that's hit.</item>
     /// <item>On-hit effects see the hit's damage, including on a late evade (Reprisal, or no body part to hit), which then
     /// sets the damage to 0.</item>

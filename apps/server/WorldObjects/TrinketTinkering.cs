@@ -54,7 +54,7 @@ public static class TrinketTinkering
 
     public const double EchoChance = 0.25;
     public const float LingeringDurationMod = 1.5f;
-    public const double DesperationHealthFraction = 0.3;
+    public const double DesperationHealthFraction = 0.5;
     public const double DesperationTriggerMultiplier = 2.0;
 
     /// <summary>
@@ -227,7 +227,7 @@ public static class TrinketTinkering
 
     /// <summary>
     /// The trigger chance to roll against: doubled (up to 100%) for a Desperation trinket while the wearer's health is
-    /// under 30%
+    /// under 50%
     /// </summary>
     public static double EffectiveTriggerChance(SigilTrinket trinket, Creature wearer)
     {

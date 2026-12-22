@@ -107,7 +107,8 @@ public class ArmorPatch : Stackable
     public const double WeaveWardPercent = 0.10;
 
     /// <summary>
-    /// Change to the stamina/mana cost penalty per armor slot: Padding takes this off, Reinforcement adds it.
+    /// Change to the stamina/mana cost penalty per armor slot: Padding and Featherweight Padding take this off,
+    /// Reinforcement adds it.
     /// The penalty can go below zero.
     /// </summary>
     public const double ResourcePenaltyPerSlot = 0.01;
@@ -120,7 +121,7 @@ public class ArmorPatch : Stackable
     /// <summary>
     /// Spellweave: spell mana cost reduction per armor slot of the worn piece
     /// </summary>
-    public const double SpellweaveManaPerSlot = 0.01;
+    public const double SpellweaveManaPerSlot = 0.02;
 
     /// <summary>
     /// Shield Boss: share of the shield's base armor level it adds
@@ -171,7 +172,12 @@ public class ArmorPatch : Stackable
                 ResourcePenaltyPerSlot * armorSlots
             ),
             ArmorCraftKind.Weave => new ArmorCraftEffect(0, GetPercentBonus(baseWard, WeaveWardPercent), 0),
-            ArmorCraftKind.Featherweight => new ArmorCraftEffect(0, 0, 0, FeatherweightBurdenPercent),
+            ArmorCraftKind.Featherweight => new ArmorCraftEffect(
+                0,
+                0,
+                -ResourcePenaltyPerSlot * armorSlots,
+                FeatherweightBurdenPercent
+            ),
             ArmorCraftKind.Spellweave => new ArmorCraftEffect(0, 0, 0, 0, SpellweaveManaPerSlot * armorSlots),
             ArmorCraftKind.ShieldBoss => new ArmorCraftEffect(GetPercentBonus(baseArmor, ShieldBossArmorPercent), 0, 0),
             ArmorCraftKind.Bulwark => new ArmorCraftEffect(
@@ -292,6 +298,12 @@ public class ArmorPatch : Stackable
                 player,
                 $"The {target.NameWithMaterial} already has an armor modification (padding, plating or a weave), and can't take another."
             );
+            return;
+        }
+
+        if (target.GetProperty(PropertyBool.TwinSetting) == true)
+        {
+            SendCraftMessage(player, $"The {target.NameWithMaterial} has a Twin Setting, and can't take another permanent modification.");
             return;
         }
 
@@ -468,7 +480,7 @@ public class ArmorPatch : Stackable
     }
 
     /// <summary>
-    /// Spellweave: the spell mana cost multiplier from the worn armor that has one, 1% per armor slot
+    /// Spellweave: the spell mana cost multiplier from the worn armor that has one, 2% per armor slot
     /// </summary>
     public static float GetSpellweaveManaCostMod(Creature creature)
     {

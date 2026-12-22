@@ -76,15 +76,30 @@ public class GadgetsTests
     }
 
     [TestMethod]
-    public void SkillBonus_IsGradeTimesSkillOver100_CappedAt200()
+    public void SkillBonus_IsUpToHalfTheBuff_CappedAt200()
     {
-        Assert.AreEqual(2, Gadgets.SkillBonus(1, 200)); // Lead Horn 4 + 2
-        Assert.AreEqual(14, Gadgets.SkillBonus(7, 200)); // Platinum Horn 28 + 14
-        Assert.AreEqual(14, Gadgets.SkillBonus(7, 350)); // past the cap
-        Assert.AreEqual(7, Gadgets.SkillBonus(7, 100));
-        Assert.AreEqual(0, Gadgets.SkillBonus(1, 99)); // rounds down
-        Assert.AreEqual(0, Gadgets.SkillBonus(5, 0)); // no allegiance
-        Assert.AreEqual(0, Gadgets.SkillBonus(0, 200));
+        Assert.AreEqual(2, Gadgets.SkillBonus(GadgetKind.HornOfLeadership, 1, 200)); // Lead Horn 4 + 2
+        Assert.AreEqual(14, Gadgets.SkillBonus(GadgetKind.HornOfLeadership, 7, 200)); // Platinum Horn 28 + 14
+        Assert.AreEqual(14, Gadgets.SkillBonus(GadgetKind.HornOfLeadership, 7, 350)); // past the cap
+        Assert.AreEqual(7, Gadgets.SkillBonus(GadgetKind.HornOfLeadership, 7, 100));
+        Assert.AreEqual(0, Gadgets.SkillBonus(GadgetKind.HornOfLeadership, 1, 99)); // rounds down
+        Assert.AreEqual(0, Gadgets.SkillBonus(GadgetKind.HornOfLeadership, 5, 0)); // no allegiance
+        Assert.AreEqual(0, Gadgets.SkillBonus(GadgetKind.HornOfLeadership, 0, 200));
+
+        Assert.AreEqual(3, Gadgets.SkillBonus(GadgetKind.MedalOfVigor, 1, 200)); // Lead Medal 6 + 3
+        Assert.AreEqual(21, Gadgets.SkillBonus(GadgetKind.MedalOfVigor, 7, 200)); // Platinum Medal 42 + 21
+        Assert.AreEqual(21, Gadgets.SkillBonus(GadgetKind.MedalOfIntellect, 7, 500));
+        Assert.AreEqual(10, Gadgets.SkillBonus(GadgetKind.MedalOfIntellect, 7, 100)); // rounds down
+    }
+
+    [TestMethod]
+    public void HornAndMedalSpells_AreFellowshipBuffs()
+    {
+        Assert.IsFalse(Gadgets.IsFellowshipBuff(6894));
+        Assert.IsTrue(Gadgets.IsFellowshipBuff(6895));
+        Assert.IsTrue(Gadgets.IsFellowshipBuff(6915));
+        Assert.IsFalse(Gadgets.IsFellowshipBuff(6916)); // Lens
+        Assert.IsFalse(Gadgets.IsFellowshipBuff(6929)); // Mask
     }
 
     [TestMethod]

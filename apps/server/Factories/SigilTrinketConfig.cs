@@ -402,23 +402,6 @@ The level of the debuff is equal to the level of the cast spell.",
             )
         };
 
-    public static IReadOnlyDictionary<int, SigilStatConfig> DeceptionPuzzleBox { get; } =
-        new Dictionary<int, SigilStatConfig>
-        {
-            [(int)SigilTrinketDeceptionEffect.Treachery] = new SigilStatConfig(
-                "green",
-                "green",
-                " of Treachery",
-                "Whenever the wielder performs a sneak attack critical hit on an enemy, there is a chance to deal double critical damage.\n\nCan only occur while performing sneak attacks and wielding a weapon.",
-                false,
-                false,
-                false,
-                1.0,
-                1.0,
-                false
-            )
-        };
-
     public static IReadOnlyDictionary<int, SigilStatConfig> PhysicalDefensePocketWatch { get; } =
         new Dictionary<int, SigilStatConfig>
         {
@@ -473,11 +456,24 @@ The level of the debuff is equal to the level of the cast spell.",
     public static IReadOnlyDictionary<int, SigilStatConfig> DeceptionGoggles { get; } =
         new Dictionary<int, SigilStatConfig>
         {
-            [0] = new SigilStatConfig(
+            [(int)SigilTrinketDeceptionEffect.Avoidance] = new SigilStatConfig(
                 "black",
                 "black",
                 " of Avoidance",
                 "Whenever the wielder performs an attack with more than 50% power, there is a chance for the attack to generate no threat towards the target.\n\nCan only occur while wielding a weapon.",
+                false,
+                false,
+                false,
+                1.0,
+                1.0,
+                false
+            ),
+
+            [(int)SigilTrinketDeceptionEffect.Treachery] = new SigilStatConfig(
+                "green",
+                "green",
+                " of Treachery",
+                "Whenever the wielder performs a sneak attack critical hit on an enemy, there is a chance to deal double critical damage.\n\nCan only occur while performing sneak attacks and wielding a weapon.",
                 false,
                 false,
                 false,
@@ -503,7 +499,6 @@ The level of the debuff is equal to the level of the cast spell.",
         MapLookup["dualWieldPuzzleBox"] = DualWieldPuzzleBox;
         MapLookup["missilePuzzleBox"] = MissilePuzzleBox;
         MapLookup["dualWieldMissilePuzzleBox"] = DualWieldMissilePuzzleBox;
-        MapLookup["deceptionPuzzleBox"] = DeceptionPuzzleBox;
         MapLookup["physicalDefensePocketWatch"] = PhysicalDefensePocketWatch;
         MapLookup["magicDefenseTop"] = MagicDefenseTop;
         MapLookup["perceptionGoggles"] = PerceptionGoggles;

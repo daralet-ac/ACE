@@ -130,7 +130,7 @@ A found recipe's traits apply to everything in its bundle.
 | Serrated Edge | treatment | mid | A chance to make the target bleed (damage over time) |
 | Rending Stone | treatment | late | 1-hour armor rending against one damage type |
 | Slayer's Edge | treatment | late | +X% damage against one creature type |
-| Honed Edge | treatment | early–mid | +X% critical chance |
+| Honed Edge | modification | early–mid | +X% critical chance |
 
 ### Woodworking
 
@@ -264,38 +264,40 @@ Still to decide: each craft's materials and numbers, in its batch.
 
 | Craft | Skill | Slot | Made from (source on target) | Effect |
 |---|---|---|---|---|
-| Featherweight Padding | Leatherworking | armor modification | Wing on Leather | −25% of the armor's burden, instead of armor |
-| Stalker's Dubbin | Leatherworking | armor treatment | Spirit Residue on Leather | +2 Deception per treated worn piece |
+| Featherweight Padding | Leatherworking | armor modification | Wing on Leather | −25% of the armor's burden and −1% resource penalty per armor slot, instead of armor |
+| Stalker's Dubbin | Leatherworking | armor treatment | Spirit Residue on Leather | +5 Deception per treated worn piece |
 | Hunter's Wraps | Leatherworking | armor treatment | Beast Sinew on Leather | Attunes to the creature type of the first monster that damages you; −2% damage from that type per treated worn piece |
-| Spellweave | Weaving | armor modification (armor with ward) | Spirit Residue on Fur | −1% spell mana cost per armor slot, instead of ward |
+| Spellweave | Weaving | armor modification (armor with ward) | Spirit Residue on Fur | −2% spell mana cost per armor slot, instead of ward |
 | Gossamer Lining | Weaving | armor treatment | Wing on Fur | +4% protection against every damage type (the single treatments give 10% to two or three) |
-| Mender's Bandage | Weaving | healing kit bandage | Linen Thread on Beast Sinew | As a Woven Bandage, and the kit's heal over time is 50% stronger |
+| Mender's Bandage | Weaving | healing kit bandage | Linen Thread on Beast Sinew | The kit's heal is 10% stronger, as with a Woven Bandage, and its heal over time 20% (a Woven Bandage gives both 10%) |
 | Shield Boss | Armorsmithing | armor modification (shields) | Golem Rubble on Chitin | +25% of the shield's base armor level, no resource penalty |
 | Bulwark Plating | Armorsmithing | armor modification | Animal Bone on Chitin | +30% base armor level, +3% resource penalty per armor slot, +20% burden |
 | Spiked Plating | Armorsmithing | armor treatment | Crystal Splinter on Chitin | Reflects 1.5% of melee damage taken per treated worn piece |
 | Quenched Steel | Armorsmithing | armor treatment | Spirit Residue on Chitin | +2 critical damage resistance rating per treated worn piece |
-| Serrated Edge | Weaponsmithing | weapon treatment (slashing/piercing melee and thrown) | Chitin on Crystal Splinter | 15% chance per hit to make the target bleed for 40% of the hit, over the bleed's ticks |
-| Rending Stone | Weaponsmithing | weapon treatment (melee and thrown) | Crystal Splinter on Golem Rubble | Hits ignore 10% of the target's armor |
+| Serrated Edge | Weaponsmithing | weapon treatment (slashing/piercing melee and thrown) | Chitin on Crystal Splinter | 10% chance per hit to make the target bleed for 100% of the hit, over the bleed's 4 ticks (20 seconds) |
+| Rending Stone | Weaponsmithing | weapon treatment (melee and thrown) | Crystal Splinter on Golem Rubble | +10% armor penetration (`ArmorPenetration`) |
 | Slayer's Edge | Weaponsmithing | weapon treatment (melee, thrown and launchers) | Animal Bone on Crystal Splinter | Attunes to the creature type of the first monster it damages; +15% damage against that type |
-| Honed Edge | Weaponsmithing | weapon treatment (melee and thrown) | Beast Sinew on Crystal Splinter | +5% critical chance |
+| Honed Edge | Weaponsmithing | weapon modification (melee and thrown) | Beast Sinew on Crystal Splinter | +5% critical chance |
 | Composite Limbs | Woodworking | weapon modification (launchers) | Animal Bone on Beast Sinew | +12% damage, 5% slower |
-| Barbed Arrowheads | Woodworking | ammo (a stack's next 1,000 arrows or 500 quarrels or darts, like Ammo Sharpening) | Chitin on Golem Rubble | 10% chance per hit to bleed for 40% of the hit |
+| Barbed Arrowheads | Woodworking | ammo (a stack's next 1,000 arrows or 500 quarrels or darts, like Ammo Sharpening) | Chitin on Golem Rubble | As Serrated Edge: 10% chance per hit to bleed for 100% of the hit |
 | Flight Feathers | Woodworking | ammo (as above) | Wing on Beast Sinew | +5% missile attack skill |
 | Volatile Oil | Spellcrafting | weapon treatment (casters, proc weapons) | Crystal Splinter on Spirit Residue | 20% of a war spell's damage also hits monsters within 3 m of the target |
 | Siphon Oil | Spellcrafting | weapon treatment (casters, proc weapons) | Animal Bone on Spirit Residue | 3% of spell damage dealt comes back as mana |
 | Spell Etching | Spellcrafting | weapon modification (weapons with a proc spell) | Crystal Splinter on Animal Bone | 25% more often procs |
 | Focusing Lens | Spellcrafting | weapon modification (casters) | Spirit Residue on Crystal Splinter | +5% spell critical chance, instead of Lacquer |
 | Jeweler's Polish | Jewelcrafting | jewelry treatment | Wing on Crystal Splinter | +1 damage rating per polished worn piece of jewelry |
-| Twin Setting | Jewelcrafting | its own once-per-item modification | Golem Rubble on Crystal Splinter | +1 to the item's jewel socket limit; Bezel Fragments then fill it |
+| Twin Setting | Jewelcrafting | weapon or armor modification, or jewelry | Golem Rubble on Crystal Splinter | +1 to the item's jewel socket limit; Bezel Fragments then fill it |
 | Resonant Cut | Jewelcrafting | learned only (no item) | | A botched carve loses at most one quality (a carve that succeeds has no roll to improve) |
 | Gemcutter's Loupe | Jewelcrafting | tool, single item | Shimmering Wing on 25 Dense Golem Rubble (tier 5, difficulty 100) | Carried while salvaging: +25% salvage from gems |
 
-Slots: armor modifications share the one-per-armor slot with Padding, Reinforcement and Weave; armor and jewelry treatments share the hour-long treatment slot; weapon treatments share the stone and oil slot; weapon modifications share the Grip and Lacquer slot; ammo crafts replace Ammo Sharpening on the stack. Twin Setting has its own slot, once per item. The attuning crafts (Hunter's Wraps, Slayer's Edge) attune once and keep that type until they wear off.
+Slots: armor modifications share the one-per-armor slot with Padding, Reinforcement and Weave; armor and jewelry treatments share the hour-long treatment slot; weapon treatments share the stone and oil slot; weapon modifications share the Grip and Lacquer slot; ammo crafts replace Ammo Sharpening on the stack. Twin Setting takes the item's one permanent modification: it replaces a Grip or Lacquer, can't go on armor that has an armor modification, and nothing can replace it (a jewel may be in the socket). The attuning crafts (Hunter's Wraps, Slayer's Edge) attune once and keep that type until they wear off.
+
+**Balance changes (2026-12-22).** Honed Edge became permanent, so Weaponsmithing has a permanent modification; it now costs its Crystal Splinters' tier squared, like the others. Twin Setting moved into the shared modification slot. Bleeds went to 10% for 100% of the hit: the bleed is raised by what the target's ward, damage resistance rating and level scaling take off each tick, so only bleed and damage over time resistance lower it, and a new bleed from the same player adds what was left of the last one. When several players bleed one target, only the newest bleed ticks (the top enchantment layer). The numbers in the table are the new ones.
 
 What was built:
 
 - **Items:** 23 crafts in seven grades, 1068000-1068160 (seven IDs each, in the table's order), and the Gemcutter's Loupe, 1068161. Each grade copies that grade's basic craft (same weenie type, wield cap, stack and icon, value doubled) and sets its kind. Icons are the basic crafts' for now.
-- **Recipes:** 10651-10811, one per craft and grade (difficulty 1/25/50/.../150, skill as in the table); 10812 the Loupe; 10813-10819 put a Mender's Bandage into each kit tier (copies of the Woven Bandage recipes 10024-10034 that also set `PropertyFloat.HealkitHealOverTimeMod` 213 to 1.5).
+- **Recipes:** 10651-10811, one per craft and grade (difficulty 1/25/50/.../150, skill as in the table); 10812 the Loupe; 10813-10819 put a Mender's Bandage into each kit tier (copies of the Woven Bandage recipes 10024-10034 that also set `PropertyFloat.HealkitHealOverTimeMod` 213 to 1.2 / 1.1, for 20% with the kit bonus).
 - **Found recipes:** 1052777-1052801, one per craft in the table's order, then Technique: Gemcutter's Loupe (1052800) and Technique: Resonant Cut (1052801, no recipes). They drop at tiers 1-8. Jewelcrafting's word is Technique, with icons 0x060D70CA-CD.
 - **Server:** `ArmorCraftKind` 4-7, `ArmorTreatmentKind` 4-9 and `WeaponTreatmentKind` 7-18 (Twin Setting is kind 18 of WeaponTreatment, so it needs no new weenie type). New properties: Int 552 `WeaponTreatmentActiveKind` (which hourly treatment a weapon has; older stones are still told apart by damage type), Int 553 `CraftAttunedCreatureType`, Float 213 `HealkitHealOverTimeMod`, Bool 194 `TwinSetting`. `AmmoEffect` adds Barbed 1 and Fletched 2. Splash damage is in `CraftSplash.cs`.
 - **Crafted bleed:** the Bleeding spell (6410), scaled so its four ticks come to about 40% of the hit before the target's bleed resistance.

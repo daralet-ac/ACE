@@ -52,7 +52,7 @@ public enum WeaponTreatmentKind
     SerratedEdge = 7,
 
     /// <summary>
-    /// Treatment (Weaponsmithing unique): melee and thrown weapons ignore part of the target's armor
+    /// Treatment (Weaponsmithing unique): melee and thrown weapons gain armor penetration
     /// </summary>
     RendingStone = 8,
 
@@ -62,7 +62,7 @@ public enum WeaponTreatmentKind
     SlayersEdge = 9,
 
     /// <summary>
-    /// Treatment (Weaponsmithing unique): melee and thrown weapons land more critical hits
+    /// Modification (Weaponsmithing unique): melee and thrown weapons land more critical hits
     /// </summary>
     HonedEdge = 10,
 
@@ -102,7 +102,8 @@ public enum WeaponTreatmentKind
     FlightFeathers = 17,
 
     /// <summary>
-    /// Jewelcrafting unique craft, once per item: one more jewel socket than the item's kind allows
+    /// Modification (Jewelcrafting unique): one more jewel socket than the item's kind allows. It takes the item's one
+    /// permanent modification (or armor modification), and nothing replaces it, since a jewel may be in the socket
     /// </summary>
     TwinSetting = 18,
 }
@@ -112,7 +113,8 @@ public enum WeaponTreatmentKind
 /// - Treatment, for an hour: a Sharpening or Weight Stone (more physical damage), or Arcane Oil (more spell damage).
 ///   Using another treatment while one lasts asks first, then replaces it; using the same one starts its hour again.
 /// - Modification, permanent: a Balanced Grip (faster attacks), a Weighted Grip (slower attacks that hit harder),
-///   or Lacquer on a caster (cheaper spells). Fitting a different one asks first, then replaces it.
+///   or Lacquer on a caster (cheaper spells). Fitting a different one asks first, then replaces it. A Twin Setting
+///   takes this slot too (on armor, the armor modification), and can't be replaced.
 /// </summary>
 public class WeaponTreatment : Stackable
 {
@@ -168,16 +170,15 @@ public class WeaponTreatment : Stackable
     public const float LacquerManaCostMod = 0.95f;
 
     /// <summary>
-    /// Serrated Edge and Barbed Arrowheads: the chance per hit to make the target bleed, and the share of the hit it bleeds for
+    /// Serrated Edge and Barbed Arrowheads: the chance per hit to make the target bleed, and the share of the hit it bleeds
+    /// for in all, over the bleed's 4 ticks
     /// </summary>
-    public const double SerratedBleedChance = 0.15;
+    public const double CraftBleedChance = 0.10;
 
-    public const double BarbedBleedChance = 0.10;
-
-    public const float CraftBleedShare = 0.40f;
+    public const float CraftBleedShare = 1.0f;
 
     /// <summary>
-    /// Rending Stone: share of the target's armor ignored
+    /// Rending Stone: armor penetration, added to the weapon's other penetration (see ArmorPenetration)
     /// </summary>
     public const float RendingArmorPenetration = 0.10f;
 
@@ -271,7 +272,7 @@ public class WeaponTreatment : Stackable
     }
 
     /// <summary>
-    /// True for the permanent crafts (Grips, Lacquer), false for the hourly treatments (stones, Arcane Oil)
+    /// True for the permanent crafts that replace each other (Grips, Lacquer), false for the hourly treatments (stones, Arcane Oil)
     /// </summary>
     public static bool IsModification(WeaponTreatmentKind kind)
     {
@@ -279,6 +280,7 @@ public class WeaponTreatment : Stackable
             is WeaponTreatmentKind.BalancedGrip
                 or WeaponTreatmentKind.WeightedGrip
                 or WeaponTreatmentKind.Lacquer
+                or WeaponTreatmentKind.HonedEdge
                 or WeaponTreatmentKind.CompositeLimbs
                 or WeaponTreatmentKind.SpellEtching
                 or WeaponTreatmentKind.FocusingLens;
@@ -310,6 +312,11 @@ public class WeaponTreatment : Stackable
     /// </summary>
     public static string GetTargetError(WeaponTreatmentKind kind, WorldObject target)
     {
+        if (IsModification(kind) && target.GetProperty(PropertyBool.TwinSetting) == true)
+        {
+            return $"The {target.NameWithMaterial} has a Twin Setting, and can't take another permanent modification.";
+        }
+
         switch (kind)
         {
             case WeaponTreatmentKind.SharpeningStone:
@@ -407,7 +414,14 @@ public class WeaponTreatment : Stackable
                     return "A Twin Setting can only be fitted to armor, a weapon, a caster or jewelry.";
                 }
 
-                return target.GetProperty(PropertyBool.TwinSetting) == true ? $"The {target.NameWithMaterial} already has a Twin Setting." : null;
+                if (target.GetProperty(PropertyBool.TwinSetting) == true)
+                {
+                    return $"The {target.NameWithMaterial} already has a Twin Setting.";
+                }
+
+                return target.ArmorCraftApplied == true
+                    ? $"The {target.NameWithMaterial} already has an armor modification (padding, plating or a weave), and can't take a Twin Setting."
+                    : null;
         }
 
         return "That can't be treated.";
@@ -490,11 +504,6 @@ public class WeaponTreatment : Stackable
     /// </summary>
     public static string GetConfirmQuestion(WeaponTreatmentKind kind, WorldObject source, WorldObject target, double now)
     {
-        if (kind == WeaponTreatmentKind.TwinSetting)
-        {
-            return null;
-        }
-
         if (IsAmmoCraft(kind))
         {
             if (target is Ammunition { AmmoEffectUsesRemaining: > 0 } ammo)
@@ -507,7 +516,7 @@ public class WeaponTreatment : Stackable
             return null;
         }
 
-        if (IsModification(kind))
+        if (IsModification(kind) || kind == WeaponTreatmentKind.TwinSetting)
         {
             var current = GetModification(target);
 
@@ -669,6 +678,7 @@ public class WeaponTreatment : Stackable
         if (kind == WeaponTreatmentKind.TwinSetting)
         {
             target.SetProperty(PropertyBool.TwinSetting, true);
+            target.RemoveProperty(PropertyInt.WeaponModificationKind);
             return;
         }
 
@@ -745,8 +755,8 @@ public class WeaponTreatment : Stackable
                 $"It attacks {Percent(WeightedGripSpeedMod)} slower and deals {Percent(WeightedGripDamageMod)} more damage",
             WeaponTreatmentKind.Lacquer => $"Spells cast with it cost {Percent(LacquerManaCostMod)} less mana",
             WeaponTreatmentKind.SerratedEdge =>
-                $"Its hits have a {Math.Round(SerratedBleedChance * 100)}% chance to make the target bleed for {Math.Round(CraftBleedShare * 100)}% of the hit",
-            WeaponTreatmentKind.RendingStone => $"It ignores {Math.Round(RendingArmorPenetration * 100)}% of the target's armor",
+                $"Its hits have a {Math.Round(CraftBleedChance * 100)}% chance to make the target bleed for {Math.Round(CraftBleedShare * 100)}% of the hit",
+            WeaponTreatmentKind.RendingStone => $"It has +{Math.Round(RendingArmorPenetration * 100)}% armor penetration",
             WeaponTreatmentKind.SlayersEdge =>
                 $"It attunes to the first creature type it damages, and deals {Percent(SlayerDamageMod)} more damage to that type",
             WeaponTreatmentKind.HonedEdge => $"It has +{Math.Round(HonedCritChance * 100)}% critical chance",
@@ -758,7 +768,7 @@ public class WeaponTreatment : Stackable
             WeaponTreatmentKind.SpellEtching => $"Its spell triggers {Percent(EtchingProcChanceMod)} more often",
             WeaponTreatmentKind.FocusingLens => $"Its spells have +{Math.Round(FocusingLensCritChance * 100)}% critical chance",
             WeaponTreatmentKind.BarbedArrowheads =>
-                $"The next shots have a {Math.Round(BarbedBleedChance * 100)}% chance to make the target bleed for {Math.Round(CraftBleedShare * 100)}% of the hit",
+                $"The next shots have a {Math.Round(CraftBleedChance * 100)}% chance to make the target bleed for {Math.Round(CraftBleedShare * 100)}% of the hit",
             WeaponTreatmentKind.FlightFeathers => $"The next shots have {Percent(FlightFeathersAttackMod)} more attack skill",
             WeaponTreatmentKind.TwinSetting => "It can hold one more jewel (fill the socket with a Bezel Fragment)",
             _ => $"It deals {Percent(TreatmentDamageMod)} more damage",
@@ -878,7 +888,7 @@ public class WeaponTreatment : Stackable
     }
 
     /// <summary>
-    /// Rending Stone: the share of the target's armor the weapon ignores
+    /// Rending Stone: the added armor penetration
     /// </summary>
     public static float GetArmorPenetration(WorldObject weapon)
     {
@@ -890,7 +900,7 @@ public class WeaponTreatment : Stackable
     /// </summary>
     public static float GetCritChanceBonus(WorldObject weapon)
     {
-        return HasTreatment(weapon, WeaponTreatmentKind.HonedEdge) ? HonedCritChance : 0.0f;
+        return GetModification(weapon) == WeaponTreatmentKind.HonedEdge ? HonedCritChance : 0.0f;
     }
 
     /// <summary>
@@ -898,7 +908,7 @@ public class WeaponTreatment : Stackable
     /// </summary>
     public static double GetBleedChance(WorldObject weapon)
     {
-        return HasTreatment(weapon, WeaponTreatmentKind.SerratedEdge) ? SerratedBleedChance : 0.0;
+        return HasTreatment(weapon, WeaponTreatmentKind.SerratedEdge) ? CraftBleedChance : 0.0;
     }
 
     /// <summary>
@@ -1007,6 +1017,9 @@ public class WeaponTreatment : Stackable
                 break;
             case WeaponTreatmentKind.Lacquer:
                 text += $"Lacquer: -{Percent(LacquerManaCostMod)} spell mana cost\n";
+                break;
+            case WeaponTreatmentKind.HonedEdge:
+                text += $"Honed Edge: +{Math.Round(HonedCritChance * 100)}% critical chance\n";
                 break;
             case WeaponTreatmentKind.CompositeLimbs:
                 text += $"Composite Limbs: +{Percent(CompositeDamageMod)} damage, -{Percent(CompositeSpeedMod)} attack speed\n";

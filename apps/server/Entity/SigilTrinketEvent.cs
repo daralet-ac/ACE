@@ -251,7 +251,7 @@ public class SigilTrinketEvent
             case (Skill.Deception, SigilTrinketDeceptionEffect.Treachery):
                 if (DamageEvent is null)
                 {
-                    _log.Error("StartSigilTrinketEffect({SigilTrinket}) - DamageEvent is null for Puzzle Box of Treachery case.", sigilTrinket.Name);
+                    _log.Error("StartSigilTrinketEffect({SigilTrinket}) - DamageEvent is null for Goggles of Treachery case.", sigilTrinket.Name);
                     break;
                 }
 
@@ -259,7 +259,7 @@ public class SigilTrinketEvent
 
                 Player.Session.Network.EnqueueSend(
                     new GameMessageSystemChat(
-                        $"Sigil Puzzle Box of Treachery doubled your critical damage!",
+                        $"Sigil Goggles of Treachery doubled your critical damage!",
                         ChatMessageType.CombatSelf
                     )
                 );

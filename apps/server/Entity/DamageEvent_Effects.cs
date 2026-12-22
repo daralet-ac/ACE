@@ -65,7 +65,7 @@ public partial class DamageEvent
 
             if (CombatType == CombatType.Missile && WeaponTreatment.GetAmmoEffect(_playerAttacker) == AmmoEffect.Barbed)
             {
-                bleedChance = Math.Max(bleedChance, WeaponTreatment.BarbedBleedChance);
+                bleedChance = Math.Max(bleedChance, WeaponTreatment.CraftBleedChance);
             }
 
             if (bleedChance > 0 && ThreadSafeRandom.Next(0.0f, 1.0f) < bleedChance)
@@ -106,7 +106,9 @@ public partial class DamageEvent
     }
 
     /// <summary>
-    /// A crafted bleed: the Bleeding spell, for about this much damage over its 20 seconds (4 ticks of 100 times the scale)
+    /// A crafted bleed: the Bleeding spell, for this much damage in all over its 20 seconds (4 ticks). Only the target's
+    /// bleed and damage over time resistance lower it. Bleeding a target again before the last bleed is done adds what was
+    /// left of it to the new one, so no hit's bleed is lost.
     /// </summary>
     private void CraftBleed(float totalDamage)
     {
@@ -117,14 +119,40 @@ public partial class DamageEvent
             return;
         }
 
-        spell.SpellStatModVal = totalDamage / 400.0f;
+        // the hit has already been through the target's defenses, and each tick goes through its ward, damage resistance
+        // rating and level scaling again: raise the bleed by as much as those take off
+        var tickMitigation =
+            _defender.GetWardMod(_playerAttacker, _defender, WorldObject.GetSpellWardPenetration(_playerAttacker, Weapon, spell))
+            * _defender.GetDamageResistRatingMod(CombatType.Magic)
+            * LevelScaling.GetMonsterDamageTakenHealthScalar(_playerAttacker, _defender);
 
-        _defender.EnchantmentManager.Add(spell, _playerAttacker, Weapon);
+        totalDamage /= Math.Max(tickMitigation, 0.1f);
+
+        var enchantments = _defender.EnchantmentManager;
+        var previous = enchantments.GetEnchantment(spell.Id, _playerAttacker.Guid.Full);
+
+        if (previous != null)
+        {
+            totalDamage += previous.StatModValue * GetBleedTicksLeft(previous.Duration, previous.StartTime, _defender.HeartbeatInterval ?? 5.0);
+            enchantments.Dispel(previous);
+        }
+
+        var bleed = enchantments.Add(spell, _playerAttacker, Weapon).Enchantment;
+        bleed.StatModValue = totalDamage / Math.Max(1, enchantments.GetNumTicks(bleed));
+
         _defender.EnqueueBroadcast(new GameMessageScript(_defender.Guid, PlayScript.DirtyFightingDamageOverTime));
 
         _playerAttacker.Session.Network.EnqueueSend(
             new GameMessageSystemChat($"You cause {_defender.Name} to bleed!", ChatMessageType.Broadcast)
         );
+    }
+
+    /// <summary>
+    /// The ticks an enchantment has left. StartTime counts down from 0 as it runs.
+    /// </summary>
+    internal static int GetBleedTicksLeft(double duration, double startTime, double heartbeatInterval)
+    {
+        return (int)Math.Ceiling(Math.Max(0, duration + startTime) / heartbeatInterval);
     }
 
     private void CheckForWeaponMasterEffects()

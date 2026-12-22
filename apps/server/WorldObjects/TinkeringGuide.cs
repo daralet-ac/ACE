@@ -69,7 +69,7 @@ public static class TinkeringGuide
         [MT.Sapphire] = new("Sapphire", "Imbue - Echo: a 25% chance that a trigger doesn't start the cooldown."),
         [MT.Ruby] = new("Ruby", "Imbue - Siphon: each trigger gives back the vitals the trinket reserves."),
         [MT.Amber] = new("Amber", "Imbue - Lingering: the spells the trinket casts last 50% longer."),
-        [MT.Diamond] = new("Diamond", "Imbue - Desperation: double Trigger Chance while your health is under 30%."),
+        [MT.Diamond] = new("Diamond", "Imbue - Desperation: double Trigger Chance while your health is under 50%."),
     };
 
     private sealed record Imbue(MT Material, string Name, string WeaponEffect, string ArmorEffect);

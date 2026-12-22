@@ -1015,7 +1015,7 @@ Get a trinket with `/lootgen` (a Sigil Trinket of tier 3 or higher) and gem salv
 - [ ] Echo (Sapphire): some triggers say "echoes, and is ready again!" and the trinket shows no cooldown after them.
 - [ ] Siphon (Ruby): a trigger refills the reserved vital by the reserved share (watch the vital bar).
 - [ ] Lingering (Amber): a buff the trinket casts lasts 50% longer than from an unimbued trinket.
-- [ ] Desperation (Diamond): under 30% health the trinket triggers noticeably more often.
+- [ ] Desperation (Diamond): under 50% health the trinket triggers noticeably more often.
 - [ ] Any other salvage on a trinket (a metal, a weapon imbue gem) is refused with the "can only be tinkered with Hematite, ..." message.
 - [ ] A trinket gem on a weapon, armor or jewelry is refused ("can only be applied to Sigil Trinkets").
 - [ ] The trinket takes at most its workmanship in tinkers, and each tinker uses its workmanship in units.

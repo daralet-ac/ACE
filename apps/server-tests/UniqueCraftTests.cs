@@ -4,6 +4,7 @@ using ACE.Entity;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
+using ACE.Server.Entity;
 using ACE.Server.Factories;
 using ACE.Server.WorldObjects;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -22,10 +23,11 @@ public class UniqueCraftTests
         var feather = ArmorPatch.GetEffect(ArmorCraftKind.Featherweight, baseArmor: 500, baseWard: 40, armorSlots: 2);
         Assert.AreEqual(0, feather.ArmorLevel);
         Assert.AreEqual(-0.25, feather.BurdenPercent, 1e-9);
+        Assert.AreEqual(-0.02, feather.ResourcePenalty, 1e-9);
 
         var weave = ArmorPatch.GetEffect(ArmorCraftKind.Spellweave, baseArmor: 500, baseWard: 40, armorSlots: 3);
         Assert.AreEqual(0, weave.WardLevel);
-        Assert.AreEqual(0.03, weave.ManaCostReduction, 1e-9);
+        Assert.AreEqual(0.06, weave.ManaCostReduction, 1e-9);
 
         var boss = ArmorPatch.GetEffect(ArmorCraftKind.ShieldBoss, baseArmor: 400, baseWard: 0, armorSlots: 1);
         Assert.AreEqual(100, boss.ArmorLevel);
@@ -99,6 +101,7 @@ public class UniqueCraftTests
         Assert.IsTrue(WeaponTreatment.IsModification(WeaponTreatmentKind.CompositeLimbs));
         Assert.IsTrue(WeaponTreatment.IsModification(WeaponTreatmentKind.SpellEtching));
         Assert.IsTrue(WeaponTreatment.IsModification(WeaponTreatmentKind.FocusingLens));
+        Assert.IsTrue(WeaponTreatment.IsModification(WeaponTreatmentKind.HonedEdge));
         Assert.IsFalse(WeaponTreatment.IsModification(WeaponTreatmentKind.SerratedEdge));
         Assert.IsTrue(WeaponTreatment.IsOil(WeaponTreatmentKind.VolatileOil));
         Assert.IsTrue(WeaponTreatment.IsOil(WeaponTreatmentKind.SiphonOil));
@@ -117,7 +120,7 @@ public class UniqueCraftTests
 
         Assert.AreEqual(WeaponTreatmentKind.SerratedEdge, WeaponTreatment.GetActiveTreatment(sword, now).Kind);
         Assert.AreEqual(1.0f, WeaponTreatment.GetPhysicalDamageMod(sword), 1e-6);
-        Assert.AreEqual(WeaponTreatment.SerratedBleedChance, WeaponTreatment.GetBleedChance(sword), 1e-9);
+        Assert.AreEqual(WeaponTreatment.CraftBleedChance, WeaponTreatment.GetBleedChance(sword), 1e-9);
 
         WeaponTreatment.Apply(sword, WeaponTreatmentKind.RendingStone, now);
         Assert.AreEqual(0.0, WeaponTreatment.GetBleedChance(sword), 1e-9);
@@ -180,6 +183,52 @@ public class UniqueCraftTests
         Assert.AreEqual(limit + 1, LootGenerationFactory.ItemSocketLimit(armor));
         Assert.IsNotNull(WeaponTreatment.GetTargetError(WeaponTreatmentKind.TwinSetting, armor));
         Assert.IsNull(WeaponTreatment.GetActiveTreatment(armor).Kind);
+    }
+
+    [TestMethod]
+    public void HonedEdge_IsPermanent_AndLeavesRoomForATreatment()
+    {
+        var sword = CreateWeapon(WeenieType.MeleeWeapon, DamageType.Slash);
+        var now = Time.GetUnixTime();
+
+        WeaponTreatment.Apply(sword, WeaponTreatmentKind.HonedEdge, now);
+        WeaponTreatment.Apply(sword, WeaponTreatmentKind.SerratedEdge, now);
+
+        Assert.AreEqual(WeaponTreatment.HonedCritChance, WeaponTreatment.GetCritChanceBonus(sword), 1e-6);
+        Assert.AreEqual(WeaponTreatment.CraftBleedChance, WeaponTreatment.GetBleedChance(sword), 1e-9);
+
+        WeaponTreatment.Apply(sword, WeaponTreatmentKind.BalancedGrip, now);
+        Assert.AreEqual(0.0f, WeaponTreatment.GetCritChanceBonus(sword), 1e-6);
+    }
+
+    [TestMethod]
+    public void TwinSetting_TakesTheModificationSlot()
+    {
+        var now = Time.GetUnixTime();
+        var sword = CreateWeapon(WeenieType.MeleeWeapon, DamageType.Slash);
+        WeaponTreatment.Apply(sword, WeaponTreatmentKind.BalancedGrip, now);
+
+        // it asks before replacing a Grip, and then nothing replaces it
+        Assert.IsNotNull(WeaponTreatment.GetConfirmQuestion(WeaponTreatmentKind.TwinSetting, sword, sword, now));
+        WeaponTreatment.Apply(sword, WeaponTreatmentKind.TwinSetting, now);
+
+        Assert.IsNull(WeaponTreatment.GetModification(sword));
+        Assert.IsNotNull(WeaponTreatment.GetTargetError(WeaponTreatmentKind.WeightedGrip, sword));
+        Assert.IsNull(WeaponTreatment.GetTargetError(WeaponTreatmentKind.SharpeningStone, sword));
+
+        // armor that's been padded can't take one
+        var armor = CreateArmor(100);
+        ArmorPatch.Apply(armor, ArmorCraftKind.Padding, ArmorPatch.GetEffect(ArmorCraftKind.Padding, armor));
+        Assert.IsNotNull(WeaponTreatment.GetTargetError(WeaponTreatmentKind.TwinSetting, armor));
+    }
+
+    [TestMethod]
+    public void BleedTicksLeft_CountsDownFromFour()
+    {
+        Assert.AreEqual(4, DamageEvent.GetBleedTicksLeft(20, 0, 5));
+        Assert.AreEqual(3, DamageEvent.GetBleedTicksLeft(20, -5, 5));
+        Assert.AreEqual(1, DamageEvent.GetBleedTicksLeft(20, -15, 5));
+        Assert.AreEqual(0, DamageEvent.GetBleedTicksLeft(20, -20, 5));
     }
 
     [TestMethod]

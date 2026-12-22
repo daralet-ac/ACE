@@ -306,6 +306,12 @@ public class Healer : WorldObject
         }
     }
 
+    /// <summary>
+    /// The most a Mender's Bandage multiplies the heal over time by. Its 10% kit bonus multiplies it too, so with both the
+    /// heal over time is 20% stronger. Kits bandaged while it was 50% count as this much.
+    /// </summary>
+    private const double MaxHealOverTimeMod = 1.2 / 1.1;
+
     private void TryStartHealOverTime(Player healer, Player target, Spell spell)
     {
         // Convert the healer's raw Healing skill into a non-linear modifier with diminishing returns.
@@ -320,7 +326,7 @@ public class Healer : WorldObject
         var specMod = specialized ? 1.5f : 1.0f;
 
         // Mender's Bandage (Weaving) on the kit
-        var bandageMod = GetProperty(PropertyFloat.HealkitHealOverTimeMod) ?? 1.0;
+        var bandageMod = Math.Min(GetProperty(PropertyFloat.HealkitHealOverTimeMod) ?? 1.0, MaxHealOverTimeMod);
 
         spell.SpellStatModVal = (float)healkitMod * (float)healingSkillMod * specMod * (float)bandageMod;
 
