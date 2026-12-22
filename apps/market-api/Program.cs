@@ -23,6 +23,7 @@ if (string.IsNullOrEmpty(dbOptions.Username) || string.IsNullOrEmpty(dbOptions.P
 builder.Services.AddSingleton(dbOptions);
 builder.Services.AddSingleton<MarketRepository>();
 builder.Services.AddSingleton<LeaderboardRepository>();
+builder.Services.AddSingleton<EndOfBetaRepository>();
 
 // Behind a reverse proxy (Caddy in the Docker deployment) every connection comes from the proxy's own
 // address, so without this the per-IP rate limit below would put the whole site in one bucket. Take the
@@ -383,6 +384,11 @@ app.MapGet("/api/leaderboards/town-attunements", async (int? limit, LeaderboardR
 
 app.MapGet("/api/leaderboards/dangerous-creatures", async (int? limit, LeaderboardRepository repository, CancellationToken ct) =>
     Results.Ok(await repository.GetMostDangerousCreaturesAsync(limit ?? 50, ct)));
+
+// The End of Beta event page: points per track (arena, capstone, market) for each player account, shown by its most
+// recently played character, plus how many accounts have reached each reward tier.
+app.MapGet("/api/events/endofbeta", async (int? limit, EndOfBetaRepository repository, CancellationToken ct) =>
+    Results.Ok(await repository.GetStandingsAsync(limit ?? 25, ct)));
 
 app.MapGet("/api/leaderboards/trade-skills", async (LeaderboardRepository repository, CancellationToken ct) =>
     Results.Ok(await repository.GetTradeSkillLeadersAsync(ct)));

@@ -52,3 +52,17 @@ VALUES ('DaraletEndOfBetaEvent', -1, -1, 3 /* GameEventState.Off */, '2026-11-28
 Start and stop it with `/event start DaraletEndOfBetaEvent` and `/event stop DaraletEndOfBetaEvent` (or Discord `/event`). Or set `start_Time` and `end_Time` (unix seconds) to run it on a schedule.
 
 The server reads the `event` table only when it starts, so the row has to be in the world database before the server boots (or restart it after adding the row). `/event start` and `/event stop` change the state in memory only: after a restart the event goes back to the row's `state`. To keep it on through restarts while it runs, set the row's `state` to 4 (`GameEventState.On`), or use `start_Time` / `end_Time`.
+
+## Website page
+
+The website has an End of Beta Event page (`#endofbeta`) with how to earn points, the rewards, and live standings. It is an opt-in page: hidden until you switch it on from the VPS with `daralet-site show-page endofbeta`, and off again with `daralet-site hide-page endofbeta` (see the website repo's `deploy/SITE-TOGGLES.md`).
+
+Between sessions, leave the page shown and mark it paused so players can see when the next session starts: `daralet-site event endofbeta paused --next 2027-01-05 18:00 America/New_York`, then `daralet-site event endofbeta live` when you `/event start` it again. The game keeps event state in memory only, so the website can't read it from the server; switch both. When the event is over for good, `daralet-site event endofbeta concluded` moves it to the Past events list on Community & Events, where players can still open the page and its final standings.
+
+Its standings come from the Market API's `GET /api/events/endofbeta?limit=25` (`apps/market-api/EndOfBetaRepository.cs`), which reads the points quests above from `account_quest_registry`:
+
+- Each account is listed by its most recently played character. Staff accounts (access level above Advocate) are left out entirely, and an account whose listed character is on `@leaderboard exclude` is left off the rankings but still counted in the totals.
+- The market board ranks listing and purchase points added together, as the market rewards do.
+- It also returns how many accounts have taken part, how many have the login style, and how many have reached each tier per track.
+
+If the point quest names or tiers in `EndOfBetaEvent.cs` change, change them in `EndOfBetaRepository.cs` too.
