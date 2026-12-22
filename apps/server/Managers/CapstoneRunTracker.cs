@@ -211,6 +211,8 @@ public static class CapstoneRunTracker
 
         AddRecentRun(run);
 
+        EndOfBetaEvent.OnCapstoneCompleted(state.Dungeon, roster.Select(m => m.Full));
+
         // the database work runs off the world thread
         _ = Task.Run(() =>
         {

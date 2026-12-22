@@ -67,6 +67,11 @@ public static class EventManager
             {
                 Console.WriteLine($"Starting event {evnt.Name}");
             }
+
+            if (evnt.Name.Equals(EndOfBetaEvent.EventName, StringComparison.OrdinalIgnoreCase))
+            {
+                EndOfBetaEvent.OnEventStarted();
+            }
         }
 
         _log.Debug(

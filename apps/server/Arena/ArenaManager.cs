@@ -1448,6 +1448,12 @@ public static partial class ArenaManager
             }
         }
 
+        // the Daralet End of Beta Event's arena points: the fighters, and whoever watched it to the end
+        EndOfBetaEvent.OnArenaMatchFinished(
+            match.Fighters.Select(f => (f.Guid, f.Side)).ToList(),
+            match.Spectators.Where(s => s.Arrived && !s.Returned).Select(s => s.Guid).ToList()
+        );
+
         SendSpectatorsHome(
             match,
             winningSide == null
