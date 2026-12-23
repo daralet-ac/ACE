@@ -121,7 +121,7 @@ Retail scaled most of these by a skill that does something else in Daralet (Lead
 |---|---|---|---|---|
 | **Horn of Leadership** | Fellowship +2 to +10 max Health, by the user's Leadership | Fellowship +4 to +28 max Health (+4 per grade) | 30 min | Horn + **Leather** (see the chains) |
 | **Medal of Vigor** | Fellowship +2 to +10 max Stamina, by Loyalty | Fellowship +6 to +42 max Stamina (+6 per grade) | 30 min | Medal + **Beast Sinew** |
-| **Medal of Intellect** | Fellowship +2 to +10 max Mana, by Loyalty | Fellowship +6 to +42 max Mana (+6 per grade) | 30 min | Medal + **Wing** |
+| **Medal of Intellect** | Fellowship +2 to +10 max Mana, by Loyalty | Fellowship +6 to +42 max Mana (+6 per grade) | 30 min | Medal + **Wing Membrane** |
 | **Mask of Guile** | none (new; replaces the Virindi Essence) | Self +5 to +35 Deception (+5 per grade) | 30 min | Mask + **Spirit Residue** |
 | **Lens** | Assess-Creature-gated imperil-like cast on a creature | Self +5 to +35 Perception (+5 per grade) | 30 min | Handle + framed **Crystal Splinter** |
 
@@ -140,7 +140,7 @@ Retail's recipes and items aren't in our world-db, but upstream ACE has them: [A
 |---|---|---|
 | Horn of Leadership | Pot on Sheet Metal Form → Sheet Metal; Hammer on it → Horn; Leather Strap on it → Horn of Leadership | Same, with the **Gearcrafter's Toolkit** as the Hammer and **Leather** of the grade (Rough to Fine, tanned from Beast Hide) as the strap |
 | Medal of Vigor | Pot on Medal Mold → Medal; Refining Polish (Stamina) on it | Pot on Medal Mold → <Metal> Medal; **Beast Sinew** on it |
-| Medal of Intellect | Pot on Medal Mold → Medal; Refining Polish (Mana) on it | Same Medal; **Wing** on it |
+| Medal of Intellect | Pot on Medal Mold → Medal; Refining Polish (Mana) on it | Same Medal; **Wing Membrane** on it |
 | Lens | Pot on Handle Mold → Handle; Abrasive Polish on Unfinished Lense, Lense Frame on that → Framed Lense; Framed Lense on Handle | Pot on Handle Mold → <Metal> Handle; Lense Frame on a **Crystal Splinter** → Framed Lense of its tier; Framed Lense on Handle → <Metal> Lens |
 | Mask of Guile | none | Pot on a new Mask Mold → <Metal> Mask; **Spirit Residue** on it |
 
@@ -160,7 +160,7 @@ Retail's recipes and items aren't in our world-db, but upstream ACE has them: [A
 | Leather on Horn | You successfully attach the leather strap to the <metal> horn, creating a <Metal> Horn of Leadership. | You fail to attach the leather strap, the material is destroyed. |
 | Pot on Medal Mold | You pour the <Metal> into the Medal Mold. | You fail to make the <metal> medal. |
 | Beast Sinew on Medal | You polish the <Metal> Medal with a stamina infused substance. | You fail to polish the <Metal> Medal. |
-| Wing on Medal | You polish the <Metal> Medal with a mana infused substance. | You fail to polish the <Metal> Medal. |
+| Wing Membrane on Medal | You polish the <Metal> Medal with a mana infused substance. | You fail to polish the <Metal> Medal. |
 | Pot on Handle Mold | You pour the <Metal> into the Handle Mold. | You fail to make a <Metal> Handle. |
 | Lense Frame on Crystal Splinter | You set the Lense in the Frame. | You fail to set the Lense in the Frame. |
 | Framed Lense on Handle | You place the framed lense on the handle completing the examining device. | You fail to combine the framed lense and <metal> handle. |

@@ -9743,6 +9743,38 @@ partial class WorldObject
         }
     }
 
+    public string TrophyCreature
+    {
+        get => GetProperty(PropertyString.TrophyCreature);
+        set
+        {
+            if (value == null)
+            {
+                RemoveProperty(PropertyString.TrophyCreature);
+            }
+            else
+            {
+                SetProperty(PropertyString.TrophyCreature, value);
+            }
+        }
+    }
+
+    public int? TrophyTier
+    {
+        get => GetProperty(PropertyInt.TrophyTier);
+        set
+        {
+            if (!value.HasValue)
+            {
+                RemoveProperty(PropertyInt.TrophyTier);
+            }
+            else
+            {
+                SetProperty(PropertyInt.TrophyTier, value.Value);
+            }
+        }
+    }
+
     /// <summary>
     /// A trophy, or a trophy essence made from one: anything with a TrophyQuality.
     /// This is what goes in a Trophy Pack (/sort) and what the /bank trophies category holds.

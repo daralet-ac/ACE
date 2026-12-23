@@ -1423,6 +1423,12 @@ public enum PropertyInt : ushort
     /// </summary>
     SigilTrinketPace = 558,
 
+    /// <summary>
+    /// On a trophy: the tier (1-7) of the creature that dropped it, which sets the wield requirement of the gear a
+    /// crafter makes from it. Trophies from before 2026-12-23 don't have it, and get one from their quality when they load.
+    /// </summary>
+    TrophyTier = 559,
+
     PCAPRecordedAutonomousMovement = 8007,
     PCAPRecordedMaxVelocityEstimated = 8030,
     PCAPRecordedPlacement = 8041,

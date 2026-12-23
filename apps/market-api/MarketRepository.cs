@@ -709,8 +709,12 @@ public partial class MarketRepository
                         clauses.Add("JSON_EXTRACT(ItemSnapshotJson, '$.PropertiesInt.TrophyQuality') IS NOT NULL");
                         if (request.TrophyType is { Length: > 0 } && Array.IndexOf(TrophyTypeNames, request.TrophyType) >= 0)
                         {
-                            clauses.Add($"{SortExpressions["name"]} LIKE @trophyTypePattern");
-                            parameters.Add(("@trophyTypePattern", "%" + request.TrophyType));
+                            var (baseWcid, legacyWcid) = GetTrophyTypeWcids(request.TrophyType);
+                            clauses.Add(
+                                "(ItemWeenieClassId BETWEEN @trophyTypeWcid AND @trophyTypeWcid + 9 OR ItemWeenieClassId = @trophyTypeLegacyWcid)"
+                            );
+                            parameters.Add(("@trophyTypeWcid", baseWcid));
+                            parameters.Add(("@trophyTypeLegacyWcid", legacyWcid));
                         }
                         AddMinMaxFilter(
                             "CAST(JSON_EXTRACT(ItemSnapshotJson, '$.PropertiesInt.TrophyQuality') AS SIGNED)",

@@ -232,7 +232,19 @@ public static class ItemSortOrder
         }
 
         // better trophies first
-        return (b.TrophyQuality ?? 0).CompareTo(a.TrophyQuality ?? 0);
+        result = (b.TrophyQuality ?? 0).CompareTo(a.TrophyQuality ?? 0);
+        if (result != 0)
+        {
+            return result;
+        }
+
+        result = (b.TrophyTier ?? 0).CompareTo(a.TrophyTier ?? 0);
+        if (result != 0)
+        {
+            return result;
+        }
+
+        return string.CompareOrdinal(a.TrophyCreature, b.TrophyCreature);
     }
 
     /// <summary>
@@ -292,12 +304,19 @@ public static class ItemSortOrder
 
     /// <summary>
     /// A trophy's type is the trophy it is at any quality: its base (quality 1) wcid, legacy trophies included.
-    /// The bases run in creature order, so types come out grouped and in that order. Other trophies go last.
+    /// The generic bases run in creature order, so types come out grouped and in that order. A retail family
+    /// follows the generic trophy it makes the essence of. Other trophies go last.
     /// </summary>
     public static long TrophyTypeRank(uint weenieClassId)
     {
         var baseWcid = TrophyWcids.ToBaseTrophyWcid(weenieClassId);
-        return baseWcid == 0 ? long.MaxValue : baseWcid;
+        if (baseWcid == 0)
+        {
+            return long.MaxValue;
+        }
+
+        var genericBase = TrophyWcids.GetEssenceBaseWcid(baseWcid);
+        return genericBase * 10_000_000L + (genericBase == baseWcid ? 0 : baseWcid);
     }
 
     private static int RankOrLast(int? value)

@@ -13,6 +13,7 @@ using ACE.Entity.Models;
 using ACE.Server.Entity;
 using ACE.Server.Entity.Actions;
 using ACE.Server.Factories;
+using ACE.Server.Factories.Tables;
 using ACE.Server.Network;
 using ACE.Server.Managers;
 using ACE.Server.Network.GameEvent.Events;
@@ -4688,7 +4689,9 @@ partial class Player
         }
 
         // For trophy item stacks, since the same WCID can have different quality levels
+        // and trophies of one quality can come from different tiers and creatures
         if ((sourceStack.TrophyQuality != targetStack.TrophyQuality) ||
+            !TrophyGrades.HaveSameSource(sourceStack, targetStack) ||
             (sourceStack.SpellDID != targetStack.SpellDID) ||
             (sourceStack.Spell2 != targetStack.Spell2) ||
             (sourceStack.BoostValue != targetStack.BoostValue))
@@ -6162,7 +6165,15 @@ partial class Player
         Prev_PutItemInContainer[0] = new PutItemInContainerEvent(itemGuid, containerGuid, placement);
     }
 
-    public void GiveFromEmote(WorldObject emoter, uint weenieClassId, int amount = 1, int palette = 0, float shade = 0)
+    /// <param name="trophyGrade">The quality and tier of the trophy this is given for, if it's a trade for one</param>
+    public void GiveFromEmote(
+        WorldObject emoter,
+        uint weenieClassId,
+        int amount = 1,
+        int palette = 0,
+        float shade = 0,
+        (int Quality, int Tier)? trophyGrade = null
+    )
     {
         if (emoter is null || weenieClassId == 0)
         {
@@ -6179,6 +6190,17 @@ partial class Player
 
             return;
         }
+
+        var emoteWeenieClassId = weenieClassId;
+        if (trophyGrade != null)
+        {
+            weenieClassId = TrophyGrades.GetGearWcid(
+                emoteWeenieClassId,
+                trophyGrade.Value.Tier,
+                DatabaseManager.World.GetCachedWeenie
+            );
+        }
+
         var itemsToReceive = new ItemsToReceive(this);
 
         itemsToReceive.Add(weenieClassId, amount);
@@ -6219,6 +6241,16 @@ partial class Player
                         $"Player.GiveFromEmote: Emoter is {emoter.Name} (0x{emoter.Guid}) | WCID: {emoter.WeenieClassId} is not able to be created."
                     );
                     return;
+                }
+
+                if (trophyGrade != null)
+                {
+                    TrophyGrades.ApplyToGear(
+                        item,
+                        DatabaseManager.World.GetCachedWeenie(emoteWeenieClassId),
+                        trophyGrade.Value.Quality,
+                        trophyGrade.Value.Tier
+                    );
                 }
 
                 if (item is Stackable)
@@ -6536,6 +6568,16 @@ partial class Player
         if (source.TrophyQuality.HasValue)
         {
             dest.TrophyQuality = source.TrophyQuality;
+        }
+
+        if (source.TrophyTier.HasValue)
+        {
+            dest.TrophyTier = source.TrophyTier;
+        }
+
+        if (source.TrophyCreature != null)
+        {
+            dest.TrophyCreature = source.TrophyCreature;
         }
 
         var sourceTargetType = source.GetProperty(PropertyInt.TargetType);

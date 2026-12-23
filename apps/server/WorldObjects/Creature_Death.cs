@@ -1183,7 +1183,7 @@ partial class Creature
                 var createdObjects = new List<WorldObject>();
                 foreach (var item in selected)
                 {
-                    var wo = WorldObjectFactory.CreateNewWorldObject(item, Tier ?? 1, frigidDropBonus);
+                    var wo = WorldObjectFactory.CreateNewWorldObject(item, Tier ?? 1, frigidDropBonus, Name);
                     if (wo != null)
                     {
                         createdObjects.Add(wo);

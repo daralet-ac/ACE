@@ -9,6 +9,7 @@ using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
 using ACE.Server.Entity;
 using ACE.Server.Factories;
+using ACE.Server.Factories.Tables;
 using ACE.Server.Managers;
 using ACE.Server.Network.Enum;
 using ACE.Server.Network.GameMessages.Messages;
@@ -1074,9 +1075,23 @@ public class AppraiseInfo
     {
         if (PropertiesInt.TryGetValue(PropertyInt.TrophyQuality, out var trophyQuality) && trophyQuality > 0)
         {
-            var qualityName = LootGenerationFactory.GetTrophyQualityName(trophyQuality);
+            if (TrophyGrades.IsTrophy(wo) && wo.TrophyTier is { } trophyTier)
+            {
+                // crafters and essences go by the type, which the creature's name can hide
+                if (wo.TrophyCreature != null)
+                {
+                    _extraPropertiesText += $"\nTrophy Type: {TrophyGrades.GetPlainName(wo)}";
+                }
 
-            _extraPropertiesText += $"\nQuality Level: {trophyQuality}";
+                _extraPropertiesText +=
+                    $"\nTrophy Tier: {trophyTier}. Crafter gear made from it needs {TrophyGrades.GetWieldDifficulty(trophyTier)} to wield, or level {TrophyGrades.GetRequiredLevel(trophyTier)} for jewelry."
+                    + $"\nTrophy Quality: {trophyQuality}. Sets its price and essence.";
+            }
+            else
+            {
+                _extraPropertiesText += $"\nQuality Level: {trophyQuality}";
+            }
+
             PropertiesString[PropertyString.Use] = _extraPropertiesText;
         }
     }

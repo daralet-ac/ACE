@@ -8,6 +8,7 @@ using ACE.Entity.Models;
 using ACE.Server.Entity;
 using ACE.Server.Entity.Actions;
 using ACE.Server.Factories;
+using ACE.Server.Factories.Tables;
 using ACE.Server.Factories.Tables.Wcids;
 using ACE.Server.Managers;
 using ACE.Server.Network.GameMessages.Messages;
@@ -233,8 +234,8 @@ public class TrophySolvent : Stackable
 
         // A trophy's WCID can be any of 10 quality variants (or, for items held from before
         // the per-quality WCID refactor, a legacy WCID) - normalize to the base WCID the map
-        // is keyed on.
-        var targetBaseWcid = TrophyWcids.ToBaseTrophyWcid(target.WeenieClassId);
+        // is keyed on. A retail family uses its generic trophy's entry.
+        var targetBaseWcid = TrophyWcids.GetEssenceBaseWcid(target.WeenieClassId);
 
         // Verify the trophy has a valid essence mapping with a supported effect
         if (!TrophyEssenceMap.TryGetValue(targetBaseWcid, out var mapEntry)
@@ -266,7 +267,7 @@ public class TrophySolvent : Stackable
             return;
         }
 
-        var essenceName = $"Essence of {target.Name}";
+        var essenceName = $"Essence of {TrophyGrades.GetNameWithQuality(target)}";
 
         // Compute skill check up front so the dialog can show the real success chance
         var craftSkill = player.GetCreatureSkill(mapEntry.Skill);
@@ -407,16 +408,18 @@ public class TrophySolvent : Stackable
         }
 
         // Set the essence name
-        essence.Name = $"Essence of {trophy.Name}";
-        essence.PluralName = $"Essences of {trophy.Name}";
+        essence.Name = $"Essence of {TrophyGrades.GetNameWithQuality(trophy)}";
+        essence.PluralName = $"Essences of {TrophyGrades.GetNameWithQuality(trophy)}";
 
         // Set target type so the essence can be used on Misc and Food items
         essence.TargetType = ItemType.Misc | ItemType.Food;
 
-        // Transfer the trophy's icon to the essence (IconUnderlayId remains unchanged from the base essence)
-        if (trophy.IconId != 0)
+        // Transfer the trophy's icon to the essence (IconUnderlayId remains unchanged from the base essence). It's the
+        // weenie's, as essences of the same name should look the same whichever creature the trophy came from.
+        var iconId = TrophyGrades.GetWeenie(trophy.WeenieClassId)?.GetProperty(PropertyDataId.Icon) ?? trophy.IconId;
+        if (iconId != 0)
         {
-            essence.SetProperty(PropertyDataId.Icon, trophy.IconId);
+            essence.SetProperty(PropertyDataId.Icon, iconId);
         }
 
         // Transfer the trophy quality
@@ -435,7 +438,7 @@ public class TrophySolvent : Stackable
 
         var qualityOffset = (trophy.TrophyQuality ?? 1) - 1;
 
-        var trophyBaseWcid = TrophyWcids.ToBaseTrophyWcid(trophy.WeenieClassId);
+        var trophyBaseWcid = TrophyWcids.GetEssenceBaseWcid(trophy.WeenieClassId);
 
         if (TrophyEssenceMap.TryGetValue(trophyBaseWcid, out var essenceData))
         {

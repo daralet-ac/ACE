@@ -15,6 +15,7 @@ using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
 using ACE.Server.Entity;
 using ACE.Server.Entity.Actions;
+using ACE.Server.Factories.Tables;
 using ACE.Server.Factories.Tables.Wcids;
 using ACE.Server.Managers;
 using ACE.Server.Network;
@@ -333,6 +334,8 @@ public abstract partial class WorldObject : IActor
         EmoteManager = new EmoteManager(this);
         EnchantmentManager = new EnchantmentManagerWithCaching(this);
 
+        TrophyGrades.Initialize(this);
+
         if (Placement == null)
         {
             Placement = ACE.Entity.Enum.Placement.Resting;
@@ -354,26 +357,25 @@ public abstract partial class WorldObject : IActor
 
     public bool HasGiveOrRefuseEmoteForItem(WorldObject item, out PropertiesEmote emote)
     {
-        // A trophy's WCID can be any of 10 quality variants (or, for items held from before
-        // the per-quality WCID refactor, a legacy WCID) - normalize to the base WCID that
-        // NPC Refuse/Give rows actually reference, so one row still matches every quality.
-        var trophyBaseWcid = TrophyWcids.ToBaseTrophyWcid(item.WeenieClassId);
-        var matchWcid = trophyBaseWcid != 0 ? trophyBaseWcid : item.WeenieClassId;
-
-        // NPC refuses this item, with a custom response
-        var refuseItem = EmoteManager.GetEmoteSet(EmoteCategory.Refuse, null, null, matchWcid);
-        if (refuseItem != null)
+        // A trophy matches a row for its own quality first, then the base (quality 1) row,
+        // so an NPC can reward each quality differently or answer them all with one row.
+        foreach (var matchWcid in TrophyWcids.GetEmoteMatchWcids(item.WeenieClassId, item.TrophyQuality))
         {
-            emote = refuseItem;
-            return true;
-        }
+            // NPC refuses this item, with a custom response
+            var refuseItem = EmoteManager.GetEmoteSet(EmoteCategory.Refuse, null, null, matchWcid);
+            if (refuseItem != null)
+            {
+                emote = refuseItem;
+                return true;
+            }
 
-        // NPC accepts this item
-        var giveItem = EmoteManager.GetEmoteSet(EmoteCategory.Give, null, null, matchWcid);
-        if (giveItem != null)
-        {
-            emote = giveItem;
-            return true;
+            // NPC accepts this item
+            var giveItem = EmoteManager.GetEmoteSet(EmoteCategory.Give, null, null, matchWcid);
+            if (giveItem != null)
+            {
+                emote = giveItem;
+                return true;
+            }
         }
 
         emote = null;

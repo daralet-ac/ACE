@@ -707,25 +707,17 @@ public class EmoteManager
 
                     var weenieClassId = emote.WeenieClassId;
 
-                    // Trophies
-                    if (WorldObject is Creature { RefusalItem.Item1: { Value: not null, TrophyQuality: not null } } creatureObject)
-                    {
-                        stackSize = creatureObject.RefusalItem.Item1.Value ?? 1;
-
-                        // For Trophy Smith, allow wcid to iterate to provide a scaled reward based on trophy quality
-                        var trophyQualityIteration = 0u;
-                        if (creatureObject is { WeenieClassId: 3932 })
-                        {
-                            stackSize = 1;
-                            trophyQualityIteration = (uint)((creatureObject.RefusalItem.Item1.TrophyQuality - 1) ?? 0);
-                            weenieClassId += trophyQualityIteration;
-                        }
-                    }
-
                     // Sigil Trinkets
                     if (WorldObject is Creature { RefusalItem.Item1: { WeenieType: WeenieType.SigilTrinket} } creatureObject2)
                     {
                         stackSize = (creatureObject2.RefusalItem.Item1.Value / 10) ?? 1;
+                    }
+
+                    // read now, as the trophy may be gone by the time the item is given
+                    (int, int)? trophyGrade = null;
+                    if (creature?.RefusalItem.Item1 is { TrophyQuality: { } trophyQuality, TrophyTier: { } trophyTier })
+                    {
+                        trophyGrade = (trophyQuality, trophyTier);
                     }
 
                     var motionChain = new ActionChain();
@@ -743,7 +735,8 @@ public class EmoteManager
                                 weenieClassId ?? 0,
                                 stackSize > 0 ? stackSize : 1,
                                 emote.Palette ?? 0,
-                                emote.Shade ?? 0
+                                emote.Shade ?? 0,
+                                trophyGrade
                             )
                     );
                     motionChain.EnqueueChain();
@@ -1040,10 +1033,9 @@ public class EmoteManager
                 {
                     var numRequired = emote.StackSize ?? 1;
 
-                    // Trophy Refuse/InqYesNo/InqOwnsItems rows are written against the base
-                    // (quality 1) WCID so one row matches every quality (see
-                    // TrophyWcids.ToBaseTrophyWcid / WorldObject.HasGiveOrRefuseEmoteForItem).
-                    // Resolve to the WCID of the item actually examined, or a quality-10
+                    // Trophy Refuse/InqYesNo/InqOwnsItems rows are written against either
+                    // the exact quality's WCID or the base (quality 1) WCID, which matches every
+                    // quality (see TrophyWcids.GetEmoteMatchWcids). Resolve to the WCID of the item actually examined, or a quality-10
                     // trophy would never be found under the base WCID this check was written for.
                     var wcidToCheck =
                         creature?.RefusalItem.Item1 is { TrophyQuality: not null } refusedTrophyItem
@@ -2269,14 +2261,15 @@ public class EmoteManager
                         break;
                     }
 
-                    // Trophy Refuse/InqYesNo/TakeItems rows are written against the base
-                    // (quality 1) WCID so one row matches every quality (see
-                    // TrophyWcids.ToBaseTrophyWcid / WorldObject.HasGiveOrRefuseEmoteForItem).
-                    // Resolve to the WCID of the item actually examined, or a quality-10
+                    // Trophy Refuse/InqYesNo/TakeItems rows are written against either
+                    // the exact quality's WCID or the base (quality 1) WCID, which matches every
+                    // quality (see TrophyWcids.GetEmoteMatchWcids). Resolve to the WCID of the item actually examined, or a quality-10
                     // trophy would never be found under the base WCID this row was written for.
+                    string trophyNameToTake = null;
                     if (creature?.RefusalItem.Item1 is { TrophyQuality: not null } refusedTrophyItemToTake)
                     {
                         weenieItemToTake = refusedTrophyItemToTake.WeenieClassId;
+                        trophyNameToTake = refusedTrophyItemToTake.GetPluralName();
                     }
 
                     // If a guid was stored during a Refuse emote, make sure that specific item is taken
@@ -2301,7 +2294,7 @@ public class EmoteManager
 
                             if (!WorldObject.TakeItemsSilently.HasValue || WorldObject.TakeItemsSilently == false)
                             {
-                                var msg = $"You hand over {amount} of your {itemTaken.GetPluralName()}.";
+                                var msg = $"You hand over {amount} of your {trophyNameToTake ?? itemTaken.GetPluralName()}.";
                                 player.Session.Network.EnqueueSend(
                                     new GameMessageSystemChat(msg, ChatMessageType.Broadcast)
                                 );

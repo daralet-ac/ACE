@@ -1,4 +1,5 @@
 using System;
+using ACE.Database;
 using ACE.Entity;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
@@ -153,15 +154,26 @@ public class Destabilizer : Stackable
         return true;
     }
 
-    private static bool IsQuestItem(WorldObject target)
+    internal static bool IsQuestItem(WorldObject target)
     {
         return target != null
             && (
                 target.MutableQuestItem
                 || target.UpgradeableQuestItem
+                || IsTrophyGear(target)
                 || !string.IsNullOrWhiteSpace(target.Quest)
                 || !string.IsNullOrWhiteSpace(target.QuestRestriction)
             );
+    }
+
+    /// <summary>
+    /// Reads the weenie as well, since trophy gear handed out before the property existed doesn't carry it
+    /// </summary>
+    private static bool IsTrophyGear(WorldObject target)
+    {
+        var weenie = target.Weenie ?? DatabaseManager.World?.GetCachedWeenie(target.WeenieClassId);
+
+        return target.GetProperty(PropertyBool.TrophyGear) ?? weenie?.GetProperty(PropertyBool.TrophyGear) ?? false;
     }
 
     private static double? GetVariancePercentOverride(WorldObject source)
