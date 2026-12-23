@@ -16,7 +16,9 @@ internal static class SigilTrinketConfig
         bool SetIntensity,
         bool SetReduction,
         bool SetManaReservedZero,
-        SigilTrinketPace Pace
+        SigilTrinketPace Pace,
+        // no longer drops, but the ones players have keep working, and so do the boxes they bought before
+        bool Retired = false
     );
 
     /// <summary>
@@ -217,7 +219,8 @@ The level of the debuff is equal to the level of the cast spell.",
                 false,
                 false,
                 false,
-                SigilTrinketPace.Standard
+                SigilTrinketPace.Standard,
+                Retired: true
             ),
             [3] = new SigilStatConfig(
                 "green",
@@ -230,23 +233,14 @@ The level of the debuff is equal to the level of the cast spell.",
                 false,
                 false,
                 false,
-                SigilTrinketPace.Standard
+                SigilTrinketPace.Standard,
+                Retired: true
             )
         };
 
     public static IReadOnlyDictionary<int, SigilStatConfig> WarMagicScarab { get; } =
         new Dictionary<int, SigilStatConfig>
         {
-            [0] = new SigilStatConfig(
-                "olive",
-                "olive",
-                " of Duplication",
-                "Whenever the wielder casts a War spell, there is a chance that the spell will be duplicated and cast against the same target.",
-                false,
-                false,
-                false,
-                SigilTrinketPace.Long
-            ),
             [1] = new SigilStatConfig(
                 "yellow",
                 "yellow",
@@ -266,22 +260,9 @@ The level of the debuff is equal to the level of the cast spell.",
                 false,
                 false,
                 SigilTrinketPace.Standard
-            ),
-            [(int)SigilTrinketWarMagicEffect.Shielding] = new SigilStatConfig(
-                "gray",
-                "gray",
-                " of Shielding",
-                "Whenever the wielder casts a War spell, there is a chance they will gain a protective buff, increasing damage reduction rating for 10 seconds.\n\nThe level of the buff is equal to the level of the cast spell.",
-                false,
-                false,
-                false,
-                SigilTrinketPace.Standard
             )
         };
 
-    /// <summary>
-    /// Retired, see GetRetiredCandidates
-    /// </summary>
     public static IReadOnlyDictionary<int, SigilStatConfig> LifeWarMagicScarab { get; } =
         new Dictionary<int, SigilStatConfig>
         {
@@ -293,7 +274,8 @@ The level of the debuff is equal to the level of the cast spell.",
                 true,
                 false,
                 false,
-                SigilTrinketPace.Standard
+                SigilTrinketPace.Standard,
+                Retired: true
             ),
             [1] = new SigilStatConfig(
                 "gray",
@@ -313,7 +295,18 @@ The level of the debuff is equal to the level of the cast spell.",
                 false,
                 true,
                 true,
-                SigilTrinketPace.Fast
+                SigilTrinketPace.Fast,
+                Retired: true
+            ),
+            [(int)SigilTrinketLifeWarMagicEffect.Duplicate] = new SigilStatConfig(
+                "olive",
+                "olive",
+                " of Duplication",
+                "Whenever the wielder casts a War spell, or a Life spell that heals, harms, drains or launches a projectile, there is a chance that the spell will be duplicated and cast against the same target.\n\nThe duplicate costs nothing.",
+                false,
+                false,
+                false,
+                SigilTrinketPace.Long
             )
         };
 
@@ -686,7 +679,8 @@ The level of the debuff is equal to the level of the cast spell.",
             SigilTrinketType.Scarab =>
             [
                 ("lifeMagicScarab", [Skill.LifeMagic]),
-                ("warMagicScarab", [Skill.WarMagic])
+                ("warMagicScarab", [Skill.WarMagic]),
+                ("lifeWarMagicScarab", [Skill.LifeMagic, Skill.WarMagic])
             ],
             SigilTrinketType.PocketWatch => [("physicalDefensePocketWatch", [Skill.PhysicalDefense])],
             SigilTrinketType.Top => [("magicDefenseTop", [Skill.MagicDefense])],
@@ -700,14 +694,29 @@ The level of the debuff is equal to the level of the cast spell.",
     }
 
     /// <summary>
-    /// Skill lists that a type of trinket no longer rolls. The ones players have keep working, and so do the boxes they
-    /// bought before.
+    /// The effect ids of a map that new trinkets can roll
     /// </summary>
-    public static (string MapName, List<Skill> Skills)[] GetRetiredCandidates(int? sigilTrinketType)
+    public static List<int> GetRollableEffectIds(IReadOnlyDictionary<int, SigilStatConfig> map)
     {
-        return (SigilTrinketType?)sigilTrinketType == SigilTrinketType.Scarab
-            ? [("lifeWarMagicScarab", [Skill.LifeMagic, Skill.WarMagic])]
-            : [];
+        return map.Where(entry => !entry.Value.Retired).Select(entry => entry.Key).ToList();
+    }
+
+    /// <summary>
+    /// The Life and War Magic effect that a War Magic scarab's effect has become, or null if it's still War Magic only
+    /// </summary>
+    public static SigilTrinketLifeWarMagicEffect? GetSharedScarabEffect(IReadOnlyList<Skill> skills, int? effectId)
+    {
+        if (skills is not [Skill.WarMagic])
+        {
+            return null;
+        }
+
+        return (SigilTrinketWarMagicEffect?)effectId switch
+        {
+            SigilTrinketWarMagicEffect.Duplicate => SigilTrinketLifeWarMagicEffect.Duplicate,
+            SigilTrinketWarMagicEffect.Shielding => SigilTrinketLifeWarMagicEffect.Shielding,
+            _ => null
+        };
     }
 
     /// <summary>
@@ -724,7 +733,7 @@ The level of the debuff is equal to the level of the cast spell.",
 
         var allowed = trinket.AllowedSpecializedSkills;
 
-        foreach (var (mapName, skills) in GetCandidates(trinket.SigilTrinketType).Concat(GetRetiredCandidates(trinket.SigilTrinketType)))
+        foreach (var (mapName, skills) in GetCandidates(trinket.SigilTrinketType))
         {
             if (!TryGetMap(mapName, out var map) || !map.TryGetValue(effectId, out var candidate))
             {

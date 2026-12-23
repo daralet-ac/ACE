@@ -324,7 +324,7 @@ partial class Player
     /// <summary>
     /// Casts a fellowship spell on the caster's fellows in range
     /// </summary>
-    private void CastOnFellows(Spell spell, bool isWeaponSpell)
+    internal void CastOnFellows(Spell spell, bool isWeaponSpell, bool sigilTrinketSpell = false)
     {
         var fellows = GetFellowshipTargets();
         foreach (var fellow in fellows)
@@ -344,7 +344,7 @@ partial class Player
                 continue;
             }
 
-            CastPlayerSpellOn(fellow, spell, isWeaponSpell);
+            CastPlayerSpellOn(fellow, spell, isWeaponSpell, sigilTrinketSpell);
         }
     }
 

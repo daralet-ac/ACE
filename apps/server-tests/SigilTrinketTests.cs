@@ -130,7 +130,7 @@ public class SigilTrinketTests
         var count = 0;
         foreach (SigilTrinketType type in Enum.GetValues<SigilTrinketType>())
         {
-            foreach (var (mapName, _) in SigilTrinketConfig.GetCandidates((int)type).Concat(SigilTrinketConfig.GetRetiredCandidates((int)type)))
+            foreach (var (mapName, _) in SigilTrinketConfig.GetCandidates((int)type))
             {
                 Assert.IsTrue(SigilTrinketConfig.TryGetMap(mapName, out var map), mapName);
                 foreach (var config in map.Values)
@@ -144,7 +144,7 @@ public class SigilTrinketTests
             }
         }
 
-        Assert.AreEqual(37, count);
+        Assert.AreEqual(36, count);
     }
 
     [TestMethod]
@@ -163,7 +163,7 @@ public class SigilTrinketTests
 
                 foreach (var skill in skills)
                 {
-                    effectsPerSkill[skill] = effectsPerSkill.GetValueOrDefault(skill) + map.Count;
+                    effectsPerSkill[skill] = effectsPerSkill.GetValueOrDefault(skill) + SigilTrinketConfig.GetRollableEffectIds(map).Count;
                 }
 
                 foreach (var config in map.Values)
@@ -186,73 +186,138 @@ public class SigilTrinketTests
     }
 
     [TestMethod]
-    public void Shielding_TriggersForWarOnly_AndTheOldOneForLifeAndVoidToo()
+    public void WarScarabs_OfDuplicationAndShielding_BecomeShared()
     {
-        var war = WithEffect(SigilTrinketType.Scarab, [Skill.WarMagic], (int)SigilTrinketWarMagicEffect.Shielding, 10, 0.75);
-        var old = LifeWarScarab(SigilTrinketLifeWarMagicEffect.Shielding);
-
         foreach (
-            var (skill, warTriggers) in new[] { (Skill.WarMagic, true), (Skill.VoidMagic, false), (Skill.LifeMagic, false) }
+            var (warEffect, effect) in new[]
+            {
+                (SigilTrinketWarMagicEffect.Duplicate, SigilTrinketLifeWarMagicEffect.Duplicate),
+                (SigilTrinketWarMagicEffect.Shielding, SigilTrinketLifeWarMagicEffect.Shielding)
+            }
         )
         {
-            // casts ask for the Life/War effect, whichever scarab is worn
-            var cast = new SigilTrinketEvent { Skill = skill, EffectId = SigilTrinketLifeWarMagicEffect.Shielding };
-            Assert.AreEqual(warTriggers, cast.SigilTrinketValidationChecks(war), skill.ToString());
-            Assert.IsTrue(cast.SigilTrinketValidationChecks(old), skill.ToString());
+            var owned = WithEffect(SigilTrinketType.Scarab, [Skill.WarMagic], (int)warEffect, 30, 0.8);
+            TrinketTinkering.MigrateSharedScarab(owned);
+
+            // a box from before it was shared
+            var boxed = WithEffect(SigilTrinketType.Scarab, null, 0, 30, 0.8);
+            Assert.IsTrue(Roll(boxed, (int)warEffect, [Skill.WarMagic]));
+
+            foreach (var scarab in new[] { owned, boxed })
+            {
+                Assert.AreEqual((int)effect, scarab.SigilTrinketEffectId);
+                CollectionAssert.AreEquivalent(new[] { Skill.LifeMagic, Skill.WarMagic }, scarab.AllowedSpecializedSkills);
+                Assert.IsTrue(SigilTrinketConfig.TryGetConfig(scarab, out var config));
+                Assert.AreEqual(config.UseText, scarab.Use);
+                Assert.IsFalse(config.Retired);
+            }
+
+            Assert.AreEqual(30, owned.CooldownDuration);
+            Assert.AreEqual(0.8, owned.SigilTrinketTriggerChance);
         }
 
-        // Detonation shares its number with the old Shielding
-        var detonation = WithEffect(SigilTrinketType.Scarab, [Skill.WarMagic], (int)SigilTrinketWarMagicEffect.Detonate, 10, 0.75);
-        var warCast = new SigilTrinketEvent { Skill = Skill.WarMagic, EffectId = SigilTrinketLifeWarMagicEffect.Shielding };
-        Assert.IsFalse(warCast.SigilTrinketValidationChecks(detonation));
+        // Detonation has the same number as the shared Shielding
+        var detonation = WithEffect(SigilTrinketType.Scarab, [Skill.WarMagic], (int)SigilTrinketWarMagicEffect.Detonate, 15, 0.6);
+        TrinketTinkering.MigrateSharedScarab(detonation);
+        CollectionAssert.AreEqual(new[] { Skill.WarMagic }, detonation.AllowedSpecializedSkills);
+        Assert.AreEqual((int)SigilTrinketWarMagicEffect.Detonate, detonation.SigilTrinketEffectId);
+    }
+
+    [TestMethod]
+    public void Shielding_TriggersForLifeAndWar()
+    {
+        foreach (var skill in new[] { Skill.LifeMagic, Skill.WarMagic })
+        {
+            var cast = new SigilTrinketEvent { Skill = skill, EffectId = SigilTrinketLifeWarMagicEffect.Shielding };
+            Assert.IsTrue(cast.SigilTrinketValidationChecks(LifeWarScarab(SigilTrinketLifeWarMagicEffect.Shielding)));
+            Assert.IsFalse(cast.SigilTrinketValidationChecks(LifeWarScarab(SigilTrinketLifeWarMagicEffect.Duplicate)));
+        }
+    }
+
+    [TestMethod]
+    [DataRow(Skill.WarMagic, SpellType.Projectile, SpellCategory.FireMissile, 0, true, DisplayName = "War bolt")]
+    [DataRow(Skill.WarMagic, SpellType.Enchantment, SpellCategory.Undef, 0, false, DisplayName = "War enchantment")]
+    [DataRow(Skill.LifeMagic, SpellType.Boost, SpellCategory.HealthRaising, 0, true, DisplayName = "Heal, Harm")]
+    [DataRow(Skill.LifeMagic, SpellType.FellowBoost, SpellCategory.HealthRaising, 0, true, DisplayName = "Heal Fellowship")]
+    [DataRow(Skill.LifeMagic, SpellType.LifeProjectile, SpellCategory.Undef, 0, true, DisplayName = "Martyr's Hecatomb")]
+    [DataRow(
+        Skill.LifeMagic,
+        SpellType.Transfer,
+        SpellCategory.Undef,
+        (int)(TransferFlags.TargetSource | TransferFlags.CasterDestination),
+        true,
+        DisplayName = "Drain"
+    )]
+    [DataRow(
+        Skill.LifeMagic,
+        SpellType.Transfer,
+        SpellCategory.Undef,
+        (int)(TransferFlags.CasterSource | TransferFlags.TargetDestination),
+        false,
+        DisplayName = "Infuse"
+    )]
+    [DataRow(
+        Skill.LifeMagic,
+        SpellType.Transfer,
+        SpellCategory.Undef,
+        (int)(TransferFlags.CasterSource | TransferFlags.CasterDestination),
+        false,
+        DisplayName = "Stamina to Mana Self"
+    )]
+    [DataRow(Skill.LifeMagic, SpellType.Enchantment, SpellCategory.Undef, 0, false, DisplayName = "Vitality Mend")]
+    public void Duplication_CopiesSpellsThatActOnTheSpot(
+        Skill skill,
+        SpellType type,
+        SpellCategory category,
+        int transferFlags,
+        bool expected
+    )
+    {
+        Assert.AreEqual(expected, SigilTrinket.CanDuplicate(skill, type, category, (TransferFlags)transferFlags));
     }
 
     [TestMethod]
     public void RetiredScarabs_KeepWorking_ButDoNotDrop()
     {
-        foreach (
-            var (effect, name) in new[]
+        var retired = new[] { " of Artifice", " of Growth", " of Intensity", " of Reduction" };
+
+        foreach (var (mapName, skills) in SigilTrinketConfig.GetCandidates((int)SigilTrinketType.Scarab))
+        {
+            SigilTrinketConfig.TryGetMap(mapName, out var map);
+            foreach (var (effectId, config) in map)
             {
-                (SigilTrinketLifeWarMagicEffect.Intensity, " of Intensity"),
-                (SigilTrinketLifeWarMagicEffect.Shielding, " of Shielding"),
-                (SigilTrinketLifeWarMagicEffect.Reduction, " of Reduction")
+                Assert.AreEqual(retired.Contains(config.NameSuffix), config.Retired, config.NameSuffix);
+
+                // a box always gives its effect, and the trinket is read as that effect
+                var boxed = WithEffect(SigilTrinketType.Scarab, null, 0, 10, 0.75);
+                Assert.IsTrue(Roll(boxed, effectId, skills));
+                Assert.IsTrue(SigilTrinketConfig.TryGetConfig(boxed, out var found));
+                Assert.AreSame(config, found);
             }
-        )
-        {
-            // without the retired list, these would be read as the Life scarab with the same number
-            Assert.IsTrue(SigilTrinketConfig.TryGetConfig(LifeWarScarab(effect), out var config));
-            Assert.AreEqual(name, config.NameSuffix);
-
-            var cast = new SigilTrinketEvent { Skill = Skill.LifeMagic, EffectId = effect };
-            Assert.IsTrue(cast.SigilTrinketValidationChecks(LifeWarScarab(effect)), name);
-
-            // a box bought before still gives its effect
-            var boxed = LifeWarScarab(effect);
-            var candidates = SigilTrinketConfig.GetCandidates((int)SigilTrinketType.Scarab);
-            Assert.IsTrue(
-                LootGenerationFactory.TryApplyRandomMatchingMap(
-                    new TreasureDeath { Tier = 5 },
-                    boxed,
-                    (int)effect,
-                    candidates,
-                    [Skill.LifeMagic, Skill.WarMagic]
-                )
-            );
-            Assert.AreEqual(2, boxed.AllowedSpecializedSkills.Count);
-            Assert.AreEqual((int)effect, boxed.SigilTrinketEffectId);
         }
 
-        for (var i = 0; i < 200; i++)
+        var dropped = new HashSet<string>();
+        for (var i = 0; i < 500; i++)
         {
-            var loot = LifeWarScarab(SigilTrinketLifeWarMagicEffect.Intensity);
-            LootGenerationFactory.TryApplyRandomMatchingMap(
-                new TreasureDeath { Tier = 5 },
-                loot,
-                null,
-                SigilTrinketConfig.GetCandidates((int)SigilTrinketType.Scarab)
-            );
-            Assert.AreEqual(1, loot.AllowedSpecializedSkills.Count);
+            var loot = WithEffect(SigilTrinketType.Scarab, null, 0, 10, 0.75);
+            Assert.IsTrue(Roll(loot, null, null));
+            SigilTrinketConfig.TryGetConfig(loot, out var config);
+            Assert.IsFalse(config.Retired, config.NameSuffix);
+            dropped.Add(config.NameSuffix);
         }
+
+        Assert.AreEqual(6, dropped.Count);
+    }
+
+    private static bool Roll(SigilTrinket trinket, int? effectId, List<Skill> skills)
+    {
+        return LootGenerationFactory.TryApplyRandomMatchingMap(
+            new TreasureDeath { Tier = 5 },
+            trinket,
+            effectId,
+            SigilTrinketConfig.GetCandidates((int)SigilTrinketType.Scarab),
+            skills
+        );
     }
 
     private static SigilTrinket LifeWarScarab(SigilTrinketLifeWarMagicEffect effect)
@@ -400,7 +465,10 @@ public class SigilTrinketTests
 
     private static SigilTrinket Scarab(int effectId, double cooldown, double chance)
     {
-        return WithEffect(SigilTrinketType.Scarab, [Skill.WarMagic], effectId, cooldown, chance);
+        var scarab = WithEffect(SigilTrinketType.Scarab, [Skill.WarMagic], effectId, cooldown, chance);
+        // as when it loads
+        TrinketTinkering.MigrateSharedScarab(scarab);
+        return scarab;
     }
 
     private static SigilTrinket WithEffect(SigilTrinketType type, List<Skill> skills, int effectId, double cooldown, double chance)
@@ -457,7 +525,7 @@ public class SigilTrinketTests
             Assert.IsFalse(SigilTrinketEvent.IsSelfBuff(effect), effect.ToString());
         }
 
-        Assert.IsFalse(SigilTrinketEvent.IsSelfBuff(SigilTrinketWarMagicEffect.Duplicate));
+        Assert.IsFalse(SigilTrinketEvent.IsSelfBuff(SigilTrinketLifeWarMagicEffect.Duplicate));
         Assert.IsFalse(SigilTrinketEvent.IsSelfBuff(SigilTrinketWarMagicEffect.Detonate));
     }
 

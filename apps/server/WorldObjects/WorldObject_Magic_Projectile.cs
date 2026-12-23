@@ -4,11 +4,42 @@ using ACE.Common;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
 using ACE.Server.Entity;
+using ACE.Server.WorldObjects.Entity;
 
 namespace ACE.Server.WorldObjects;
 
 partial class WorldObject
 {
+    /// <summary>
+    /// The vital of the caster's that a Life projectile (Martyr's) is paid with, or null if it has another damage type
+    /// </summary>
+    private static (CreatureVital Vital, DamageType DamageType) GetLifeProjectileVital(Creature caster, Spell spell)
+    {
+        if (spell.DamageType.HasFlag(DamageType.Mana))
+        {
+            return (caster.Mana, DamageType.Mana);
+        }
+
+        if (spell.DamageType.HasFlag(DamageType.Stamina))
+        {
+            return (caster.Stamina, DamageType.Stamina);
+        }
+
+        return spell.DamageType.HasFlag(DamageType.Health)
+            ? (caster.Health, DamageType.Health)
+            : (null, DamageType.Undef);
+    }
+
+    /// <summary>
+    /// How much of the caster's vital a Life projectile takes if it's cast now
+    /// </summary>
+    internal static uint GetLifeProjectileCost(Creature caster, Spell spell)
+    {
+        var (vital, _) = GetLifeProjectileVital(caster, spell);
+
+        return vital == null ? 0 : (uint)Math.Round(vital.Current * spell.DrainPercentage);
+    }
+
     /// <summary>
     /// Handles casting SpellType.Projectile / LifeProjectile / EnchantmentProjectile spells
     /// </summary>
@@ -44,27 +75,26 @@ partial class WorldObject
         }
         else if (spell.School == MagicSchool.LifeMagic && caster != null)
         {
-            if (spell.DamageType.HasFlag(DamageType.Mana))
+            var (vital, vitalType) = GetLifeProjectileVital(caster, spell);
+
+            if (vital != null)
             {
-                var tryDamage = (int)
-                    Math.Round(caster.GetCreatureVital(PropertyAttribute2nd.Mana).Current * spell.DrainPercentage);
-                damage = (uint)-caster.UpdateVitalDelta(caster.Mana, -tryDamage);
-                damageType = DamageType.Mana;
-            }
-            else if (spell.DamageType.HasFlag(DamageType.Stamina))
-            {
-                var tryDamage = (int)
-                    Math.Round(caster.GetCreatureVital(PropertyAttribute2nd.Stamina).Current * spell.DrainPercentage);
-                damage = (uint)-caster.UpdateVitalDelta(caster.Stamina, -tryDamage);
-                damageType = DamageType.Stamina;
-            }
-            else if (spell.DamageType.HasFlag(DamageType.Health))
-            {
-                var tryDamage = (int)
-                    Math.Round(caster.GetCreatureVital(PropertyAttribute2nd.Health).Current * spell.DrainPercentage);
-                damage = (uint)-caster.UpdateVitalDelta(caster.Health, -tryDamage);
-                caster.DamageHistory.Add(this, DamageType.Health, damage);
-                damageType = DamageType.Health;
+                damageType = vitalType;
+
+                if (spell.PaidLifeProjectileDamage is { } paid)
+                {
+                    damage = paid;
+                }
+                else
+                {
+                    var tryDamage = (int)GetLifeProjectileCost(caster, spell);
+                    damage = (uint)-caster.UpdateVitalDelta(vital, -tryDamage);
+
+                    if (vitalType == DamageType.Health)
+                    {
+                        caster.DamageHistory.Add(this, DamageType.Health, damage);
+                    }
+                }
             }
             else if (spell.DamageType != DamageType.Undef)
             {

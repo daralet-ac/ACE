@@ -356,6 +356,12 @@ partial class Spell
     /// Multiplies an enchantment's duration on top of SpellPowerMod, e.g. a Lingering Sigil Trinket's spells (1.5)
     /// </summary>
     public float SpellDurationMod = 1.0f;
+
+    /// <summary>
+    /// What was already paid for a Life projectile (Martyr's), if it's a copy of another cast: it deals damage as if the
+    /// caster paid this, and costs them nothing
+    /// </summary>
+    public uint? PaidLifeProjectileDamage;
     public float SpellStatModVal;
 
     //==================================

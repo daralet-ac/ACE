@@ -327,6 +327,7 @@ partial class WorldObject
                 [
                     SigilTrinketLifeWarMagicEffect.Intensity,
                     SigilTrinketLifeWarMagicEffect.Shielding,
+                    SigilTrinketLifeWarMagicEffect.Duplicate,
                     SigilTrinketLifeMagicEffect.CastProt,
                     SigilTrinketLifeMagicEffect.CastVuln,
                     SigilTrinketLifeMagicEffect.CastItemBuff,
@@ -338,7 +339,7 @@ partial class WorldObject
                 [
                     SigilTrinketLifeWarMagicEffect.Intensity,
                     SigilTrinketLifeWarMagicEffect.Shielding,
-                    SigilTrinketWarMagicEffect.Duplicate,
+                    SigilTrinketLifeWarMagicEffect.Duplicate,
                 ]
             ),
             [MagicSchool.VoidMagic] = (

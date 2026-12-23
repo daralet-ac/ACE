@@ -448,6 +448,29 @@ public static class TrinketTinkering
     }
 
     /// <summary>
+    /// Makes a War Magic scarab of Duplication or Shielding the shared one, so Life Magic can wield and trigger it too
+    /// </summary>
+    public static void MigrateSharedScarab(SigilTrinket trinket)
+    {
+        if (
+            trinket.SigilTrinketType != (int)SigilTrinketType.Scarab
+            || SigilTrinketConfig.GetSharedScarabEffect(trinket.AllowedSpecializedSkills, trinket.SigilTrinketEffectId)
+                is not { } effect
+        )
+        {
+            return;
+        }
+
+        trinket.SigilTrinketEffectId = (int)effect;
+        trinket.AllowedSpecializedSkills = [Skill.LifeMagic, Skill.WarMagic];
+
+        if (SigilTrinketConfig.TryGetConfig(trinket, out var config))
+        {
+            trinket.Use = config.UseText;
+        }
+    }
+
+    /// <summary>
     /// Gives Goggles their effect's current color. Exposure, Avoidance and Treachery had colors that others have now, and a
     /// trinket keeps the one it was made with.
     /// </summary>

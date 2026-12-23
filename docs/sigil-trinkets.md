@@ -90,8 +90,8 @@ Crushing trinkets had good and bad chance rolls swapped, and the migration swaps
 
 | Skill | Has | New |
 |---|---|---|
-| War | Duplication, Detonation, Crushing | Shielding (was Life and War) |
-| Life | Protection, Vulnerability, Artifice, Growth | |
+| War | Duplication, Shielding, Detonation, Crushing | |
+| Life | Duplication, Shielding, Protection, Vulnerability | |
 | Shield | Might, Aggression | Rallying, Bastion |
 | Two-Handed | Might, Aggression | Rallying, Reaping |
 | Dual Wield | Assailment, Swift Killer | Pursuit, Flurry |
@@ -123,8 +123,9 @@ Crushing trinkets had good and bad chance rolls swapped, and the migration swaps
 
 - **Rallying**: the second draft dropped it for triggering too rarely. That was wrong: a high chance and a buff for the whole fellowship make up for it.
 - **Shadows**: hooks the failed check in `Player.TestStealth`. The 5 seconds are the protection Smokescreen's vanish already gives.
-- **Shielding** is War only since 2026-12-23. Only War spells trigger it. Older ones need Life or War, and Life and Void spells trigger them too.
-- **Intensity and Reduction** are retired since 2026-12-23, to be reworked: they don't drop and the vendor doesn't sell them. They're the only effects with a stat of their own. The ones players have keep working, and unopened boxes still give them (`SigilTrinketConfig.GetRetiredCandidates`). Their config has to stay: without it an Intensity scarab would be read as Protection, which has the same effect number.
+- **Duplication and Shielding** are shared by Life and War since 2026-12-23. War-only ones become the shared one when they load, and so does what an unopened box gives. Shielding also triggers on Void spells.
+- **Duplication on Life spells** copies those that heal, harm or drain on the spot, fellowship ones included, and Martyr's (`SigilTrinket.CanDuplicate`). A copy of Martyr's costs no health, and hits as hard as the original. It doesn't copy Infuse, whose copy would cost the caster's vitals again, nor enchantments (Vitality Mend), whose copy would only refresh the first.
+- **Artifice, Growth, Intensity and Reduction** are retired since 2026-12-23: they don't drop and the vendor doesn't sell them. Players hardly used Artifice and Growth, and Intensity and Reduction are the only effects with a stat of their own. The ones players have keep working, and unopened boxes still give them (`SigilStatConfig.Retired`).
 - **Left out**: Sundering, Retaliation, Laceration, Ambush, Execution, Rupture, Harmony and the rest of the first list, for later.
 
 Rules they share:
