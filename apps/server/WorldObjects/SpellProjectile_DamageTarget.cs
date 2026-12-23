@@ -98,6 +98,11 @@ partial class SpellProjectile
             amount = ApplyHealthDamage(target, ref damage, equippedCloak, out percent);
         }
 
+        if (targetPlayer != null && targetPlayer != ProjectileSource && !drainsVital && amount > 0)
+        {
+            targetPlayer.CheckForSigilTrinketsOnDamaged(sourceCreature, Spell.DamageType);
+        }
+
         // add threat to damaged targets
         if (target.IsMonster && sourcePlayer != null)
         {

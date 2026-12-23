@@ -63,11 +63,11 @@ public static class TinkeringGuide
         [MT.Citrine] = new("Citrine", "+2% Ward, +0.125% Health, Stamina and Mana Regeneration."),
 
         // Gearcrafting (Sigil Trinkets only, TrinketTinkering)
-        [MT.Hematite] = new("Hematite", "-0.5 seconds Cooldown, down to 5 seconds."),
+        [MT.Hematite] = new("Hematite", "-4% Cooldown, down to half of the best a trinket can drop with."),
         [MT.TigerEye] = new("Tiger Eye", "+5% Trigger Chance, up to 100%."),
         [MT.Bloodstone] = new("Bloodstone", "-10% of the Vitals it Reserves."),
         [MT.Sapphire] = new("Sapphire", "Imbue - Echo: a 25% chance that a trigger doesn't start the cooldown."),
-        [MT.Ruby] = new("Ruby", "Imbue - Siphon: each trigger gives back the vitals the trinket reserves."),
+        [MT.Ruby] = new("Ruby", "Imbue - Siphon: each trigger gives back the vitals the trinket reserves (half on a Fast trinket, double on a Long one)."),
         [MT.Amber] = new("Amber", "Imbue - Lingering: the spells the trinket casts last 50% longer."),
         [MT.Diamond] = new("Diamond", "Imbue - Desperation: double Trigger Chance while your health is under 50%."),
     };

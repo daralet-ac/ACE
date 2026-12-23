@@ -1417,6 +1417,12 @@ public enum PropertyInt : ushort
     /// </summary>
     JewelryImbue = 557,
 
+    /// <summary>
+    /// On a Sigil Trinket: the pace its cooldown and trigger chance were rolled for (a SigilTrinketPaceType: Fast, Standard
+    /// or Long). Trinkets from before 2026-12-22 don't have it, and get it when they load.
+    /// </summary>
+    SigilTrinketPace = 558,
+
     PCAPRecordedAutonomousMovement = 8007,
     PCAPRecordedMaxVelocityEstimated = 8030,
     PCAPRecordedPlacement = 8041,

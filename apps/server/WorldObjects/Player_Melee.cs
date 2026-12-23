@@ -349,6 +349,7 @@ partial class Player
         // TODO: ensure enough stamina for attack
         var staminaCost = GetAttackStamina((float)LastAttackAnimationLength, weapon);
 
+        LastAttackStaminaCost = staminaCost;
         UpdateVitalDelta(Stamina, -staminaCost);
 
         if (Stamina.Current < 1 && EvasiveStanceIsActive)
@@ -408,6 +409,8 @@ partial class Player
                         targetProc = true;
                     }
 
+                    List<Creature> cleave = null;
+
                     if (
                         damageEvent != null
                         && (weapon is { IsCleaving: true }
@@ -416,7 +419,7 @@ partial class Player
                         || (WeaponMasterIsActive && GetEquippedMeleeWeapon() is { WeaponSkill: Skill.Spear })
                     )
                     {
-                        var cleave = GetCleaveTarget(creature, weapon);
+                        cleave = GetCleaveTarget(creature, weapon);
 
                         if (cleave != null)
                         {
@@ -426,6 +429,16 @@ partial class Player
                                 DamageTarget(cleaveHit, weapon, true);
                             }
                         }
+                    }
+
+                    if (damageEvent != null)
+                    {
+                        CheckForReaping(creature, weapon, cleave);
+                    }
+
+                    if (damageEvent is { HasDamage: true })
+                    {
+                        CheckForFlurry(creature);
                     }
                 }
             );

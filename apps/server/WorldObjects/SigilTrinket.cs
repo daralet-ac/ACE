@@ -7,6 +7,7 @@ using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
 using ACE.Server.Entity;
+using ACE.Server.Factories;
 using ACE.Server.Network.GameEvent.Events;
 using ACE.Server.Network.GameMessages.Messages;
 using ACE.Server.Network.Structure;
@@ -43,9 +44,14 @@ public enum SigilTrinketWarMagicEffect
 {
     Duplicate,
     Detonate,
-    Crushing
+    Crushing,
+    Shielding
 }
 
+/// <summary>
+/// Retired: these no longer drop, but the ones players have keep working (SigilTrinketConfig.GetRetiredCandidates). Shielding
+/// is a War Magic effect now.
+/// </summary>
 public enum SigilTrinketLifeWarMagicEffect
 {
     Intensity,
@@ -56,85 +62,75 @@ public enum SigilTrinketLifeWarMagicEffect
 public enum SigilTrinketShieldEffect
 {
     None,
-    // PH2
-    // PH3,
-    // PH4
+    Bastion
 }
 
 public enum SigilTrinketTwohandedCombatEffect
 {
     None,
-    // PH2
-    // PH3,
-    // PH4
+    Reaping
 }
 
 public enum SigilTrinketShieldTwohandedCombatEffect
 {
     Might,
-    Aggression
-    // PH3,
-    // PH4
+    Aggression,
+    Rallying
 }
 
 public enum SigilTrinketDualWieldEffect
 {
-    None
-    // PH2,
-    // PH3,
-    // PH4
+    None,
+    Flurry
 }
 
 public enum SigilTrinketMissileEffect
 {
-    None
-    // PH2,
-    // PH3,
-    // PH4
+    None,
+    Longshot
 }
 
 public enum SigilTrinketDualWieldMissileEffect
 {
     Assailment,
-    SwiftKiller
-    // PH3,
-    // PH4
+    SwiftKiller,
+    Pursuit
 }
 
 public enum SigilTrinketPerceptionEffect
 {
-    Exposure
-    // PH2,
-    // PH3,
-    // PH4
+    Exposure,
+    Precision,
+    Scrutiny,
+    Guidance
 }
 
 /// <summary>
-/// Both are on Goggles. Treachery was the Thievery puzzle box's effect 0 until stealth moved to Deception; existing boxes
+/// Treachery was the Thievery puzzle box's effect 0 until stealth moved to Deception; existing boxes
 /// are converted by WorldObject.MigrateThieveryTreacheryTrinket() and MigrateTreacheryPuzzleBox().
 /// </summary>
 public enum SigilTrinketDeceptionEffect
 {
     Avoidance,
-    Treachery
-    // PH3,
-    // PH4
+    Treachery,
+    Misdirection,
+    Shadows
 }
 
 public enum SigilTrinketPhysicalDefenseEffect
 {
-    Evasion
-    // PH2,
-    // PH3,
-    // PH4
+    Evasion,
+    Bracing,
+    Grit,
+    Reflexes
 }
 
 public enum SigilTrinketMagicDefenseEffect
 {
-    Absorption
-    // PH2,
-    // PH3,
-    // PH4
+    Absorption,
+    Negation,
+    Attunement,
+    Retribution
 }
 
 public class SigilTrinket : WorldObject
@@ -493,6 +489,12 @@ public class SigilTrinket : WorldObject
 
         // trinkets from before Gearcrafting have no workmanship to limit their tinkers, nor a material to salvage into
         TrinketTinkering.MigrateGearcrafting(this);
+
+        // trinkets from before there were paces, or whose effect has changed pace
+        TrinketTinkering.MigratePace(this);
+
+        // Goggles from before their effects swapped colors
+        TrinketTinkering.MigrateGogglesColor(this);
     }
 
     private void SetEphemeralValues()
@@ -528,7 +530,8 @@ public class SigilTrinket : WorldObject
 
         if (Structure < MaxStructure)
         {
-            IncreaseStructure(50, player);
+            // every pace recharges in the same time
+            IncreaseStructure(SigilTrinketConfig.GetPace(this).UsesPerLevel, player);
         }
     }
 
@@ -687,12 +690,14 @@ public class SigilTrinket : WorldObject
 
     /// <summary>
     /// Trinkets gain improvements to their stats on level up.
-    /// Max Charges increases by 50 per level.
+    /// Max Charges increases by 50 per level, 100 on a Fast trinket or 25 on a Long one. Cooldown shortens by 0.7-2%.
     /// Other stats increase by a randomized amount per level up.
     /// </summary>
     public void OnLevelUp()
     {
-        MaxStructure += 50;
+        var pace = SigilTrinketConfig.GetPace(this);
+
+        MaxStructure = (ushort?)(MaxStructure + pace.UsesPerLevel);
 
         if (SigilTrinketHealthReserved > 0 && SigilTrinketStaminaReserved > 0)
         {
@@ -712,6 +717,12 @@ public class SigilTrinket : WorldObject
             SigilTrinketStaminaReserved -= adjustedVitalReserved;
             SigilTrinketManaReserved -= adjustedVitalReserved;
         }
+        else if (SigilTrinketHealthReserved > 0)
+        {
+            // health reserves half as much as the other vitals
+            var adjustedVitalReserved = ThreadSafeRandom.Next(0.0005f, 0.0015f);
+            SigilTrinketHealthReserved -= adjustedVitalReserved;
+        }
         else if (SigilTrinketStaminaReserved > 0)
         {
             var adjustedVitalReserved = ThreadSafeRandom.Next(0.001f, 0.003f);
@@ -725,14 +736,17 @@ public class SigilTrinket : WorldObject
 
         if (CooldownDuration > 0)
         {
-            var adjustedCoodlownDuration = ThreadSafeRandom.Next(0.1f, 0.3f);
-            CooldownDuration -= adjustedCoodlownDuration;
+            var shortened = CooldownDuration.Value * (1 - ThreadSafeRandom.Next(0.007f, 0.02f));
+            CooldownDuration = Math.Min(CooldownDuration.Value, Math.Max(pace.CooldownFloor, shortened));
         }
 
         if (SigilTrinketTriggerChance > 0)
         {
             var adjustedTriggerChance = ThreadSafeRandom.Next(0.01f, 0.03f);
-            SigilTrinketTriggerChance += adjustedTriggerChance;
+            SigilTrinketTriggerChance = Math.Min(
+                TrinketTinkering.TriggerChanceCap,
+                SigilTrinketTriggerChance.Value + adjustedTriggerChance
+            );
         }
 
         if (SigilTrinketReductionAmount > 0)
@@ -741,7 +755,7 @@ public class SigilTrinket : WorldObject
             SigilTrinketReductionAmount += adjustedReductionAmount;
         }
 
-        if (SigilTrinketIntensity > 1.0)
+        if (SigilTrinketIntensity > 0)
         {
             var adjustedIntensity = ThreadSafeRandom.Next(0.01f, 0.03f);
             SigilTrinketIntensity += adjustedIntensity;
@@ -773,6 +787,8 @@ public class SigilTrinket : WorldObject
                 return ((SigilTrinketTwohandedCombatEffect)effectId).ToString();
             case Skill.DualWield:
                 return ((SigilTrinketDualWieldEffect)effectId).ToString();
+            case Skill.Bow:
+                return ((SigilTrinketMissileEffect)effectId).ToString();
             case Skill.Perception:
                 return ((SigilTrinketPerceptionEffect)effectId).ToString();
             case Skill.Deception:

@@ -38,6 +38,7 @@ public partial class DamageEvent
     private DamageModifiers _damageModifiers;
     private float _evasionMod;
     private bool _generalFailure;
+    private bool _isCleaveHit;
     private float _armorPenetration;
 
     /// <summary>
@@ -61,6 +62,11 @@ public partial class DamageEvent
     private bool IgnoreMagicResist => (Weapon?.IgnoreMagicResist ?? false) || (_attacker?.IgnoreMagicResist ?? false); // ignores life armor / prots
 
     public bool Blocked { get; private set; }
+
+    /// <summary>
+    /// The Sigil Compass of Bastion blocked it, instead of the block roll
+    /// </summary>
+    public bool BlockedByTrinket { get; private set; }
     public bool Parried { get; private set; }
     public float CriticalDamageBonusFromTrinket { get; private set; }
     public bool CriticalOverridedByTrinket { get; private set; }
@@ -127,12 +133,20 @@ public partial class DamageEvent
     }
 
     /// <summary>
-    /// Sigil Pocket Watch of Evasion: turns a glancing blow into a full evade
+    /// Sigil Pocket Watch of Evasion: a full hit becomes a glancing blow, and a glancing blow a full evade
     /// </summary>
-    public void ConvertGlancingBlowToFullEvade()
+    public void ImproveEvasionFromTrinket()
     {
+        if (PartialEvasion == PartialEvasion.None)
+        {
+            PartialEvasion = PartialEvasion.Some;
+            _evasionMod = DamageFormulas.GlancingBlowMod;
+            return;
+        }
+
         PartialEvasion = PartialEvasion.All;
         Evaded = true;
+        _evasionMod = 1.0f;
     }
 
     public static DamageEvent CalculateDamage(
@@ -179,8 +193,10 @@ public partial class DamageEvent
     /// <list type="bullet">
     /// <item>On-attack effects build adrenaline, even if the attack then misses.</item>
     /// <item>Lifestone protection notifies the defender.</item>
-    /// <item>Evade: Overpower, Evasive Stance, the evade roll and the evade-type roll, then the Sigil Pocket Watch of
-    /// Evasion (which can turn a glancing blow into a full evade). Block and parry each roll after it.</item>
+    /// <item>Evade: Overpower, the Sigil Puzzle Box of Pursuit, Evasive Stance, the evade roll and the evade-type roll, then
+    /// the Sigil Goggles of Precision (which can turn a glancing blow into a full hit) and the Sigil Pocket Watch of Evasion
+    /// (which can turn a glancing blow into a full evade). Block and parry each roll after it.</item>
+    /// <item>The defender's Sigil Trinkets that trigger on being attacked, evading, blocking or parrying.</item>
     /// <item>A blocked attack triggers Thorns, which rolls its own damage.</item>
     /// <item>Damage: the base damage roll, then the damage modifiers, which roll for a sneak attack and use up Backstab
     /// and the stealth attack flag. The critical hit check uses up the attacker's Reprisal stamp, then rolls the critical
@@ -209,6 +225,7 @@ public partial class DamageEvent
         }
 
         // Setup
+        _isCleaveHit = cleaveHits;
         SetCombatSources(attacker, defender, damageSource);
         ApplyOnAttackEffects(cleaveHits);
 
@@ -233,6 +250,11 @@ public partial class DamageEvent
             CheckForRatingThorns();
         }
 
+        if (_attacker != _defender)
+        {
+            _playerDefender?.CheckForSigilTrinketsOnDefense(this);
+        }
+
         if (Evaded || Blocked || Parried)
         {
             return;
@@ -244,6 +266,11 @@ public partial class DamageEvent
         if (_generalFailure)
         {
             return;
+        }
+
+        if (_playerAttacker != null && !_isCleaveHit)
+        {
+            _damageBeforeMitigation *= _playerAttacker.GetLongshotDamageMod(this, _defender);
         }
 
         // Mitigation
@@ -258,6 +285,12 @@ public partial class DamageEvent
             _defender.OnInvulnerableHit();
         }
 
+        // Reprisal or a missing body part may have evaded it by now
+        if (_playerDefender != null && _attacker != _defender && !Evaded)
+        {
+            Damage *= _playerDefender.GetBracingDamageMod(Damage);
+        }
+
         _damageMitigated = _damageBeforeMitigation - Damage;
 
         // Effects
@@ -269,6 +302,10 @@ public partial class DamageEvent
         {
             Damage = 0.0f;
             IsCritical = false;
+        }
+        else if (_playerDefender != null && _attacker != _defender && Damage > 0.0f)
+        {
+            _playerDefender.CheckForSigilTrinketsOnDamaged(_attacker, DamageType);
         }
     }
 

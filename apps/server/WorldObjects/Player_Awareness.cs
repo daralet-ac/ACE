@@ -200,7 +200,7 @@ partial class Player
             return false;
         }
 
-        if (Time.GetUnixTime() < LastVanishActivated + 5)
+        if (CannotBeDetected)
         {
             return true;
         }
@@ -299,7 +299,10 @@ partial class Player
             if (
                 creature != null
                 && result == StealthTestResult.Failure
-                && TryPreserveStealthWithStamina(creature, isSpecialized, detectionChance)
+                && (
+                    TryStayHiddenWithShadows()
+                    || TryPreserveStealthWithStamina(creature, isSpecialized, detectionChance)
+                )
             )
             {
                 return true;
@@ -419,7 +422,7 @@ partial class Player
         {
             return StealthTestResult.Success;
         }
-        else if (Time.GetUnixTime() < LastVanishActivated + 5)
+        else if (CannotBeDetected)
         {
             return StealthTestResult.Success;
         }
@@ -457,7 +460,7 @@ partial class Player
     /// </summary>
     public double GetStealthDetectionChance()
     {
-        if (!IsStealthed || Time.GetUnixTime() < LastVanishActivated + 5)
+        if (!IsStealthed || CannotBeDetected)
         {
             return 0.0;
         }

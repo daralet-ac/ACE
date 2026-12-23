@@ -366,10 +366,44 @@ public static class PropertiesEnchantmentRegistryExtensions
         }
     }
 
+    /// <summary>
+    /// The first layer from this one up that no entry of this spell uses. Layers are counted within a spell category, so a
+    /// spell that's also here under another category (a Sigil Trinket's buff) can already have the layer. The client tells
+    /// a spell's entries apart by their layer, and so does the shard database.
+    /// </summary>
+    public static ushort GetFreeLayer(
+        this ICollection<PropertiesEnchantmentRegistry> value,
+        int spellId,
+        ushort layerId,
+        ReaderWriterLockSlim rwLock
+    )
+    {
+        if (value == null)
+        {
+            return layerId;
+        }
+
+        rwLock.EnterReadLock();
+        try
+        {
+            while (value.Any(e => e.SpellId == spellId && e.LayerId == layerId))
+            {
+                layerId++;
+            }
+
+            return layerId;
+        }
+        finally
+        {
+            rwLock.ExitReadLock();
+        }
+    }
+
     public static bool TryRemoveEnchantment(
         this ICollection<PropertiesEnchantmentRegistry> value,
         int spellId,
         uint casterObjectId,
+        ushort layerId,
         ReaderWriterLockSlim rwLock
     )
     {
@@ -381,7 +415,9 @@ public static class PropertiesEnchantmentRegistryExtensions
         rwLock.EnterWriteLock();
         try
         {
-            var entity = value.FirstOrDefault(x => x.SpellId == spellId && x.CasterObjectId == casterObjectId);
+            var entity = value.FirstOrDefault(x =>
+                x.SpellId == spellId && x.CasterObjectId == casterObjectId && x.LayerId == layerId
+            );
 
             if (entity != null)
             {

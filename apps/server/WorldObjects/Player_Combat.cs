@@ -167,8 +167,12 @@ partial class Player
         CheckForSigilTrinketOnAttackEffects(target, damageEvent, Skill.Bow, SigilTrinketDualWieldMissileEffect.Assailment, damageEvent.IsCritical);
         CheckForSigilTrinketOnAttackEffects(target, damageEvent, Skill.DualWield, SigilTrinketDualWieldMissileEffect.SwiftKiller);
         CheckForSigilTrinketOnAttackEffects(target, damageEvent, Skill.Bow, SigilTrinketDualWieldMissileEffect.SwiftKiller);
-        CheckForSigilTrinketOnAttackEffects(target, damageEvent, Skill.Deception, SigilTrinketDeceptionEffect.Treachery, damageEvent.IsCritical);
         CheckForSigilTrinketOnAttackEffects(target, damageEvent, Skill.Deception, SigilTrinketDeceptionEffect.Avoidance);
+
+        if (damageEvent.Evaded && !damageEvent.Blocked && !damageEvent.Parried && !cleaveHits)
+        {
+            CheckForPursuit(damageEvent);
+        }
 
         target.OnAttackReceived(
             this,

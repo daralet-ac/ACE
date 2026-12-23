@@ -63,7 +63,7 @@ public class SkillReworkTests
     {
         Assert.AreEqual(0, (int)SigilTrinketDeceptionEffect.Avoidance);
         Assert.AreEqual(1, (int)SigilTrinketDeceptionEffect.Treachery);
-        Assert.AreEqual(1, SigilTrinket.MaxDeceptionEffectId);
+        Assert.AreEqual(3, SigilTrinket.MaxDeceptionEffectId);
         Assert.AreEqual("Treachery", SigilTrinket.GetEffectName(Skill.Deception, (int)SigilTrinketDeceptionEffect.Treachery));
         Assert.AreEqual("Exposure", SigilTrinket.GetEffectName(Skill.Perception, (int)SigilTrinketPerceptionEffect.Exposure));
     }

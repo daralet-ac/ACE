@@ -46,8 +46,10 @@ public enum SigilTrinketImbue
 /// </summary>
 public static class TrinketTinkering
 {
-    public const double CooldownStep = 0.5;
-    public const double CooldownFloor = 5.0;
+    /// <summary>
+    /// Hematite multiplies the cooldown, so it's worth as much on a Fast trinket as on a Long one
+    /// </summary>
+    public const double CooldownMultiplierStep = 0.96;
     public const double TriggerChanceStep = 0.05;
     public const double TriggerChanceCap = 1.0;
     public const double ReservedMultiplierStep = 0.90;
@@ -104,6 +106,14 @@ public static class TrinketTinkering
     }
 
     /// <summary>
+    /// The shortest cooldown Hematite and level ups can bring this trinket to
+    /// </summary>
+    public static double CooldownFloor(SigilTrinket trinket)
+    {
+        return SigilTrinketConfig.GetPace(trinket).CooldownFloor;
+    }
+
+    /// <summary>
     /// A random tinker gem, for a loot trinket's material
     /// </summary>
     public static MaterialType RollMaterial()
@@ -132,7 +142,7 @@ public static class TrinketTinkering
                 {
                     return $"The {trinket.Name} has no cooldown to shorten.";
                 }
-                if (trinket.CooldownDuration.Value <= CooldownFloor)
+                if (trinket.CooldownDuration.Value <= CooldownFloor(trinket))
                 {
                     return $"The {trinket.Name}'s cooldown can't be made any shorter.";
                 }
@@ -177,7 +187,7 @@ public static class TrinketTinkering
             case MaterialType.Hematite:
             {
                 var cooldown = trinket.CooldownDuration ?? 0;
-                var step = Math.Clamp(cooldown - CooldownFloor, 0, CooldownStep);
+                var step = Math.Clamp(cooldown - CooldownFloor(trinket), 0, cooldown * (1 - CooldownMultiplierStep));
                 trinket.CooldownDuration = cooldown - step;
                 Add(trinket, PropertyFloat.SigilTrinketTinkerCooldown, step);
                 return $"shortening its cooldown by {step:0.##} seconds";
@@ -246,7 +256,8 @@ public static class TrinketTinkering
     }
 
     /// <summary>
-    /// A Siphon trinket's trigger gives back each vital it reserves, the reserved share of the vital's maximum
+    /// A Siphon trinket's trigger gives back each vital it reserves: the reserved share of the vital's maximum, halved
+    /// on a Fast trinket and doubled on a Long one
     /// </summary>
     public static void ApplySiphon(SigilTrinket trinket, Player player)
     {
@@ -255,9 +266,11 @@ public static class TrinketTinkering
             return;
         }
 
-        Restore(player, player.Health, trinket.SigilTrinketHealthReserved);
-        Restore(player, player.Stamina, trinket.SigilTrinketStaminaReserved);
-        Restore(player, player.Mana, trinket.SigilTrinketManaReserved);
+        var share = SigilTrinketConfig.GetPace(trinket).SiphonShare;
+
+        Restore(player, player.Health, trinket.SigilTrinketHealthReserved * share);
+        Restore(player, player.Stamina, trinket.SigilTrinketStaminaReserved * share);
+        Restore(player, player.Mana, trinket.SigilTrinketManaReserved * share);
     }
 
     private static void Restore(Player player, ACE.Server.WorldObjects.Entity.CreatureVital vital, double? reserved)
@@ -308,7 +321,7 @@ public static class TrinketTinkering
         var cooldown = trinket.GetProperty(PropertyFloat.SigilTrinketTinkerCooldown) ?? 0;
         if (cooldown != 0 && trinket.CooldownDuration.HasValue)
         {
-            trinket.CooldownDuration = Math.Max(CooldownFloor, trinket.CooldownDuration.Value - cooldown);
+            trinket.CooldownDuration = Math.Max(CooldownFloor(trinket), trinket.CooldownDuration.Value - cooldown);
         }
 
         var chance = trinket.GetProperty(PropertyFloat.SigilTrinketTinkerTriggerChance) ?? 0;
@@ -364,6 +377,98 @@ public static class TrinketTinkering
         {
             trinket.MaterialType = RollMaterial();
         }
+    }
+
+    /// <summary>
+    /// The trigger chance a trinket gains from an average level up
+    /// </summary>
+    private const double AverageLevelUpChance = 0.02;
+
+    /// <summary>
+    /// Moves a trinket to its effect's pace, if it was rolled for another one or from before there were paces: the cooldown
+    /// scales with the range, and the trigger chance roll is as good in the new range as it was in the old. Level ups and
+    /// tinkers are kept. Does nothing to a trinket that's already at its effect's pace.
+    /// </summary>
+    public static void MigratePace(SigilTrinket trinket)
+    {
+        if (!SigilTrinketConfig.TryGetConfig(trinket, out var config))
+        {
+            return;
+        }
+
+        var pace = config.Pace;
+        var storedPace = trinket.GetProperty(PropertyInt.SigilTrinketPace);
+        if (storedPace == (int)pace.Type)
+        {
+            return;
+        }
+
+        var oldPace = SigilTrinketPace.All.FirstOrDefault(p => (int)p.Type == storedPace);
+        var old = oldPace != null
+            ? new SigilTrinketConfig.RolledRanges(oldPace.MaxCooldown, oldPace.MinChance, oldPace.MaxChance)
+            : SigilTrinketConfig.GetRangesBeforePaces(config);
+
+        if (trinket.CooldownDuration is > 0)
+        {
+            var scale = pace.MaxCooldown / old.MaxCooldown;
+            trinket.CooldownDuration *= scale;
+
+            if (trinket.GetProperty(PropertyFloat.SigilTrinketTinkerCooldown) is { } tinkered)
+            {
+                trinket.SetProperty(PropertyFloat.SigilTrinketTinkerCooldown, tinkered * scale);
+            }
+        }
+
+        if (trinket.SigilTrinketTriggerChance is > 0)
+        {
+            var gained = (trinket.ItemLevel ?? 0) * AverageLevelUpChance
+                + (trinket.GetProperty(PropertyFloat.SigilTrinketTinkerTriggerChance) ?? 0);
+
+            var roll = (trinket.SigilTrinketTriggerChance.Value - gained - old.WorstChance) / (old.BestChance - old.WorstChance);
+            var chance = pace.MinChance + (pace.MaxChance - pace.MinChance) * Math.Clamp(roll, 0, 1);
+
+            trinket.SigilTrinketTriggerChance = Math.Min(TriggerChanceCap, chance + gained);
+        }
+
+        var oldUses = oldPace?.UsesMultiplier ?? 1;
+        if (oldUses != pace.UsesMultiplier)
+        {
+            // rounded up, so a trinket's last use isn't lost
+            trinket.MaxStructure = (ushort?)Math.Ceiling((trinket.MaxStructure ?? 0) * pace.UsesMultiplier / oldUses);
+            trinket.Structure = (ushort?)Math.Ceiling((trinket.Structure ?? 0) * pace.UsesMultiplier / oldUses);
+        }
+
+        // the effect's description may have changed with it
+        if (!string.IsNullOrEmpty(config.UseText))
+        {
+            trinket.Use = config.UseText;
+        }
+
+        trinket.SetProperty(PropertyInt.SigilTrinketPace, (int)pace.Type);
+    }
+
+    /// <summary>
+    /// Gives Goggles their effect's current color. Exposure, Avoidance and Treachery had colors that others have now, and a
+    /// trinket keeps the one it was made with.
+    /// </summary>
+    public static void MigrateGogglesColor(SigilTrinket trinket)
+    {
+        if (
+            trinket.SigilTrinketType != (int)SigilTrinketType.Goggles
+            || !SigilTrinketConfig.TryGetConfig(trinket, out var config)
+        )
+        {
+            return;
+        }
+
+        var icon = SigilTrinketConfig.IconColorIds[(int)SigilTrinketType.Goggles][config.IconColorKey];
+        if (trinket.IconId == icon)
+        {
+            return;
+        }
+
+        trinket.IconId = icon;
+        trinket.PaletteTemplate = SigilTrinketConfig.PaletteTemplateColors[config.PaletteKey];
     }
 
     private static bool HasReservedVitals(SigilTrinket trinket)

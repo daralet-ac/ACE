@@ -73,6 +73,17 @@ internal static class MagicFormulas
     }
 
     /// <summary>
+    /// Whether a player's ward shortens an enchantment on them: one with a time limit that either lowers a stat by a flat
+    /// amount, or is a resistable debuff from someone else. The value alone doesn't tell, as a Vulnerability is x1.26 and an
+    /// Imperil x0.74. Someone else's, because the server's own effects on a player, such as the stealth run penalty, have to
+    /// last. Damage over time is left out, because ward already lowers its ticks.
+    /// </summary>
+    public static bool IsShortenedByWard(float statModValue, double duration, bool isResistableDebuff, bool isDamageOverTime)
+    {
+        return duration > 0 && (statModValue < 0 || (isResistableDebuff && !isDamageOverTime));
+    }
+
+    /// <summary>
     /// A player's ward shortens a debuff on them halfway to the ward's full mitigation
     /// </summary>
     public static float GetWardDebuffDurationMod(float wardMod)

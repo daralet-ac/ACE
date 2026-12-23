@@ -54,15 +54,15 @@ Gearcrafting tinkers and imbues Sigil Trinkets with **gems**: seven of the gems 
 
 | Stat | Loot range | Which trinkets |
 |---|---|---|
-| Trigger chance | 25-75% | all |
-| Cooldown | 20-10 s | all |
+| Trigger chance | 50-75%, or 75-100% on Fast and Long | all |
+| Cooldown | 5-10 s Fast, 10-20 s Standard, 20-40 s Long ([sigil-trinkets.md](sigil-trinkets.md)) | all |
 | Reserved vital (health, stamina, mana) | 10-20%, halved for hybrid and for health | all |
 
 ### Tinker gems
 
 | Gem | Effect per tinker | Fits |
 |---|---|---|
-| Hematite | −0.5 s cooldown, floor 5 s | all |
+| Hematite | −4% cooldown (of what it is now), floor half the best roll: 2.5, 5 or 10 s | all |
 | Tiger Eye | +5% trigger chance (absolute), cap 100% | all |
 | Bloodstone | reserved vitals ×0.90 (−10% of what it reserves now, each reserved vital) | trinkets that reserve a vital |
 
@@ -77,7 +77,7 @@ One imbue per trinket, on a fully tinkered trinket, like weapon and armor imbues
 | Gem | Imbue | What it does |
 |---|---|---|
 | Sapphire | Echo | 25% chance that a trigger doesn't start the cooldown (Structure is still spent) |
-| Ruby | Siphon | each trigger gives back the vitals the trinket reserves: the reserved share of each vital's maximum |
+| Ruby | Siphon | each trigger gives back the vitals the trinket reserves: the reserved share of each vital's maximum, halved on a Fast trinket and doubled on a Long one |
 | Amber | Lingering | the spells the trinket casts last 50% longer (`Spell.SpellDurationMod`) |
 | Diamond | Desperation | trigger chance doubled (cap 100%) while the wearer's health is under 50% |
 

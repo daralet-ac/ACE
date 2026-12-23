@@ -1009,11 +1009,11 @@ Needs dat iteration 30121 (SkillTable entry 42 and the skill icon) on the client
 Get a trinket with `/lootgen` (a Sigil Trinket of tier 3 or higher) and gem salvage stacks (`/create` Wk1: Hematite 1059250, Tiger Eye 1059420, Bloodstone 1059170, Sapphire 1059390, Ruby 1059380, Amber 1059110, Diamond 1059200; add 0-9 for Wk1-10).
 - [ ] A new loot trinket shows a workmanship and a gem material (Hematite, Tiger Eye or Bloodstone). A trinket from before the update gets both on the next login; a vendor or boxed trinket with no level requirement gets neither.
 - [ ] Salvaging a loot trinket gives salvage of its gem.
-- [ ] Each tinker gem can be dragged onto a trinket, shows the chance prompt, and on success says what it changed: Hematite −0.5 s cooldown, Tiger Eye +5% trigger chance, Bloodstone −10% reserved vitals.
+- [ ] Each tinker gem can be dragged onto a trinket, shows the chance prompt, and on success says what it changed: Hematite −4% cooldown, Tiger Eye +5% trigger chance, Bloodstone −10% reserved vitals.
 - [ ] Bloodstone on a trinket that reserves no vital is refused with a message, and nothing is used up.
 - [ ] An imbue gem (Sapphire, Ruby, Amber, Diamond) on a trinket that isn't fully tinkered is refused ("must be fully tinkered"). On a fully tinkered one it imbues; a second imbue is refused ("already been imbued").
 - [ ] Echo (Sapphire): some triggers say "echoes, and is ready again!" and the trinket shows no cooldown after them.
-- [ ] Siphon (Ruby): a trigger refills the reserved vital by the reserved share (watch the vital bar).
+- [ ] Siphon (Ruby): a trigger refills the reserved vital by the reserved share (half on a Fast trinket, double on a Long one) (watch the vital bar).
 - [ ] Lingering (Amber): a buff the trinket casts lasts 50% longer than from an unimbued trinket.
 - [ ] Desperation (Diamond): under 50% health the trinket triggers noticeably more often.
 - [ ] Any other salvage on a trinket (a metal, a weapon imbue gem) is refused with the "can only be tinkered with Hematite, ..." message.

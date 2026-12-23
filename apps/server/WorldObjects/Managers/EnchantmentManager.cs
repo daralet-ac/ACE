@@ -189,7 +189,7 @@ public class EnchantmentManager
         if (entries.Count == 0)
         {
             var newEntry = BuildEntry(spell, caster, weapon, equip, isWeaponSpell);
-            newEntry.LayerId = 1;
+            newEntry.LayerId = GetFreeLayer(spell, 1);
 
             WorldObject.Biota.PropertiesEnchantmentRegistry.AddEnchantment(newEntry, WorldObject.BiotaDatabaseLock);
             WorldObject.ChangesDetected = true;
@@ -216,7 +216,7 @@ public class EnchantmentManager
         if (refreshSpell == null)
         {
             var newEntry = BuildEntry(spell, caster, weapon, equip, isWeaponSpell);
-            newEntry.LayerId = result.NextLayerId;
+            newEntry.LayerId = GetFreeLayer(spell, result.NextLayerId);
 
             // for Stackable Spells cast from different GUIDs, make sure the newEntry receives the statModValue of the other modified entries
             foreach (var entry in entries)
@@ -268,6 +268,15 @@ public class EnchantmentManager
         // which is the largest of the combined StackTypes
 
         return result;
+    }
+
+    private ushort GetFreeLayer(Spell spell, ushort layerId)
+    {
+        return WorldObject.Biota.PropertiesEnchantmentRegistry.GetFreeLayer(
+            (int)spell.Id,
+            layerId,
+            WorldObject.BiotaDatabaseLock
+        );
     }
 
     /// <summary>
@@ -441,6 +450,7 @@ public class EnchantmentManager
             WorldObject.Biota.PropertiesEnchantmentRegistry.TryRemoveEnchantment(
                 entry.SpellId,
                 entry.CasterObjectId,
+                entry.LayerId,
                 WorldObject.BiotaDatabaseLock
             )
         )
@@ -683,6 +693,7 @@ public class EnchantmentManager
             WorldObject.Biota.PropertiesEnchantmentRegistry.TryRemoveEnchantment(
                 entry.SpellId,
                 entry.CasterObjectId,
+                entry.LayerId,
                 WorldObject.BiotaDatabaseLock
             )
         )
@@ -714,6 +725,7 @@ public class EnchantmentManager
                 WorldObject.Biota.PropertiesEnchantmentRegistry.TryRemoveEnchantment(
                     entry.SpellId,
                     entry.CasterObjectId,
+                    entry.LayerId,
                     WorldObject.BiotaDatabaseLock
                 )
             )
