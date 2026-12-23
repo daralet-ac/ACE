@@ -164,10 +164,14 @@ public static partial class LootGenerationFactory
     // Helper to choose config map, pick an effect id from map, and set AllowedSpecializedSkills.
     internal static bool TryApplyRandomMatchingMap(TreasureDeath profile, SigilTrinket sigil, int? requestedEffectId, (string MapName, List<Skill> Skills)[] candidates, List<Skill> allowedSpecializedSkills = null)
     {
-        // a box from before an effect was retired still gives that effect
-        if (requestedEffectId.HasValue)
+        // a box from before a War Magic effect was shared with Life Magic
+        if (
+            sigil.SigilTrinketType == (int)SigilTrinketType.Scarab
+            && GetSharedScarabEffect(allowedSpecializedSkills, requestedEffectId) is { } sharedEffect
+        )
         {
-            candidates = [.. candidates, .. GetRetiredCandidates(sigil.SigilTrinketType)];
+            requestedEffectId = (int)sharedEffect;
+            allowedSpecializedSkills = [Skill.LifeMagic, Skill.WarMagic];
         }
 
         // collect all matching maps first
@@ -180,8 +184,8 @@ public static partial class LootGenerationFactory
                 continue;
             }
 
-            var keys = new List<int>(map.Keys);
-            if (keys.Count == 0)
+            // only a box from before an effect was retired still gives it
+            if (GetRollableEffectIds(map).Count == 0)
             {
                 continue;
             }
@@ -265,7 +269,7 @@ public static partial class LootGenerationFactory
         }
 
         // If still not chosen, pick a map by how many effects it has, so every effect of this type is as likely as any other
-        chosen ??= matches[RollWeightedIndex(matches.ConvertAll(match => match.Map.Count))];
+        chosen ??= matches[RollWeightedIndex(matches.ConvertAll(match => GetRollableEffectIds(match.Map).Count))];
 
         var chosenMap = chosen.Value.Map;
         var chosenSkills = chosen.Value.Skills;
@@ -278,7 +282,7 @@ public static partial class LootGenerationFactory
         }
         else
         {
-            var keys = new List<int>(chosenMap.Keys);
+            var keys = GetRollableEffectIds(chosenMap);
             var idx = ThreadSafeRandom.Next(0, keys.Count - 1);
             chosenEffectId = keys[idx];
         }

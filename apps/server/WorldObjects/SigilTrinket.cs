@@ -36,27 +36,46 @@ public enum SigilTrinketLifeMagicEffect
 {
     CastProt,
     CastVuln,
+
+    /// <summary>
+    /// Artifice. Retired, see SigilStatConfig.Retired
+    /// </summary>
     CastItemBuff,
+
+    /// <summary>
+    /// Growth. Retired, see SigilStatConfig.Retired
+    /// </summary>
     CastVitalRate
 }
 
 public enum SigilTrinketWarMagicEffect
 {
+    /// <summary>
+    /// Shared with Life Magic now, see SigilTrinketConfig.GetSharedScarabEffect
+    /// </summary>
     Duplicate,
     Detonate,
     Crushing,
+
+    /// <summary>
+    /// Shared with Life Magic now, see SigilTrinketConfig.GetSharedScarabEffect
+    /// </summary>
     Shielding
 }
 
-/// <summary>
-/// Retired: these no longer drop, but the ones players have keep working (SigilTrinketConfig.GetRetiredCandidates). Shielding
-/// is a War Magic effect now.
-/// </summary>
 public enum SigilTrinketLifeWarMagicEffect
 {
+    /// <summary>
+    /// Retired, see SigilStatConfig.Retired
+    /// </summary>
     Intensity,
     Shielding,
-    Reduction
+
+    /// <summary>
+    /// Retired, see SigilStatConfig.Retired
+    /// </summary>
+    Reduction,
+    Duplicate
 }
 
 public enum SigilTrinketShieldEffect
@@ -183,6 +202,26 @@ public class SigilTrinket : WorldObject
         SpellCategory.ManaLowering,
         SpellCategory.ManaDepleting
     ];
+
+    /// <summary>
+    /// Whether the Scarab of Duplication copies a spell: War projectiles, and Life spells that heal, harm or drain on the
+    /// spot, or launch a projectile (Martyr's). Not the ones that give the caster's own vitals away (Infuse), whose copy
+    /// would cost them again, nor enchantments, whose copy would only refresh the first.
+    /// </summary>
+    public static bool CanDuplicate(Skill skill, SpellType spellType, SpellCategory category, TransferFlags transferFlags)
+    {
+        return skill switch
+        {
+            Skill.WarMagic => WarProjectileTriggerCategories.Contains(category),
+            Skill.LifeMagic => spellType switch
+            {
+                SpellType.Boost or SpellType.FellowBoost or SpellType.LifeProjectile => true,
+                SpellType.Transfer => transferFlags.HasFlag(TransferFlags.TargetSource | TransferFlags.CasterDestination),
+                _ => false
+            },
+            _ => false
+        };
+    }
 
     public static readonly List<SpellCategory> WarProjectileTriggerCategories =
     [
@@ -489,6 +528,9 @@ public class SigilTrinket : WorldObject
 
         // trinkets from before Gearcrafting have no workmanship to limit their tinkers, nor a material to salvage into
         TrinketTinkering.MigrateGearcrafting(this);
+
+        // War Magic scarabs from before their effect was shared with Life Magic
+        TrinketTinkering.MigrateSharedScarab(this);
 
         // trinkets from before there were paces, or whose effect has changed pace
         TrinketTinkering.MigratePace(this);

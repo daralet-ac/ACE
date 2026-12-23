@@ -131,9 +131,12 @@ public class SigilTrinketEvent
                 CastSigilTrinketSpell(sigilTrinket, true);
                 break;
 
-            case (Skill.WarMagic, SigilTrinketWarMagicEffect.Duplicate):
+            case (Skill.LifeMagic, SigilTrinketLifeWarMagicEffect.Duplicate):
+            case (Skill.WarMagic, SigilTrinketLifeWarMagicEffect.Duplicate):
+                // the same spell at the same level: looking the level up would drop those that aren't in
+                // SpellLevelProgression, like Martyr's
                 sigilTrinket.SigilTrinketCastSpellId = sigilTrinket.TriggerSpell.Id;
-                CastSigilTrinketSpell(sigilTrinket);
+                CastSigilTrinketSpell(sigilTrinket, false);
                 break;
 
             case (Skill.WarMagic, SigilTrinketWarMagicEffect.Detonate):
@@ -581,6 +584,11 @@ public class SigilTrinketEvent
                 castSpell.SpellDurationMod *= ExposureDurationMod;
                 castSpell.SpellStatModVal *= ExposureStrength;
                 break;
+
+            // a copy of Martyr's costs nothing and hits as hard as the original, which hasn't been paid for yet
+            case SigilTrinketLifeWarMagicEffect.Duplicate when castSpell.MetaSpellType == SpellType.LifeProjectile:
+                castSpell.PaidLifeProjectileDamage = WorldObject.GetLifeProjectileCost(Player, castSpell);
+                break;
         }
 
         var spellChain = new ActionChain();
@@ -597,6 +605,11 @@ public class SigilTrinketEvent
                 else if (IsSelfBuff(EffectId))
                 {
                     Player.CreateSigilPlayerSpell(Player, castSpell, sigilTrinket.IsWeaponSpell);
+                }
+                // the copy of a fellowship spell reaches the same fellows as the original
+                else if (EffectId is SigilTrinketLifeWarMagicEffect.Duplicate && castSpell.IsFellowshipSpell)
+                {
+                    Player.CastOnFellows(castSpell, sigilTrinket.IsWeaponSpell, sigilTrinketSpell: true);
                 }
                 // Trigger spells affect all targets of fellowship boost spells
                 else if (sigilTrinket.TriggerSpell is {IsFellowshipSpell: true} && Player.Fellowship?.TotalMembers > 1)
@@ -745,7 +758,7 @@ public class SigilTrinketEvent
         }
         
         // Validate that the triggering Skill is allowed by the trinket (supports AllowedSpecializedSkills list).
-        // Void Magic casts are always a valid trigger for the retired Life/War scarabs, without adding Void
+        // Void Magic casts are always a valid trigger for the shared Life/War scarabs, without adding Void
         // Magic as a wield-eligibility skill - AllowedSpecializedSkills (and thus the wear requirement checked in
         // Player_Inventory.cs) stays Life/War only.
         var allowedSkills = GetAllowedSkills(sigilTrinket).ToList();
@@ -793,8 +806,9 @@ public class SigilTrinketEvent
             case (Skill.WarMagic, SigilTrinketLifeWarMagicEffect.Reduction):
                 return IsValidForReduction(sigilTrinket);
 
-            case (Skill.WarMagic, SigilTrinketWarMagicEffect.Duplicate):
-                return IsValidForDuplicate(sigilTrinket);
+            case (Skill.LifeMagic, SigilTrinketLifeWarMagicEffect.Duplicate):
+            case (Skill.WarMagic, SigilTrinketLifeWarMagicEffect.Duplicate):
+                return IsValidForDuplicate();
 
             case (Skill.WarMagic, SigilTrinketWarMagicEffect.Detonate):
                 return IsValidForDetonate(sigilTrinket);
@@ -953,15 +967,9 @@ public class SigilTrinketEvent
         return validSkillLifeWar && validEffectId && !OnCrit;
     }
 
-    /// <summary>
-    /// Both the War Magic scarab and the retired Life/War one, which have the effect under different ids
-    /// </summary>
     private bool IsValidForShield(SigilTrinket sigilTrinket)
     {
-        return !OnCrit
-            && GetEffectIdEnum(sigilTrinket)
-                is SigilTrinketWarMagicEffect.Shielding
-                    or SigilTrinketLifeWarMagicEffect.Shielding;
+        return !OnCrit && GetEffectIdEnum(sigilTrinket) is SigilTrinketLifeWarMagicEffect.Shielding;
     }
 
     private bool IsValidForReduction(SigilTrinket sigilTrinket)
@@ -973,13 +981,15 @@ public class SigilTrinketEvent
         return validSkillLifeWar && validEffectId && !OnCrit;
     }
 
-    private bool IsValidForDuplicate(SigilTrinket sigilTrinket)
+    private bool IsValidForDuplicate()
     {
-        var validSkill = GetAllowedSkills(sigilTrinket).Contains(Skill.WarMagic);
-        var validEffectId = sigilTrinket.SigilTrinketEffectId == (int)SigilTrinketWarMagicEffect.Duplicate;
-        var validSpellCategory = SigilTrinket.WarProjectileTriggerCategories.Contains(TriggerSpell.Category);
-
-        return validSkill && validEffectId && validSpellCategory && !OnCrit;
+        return !OnCrit
+            && SigilTrinket.CanDuplicate(
+                Skill,
+                TriggerSpell.MetaSpellType,
+                TriggerSpell.Category,
+                TriggerSpell.MetaSpellType == SpellType.Transfer ? TriggerSpell.TransferFlags : 0
+            );
     }
 
     private bool IsValidForDetonate(SigilTrinket sigilTrinket)
