@@ -188,7 +188,7 @@ public class SigilTrinketEvent
 
                 Player.Session.Network.EnqueueSend(
                     new GameMessageSystemChat(
-                        $"Sigil Compass of Might coverted a normal hit into a critical hit!",
+                        $"Sigil Compass of Might converted a normal hit into a critical hit!",
                         ChatMessageType.CombatSelf
                     )
                 );
@@ -1142,12 +1142,8 @@ public class SigilTrinketEvent
             return false;
         }
 
-        var isSneakAttack = false;
-        if (Target is Creature creatureTarget)
-        {
-            var angle = creatureTarget.GetAngle(Player);
-            isSneakAttack = Math.Abs(angle) > 90.0f;
-        }
+        // the attack's own result, as specialized Deception, stealth and Shadow Flurry sneak attack from more than behind
+        var isSneakAttack = DamageEvent.SneakAttackMod > 1.0f;
 
         return validSkill && validEffectId && isSneakAttack && OnCrit;
     }

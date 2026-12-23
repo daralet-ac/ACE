@@ -110,23 +110,25 @@ public class MagicFormulaTests
     }
 
     [TestMethod]
-    [DataRow(1.26f, 22, true, false, true, DisplayName = "Vulnerability")]
-    [DataRow(0.74f, 22, true, false, true, DisplayName = "Imperil")]
-    [DataRow(-30f, 20, true, false, true, DisplayName = "Magic Yield")]
-    [DataRow(-30f, 20, false, false, true, DisplayName = "A flat loss that can't be resisted")]
-    [DataRow(0.05f, 60, false, false, false, DisplayName = "Stealth Run Penalty")]
-    [DataRow(1.1f, 20, false, false, false, DisplayName = "A buff")]
-    [DataRow(100f, 15, true, true, false, DisplayName = "Damage over time")]
-    [DataRow(1.26f, -1, true, false, false, DisplayName = "From an item, while it's worn")]
+    [DataRow(1.26f, 22, false, true, false, true, DisplayName = "Vulnerability")]
+    [DataRow(0.74f, 22, false, true, false, true, DisplayName = "Imperil")]
+    [DataRow(-30f, 20, false, true, false, true, DisplayName = "Magic Yield")]
+    [DataRow(-30f, 20, false, false, false, true, DisplayName = "A flat loss that can't be resisted")]
+    [DataRow(0.05f, 60, false, false, false, false, DisplayName = "Stealth Run Penalty")]
+    [DataRow(1.1f, 20, true, false, false, false, DisplayName = "A buff")]
+    [DataRow(-10.5f, 10, true, false, false, false, DisplayName = "Swift Killer")]
+    [DataRow(100f, 15, false, true, true, false, DisplayName = "Damage over time")]
+    [DataRow(1.26f, -1, false, true, false, false, DisplayName = "From an item, while it's worn")]
     public void Ward_ShortensDebuffsWithATimeLimit(
         float statModValue,
         double duration,
+        bool isBeneficial,
         bool isResistableDebuff,
         bool isDamageOverTime,
         bool expected
     )
     {
-        Assert.AreEqual(expected, MagicFormulas.IsShortenedByWard(statModValue, duration, isResistableDebuff, isDamageOverTime));
+        Assert.AreEqual(expected, MagicFormulas.IsShortenedByWard(statModValue, duration, isBeneficial, isResistableDebuff, isDamageOverTime));
     }
 
     [TestMethod]
