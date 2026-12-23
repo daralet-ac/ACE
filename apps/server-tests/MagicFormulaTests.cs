@@ -48,6 +48,20 @@ public class MagicFormulaTests
         }
     }
 
+    // ---- Fellowship heal, Revitalize and Mana Boost
+
+    [DataTestMethod]
+    [DataRow(0, 1.0)]
+    [DataRow(1, 1.0)]
+    [DataRow(2, 0.625)]
+    [DataRow(3, 0.5)]
+    [DataRow(5, 0.4)]
+    [DataRow(8, 0.34375)]
+    public void FellowshipBoostShare_TotalGrows25PercentPerExtraFellow(int numFellows, double expected)
+    {
+        Assert.AreEqual(expected, MagicFormulas.GetFellowshipBoostShare(numFellows), Tolerance);
+    }
+
     // ---- Resist
 
     [TestMethod]
