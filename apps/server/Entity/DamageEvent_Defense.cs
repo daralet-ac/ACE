@@ -57,6 +57,12 @@ public partial class DamageEvent
             return;
         }
 
+        // Sigil Puzzle Box of Pursuit: the attack after an evaded one can't be evaded
+        if (!_isCleaveHit && _playerAttacker?.TryUsePursuit() == true)
+        {
+            return;
+        }
+
         // COMBAT ABILITY - Evasive Stance: flat 25% chance to fully evade any attack, independent of defense skill.
         if (_playerDefender is { EvasiveStanceIsActive: true } && ThreadSafeRandom.Next(0.0f, 1.0f) < 0.25f)
         {
@@ -70,19 +76,27 @@ public partial class DamageEvent
         var evadeChance = DamageFormulas.GetEvadeChance(_effectiveDefenseSkill, EffectiveAttackSkill, smokescreen);
 
         var attackRoll = ThreadSafeRandom.Next(0.0f, 1.0f);
-        if (attackRoll > evadeChance)
+        if (attackRoll <= evadeChance)
         {
-            return;
+            // Roll evade type (33% for each evade type)
+            var partialEvadeRoll = ThreadSafeRandom.Next(0.0f, 1.0f);
+
+            PartialEvasion = DamageFormulas.GetEvasionType(partialEvadeRoll);
+            Evaded = PartialEvasion == PartialEvasion.All;
+            _evasionMod = PartialEvasion == PartialEvasion.Some ? DamageFormulas.GlancingBlowMod : 1.0f;
+
+            if (
+                PartialEvasion == PartialEvasion.Some
+                && !_isCleaveHit
+                && _playerAttacker?.TryTurnGlancingBlowIntoHit() == true
+            )
+            {
+                PartialEvasion = PartialEvasion.None;
+                _evasionMod = 1.0f;
+            }
         }
 
-        // Roll evade type (33% for each evade type)
-        var partialEvadeRoll = ThreadSafeRandom.Next(0.0f, 1.0f);
-
-        PartialEvasion = DamageFormulas.GetEvasionType(partialEvadeRoll);
-        Evaded = PartialEvasion == PartialEvasion.All;
-        _evasionMod = PartialEvasion == PartialEvasion.Some ? DamageFormulas.GlancingBlowMod : 1.0f;
-
-        if (_playerDefender is not null && PartialEvasion == PartialEvasion.Some)
+        if (_playerDefender is not null && !Evaded)
         {
             _playerDefender.CheckForSigilTrinketOnAttackEffects(
                 _playerAttacker,
@@ -174,6 +188,14 @@ public partial class DamageEvent
 
         if (!blockableAngle)
         {
+            return;
+        }
+
+        // Sigil Compass of Bastion: blocks an attack that would have hit
+        if (!Evaded && _playerDefender?.TryUseBastionBlock() == true)
+        {
+            Blocked = true;
+            BlockedByTrinket = true;
             return;
         }
 

@@ -362,6 +362,25 @@ partial class Creature
         return table.OrderByDescending(entry => entry.Value).ToList();
     }
 
+    /// <summary>
+    /// Whether losing threat towards this creature could make the monster attack someone else
+    /// </summary>
+    public bool CanLoseThreatTowards(Creature targetCreature)
+    {
+        return ThreatLevel != null
+            && ThreatLevel.TryGetValue(targetCreature, out var threat)
+            && threat > ThreatMinimum
+            && ThreatLevel.Keys.Any(other => other != targetCreature && other.IsAlive);
+    }
+
+    /// <summary>
+    /// Sigil Goggles of Misdirection
+    /// </summary>
+    public void HalveThreatTowards(Creature targetCreature)
+    {
+        ThreatLevel[targetCreature] = Math.Max(ThreatLevel[targetCreature] / 2, ThreatMinimum);
+    }
+
     public void IncreaseTargetThreatLevel(Creature targetCreature, int amount)
     {
         var modifiedAmount = Convert.ToSingle(amount);

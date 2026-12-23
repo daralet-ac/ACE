@@ -66,13 +66,14 @@ public class GearcraftingTests
     public void Hematite_ShortensCooldown_DownToTheFloor()
     {
         var trinket = CreateTrinket();
-        trinket.CooldownDuration = 5.3;
+        // a trinket with no effect counts as Standard: a 5 second floor
+        trinket.CooldownDuration = 5.1;
 
         Assert.IsNull(TrinketTinkering.WhyNot(trinket, MaterialType.Hematite));
         TrinketTinkering.Apply(trinket, MaterialType.Hematite);
 
-        Assert.AreEqual(TrinketTinkering.CooldownFloor, trinket.CooldownDuration.Value, 1e-9);
-        Assert.AreEqual(0.3, trinket.GetProperty(PropertyFloat.SigilTrinketTinkerCooldown).Value, 1e-9);
+        Assert.AreEqual(5.0, trinket.CooldownDuration.Value, 1e-9);
+        Assert.AreEqual(0.1, trinket.GetProperty(PropertyFloat.SigilTrinketTinkerCooldown).Value, 1e-9);
         Assert.IsNotNull(TrinketTinkering.WhyNot(trinket, MaterialType.Hematite));
     }
 
@@ -192,7 +193,7 @@ public class GearcraftingTests
         Assert.AreEqual(0.15, trinket.SigilTrinketStaminaReserved.Value, 1e-9);
 
         TrinketTinkering.RestoreTinkerParts(trinket);
-        Assert.AreEqual(11.5, trinket.CooldownDuration.Value, 1e-9);
+        Assert.AreEqual(12 * 0.96, trinket.CooldownDuration.Value, 1e-9);
         Assert.AreEqual(0.65, trinket.SigilTrinketTriggerChance.Value, 1e-9);
         Assert.AreEqual(0.15 * 0.9, trinket.SigilTrinketStaminaReserved.Value, 1e-9);
     }

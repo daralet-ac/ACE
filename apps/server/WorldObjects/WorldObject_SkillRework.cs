@@ -77,7 +77,7 @@ partial class WorldObject
         }
 
         SetProperty(PropertyInt.SigilTrinketType, (int)SigilTrinketType.Goggles);
-        SetProperty(PropertyDataId.Icon, SigilTrinketConfig.IconColorIds[(int)SigilTrinketType.Goggles]["green"]);
+        SetProperty(PropertyDataId.Icon, SigilTrinketConfig.IconColorIds[(int)SigilTrinketType.Goggles]["red"]);
 
         var name = GetProperty(PropertyString.Name);
         if (name != null)

@@ -166,12 +166,6 @@ partial class Creature
             return null;
         }
 
-        // sort visible objects by ascending distance
-        var visible = PhysicsObj.ObjMaint.GetVisibleObjectsValuesWhere(o => o.WeenieObj.WorldObject != null);
-        visible.Sort(DistanceComparator);
-
-        var cleaveTargets = new List<Creature>();
-
         var totalCleaves = 0;
 
         if (jewelCleave)
@@ -198,6 +192,27 @@ partial class Creature
         {
             totalCleaves += ThreadSafeRandom.Next(0, 1);
         }
+
+        return GetCreaturesInCleave(
+            target,
+            totalCleaves,
+            puncturingWeapon ? 3 : CleaveCylRange,
+            puncturingWeapon ? 90 : CleaveAngle
+        );
+    }
+
+    /// <summary>
+    /// The nearest creatures an attack on the target can also hit, up to maxTargets
+    /// </summary>
+    protected List<Creature> GetCreaturesInCleave(Creature target, int maxTargets, float cleaveDistance, float cleaveAngle)
+    {
+        var player = this as Player;
+
+        // sort visible objects by ascending distance
+        var visible = PhysicsObj.ObjMaint.GetVisibleObjectsValuesWhere(o => o.WeenieObj.WorldObject != null);
+        visible.Sort(DistanceComparator);
+
+        var cleaveTargets = new List<Creature>();
 
         foreach (var obj in visible)
         {
@@ -235,7 +250,6 @@ partial class Creature
             }
 
             // no objects in cleave range
-            var cleaveDistance = puncturingWeapon ? 3 : CleaveCylRange;
             var cylDist = GetCylinderDistance(creature);
 
             if (cylDist > cleaveDistance)
@@ -244,7 +258,6 @@ partial class Creature
             }
 
             // only cleave in front of attacker
-            var cleaveAngle = puncturingWeapon ? 90 : CleaveAngle;
             var angle = GetAngle(creature);
 
             if (Math.Abs(angle) > cleaveAngle / 2.0f)
@@ -254,7 +267,7 @@ partial class Creature
 
             // found cleavable object
             cleaveTargets.Add(creature);
-            if (cleaveTargets.Count == totalCleaves)
+            if (cleaveTargets.Count == maxTargets)
             {
                 break;
             }

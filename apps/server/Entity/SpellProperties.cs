@@ -59,8 +59,13 @@ partial class Spell
     /// </summary>
     public SpellCategory Category
     {
-        get => _spellBase.Category;
+        get => CategoryOverride ?? _spellBase.Category;
     }
+
+    /// <summary>
+    /// Puts this cast in another category, so it stacks with the spell's ordinary casts
+    /// </summary>
+    public SpellCategory? CategoryOverride;
 
     /// <summary>
     /// bit flags for the spell

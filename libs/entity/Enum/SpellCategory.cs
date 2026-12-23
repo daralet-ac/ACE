@@ -860,4 +860,8 @@ public enum SpellCategory : uint
     BonusAttackThrownWeapon = 862,
     GuardsGratitude = 865,
     BonusManaConversion = 880,
+    SigilTrinketSwiftKiller = 881,
+    SigilTrinketReflexes = 882,
+    SigilTrinketAttunement = 883,
+    SigilTrinketGuidance = 884,
 }

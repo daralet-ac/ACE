@@ -326,12 +326,6 @@ public class StabilizationDevice : WorldObject
         player.SendUseDoneEvent();
     }
 
-    private const double MaxChance = 0.75;
-    private const double MinChance = 0.25;
-
-    private const double MaxCooldown = 20.0;
-    private const double MinCooldown = 10.0;
-
     private const double MaxReservedVital = 0.2;
     private const double MinReservedVital = 0.1;
 
@@ -420,40 +414,21 @@ public class StabilizationDevice : WorldObject
             sigilTrinket.SigilTrinketReductionAmount = Math.Clamp(sigilTrinket.SigilTrinketReductionAmount.Value, MinReduction, MaxReduction);
         }
 
-        if (TryResolveSigilConfig(sigilTrinket, out var cfg))
+        var pace = GetPace(sigilTrinket);
+
+        if (sigilTrinket.CooldownDuration is > 0)
         {
-            ResolveCooldownBounds(cfg, out var cooldownMin, out var cooldownMax);
-            if (sigilTrinket.CooldownDuration is > 0)
-            {
-                sigilTrinket.CooldownDuration = Math.Clamp(sigilTrinket.CooldownDuration.Value, cooldownMin, cooldownMax);
-            }
-
-            if (cfg.ZeroTriggerChance)
-            {
-                sigilTrinket.SigilTrinketTriggerChance = 0;
-            }
-            else if (sigilTrinket.SigilTrinketTriggerChance is > 0)
-            {
-                ResolveTriggerBounds(cfg, out var triggerMin, out var triggerMax);
-                sigilTrinket.SigilTrinketTriggerChance = Math.Clamp(sigilTrinket.SigilTrinketTriggerChance.Value, triggerMin, triggerMax);
-            }
-
-            if (cfg.SetManaReservedZero)
-            {
-                sigilTrinket.SigilTrinketManaReserved = 0;
-            }
+            sigilTrinket.CooldownDuration = Math.Clamp(sigilTrinket.CooldownDuration.Value, pace.MinCooldown, pace.MaxCooldown);
         }
-        else
-        {
-            if (sigilTrinket.CooldownDuration is > 0)
-            {
-                sigilTrinket.CooldownDuration = Math.Clamp(sigilTrinket.CooldownDuration.Value, MinCooldown, MaxCooldown);
-            }
 
-            if (sigilTrinket.SigilTrinketTriggerChance is > 0)
-            {
-                sigilTrinket.SigilTrinketTriggerChance = Math.Clamp(sigilTrinket.SigilTrinketTriggerChance.Value, MinChance, MaxChance);
-            }
+        if (sigilTrinket.SigilTrinketTriggerChance is > 0)
+        {
+            sigilTrinket.SigilTrinketTriggerChance = Math.Clamp(sigilTrinket.SigilTrinketTriggerChance.Value, pace.MinChance, pace.MaxChance);
+        }
+
+        if (TryGetConfig(sigilTrinket, out var cfg) && cfg.SetManaReservedZero)
+        {
+            sigilTrinket.SigilTrinketManaReserved = 0;
         }
     }
 
@@ -508,172 +483,6 @@ public class StabilizationDevice : WorldObject
                 manaMax = MaxReservedVital * 0.5;
                 break;
         }
-    }
-
-    private static void ResolveCooldownBounds(SigilStatConfig cfg, out double min, out double max)
-    {
-        var mult = cfg.CooldownMultiplier;
-        var low = MinCooldown * mult;
-        var high = MaxCooldown * mult;
-
-        min = Math.Min(low, high);
-        max = Math.Max(low, high);
-    }
-
-    private static void ResolveTriggerBounds(SigilStatConfig cfg, out double min, out double max)
-    {
-        var mult = cfg.TriggerChanceMultiplier;
-        if (mult <= 0)
-        {
-            min = 0;
-            max = 1;
-            return;
-        }
-
-        if (mult < 1.0)
-        {
-            min = MinChance * mult;
-            max = MaxChance * mult;
-            return;
-        }
-
-        if (mult > 1.0)
-        {
-            var low = 1 - (MaxChance * (1 / mult));
-            var high = 1 - (MinChance * (1 / mult));
-
-            min = Math.Min(low, high);
-            max = Math.Max(low, high);
-            return;
-        }
-
-        min = MinChance;
-        max = MaxChance;
-    }
-
-    private static bool TryResolveSigilConfig(SigilTrinket sigilTrinket, out SigilStatConfig config)
-    {
-        config = null;
-
-        if (!sigilTrinket.SigilTrinketEffectId.HasValue)
-        {
-            return false;
-        }
-
-        var candidates = GetCandidatesByType(sigilTrinket.SigilTrinketType);
-        if (candidates == null || candidates.Length == 0)
-        {
-            return false;
-        }
-
-        var effectId = sigilTrinket.SigilTrinketEffectId.Value;
-        var allowed = sigilTrinket.AllowedSpecializedSkills;
-
-        IReadOnlyDictionary<int, SigilStatConfig> chosenMap = null;
-
-        if (allowed != null && allowed.Count > 0)
-        {
-            foreach (var candidate in candidates)
-            {
-                if (!TryGetMap(candidate.MapName, out var map))
-                {
-                    continue;
-                }
-
-                if (!SkillSetsEqual(candidate.Skills, allowed))
-                {
-                    continue;
-                }
-
-                if (map.ContainsKey(effectId))
-                {
-                    chosenMap = map;
-                    break;
-                }
-            }
-        }
-
-        if (chosenMap == null)
-        {
-            foreach (var candidate in candidates)
-            {
-                if (!TryGetMap(candidate.MapName, out var map))
-                {
-                    continue;
-                }
-
-                if (map.ContainsKey(effectId))
-                {
-                    chosenMap = map;
-                    break;
-                }
-            }
-        }
-
-        if (chosenMap == null)
-        {
-            return false;
-        }
-
-        return chosenMap.TryGetValue(effectId, out config);
-    }
-
-    private static (string MapName, List<Skill> Skills)[] GetCandidatesByType(int? sigilType)
-    {
-        switch ((SigilTrinketType?)sigilType)
-        {
-            case SigilTrinketType.Compass:
-                return
-                [
-                    ("shieldTwohandedCompass", new List<Skill> { Skill.Shield, Skill.TwoHandedCombat }),
-                    ("shieldCompass", new List<Skill> { Skill.Shield }),
-                    ("twohandedCompass", new List<Skill> { Skill.TwoHandedCombat })
-                ];
-            case SigilTrinketType.PuzzleBox:
-                return
-                [
-                    ("dualWieldMissilePuzzleBox", new List<Skill> { Skill.DualWield, Skill.Bow }),
-                    ("dualWieldPuzzleBox", new List<Skill> { Skill.DualWield }),
-                    ("missilePuzzleBox", new List<Skill> { Skill.Bow })
-                ];
-            case SigilTrinketType.Scarab:
-                return
-                [
-                    ("lifeWarMagicScarab", new List<Skill> { Skill.LifeMagic, Skill.WarMagic }),
-                    ("lifeMagicScarab", new List<Skill> { Skill.LifeMagic }),
-                    ("warMagicScarab", new List<Skill> { Skill.WarMagic })
-                ];
-            case SigilTrinketType.PocketWatch:
-                return
-                [
-                    ("physicalDefensePocketWatch", new List<Skill> { Skill.PhysicalDefense })
-                ];
-            case SigilTrinketType.Top:
-                return
-                [
-                    ("magicDefenseTop", new List<Skill> { Skill.MagicDefense })
-                ];
-            case SigilTrinketType.Goggles:
-                return
-                [
-                    ("perceptionGoggles", new List<Skill> { Skill.Perception }),
-                    ("deceptionGoggles", new List<Skill> { Skill.Deception })
-                ];
-            default:
-                return null;
-        }
-    }
-
-    private static bool SkillSetsEqual(IReadOnlyList<Skill> left, IReadOnlyList<Skill> right)
-    {
-        if (left == null || right == null || left.Count != right.Count)
-        {
-            return false;
-        }
-
-        var leftSet = new HashSet<Skill>(left);
-        var rightSet = new HashSet<Skill>(right);
-        return leftSet.SetEquals(rightSet);
     }
 
     private static UnstableLootUpgrade.StabilizationTierAnalysis AnalyzeStabilizationTarget(Player player, WorldObject target)

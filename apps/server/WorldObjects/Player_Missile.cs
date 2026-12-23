@@ -318,6 +318,7 @@ partial class Player
         //Console.WriteLine($"LaunchTime: {launchTime}, Reload: {reloadTime} (BaseReload: {reloadTime*animSpeed}), Link: {linkTime}, TOTAL: {attackTime}");
 
         var staminaCost = GetAttackStamina(attackTime * MissileStaminaAttackLengthScale, weapon);
+        LastAttackStaminaCost = staminaCost;
         UpdateVitalDelta(Stamina, -staminaCost);
 
         if (Stamina.Current < 1 && EvasiveStanceIsActive)

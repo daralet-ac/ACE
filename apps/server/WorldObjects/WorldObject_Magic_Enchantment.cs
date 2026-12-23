@@ -27,6 +27,12 @@ partial class WorldObject
         bool showMsg = true
     )
     {
+        // Sigil Top of Negation
+        if (!equip && (target as Player ?? target.Wielder as Player)?.TryNegateEnchantment(this, spell) == true)
+        {
+            return;
+        }
+
         // weird itemCaster -> caster collapsing going on here -- fixme
         ResolveProcCaster(spell, fromProc, ref caster, out var aetheriaProc, out var cloakProc);
 
@@ -36,7 +42,7 @@ partial class WorldObject
         // Ward reduction of Creature and Life debuffs
         if (target is Player wardedPlayer && !IsWardExcludedSpell(spell))
         {
-            ApplyWardToDebuff(wardedPlayer, caster, weapon, addResult);
+            ApplyWardToDebuff(wardedPlayer, caster, weapon, spell, addResult);
         }
 
         var suffix = GetStackTypeSuffix(addResult);
@@ -143,6 +149,7 @@ partial class WorldObject
         Player targetPlayer,
         WorldObject caster,
         WorldObject weapon,
+        Spell spell,
         AddEnchantmentResult addResult
     )
     {
@@ -150,7 +157,15 @@ partial class WorldObject
 
         var targetPlayerWard = targetPlayer.GetWardLevel() * wardBuffDebuffMod;
 
-        if (addResult.Enchantment.StatModValue < 0 && targetPlayerWard > 0)
+        if (
+            MagicFormulas.IsShortenedByWard(
+                addResult.Enchantment.StatModValue,
+                addResult.Enchantment.Duration,
+                isResistableDebuff: this != targetPlayer && spell.IsHarmful && spell.IsResistable,
+                isDamageOverTime: spell.DotDuration > 0
+            )
+            && targetPlayerWard > 0
+        )
         {
             var wardPenetration = WardPenetration.None;
 

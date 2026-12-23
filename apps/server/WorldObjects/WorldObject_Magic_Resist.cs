@@ -130,6 +130,11 @@ partial class WorldObject
         {
             OnSpellResisted(targetCreature, casterCreature, magicSkill);
 
+            if (targetPlayer is { Invincible: false, UnderLifestoneProtection: false })
+            {
+                targetPlayer.CheckForRetribution(caster, spell);
+            }
+
             // spell projectiles log their own resists (SpellProjectile.CalculateDamage)
             if (!projectileHit)
             {

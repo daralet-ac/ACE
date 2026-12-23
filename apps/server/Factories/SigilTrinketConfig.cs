@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using ACE.Entity.Enum;
 using ACE.Server.WorldObjects;
 
 namespace ACE.Server.Factories;
@@ -14,10 +16,13 @@ internal static class SigilTrinketConfig
         bool SetIntensity,
         bool SetReduction,
         bool SetManaReservedZero,
-        double CooldownMultiplier,
-        double TriggerChanceMultiplier,
-        bool ZeroTriggerChance
+        SigilTrinketPace Pace
     );
+
+    /// <summary>
+    /// The ranges a trinket's cooldown and trigger chance were rolled in
+    /// </summary>
+    internal readonly record struct RolledRanges(double MaxCooldown, double WorstChance, double BestChance);
 
     public static IReadOnlyList<Dictionary<string, uint>> IconColorIds { get; } =
         new List<Dictionary<string, uint>>(6)
@@ -187,9 +192,7 @@ internal static class SigilTrinketConfig
                 false,
                 false,
                 false,
-                1.0,
-                1.0,
-                false
+                SigilTrinketPace.Standard
             ),
             [1] = new SigilStatConfig(
                 "black",
@@ -201,9 +204,7 @@ The level of the debuff is equal to the level of the cast spell.",
                 false,
                 false,
                 false,
-                1.0,
-                1.0,
-                false
+                SigilTrinketPace.Standard
             ),
             [2] = new SigilStatConfig(
                 "purple",
@@ -216,9 +217,7 @@ The level of the debuff is equal to the level of the cast spell.",
                 false,
                 false,
                 false,
-                1.0,
-                1.0,
-                false
+                SigilTrinketPace.Standard
             ),
             [3] = new SigilStatConfig(
                 "green",
@@ -231,9 +230,7 @@ The level of the debuff is equal to the level of the cast spell.",
                 false,
                 false,
                 false,
-                1.0,
-                1.0,
-                false
+                SigilTrinketPace.Standard
             )
         };
 
@@ -248,9 +245,7 @@ The level of the debuff is equal to the level of the cast spell.",
                 false,
                 false,
                 false,
-                2.0,
-                0.4,
-                false
+                SigilTrinketPace.Long
             ),
             [1] = new SigilStatConfig(
                 "yellow",
@@ -260,9 +255,7 @@ The level of the debuff is equal to the level of the cast spell.",
                 false,
                 false,
                 false,
-                1.0,
-                1.0,
-                false
+                SigilTrinketPace.Standard
             ),
             [2] = new SigilStatConfig(
                 "orange",
@@ -272,12 +265,23 @@ The level of the debuff is equal to the level of the cast spell.",
                 false,
                 false,
                 false,
-                1.0,
-                2.5,
-                false
+                SigilTrinketPace.Standard
+            ),
+            [(int)SigilTrinketWarMagicEffect.Shielding] = new SigilStatConfig(
+                "gray",
+                "gray",
+                " of Shielding",
+                "Whenever the wielder casts a War spell, there is a chance they will gain a protective buff, increasing damage reduction rating for 10 seconds.\n\nThe level of the buff is equal to the level of the cast spell.",
+                false,
+                false,
+                false,
+                SigilTrinketPace.Standard
             )
         };
 
+    /// <summary>
+    /// Retired, see GetRetiredCandidates
+    /// </summary>
     public static IReadOnlyDictionary<int, SigilStatConfig> LifeWarMagicScarab { get; } =
         new Dictionary<int, SigilStatConfig>
         {
@@ -289,9 +293,7 @@ The level of the debuff is equal to the level of the cast spell.",
                 true,
                 false,
                 false,
-                1.0,
-                1.0,
-                false
+                SigilTrinketPace.Standard
             ),
             [1] = new SigilStatConfig(
                 "gray",
@@ -301,9 +303,7 @@ The level of the debuff is equal to the level of the cast spell.",
                 false,
                 false,
                 false,
-                1.0,
-                1.0,
-                false
+                SigilTrinketPace.Standard
             ),
             [2] = new SigilStatConfig(
                 "blue",
@@ -313,9 +313,7 @@ The level of the debuff is equal to the level of the cast spell.",
                 false,
                 true,
                 true,
-                0.5,
-                1.0,
-                false
+                SigilTrinketPace.Fast
             )
         };
 
@@ -330,9 +328,7 @@ The level of the debuff is equal to the level of the cast spell.",
                 false,
                 false,
                 false,
-                1.0,
-                1.0,
-                false
+                SigilTrinketPace.Standard
             ),
             [1] = new SigilStatConfig(
                 "olive",
@@ -342,34 +338,79 @@ The level of the debuff is equal to the level of the cast spell.",
                 false,
                 false,
                 false,
-                1.0,
-                1.0,
-                false
+                SigilTrinketPace.Fast
+            ),
+
+            [(int)SigilTrinketShieldTwohandedCombatEffect.Rallying] = new SigilStatConfig(
+                "white",
+                "white",
+                " of Rallying",
+                "Whenever the wielder blocks or parries an attack, there is a chance that they and all nearby fellows gain a protective buff, increasing damage reduction rating for 10 seconds. The level of the buff increases with higher wield weapons.\n\nCan only occur while using a shield or two-handed weapon.",
+                false,
+                false,
+                false,
+                SigilTrinketPace.Fast
             )
         };
 
     public static IReadOnlyDictionary<int, SigilStatConfig> TwohandedCompass { get; } =
         new Dictionary<int, SigilStatConfig>
         {
-
+            [(int)SigilTrinketTwohandedCombatEffect.Reaping] = new SigilStatConfig(
+                "purple",
+                "purple",
+                " of Reaping",
+                "Whenever the wielder attacks with more than 50% power, there is a chance that the attack also hits another enemy in front of them, for half damage.\n\nCan only occur while using a two-handed weapon, with another enemy in reach.",
+                false,
+                false,
+                false,
+                SigilTrinketPace.Fast
+            )
         };
 
     public static IReadOnlyDictionary<int, SigilStatConfig> ShieldCompass { get; } =
         new Dictionary<int, SigilStatConfig>
         {
-
+            [(int)SigilTrinketShieldEffect.Bastion] = new SigilStatConfig(
+                "blue",
+                "blue",
+                " of Bastion",
+                "Whenever the wielder blocks an attack, there is a chance that their shield will also block the next two attacks that would hit them within 10 seconds.\n\nAttacks from behind their shield can't be blocked.",
+                false,
+                false,
+                false,
+                SigilTrinketPace.Fast
+            )
         };
 
     public static IReadOnlyDictionary<int, SigilStatConfig> DualWieldPuzzleBox { get; } =
         new Dictionary<int, SigilStatConfig>
         {
-
+            [(int)SigilTrinketDualWieldEffect.Flurry] = new SigilStatConfig(
+                "orange",
+                "orange",
+                " of Flurry",
+                "Whenever the wielder hits with more than 50% power, there is a chance to follow up with two extra strikes from their off-hand weapon.\n\nCan only occur while dual-wielding.",
+                false,
+                false,
+                false,
+                SigilTrinketPace.Long
+            )
         };
 
     public static IReadOnlyDictionary<int, SigilStatConfig> MissilePuzzleBox { get; } =
         new Dictionary<int, SigilStatConfig>
         {
-
+            [(int)SigilTrinketMissileEffect.Longshot] = new SigilStatConfig(
+                "blue",
+                "blue",
+                " of Longshot",
+                "Whenever the wielder hits an enemy at least 5 meters away, there is a chance to deal more damage the further away it is, up to 50% more at 30 meters.\n\nCan only occur while using a missile weapon.",
+                false,
+                false,
+                false,
+                SigilTrinketPace.Fast
+            )
         };
 
     public static IReadOnlyDictionary<int, SigilStatConfig> DualWieldMissilePuzzleBox { get; } =
@@ -383,9 +424,7 @@ The level of the debuff is equal to the level of the cast spell.",
                 false,
                 false,
                 false,
-                1.0,
-                1.0,
-                false
+                SigilTrinketPace.Standard
             ),
 
             [1] = new SigilStatConfig(
@@ -396,9 +435,18 @@ The level of the debuff is equal to the level of the cast spell.",
                 false,
                 false,
                 false,
-                1.0,
-                1.0,
-                false
+                SigilTrinketPace.Standard
+            ),
+
+            [(int)SigilTrinketDualWieldMissileEffect.Pursuit] = new SigilStatConfig(
+                "green",
+                "green",
+                " of Pursuit",
+                "Whenever an enemy evades the wielder's attack, there is a chance to regain the stamina it cost, and their next attack can't be evaded.\n\nCan only occur while using a missile weapon or dual-wielding.",
+                false,
+                false,
+                false,
+                SigilTrinketPace.Fast
             )
         };
 
@@ -409,13 +457,44 @@ The level of the debuff is equal to the level of the cast spell.",
                 "yellow",
                 "yellow",
                 " of Evasion",
-                "Whenever the wielder receives a glancing blow, it has a chance to become a full evade.\n\nCan only occur while wielding a weapon.",
+                "Whenever the wielder is hit by an attack, there is a chance to improve their evasion by one step: a full hit becomes a glancing blow, and a glancing blow becomes a full evade.\n\nCan only occur while wielding a weapon.",
                 false,
                 false,
                 false,
-                0.5,
-                1.0,
-                false
+                SigilTrinketPace.Fast
+            ),
+
+            [(int)SigilTrinketPhysicalDefenseEffect.Bracing] = new SigilStatConfig(
+                "blue",
+                "blue",
+                " of Bracing",
+                "Whenever the wielder is hit by an attack for more than 20% of their maximum health, there is a chance to prevent 75% of the damage.",
+                false,
+                false,
+                false,
+                SigilTrinketPace.Long
+            ),
+
+            [(int)SigilTrinketPhysicalDefenseEffect.Grit] = new SigilStatConfig(
+                "green",
+                "green",
+                " of Grit",
+                "Whenever the wielder is attacked, whether or not it hits, there is a chance to regain 10% of their maximum stamina.",
+                false,
+                false,
+                false,
+                SigilTrinketPace.Fast
+            ),
+
+            [(int)SigilTrinketPhysicalDefenseEffect.Reflexes] = new SigilStatConfig(
+                "red",
+                "red",
+                " of Reflexes",
+                "Whenever the wielder fully evades an attack, there is a chance to gain an attack speed buff for 10 seconds. The level of the buff increases with higher wield weapons.\n\nCan only occur while wielding a melee or missile weapon.",
+                false,
+                false,
+                false,
+                SigilTrinketPace.Fast
             )
         };
 
@@ -430,9 +509,40 @@ The level of the debuff is equal to the level of the cast spell.",
                 false,
                 false,
                 false,
-                0.5,
-                1.0,
-                false
+                SigilTrinketPace.Fast
+            ),
+
+            [(int)SigilTrinketMagicDefenseEffect.Negation] = new SigilStatConfig(
+                "black",
+                "black",
+                " of Negation",
+                "Whenever an enemy afflicts the wielder with a harmful enchantment, there is a chance to cancel it.",
+                false,
+                false,
+                false,
+                SigilTrinketPace.Fast
+            ),
+
+            [(int)SigilTrinketMagicDefenseEffect.Attunement] = new SigilStatConfig(
+                "blue",
+                "blue",
+                " of Attunement",
+                "Whenever the wielder is damaged by acid, cold, fire or lightning, from a spell or a weapon, there is a chance to gain protection from that element for 10 seconds, in addition to any protection they already have. The level of the buff increases with higher wield weapons.",
+                false,
+                false,
+                false,
+                SigilTrinketPace.Standard
+            ),
+
+            [(int)SigilTrinketMagicDefenseEffect.Retribution] = new SigilStatConfig(
+                "red",
+                "red",
+                " of Retribution",
+                "Whenever the wielder fully resists an enemy's spell, there is a chance to gain a buff, increasing damage rating for 10 seconds. The level of the buff increases with higher wield weapons.",
+                false,
+                false,
+                false,
+                SigilTrinketPace.Fast
             )
         };
 
@@ -440,16 +550,47 @@ The level of the debuff is equal to the level of the cast spell.",
         new Dictionary<int, SigilStatConfig>
         {
             [0] = new SigilStatConfig(
-                "red",
-                "red",
+                "yellow",
+                "yellow",
                 " of Exposure",
-                "Whenever the wielder successfully uses the Expose Weakness ability, there is a chance to gain a 5% critical chance boost for 10 seconds.\n\nThe length of the effect increases with higher wield requirement weapons.",
+                "Whenever the wielder successfully uses the Expose Weakness ability, there is a chance to gain a 10% critical chance boost for 15 seconds.\n\nThe length of the effect increases with higher wield requirement weapons.",
                 false,
                 false,
                 false,
-                1.0,
-                1.0,
-                false
+                SigilTrinketPace.Fast
+            ),
+
+            [(int)SigilTrinketPerceptionEffect.Precision] = new SigilStatConfig(
+                "white",
+                "white",
+                " of Precision",
+                "Whenever the wielder strikes a glancing blow, there is a chance to turn it into a full hit.",
+                false,
+                false,
+                false,
+                SigilTrinketPace.Fast
+            ),
+
+            [(int)SigilTrinketPerceptionEffect.Scrutiny] = new SigilStatConfig(
+                "purple",
+                "purple",
+                " of Scrutiny",
+                "Whenever the wielder successfully uses the Expose Weakness ability, there is a chance to expose the same weakness on up to two enemies near the target.\n\nCan only occur with another enemy near the target.",
+                false,
+                false,
+                false,
+                SigilTrinketPace.Fast
+            ),
+
+            [(int)SigilTrinketPerceptionEffect.Guidance] = new SigilStatConfig(
+                "blue",
+                "blue",
+                " of Guidance",
+                "Whenever the wielder successfully uses the Expose Weakness ability, there is a chance that they and all nearby fellows gain a 5% critical chance boost for 15 seconds.",
+                false,
+                false,
+                false,
+                SigilTrinketPace.Fast
             )
         };
 
@@ -457,29 +598,47 @@ The level of the debuff is equal to the level of the cast spell.",
         new Dictionary<int, SigilStatConfig>
         {
             [(int)SigilTrinketDeceptionEffect.Avoidance] = new SigilStatConfig(
-                "black",
-                "black",
+                "green",
+                "green",
                 " of Avoidance",
                 "Whenever the wielder performs an attack with more than 50% power, there is a chance for the attack to generate no threat towards the target.\n\nCan only occur while wielding a weapon.",
                 false,
                 false,
                 false,
-                1.0,
-                1.0,
-                false
+                SigilTrinketPace.Fast
             ),
 
             [(int)SigilTrinketDeceptionEffect.Treachery] = new SigilStatConfig(
-                "green",
-                "green",
+                "red",
+                "red",
                 " of Treachery",
                 "Whenever the wielder performs a sneak attack critical hit on an enemy, there is a chance to deal double critical damage.\n\nCan only occur while performing sneak attacks and wielding a weapon.",
                 false,
                 false,
                 false,
-                1.0,
-                1.0,
-                false
+                SigilTrinketPace.Fast
+            ),
+
+            [(int)SigilTrinketDeceptionEffect.Misdirection] = new SigilStatConfig(
+                "olive",
+                "olive",
+                " of Misdirection",
+                "Whenever a creature damages the wielder, there is a chance for it to lose half of its threat towards them.\n\nCan only occur while the creature has someone else to attack.",
+                false,
+                false,
+                false,
+                SigilTrinketPace.Fast
+            ),
+
+            [(int)SigilTrinketDeceptionEffect.Shadows] = new SigilStatConfig(
+                "black",
+                "black",
+                " of Shadows",
+                "Whenever a creature is about to detect the stealthed wielder, there is a chance that they stay hidden, and that nothing can detect them for 5 seconds.",
+                false,
+                false,
+                false,
+                SigilTrinketPace.Long
             )
         };
 
@@ -503,6 +662,108 @@ The level of the debuff is equal to the level of the cast spell.",
         MapLookup["magicDefenseTop"] = MagicDefenseTop;
         MapLookup["perceptionGoggles"] = PerceptionGoggles;
         MapLookup["deceptionGoggles"] = DeceptionGoggles;
+    }
+
+    /// <summary>
+    /// Every skill list a type of trinket can roll, with the skills that can wield it
+    /// </summary>
+    public static (string MapName, List<Skill> Skills)[] GetCandidates(int? sigilTrinketType)
+    {
+        return (SigilTrinketType?)sigilTrinketType switch
+        {
+            SigilTrinketType.Compass =>
+            [
+                ("shieldTwohandedCompass", [Skill.Shield, Skill.TwoHandedCombat]),
+                ("shieldCompass", [Skill.Shield]),
+                ("twohandedCompass", [Skill.TwoHandedCombat])
+            ],
+            SigilTrinketType.PuzzleBox =>
+            [
+                ("dualWieldMissilePuzzleBox", [Skill.DualWield, Skill.Bow]),
+                ("dualWieldPuzzleBox", [Skill.DualWield]),
+                ("missilePuzzleBox", [Skill.Bow])
+            ],
+            SigilTrinketType.Scarab =>
+            [
+                ("lifeMagicScarab", [Skill.LifeMagic]),
+                ("warMagicScarab", [Skill.WarMagic])
+            ],
+            SigilTrinketType.PocketWatch => [("physicalDefensePocketWatch", [Skill.PhysicalDefense])],
+            SigilTrinketType.Top => [("magicDefenseTop", [Skill.MagicDefense])],
+            SigilTrinketType.Goggles =>
+            [
+                ("perceptionGoggles", [Skill.Perception]),
+                ("deceptionGoggles", [Skill.Deception])
+            ],
+            _ => []
+        };
+    }
+
+    /// <summary>
+    /// Skill lists that a type of trinket no longer rolls. The ones players have keep working, and so do the boxes they
+    /// bought before.
+    /// </summary>
+    public static (string MapName, List<Skill> Skills)[] GetRetiredCandidates(int? sigilTrinketType)
+    {
+        return (SigilTrinketType?)sigilTrinketType == SigilTrinketType.Scarab
+            ? [("lifeWarMagicScarab", [Skill.LifeMagic, Skill.WarMagic])]
+            : [];
+    }
+
+    /// <summary>
+    /// The config of a trinket's effect: the one for its own skills, or else any of its type that has the effect
+    /// </summary>
+    public static bool TryGetConfig(SigilTrinket trinket, out SigilStatConfig config)
+    {
+        config = null;
+
+        if (trinket.SigilTrinketEffectId is not { } effectId)
+        {
+            return false;
+        }
+
+        var allowed = trinket.AllowedSpecializedSkills;
+
+        foreach (var (mapName, skills) in GetCandidates(trinket.SigilTrinketType).Concat(GetRetiredCandidates(trinket.SigilTrinketType)))
+        {
+            if (!TryGetMap(mapName, out var map) || !map.TryGetValue(effectId, out var candidate))
+            {
+                continue;
+            }
+
+            if (allowed != null && new HashSet<Skill>(skills).SetEquals(allowed))
+            {
+                config = candidate;
+                return true;
+            }
+
+            config ??= candidate;
+        }
+
+        return config != null;
+    }
+
+    /// <summary>
+    /// The pace of a trinket's effect. Standard for a trinket with no known effect.
+    /// </summary>
+    public static SigilTrinketPace GetPace(SigilTrinket trinket)
+    {
+        return TryGetConfig(trinket, out var config) ? config.Pace : SigilTrinketPace.Standard;
+    }
+
+    /// <summary>
+    /// The ranges trinkets rolled in before 2026-12-22, when each effect scaled a 10-20 second cooldown and a 25-75% chance.
+    /// Crushing's chance was upside down: its best roll gave its worst chance.
+    /// </summary>
+    public static RolledRanges GetRangesBeforePaces(SigilStatConfig config)
+    {
+        return config.NameSuffix switch
+        {
+            " of Duplication" => new RolledRanges(40, 0.10, 0.30),
+            " of Crushing" => new RolledRanges(20, 0.90, 0.70),
+            " of Reduction" or " of Evasion" or " of Absorption" => new RolledRanges(10, 0.25, 0.75),
+            _ => new RolledRanges(20, 0.25, 0.75)
+        };
     }
 
     public static bool TryGetMap(string mapName, out IReadOnlyDictionary<int, SigilStatConfig> map)

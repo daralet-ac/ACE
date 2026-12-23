@@ -1399,7 +1399,14 @@ partial class Player
 
         if (targetAsPlayer == null)
         {
-            CheckForSigilTrinketOnCastEffects(target, vulnerabilitySpell, false, Skill.Perception, SigilTrinketPerceptionEffect.Exposure);
+            if (GetCreatureSkill(Skill.Perception).AdvancementClass == SkillAdvancementClass.Specialized)
+            {
+                CheckForSigilTrinketsOnExposeWeakness(target, vulnerabilitySpell, imperilSpellLevel);
+            }
+            else
+            {
+                CheckForSigilTrinketsOnExposeWeakness(target, vulnerabilitySpell);
+            }
         }
 
         return true;
@@ -1537,7 +1544,14 @@ partial class Player
 
             if (targetAsPlayer == null)
             {
-                CheckForSigilTrinketOnCastEffects(target, magicYieldSpell, false, Skill.Perception, SigilTrinketPerceptionEffect.Exposure);
+                if (GetCreatureSkill(Skill.Perception).AdvancementClass == SkillAdvancementClass.Specialized)
+                {
+                    CheckForSigilTrinketsOnExposeWeakness(target, magicYieldSpell, succumbSpellLevel);
+                }
+                else
+                {
+                    CheckForSigilTrinketsOnExposeWeakness(target, magicYieldSpell);
+                }
             }
         }
 

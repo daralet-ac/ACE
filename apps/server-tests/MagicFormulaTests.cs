@@ -110,6 +110,26 @@ public class MagicFormulaTests
     }
 
     [TestMethod]
+    [DataRow(1.26f, 22, true, false, true, DisplayName = "Vulnerability")]
+    [DataRow(0.74f, 22, true, false, true, DisplayName = "Imperil")]
+    [DataRow(-30f, 20, true, false, true, DisplayName = "Magic Yield")]
+    [DataRow(-30f, 20, false, false, true, DisplayName = "A flat loss that can't be resisted")]
+    [DataRow(0.05f, 60, false, false, false, DisplayName = "Stealth Run Penalty")]
+    [DataRow(1.1f, 20, false, false, false, DisplayName = "A buff")]
+    [DataRow(100f, 15, true, true, false, DisplayName = "Damage over time")]
+    [DataRow(1.26f, -1, true, false, false, DisplayName = "From an item, while it's worn")]
+    public void Ward_ShortensDebuffsWithATimeLimit(
+        float statModValue,
+        double duration,
+        bool isResistableDebuff,
+        bool isDamageOverTime,
+        bool expected
+    )
+    {
+        Assert.AreEqual(expected, MagicFormulas.IsShortenedByWard(statModValue, duration, isResistableDebuff, isDamageOverTime));
+    }
+
+    [TestMethod]
     public void PvpAbsorbMod_IsSeventyTwoPercentEffective()
     {
         Assert.AreEqual(1.0f, MagicFormulas.GetPvpAbsorbMod(1.0f), Tolerance);

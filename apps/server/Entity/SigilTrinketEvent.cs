@@ -68,25 +68,7 @@ public class SigilTrinketEvent
         }
 
         // This trinket's trigger successfully occurred. Add the effect ID to a list to prevent other equipped trinkets with the same effect from triggering for this spell.
-        if (sigilTrinket.SigilTrinketEffectId != null && sigilTrinket.AllowedSpecializedSkills != null && sigilTrinket.AllowedSpecializedSkills.Count > 0)
-        {
-            foreach (var allowedSkill in sigilTrinket.AllowedSpecializedSkills)
-            {
-                var effectName = SigilTrinket.GetEffectName(allowedSkill, (int)sigilTrinket.SigilTrinketEffectId);
-                if (!_effectsUsed.Contains(effectName))
-                {
-                    _effectsUsed.Add(effectName);
-                }
-            }
-        }
-        else if (sigilTrinket.SigilTrinketEffectId != null && sigilTrinket.WieldSkillType != null)
-        {
-            var effectName = SigilTrinket.GetEffectName((Skill)sigilTrinket.WieldSkillType, (int)sigilTrinket.SigilTrinketEffectId);
-            if (!_effectsUsed.Contains(effectName))
-            {
-                _effectsUsed.Add(effectName);
-            }
-        }
+        _effectsUsed.Add(EffectId.ToString());
 
         sigilTrinket.DecreaseStructure(1, Player);
 
@@ -230,7 +212,7 @@ public class SigilTrinketEvent
 
                 Player.Session.Network.EnqueueSend(
                     new GameMessageSystemChat(
-                        $"Sigil Puzzle Box of Assailment boosts your critical damage for the next 10 seconds!",
+                        $"Sigil Puzzle Box of Assailment boosts your critical damage!",
                         ChatMessageType.CombatSelf
                     )
                 );
@@ -272,11 +254,13 @@ public class SigilTrinketEvent
                     break;
                 }
 
-                DamageEvent.ConvertGlancingBlowToFullEvade();
+                DamageEvent.ImproveEvasionFromTrinket();
 
                 Player.Session.Network.EnqueueSend(
                     new GameMessageSystemChat(
-                        $"Sigil Pocket Watch of Evasion converted a glancing blow into a full evade!",
+                        DamageEvent.Evaded
+                            ? "Sigil Pocket Watch of Evasion converted a glancing blow into a full evade!"
+                            : "Sigil Pocket Watch of Evasion converted a hit into a glancing blow!",
                         ChatMessageType.CombatSelf
                     )
                 );
@@ -305,11 +289,11 @@ public class SigilTrinketEvent
                 break;
 
             case (Skill.Perception, SigilTrinketPerceptionEffect.Exposure):
-                CastSigilTrinketSpell(sigilTrinket, false);
+                CastSigilTrinketSpell(sigilTrinket, true);
 
                 Player.Session.Network.EnqueueSend(
                     new GameMessageSystemChat(
-                        $"Sigil Goggles of Exposure boosts your damage for the next 10 seconds!",
+                        $"Sigil Goggles of Exposure boosts your critical chance!",
                         ChatMessageType.CombatSelf
                     )
                 );
@@ -338,7 +322,11 @@ public class SigilTrinketEvent
     {
         var castSpellLevel1IdsToCastSet = new HashSet<SpellId>();
 
-        if (sigilTrinket.TriggerSpell is not null)
+        if (IsLeveledByWeapon(EffectId))
+        {
+            sigilTrinket.SpellLevel = (uint)DamageFormulas.GetWeaponMasterTier(Player.GetEquippedWeapon()?.Tier);
+        }
+        else if (sigilTrinket.TriggerSpell is not null)
         {
             sigilTrinket.SpellLevel = sigilTrinket.TriggerSpell.Level;
         }
@@ -489,12 +477,16 @@ public class SigilTrinketEvent
                 break;
 
             case (Skill.WarMagic, SigilTrinketWarMagicEffect.Crushing):
-            case (Skill.Perception, SigilTrinketPerceptionEffect.Exposure):
                 castSpellLevel1IdsToCastSet.Add(SpellId.SigilTrinketCriticalDamageBoost);
+                break;
+
+            case (Skill.Perception, SigilTrinketPerceptionEffect.Exposure):
+                castSpellLevel1IdsToCastSet.Add(SpellId.SigilTrinketCriticalChanceBoost);
                 break;
 
             case (Skill.LifeMagic, SigilTrinketLifeWarMagicEffect.Shielding):
             case (Skill.WarMagic, SigilTrinketLifeWarMagicEffect.Shielding):
+            case (Skill.VoidMagic, SigilTrinketLifeWarMagicEffect.Shielding):
                 castSpellLevel1IdsToCastSet.Add(SpellId.SigilTrinketShield1);
                 break;
 
@@ -577,6 +569,20 @@ public class SigilTrinketEvent
                 : 1.0f
         };
 
+        switch (EffectId)
+        {
+            case SigilTrinketDualWieldMissileEffect.SwiftKiller:
+                castSpell.SpellDurationMod *= DurationModFor(new Spell(castSpellId).Duration, SwiftKillerDuration);
+                castSpell.SpellStatModVal *= SwiftKillerStrength;
+                castSpell.CategoryOverride = SpellCategory.SigilTrinketSwiftKiller;
+                break;
+
+            case SigilTrinketPerceptionEffect.Exposure:
+                castSpell.SpellDurationMod *= ExposureDurationMod;
+                castSpell.SpellStatModVal *= ExposureStrength;
+                break;
+        }
+
         var spellChain = new ActionChain();
         spellChain.AddDelaySeconds(delay);
         spellChain.AddAction(
@@ -587,6 +593,10 @@ public class SigilTrinketEvent
                 if (sigilTrinket.CreatureToCastSpellFrom != null)
                 {
                     Player.CreateSigilSpellProjectilesFromTarget(castSpell, sigilTrinket.CreatureToCastSpellFrom);
+                }
+                else if (IsSelfBuff(EffectId))
+                {
+                    Player.CreateSigilPlayerSpell(Player, castSpell, sigilTrinket.IsWeaponSpell);
                 }
                 // Trigger spells affect all targets of fellowship boost spells
                 else if (sigilTrinket.TriggerSpell is {IsFellowshipSpell: true} && Player.Fellowship?.TotalMembers > 1)
@@ -609,6 +619,66 @@ public class SigilTrinketEvent
         );
 
         spellChain.EnqueueChain();
+    }
+
+    /// <summary>
+    /// Seconds the Puzzle Box of Swift Killer's buff lasts, before Lingering. It casts the ordinary Swift Killer spells,
+    /// which have their own duration.
+    /// </summary>
+    internal const double SwiftKillerDuration = 10.0;
+
+    /// <summary>
+    /// The share of the Swift Killer spell's attack speed the Puzzle Box gives. It has its own spell category, so it adds to
+    /// a weapon's own Swift Killer. In the same one, it would replace a weaker spell that gives more speed.
+    /// </summary>
+    internal const float SwiftKillerStrength = 0.5f;
+
+    /// <summary>
+    /// The Goggles of Exposure's buff against the spell it casts: 10% critical chance for 15 seconds, from 5% for 10
+    /// </summary>
+    internal const float ExposureStrength = 2.0f;
+    internal const float ExposureDurationMod = 1.5f;
+
+    internal const float BracingHealthThreshold = 0.20f;
+    internal const float BracingDamageMod = 0.25f;
+    internal const float GritStaminaShare = 0.10f;
+    internal const float LongshotMinDistance = 5.0f;
+    internal const float LongshotMaxDistance = 30.0f;
+    internal const float LongshotMaxBonus = 0.5f;
+
+    internal static bool IsBracingHit(float damage, uint maxHealth)
+    {
+        return damage > maxHealth * BracingHealthThreshold;
+    }
+
+    /// <summary>
+    /// The protection spell against an element, or null for any other type of damage
+    /// </summary>
+    internal static (SpellId Protection, string Element)? GetElementalProtection(DamageType damageType)
+    {
+        return damageType switch
+        {
+            _ when damageType.HasFlag(DamageType.Acid) => (SpellId.AcidProtectionSelf1, "acid"),
+            _ when damageType.HasFlag(DamageType.Cold) => (SpellId.ColdProtectionSelf1, "cold"),
+            _ when damageType.HasFlag(DamageType.Fire) => (SpellId.FireProtectionSelf1, "fire"),
+            _ when damageType.HasFlag(DamageType.Electric) => (SpellId.LightningProtectionSelf1, "lightning"),
+            _ => null
+        };
+    }
+
+    internal static float GetLongshotBonus(float distance)
+    {
+        return distance < LongshotMinDistance
+            ? 0.0f
+            : LongshotMaxBonus * Math.Min(distance / LongshotMaxDistance, 1.0f);
+    }
+
+    /// <summary>
+    /// The duration multiplier that makes a spell last this many seconds
+    /// </summary>
+    internal static float DurationModFor(double currentDuration, double seconds)
+    {
+        return currentDuration > 0 ? (float)(seconds / currentDuration) : 1.0f;
     }
 
     private uint? DetonateSpellId(Spell spell)
@@ -660,7 +730,7 @@ public class SigilTrinketEvent
     }
 
     // --- VALIDATION CHECKS ---
-    private bool SigilTrinketValidationChecks(SigilTrinket sigilTrinket)
+    internal bool SigilTrinketValidationChecks(SigilTrinket sigilTrinket)
     {
         var effectEnum = GetEffectIdEnum(sigilTrinket);
 
@@ -675,15 +745,12 @@ public class SigilTrinketEvent
         }
         
         // Validate that the triggering Skill is allowed by the trinket (supports AllowedSpecializedSkills list).
-        // Void Magic casts are always a valid trigger for the Life/War scarab family (Intensity/Shielding/Reduction),
-        // without adding Void Magic as a wield-eligibility skill - AllowedSpecializedSkills (and thus the wear
-        // requirement checked in Player_Inventory.cs) stays Life/War only.
+        // Void Magic casts are always a valid trigger for the retired Life/War scarabs, without adding Void
+        // Magic as a wield-eligibility skill - AllowedSpecializedSkills (and thus the wear requirement checked in
+        // Player_Inventory.cs) stays Life/War only.
         var allowedSkills = GetAllowedSkills(sigilTrinket).ToList();
         var isVoidTriggerForLifeWarScarab =
-            Skill == Skill.VoidMagic
-            && effectEnum is SigilTrinketLifeWarMagicEffect
-            && allowedSkills.Contains(Skill.LifeMagic)
-            && allowedSkills.Contains(Skill.WarMagic);
+            Skill == Skill.VoidMagic && effectEnum is SigilTrinketLifeWarMagicEffect;
         var skillMatches = isVoidTriggerForLifeWarScarab || (allowedSkills.Count > 0 && allowedSkills.Contains(Skill));
 
         if (!skillMatches)
@@ -692,13 +759,9 @@ public class SigilTrinketEvent
         }
 
         // Check if another trinket with the same effect is already in the process of activating
-        foreach (var skl in allowedSkills)
+        if (_effectsUsed.Contains(EffectId.ToString()))
         {
-            var effectName = SigilTrinket.GetEffectName(skl, (int)sigilTrinket.SigilTrinketEffectId);
-            if (_effectsUsed.Contains(effectName))
-            {
-                return false;
-            }
+            return false;
         }
 
         // CHECK CONDITIONS OF EACH TRINKET TYPE
@@ -771,7 +834,33 @@ public class SigilTrinketEvent
                 return IsValidForAvoidance(sigilTrinket);
         }
 
-        return false;
+        return IsCheckedByCaller(EffectId);
+    }
+
+    /// <summary>
+    /// Whether the effect is one of those in Player_SigilTrinketEffects.cs, which checks its conditions before it tries to
+    /// trigger a trinket
+    /// </summary>
+    internal static bool IsCheckedByCaller(Enum effectId)
+    {
+        return effectId
+            is SigilTrinketShieldTwohandedCombatEffect.Rallying
+                or SigilTrinketShieldEffect.Bastion
+                or SigilTrinketTwohandedCombatEffect.Reaping
+                or SigilTrinketDualWieldMissileEffect.Pursuit
+                or SigilTrinketDualWieldEffect.Flurry
+                or SigilTrinketMissileEffect.Longshot
+                or SigilTrinketPhysicalDefenseEffect.Bracing
+                or SigilTrinketPhysicalDefenseEffect.Grit
+                or SigilTrinketPhysicalDefenseEffect.Reflexes
+                or SigilTrinketMagicDefenseEffect.Negation
+                or SigilTrinketMagicDefenseEffect.Attunement
+                or SigilTrinketMagicDefenseEffect.Retribution
+                or SigilTrinketPerceptionEffect.Precision
+                or SigilTrinketPerceptionEffect.Scrutiny
+                or SigilTrinketPerceptionEffect.Guidance
+                or SigilTrinketDeceptionEffect.Misdirection
+                or SigilTrinketDeceptionEffect.Shadows;
     }
 
     private Enum GetEffectIdEnum(SigilTrinket sigilTrinket)
@@ -864,13 +953,15 @@ public class SigilTrinketEvent
         return validSkillLifeWar && validEffectId && !OnCrit;
     }
 
+    /// <summary>
+    /// Both the War Magic scarab and the retired Life/War one, which have the effect under different ids
+    /// </summary>
     private bool IsValidForShield(SigilTrinket sigilTrinket)
     {
-        var validSkillLifeWar = GetAllowedSkills(sigilTrinket).Contains(Skill.LifeMagic) && GetAllowedSkills(sigilTrinket).Contains(Skill.WarMagic);
-
-        var validEffectId = sigilTrinket.SigilTrinketEffectId == (int)SigilTrinketLifeWarMagicEffect.Shielding;
-
-        return validSkillLifeWar && validEffectId && !OnCrit;
+        return !OnCrit
+            && GetEffectIdEnum(sigilTrinket)
+                is SigilTrinketWarMagicEffect.Shielding
+                    or SigilTrinketLifeWarMagicEffect.Shielding;
     }
 
     private bool IsValidForReduction(SigilTrinket sigilTrinket)
@@ -909,6 +1000,58 @@ public class SigilTrinketEvent
         return validSkill && validEffectId && validSpellCategory && OnCrit;
     }
 
+    /// <summary>
+    /// Whether this attack is one the triggering skill covers. Trinkets shared by two skills are checked once for each,
+    /// and an attack only ever matches one of them, so it gets a single trigger roll.
+    /// </summary>
+    private bool IsAttackWithTriggerSkill()
+    {
+        return IsAttackWithSkill(
+            Skill,
+            isTwoHanded: DamageEvent.Weapon is { IsTwoHanded: true },
+            hasShield: DamageEvent.Offhand is { IsShield: true },
+            isMissile: DamageEvent.Weapon is { IsAmmoLauncher: true },
+            isDualWield: Player is { IsDualWieldAttack: true }
+        );
+    }
+
+    internal static bool IsAttackWithSkill(Skill skill, bool isTwoHanded, bool hasShield, bool isMissile, bool isDualWield)
+    {
+        return skill switch
+        {
+            Skill.TwoHandedCombat => isTwoHanded,
+            Skill.Shield => hasShield && !isTwoHanded,
+            Skill.Bow => isMissile,
+            Skill.DualWield => isDualWield && !isMissile,
+            _ => false
+        };
+    }
+
+    /// <summary>
+    /// Whether the effect is a buff for the wearer. These are always cast on the wearer, whatever they were fighting:
+    /// aimed at the enemy, they fail on one that's immune to non-projectile magic.
+    /// </summary>
+    internal static bool IsSelfBuff(Enum effectId)
+    {
+        return effectId
+            is SigilTrinketWarMagicEffect.Crushing
+                or SigilTrinketLifeWarMagicEffect.Shielding
+                or SigilTrinketDualWieldMissileEffect.Assailment
+                or SigilTrinketDualWieldMissileEffect.SwiftKiller
+                or SigilTrinketPerceptionEffect.Exposure;
+    }
+
+    /// <summary>
+    /// Whether the effect's spell gets stronger with the wearer's weapon, instead of with the spell that triggered it
+    /// </summary>
+    internal static bool IsLeveledByWeapon(Enum effectId)
+    {
+        return effectId
+            is SigilTrinketDualWieldMissileEffect.Assailment
+                or SigilTrinketDualWieldMissileEffect.SwiftKiller
+                or SigilTrinketPerceptionEffect.Exposure;
+    }
+
     private bool IsValidForMight(SigilTrinket sigilTrinket)
     {
         if (Player.GetEquippedWeapon() == null)
@@ -920,11 +1063,7 @@ public class SigilTrinketEvent
         var validEffectId = sigilTrinket.SigilTrinketEffectId == (int)SigilTrinketShieldTwohandedCombatEffect.Might;
         var isPowerAttack = Player.GetPowerAccuracyBar() > 0.5f;
 
-        // Ensure the skill/weapon type matches an attack type
-        var twohandAttackApplicable = DamageEvent.Weapon is { IsTwoHanded: true };
-        var shieldAttackApplicable = DamageEvent.Offhand is { IsShield: true };
-
-        return isPowerAttack && validSkillShieldTwohand && validEffectId && (twohandAttackApplicable || shieldAttackApplicable);
+        return isPowerAttack && validSkillShieldTwohand && validEffectId && IsAttackWithTriggerSkill();
     }
 
     private bool IsValidForAggression(SigilTrinket sigilTrinket)
@@ -938,11 +1077,7 @@ public class SigilTrinketEvent
         var validEffectId = sigilTrinket.SigilTrinketEffectId == (int)SigilTrinketShieldTwohandedCombatEffect.Aggression;
         var isPowerAttack = Player.GetPowerAccuracyBar() > 0.5f;
 
-        // Ensure the skill/weapon type matches an attack type
-        var twohandAttackApplicable = DamageEvent.Weapon is { IsTwoHanded: true };
-        var shieldAttackApplicable = DamageEvent.Offhand is { IsShield: true };
-
-        return isPowerAttack && validSkillShieldTwohand && validEffectId && (twohandAttackApplicable || shieldAttackApplicable);
+        return isPowerAttack && validSkillShieldTwohand && validEffectId && IsAttackWithTriggerSkill();
     }
 
     private bool IsValidForAssailment(SigilTrinket sigilTrinket)
@@ -960,10 +1095,7 @@ public class SigilTrinketEvent
             return false;
         }
 
-        var isDualWieldAttack = Player is { IsDualWieldAttack: true };
-        var isMissileAttack = DamageEvent.Weapon.IsAmmoLauncher; 
-
-        return validSkillDualWieldMissile && validEffectId && (isDualWieldAttack || isMissileAttack) && OnCrit;
+        return validSkillDualWieldMissile && validEffectId && IsAttackWithTriggerSkill() && OnCrit;
     }
 
     private bool IsValidForSwiftKiller(SigilTrinket sigilTrinket)
@@ -982,10 +1114,7 @@ public class SigilTrinketEvent
             return false;
         }
 
-        var isDualWieldAttack = Player is { IsDualWieldAttack: true };
-        var isMissileAttack = DamageEvent.Weapon.IsAmmoLauncher;
-
-        return validSkillDualWieldMissile && validEffectId && isPowerAttack && (isDualWieldAttack || isMissileAttack);
+        return validSkillDualWieldMissile && validEffectId && isPowerAttack && IsAttackWithTriggerSkill();
     }
 
     private bool IsValidForTreachery(SigilTrinket sigilTrinket)
@@ -1028,9 +1157,9 @@ public class SigilTrinketEvent
             return false;
         }
 
-        var isGlancingBlow = DamageEvent.PartialEvasion == PartialEvasion.Some;
+        var isHit = DamageEvent.PartialEvasion != PartialEvasion.All;
 
-        return validSkill && validEffectId && isGlancingBlow;
+        return validSkill && validEffectId && isHit;
     }
 
     private bool IsValidForAbsorption(SigilTrinket sigilTrinket)

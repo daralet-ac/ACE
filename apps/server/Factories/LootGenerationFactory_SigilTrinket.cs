@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using ACE.Common;
 using ACE.Database.Models.World;
 using ACE.Entity.Enum;
+using ACE.Entity.Enum.Properties;
 using ACE.Server.Entity;
 using ACE.Server.Factories.Tables;
 using ACE.Server.Factories.Tables.Wcids;
@@ -37,9 +38,6 @@ public static partial class LootGenerationFactory
         }
 
         var tier = Math.Clamp(profile.Tier - 1, 1, 7);
-
-        sigilTrinket.CooldownDuration = GetCooldown(profile);
-        sigilTrinket.SigilTrinketTriggerChance = GetChance(profile);
 
         // Keep level requirement slot for item-level gating
         sigilTrinket.WieldRequirements2 = WieldRequirement.Level;
@@ -78,16 +76,8 @@ public static partial class LootGenerationFactory
             {
                 sigilTrinket.SigilTrinketHealthReserved = GetReservedVital(profile, false, true);
 
-                // Candidate config keys (prefer combined first)
-                var compassCandidates = new (string, List<Skill>)[]
-                {
-                    ("shieldTwohandedCompass", new List<Skill>{ Skill.Shield, Skill.TwoHandedCombat }),
-                    ("shieldCompass", new List<Skill>{ Skill.Shield }),
-                    ("twohandedCompass", new List<Skill>{ Skill.TwoHandedCombat })
-                };
-
                 // pass effectId so config-driven randomization picks from the map when present
-                if (!TryApplyRandomMatchingMap(profile, sigilTrinket, effectId, compassCandidates, allowedSpecializedSkills))
+                if (!TryApplyRandomMatchingMap(profile, sigilTrinket, effectId, GetCandidates(sigilTrinket.SigilTrinketType), allowedSpecializedSkills))
                 {
                     _log.Error("MutateSigilTrinket() - Could not find matching map for {Trinket}", sigilTrinket.Name);
                 }
@@ -99,14 +89,7 @@ public static partial class LootGenerationFactory
                 sigilTrinket.SigilTrinketHealthReserved = GetReservedVital(profile, true, true);
                 sigilTrinket.SigilTrinketStaminaReserved = GetReservedVital(profile, true);
 
-                var puzzleCandidates = new (string, List<Skill>)[]
-                {
-                    ("dualWieldMissilePuzzleBox", new List<Skill>{ Skill.DualWield, Skill.Bow }),
-                    ("dualWieldPuzzleBox", new List<Skill>{ Skill.DualWield }),
-                    ("missilePuzzleBox", new List<Skill>{ Skill.Bow })
-                };
-
-                if (!TryApplyRandomMatchingMap(profile, sigilTrinket, effectId, puzzleCandidates, allowedSpecializedSkills))
+                if (!TryApplyRandomMatchingMap(profile, sigilTrinket, effectId, GetCandidates(sigilTrinket.SigilTrinketType), allowedSpecializedSkills))
                 {
                     _log.Error("MutateSigilTrinket() - Could not find matching map for {Trinket}", sigilTrinket.Name);
                 }
@@ -118,14 +101,7 @@ public static partial class LootGenerationFactory
                 sigilTrinket.SigilTrinketHealthReserved = GetReservedVital(profile, true, true);
                 sigilTrinket.SigilTrinketManaReserved = GetReservedVital(profile, true);
 
-                var scarabCandidates = new (string, List<Skill>)[]
-                {
-                    ("lifeWarMagicScarab", new List<Skill>{ Skill.LifeMagic, Skill.WarMagic }),
-                    ("lifeMagicScarab", new List<Skill>{ Skill.LifeMagic }),
-                    ("warMagicScarab", new List<Skill>{ Skill.WarMagic })
-                };
-
-                if (!TryApplyRandomMatchingMap(profile, sigilTrinket, effectId, scarabCandidates, allowedSpecializedSkills))
+                if (!TryApplyRandomMatchingMap(profile, sigilTrinket, effectId, GetCandidates(sigilTrinket.SigilTrinketType), allowedSpecializedSkills))
                 {
                     _log.Error("MutateSigilTrinket() - Could not find matching map for {Trinket}", sigilTrinket.Name);
                 }
@@ -136,12 +112,7 @@ public static partial class LootGenerationFactory
             {
                 sigilTrinket.SigilTrinketStaminaReserved = GetReservedVital(profile);
 
-                var pocketCandidates = new (string, List<Skill>)[]
-                {
-                    ("physicalDefensePocketWatch", new List<Skill>{ Skill.PhysicalDefense })
-                };
-
-                if (!TryApplyRandomMatchingMap(profile, sigilTrinket, effectId, pocketCandidates, allowedSpecializedSkills))
+                if (!TryApplyRandomMatchingMap(profile, sigilTrinket, effectId, GetCandidates(sigilTrinket.SigilTrinketType), allowedSpecializedSkills))
                 {
                     _log.Error("MutateSigilTrinket() - Could not find matching map for {Trinket}", sigilTrinket.Name);
                 }
@@ -152,12 +123,7 @@ public static partial class LootGenerationFactory
             {
                 sigilTrinket.SigilTrinketManaReserved = GetReservedVital(profile);
 
-                var topCandidates = new (string, List<Skill>)[]
-                {
-                    ("magicDefenseTop", new List<Skill>{ Skill.MagicDefense })
-                };
-
-                if (!TryApplyRandomMatchingMap(profile, sigilTrinket, effectId, topCandidates, allowedSpecializedSkills))
+                if (!TryApplyRandomMatchingMap(profile, sigilTrinket, effectId, GetCandidates(sigilTrinket.SigilTrinketType), allowedSpecializedSkills))
                 {
                     _log.Error("MutateSigilTrinket() - Could not find matching map for {Trinket}", sigilTrinket.Name);
                 }
@@ -169,13 +135,7 @@ public static partial class LootGenerationFactory
                 sigilTrinket.SigilTrinketStaminaReserved = GetReservedVital(profile, true);
                 sigilTrinket.SigilTrinketManaReserved = GetReservedVital(profile, true);
 
-                var gogglesCandidates = new (string, List<Skill>)[]
-                {
-                    ("perceptionGoggles", new List<Skill>{ Skill.Perception }),
-                    ("deceptionGoggles", new List<Skill>{ Skill.Deception })
-                };
-
-                if (!TryApplyRandomMatchingMap(profile, sigilTrinket, effectId, gogglesCandidates, allowedSpecializedSkills))
+                if (!TryApplyRandomMatchingMap(profile, sigilTrinket, effectId, GetCandidates(sigilTrinket.SigilTrinketType), allowedSpecializedSkills))
                 {
                     _log.Error("MutateSigilTrinket() - Could not find matching map for {Trinket}", sigilTrinket.Name);
                 }
@@ -202,8 +162,14 @@ public static partial class LootGenerationFactory
     }
 
     // Helper to choose config map, pick an effect id from map, and set AllowedSpecializedSkills.
-    static bool TryApplyRandomMatchingMap(TreasureDeath profile, SigilTrinket sigil, int? requestedEffectId, (string MapName, List<Skill> Skills)[] candidates, List<Skill> allowedSpecializedSkills = null)
+    internal static bool TryApplyRandomMatchingMap(TreasureDeath profile, SigilTrinket sigil, int? requestedEffectId, (string MapName, List<Skill> Skills)[] candidates, List<Skill> allowedSpecializedSkills = null)
     {
+        // a box from before an effect was retired still gives that effect
+        if (requestedEffectId.HasValue)
+        {
+            candidates = [.. candidates, .. GetRetiredCandidates(sigil.SigilTrinketType)];
+        }
+
         // collect all matching maps first
         var matches = new List<(IReadOnlyDictionary<int, SigilStatConfig> Map, List<Skill> Skills)>();
 
@@ -298,12 +264,8 @@ public static partial class LootGenerationFactory
             }
         }
 
-        // If still not chosen, pick one matching map uniformly at random
-        if (chosen == null)
-        {
-            var chosenMapIndex = ThreadSafeRandom.Next(0, matches.Count - 1);
-            chosen = matches[chosenMapIndex];
-        }
+        // If still not chosen, pick a map by how many effects it has, so every effect of this type is as likely as any other
+        chosen ??= matches[RollWeightedIndex(matches.ConvertAll(match => match.Map.Count))];
 
         var chosenMap = chosen.Value.Map;
         var chosenSkills = chosen.Value.Skills;
@@ -326,6 +288,31 @@ public static partial class LootGenerationFactory
 
         ApplyConfigMap(profile, sigil, (IReadOnlyDictionary<int, SigilStatConfig>)chosenMap);
         return true;
+    }
+
+    /// <summary>
+    /// A random index, each as likely as its share of the total weight
+    /// </summary>
+    internal static int RollWeightedIndex(IReadOnlyList<int> weights)
+    {
+        var total = 0;
+        foreach (var weight in weights)
+        {
+            total += weight;
+        }
+
+        var roll = ThreadSafeRandom.Next(0, total - 1);
+        for (var i = 0; i < weights.Count; i++)
+        {
+            if (roll < weights[i])
+            {
+                return i;
+            }
+
+            roll -= weights[i];
+        }
+
+        return weights.Count - 1;
     }
 
     private static void ApplyConfigMap(TreasureDeath profile, SigilTrinket sigilTrinket, IReadOnlyDictionary<int, SigilStatConfig> map)
@@ -377,30 +364,12 @@ public static partial class LootGenerationFactory
             sigilTrinket.SigilTrinketManaReserved = 0;
         }
 
-        // cooldown: multiplicative adjustment if provided (not 1.0)
-        if (cfg.CooldownMultiplier != 1.0)
-        {
-            sigilTrinket.CooldownDuration *= cfg.CooldownMultiplier;
-        }
-
-        // trigger chance: multiplicative adjustment if provided (not 1.0)
-        if (cfg.TriggerChanceMultiplier < 1.0)
-        {
-            var baseChance = sigilTrinket.SigilTrinketTriggerChance ?? 0.0;
-            var newChance = baseChance * cfg.TriggerChanceMultiplier;
-            sigilTrinket.SigilTrinketTriggerChance = Math.Clamp(newChance, 0.0, 1.0);
-        }
-        else if (cfg.TriggerChanceMultiplier > 1.0)
-        {
-            var baseChance = sigilTrinket.SigilTrinketTriggerChance ?? 0.0;
-            var newChance = 1 - (baseChance * (1 / cfg.TriggerChanceMultiplier));
-            sigilTrinket.SigilTrinketTriggerChance = Math.Clamp(newChance, 0.0, 1.0);
-        }
-
-        if (cfg.ZeroTriggerChance)
-        {
-            sigilTrinket.SigilTrinketTriggerChance = 0;
-        }
+        var pace = cfg.Pace;
+        sigilTrinket.CooldownDuration = GetCooldown(profile, pace);
+        sigilTrinket.SigilTrinketTriggerChance = GetChance(profile, pace);
+        sigilTrinket.MaxStructure = (ushort?)(sigilTrinket.MaxStructure * pace.UsesMultiplier);
+        sigilTrinket.Structure = (ushort?)(sigilTrinket.Structure * pace.UsesMultiplier);
+        sigilTrinket.SetProperty(PropertyInt.SigilTrinketPace, (int)pace.Type);
 
         // Use text - support {wieldReq} placeholder
         if (!string.IsNullOrEmpty(cfg.UseText))
@@ -432,12 +401,6 @@ public static partial class LootGenerationFactory
         }
     }
 
-    private const double MaxChance = 0.75;
-    private const double MinChance = 0.25;
-
-    private const double MaxCooldown = 20.0;
-    private const double MinCooldown = 10.0;
-
     private const double MaxReservedVital = 0.2;
     private const double MinReservedVital = 0.1;
 
@@ -447,20 +410,14 @@ public static partial class LootGenerationFactory
     private const double MaxReduction = 0.75;
     private const double MinReduction = 0.25;
 
-    private static double GetChance(TreasureDeath treasureDeath)
+    private static double GetChance(TreasureDeath treasureDeath, SigilTrinketPace pace)
     {
-        const double range = MaxChance - MinChance;
-        var roll = range * GetDiminishingRoll(treasureDeath);
-
-        return MinChance + roll;
+        return pace.MinChance + (pace.MaxChance - pace.MinChance) * GetDiminishingRoll(treasureDeath);
     }
 
-    private static double GetCooldown(TreasureDeath treasureDeath)
+    private static double GetCooldown(TreasureDeath treasureDeath, SigilTrinketPace pace)
     {
-        const double range = MaxCooldown - MinCooldown;
-        var roll = range * GetDiminishingRoll(treasureDeath);
-
-        return MaxCooldown - roll;
+        return pace.MaxCooldown - (pace.MaxCooldown - pace.MinCooldown) * GetDiminishingRoll(treasureDeath);
     }
 
     /// <summary>

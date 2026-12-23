@@ -63,14 +63,14 @@ Tinker with `/usewith <salvage> on <item>` and answer the chance prompt. Each ch
 |---|---|---|
 | C1 | `/lootgen 1050250 6`, propertydump | Has a workmanship and a gem material: Hematite, Tiger Eye or Bloodstone. |
 | C2 | Salvage the trinket (Ust) | Gives salvage of its gem. |
-| C3 | Hematite on a trinket | Chance prompt names Gearcrafting; on success the cooldown is 0.5 s shorter (never under 5 s). |
+| C3 | Hematite on a trinket | Chance prompt names Gearcrafting; on success the cooldown is 4% shorter (never under half the best roll of its pace). |
 | C4 | Tiger Eye on a trinket | Trigger chance +5% (capped at 100%). |
 | C5 | Bloodstone on a trinket that reserves a vital | Reserved vital 10% lower. |
 | C6 | Bloodstone on a trinket that reserves nothing | Refused with a message; nothing used up. |
 | C7 | Sapphire on a trinket not fully tinkered | Refused: "must be fully tinkered". |
 | C8 | Tinker a trinket to its workmanship, then Sapphire | Imbued (Echo). A second imbue gem is refused: "already been imbued". |
 | C9 | Trigger an Echo trinket many times | Some triggers say it "echoes, and is ready again!" and start no cooldown. |
-| C10 | Ruby (Siphon), Amber (Lingering), Diamond (Desperation) on fully tinkered trinkets | Siphon refills the reserved vital on a trigger; Lingering's buffs last 50% longer; Desperation doubles the trigger chance under 50% health. |
+| C10 | Ruby (Siphon), Amber (Lingering), Diamond (Desperation) on fully tinkered trinkets | Siphon refills the reserved vital on a trigger (half the share on a Fast trinket, double on a Long one); Lingering's buffs last 50% longer; Desperation doubles the trigger chance under 50% health. |
 | C11 | Iron on a trinket; Hematite on a sword | Both refused with the "can only…" messages. |
 | C12 | Count tinkers and units | At most workmanship tinkers; each uses the item's workmanship in units. |
 | C13 | Scouring Stone on a tinkered, imbued trinket | Every gem tinker and the imbue are undone. |

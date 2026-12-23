@@ -1207,6 +1207,14 @@ public class AppraiseInfo
             return;
         }
 
+        // Pace
+        if (sigilTrinket.GetProperty(PropertyInt.SigilTrinketPace) is { } pace)
+        {
+            _extraPropertiesText += $"Pace: {(SigilTrinketPaceType)pace}\n";
+
+            _hasExtraPropertiesText = true;
+        }
+
         // Proc Chance
         if (
             PropertiesFloat.TryGetValue(PropertyFloat.SigilTrinketTriggerChance, out var sigilTrinketTriggerChance)
