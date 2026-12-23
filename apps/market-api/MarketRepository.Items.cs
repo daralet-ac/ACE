@@ -155,12 +155,9 @@ public partial class MarketRepository
         "Treachery", "Evasion", "Absorption", "Exposure", "Avoidance",
     };
 
-    // Base trophy species/material names (PropertyInt.TrophyQuality-bearing weenies - 65 trophy
-    // types, each with its own WCID per quality tier, class_Ids 1055100-1055749 in ace_world;
-    // legacy pre-refactor single-WCID-per-trophy items, class_Ids 1054100-1054164, may still
-    // exist on unmigrated shard items) — the stored Name is always "<QualityWord> <one of these>"
-    // (see LootGenerationFactory.GetTrophyQualityName), so this doubles as both the Type
-    // dropdown's option list and the suffix-match pattern used to classify/filter by it.
+    // The trophy types, in WCID order (TrophyWcids and RetailTrophyFamilies in ACE.Server). Each has ten WCIDs, one per
+    // quality: GetTrophyTypeWcids and GetTrophyType turn a type's place in this list into its WCIDs and back, so keep the
+    // order. A trophy's own name can't be used, as it comes from the creature that dropped it ("Superior Lich Skull").
     private static readonly string[] TrophyTypeNames =
     {
         "Armoredillo Hide", "Armoredillo Spine", "Auroch Meat", "Auroch Horn", "Banderling Scalp",
@@ -176,7 +173,57 @@ public partial class MarketRepository
         "Mnemosyne", "Ursuin Fang", "Ursuin Hide", "Zefir Gossamer", "Zefir Wing",
         "Wisp Heart", "Wisp Essence", "Tumerok Insignia", "Tumerok Salted Meats", "Moarsmuck",
         "Moarsman Head", "Crystalized Fire", "Crystalized Frost", "Crystalized Acid", "Crystalized Lightning",
+        // Golem hearts and retail trophies (RetailTrophyFamilies in ACE.Server)
+        "Copper Heart", "Granite Heart", "Iron Heart", "Wood Heart",
+        "Obsidian Heart", "Mud Golem Heart", "Sand Golem Heart", "Water Golem Heart",
+        "Glacial Golem Heart", "Small Armoredillo Hide", "Large Armoredillo Hide", "Sturdy Armoredillo Hide",
+        "Grey Spine", "Shore Armoredillo Spine", "Sandy Armoredillo Spine", "Bronze Armoredillo Spine",
+        "Island Armoredillo Spine", "Hoary Armoredillo Spine", "Fire Auroch Horn", "Ravener Guts",
+        "Azure Gromnie Tooth", "Jade Gromnie Tooth", "Rust Gromnie Tooth", "Swamp Gromnie Tooth",
+        "Ivory Gromnie Tooth", "Ash Gromnie Tooth", "Ebon Gromnie Tooth", "Sable Gromnie Tooth",
+        "Thin Gromnie Hide", "Durable Gromnie Hide", "Ruddy Gromnie Hide", "Thick Gromnie Hide",
+        "Ivory Gromnie Hide", "Hardy Gromnie Hide", "Sturdy Gromnie Hide", "Small Lugian Sinew",
+        "Large Lugian Sinew", "Small Mattekar Hide", "Dire Mattekar Paw", "Dread Mattekar Paw",
+        "Hoary Mattekar Hide", "Great Mattekar Horn", "Tiny Mnemosyne", "Small Mnemosyne",
+        "Large Mnemosyne", "Small Niffis Shell", "Nefane Shell", "Russet Rat Tail",
+        "White Rat Tail", "Grey Rat Tail", "Red Rat Tail", "Brown Rat Tail",
+        "Black Rat Tail", "Small Reedshark Hide", "Small Sclavus Hide", "Small Shreth Hide",
+        "Large Shreth Hide", "Skeleton's Skull", "Gold Tumerok Insignia", "Undead Femur Bone",
+        "Undead Thighbone", "Dark Revenant Thighbone", "Small Ursuin Hide", "Large Ursuin Hide",
+        "Ursuin Scalp", "Red Phyntos Wasp Wing", "Green Phyntos Wasp Wing", "Blue Phyntos Wasp Wing",
+        "Mire Phyntos Wasp Wing", "Gold Phyntos Wasp Wing", "White Phyntos Wasp Wing", "Sickly Wisp Heart",
+        "Pulsating Wisp Heart",
     };
+
+    private const int GenericTrophyCount = 65; // the types that also have a pre-refactor WCID
+    private const int FirstRetailTrophyIndex = 74; // 65 generic trophies, then 9 golem hearts
+    private const uint FirstTrophyWcid = 1055100;
+    private const uint FirstRetailTrophyWcid = 1070000;
+    private const uint FirstLegacyTrophyWcid = 1054100;
+
+    // The type's quality 1 WCID, and its pre-refactor WCID (0 if it has none)
+    private static (uint BaseWcid, uint LegacyWcid) GetTrophyTypeWcids(string trophyType)
+    {
+        var index = Array.IndexOf(TrophyTypeNames, trophyType);
+        var baseWcid =
+            index < FirstRetailTrophyIndex
+                ? FirstTrophyWcid + (uint)index * 10
+                : FirstRetailTrophyWcid + (uint)(index - FirstRetailTrophyIndex) * 10;
+
+        return (baseWcid, index < GenericTrophyCount ? FirstLegacyTrophyWcid + (uint)index : 0);
+    }
+
+    private static string? GetTrophyType(uint wcid)
+    {
+        return Array.Find(
+            TrophyTypeNames,
+            trophyType =>
+            {
+                var (baseWcid, legacyWcid) = GetTrophyTypeWcids(trophyType);
+                return (wcid >= baseWcid && wcid < baseWcid + 10) || (legacyWcid != 0 && wcid == legacyWcid);
+            }
+        );
+    }
 
     // WeenieType (top-level MarketListingSnapshot.WeenieType field, serialized as its numeric value —
     // no JsonStringEnumConverter is registered on the snapshot serializer) — ACE.Entity.Enum.WeenieType.
@@ -1139,13 +1186,7 @@ public partial class MarketRepository
             {
                 listing.MiscType = "Trophy";
                 listing.TrophyQuality = trophyQuality;
-                // Stored Name is always "<QualityWord> <BaseName>" (baked into the per-quality
-                // weenie template - see LootGenerationFactory.GetTrophyQualityName), so the base
-                // name is recoverable as a suffix match against the known type list.
-                if (itemName != null)
-                {
-                    listing.TrophyType = TrophyTypeNames.FirstOrDefault(t => itemName.EndsWith(t, StringComparison.Ordinal));
-                }
+                listing.TrophyType = GetTrophyType(listing.ItemWeenieClassId);
             }
             else
             {

@@ -204,6 +204,22 @@ public class QuestItemMutationTests
     }
 
     [TestMethod]
+    public void TrophyGear_StaysAQuestItemOnceRolled()
+    {
+        var jo = CreateMeleeWeapon(LootTables.WeaponSubtype.StaffSmall, 5, 175);
+        jo.UpgradeableQuestItem = false;
+
+        LootGenerationFactory.MutateQuestItem(jo);
+
+        // with neither flag left, only TrophyGear keeps the Destabilizer off it
+        Assert.IsFalse(Destabilizer.IsQuestItem(jo));
+
+        jo.SetProperty(PropertyBool.TrophyGear, true);
+
+        Assert.IsTrue(Destabilizer.IsQuestItem(jo));
+    }
+
+    [TestMethod]
     public void MutateQuestItem_MeleeWeapon_IgnoresAStrayDamageMod()
     {
         var katar = CreateMeleeWeapon(LootTables.WeaponSubtype.Ua, 25, 230, new() { [PropertyFloat.DamageMod] = 1.0 });

@@ -149,6 +149,11 @@ public enum PropertyString : ushort
     /// </summary>
     FoundRecipeRecipes = 62,
 
+    /// <summary>
+    /// On a trophy: the name of the creature that dropped it, which the trophy is named after
+    /// </summary>
+    TrophyCreature = 63,
+
     PCAPRecordedCurrentMotionState = 8006,
     PCAPRecordedServerName = 8031,
     PCAPRecordedCharacterName = 8032,

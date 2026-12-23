@@ -419,6 +419,11 @@ public enum PropertyBool : ushort
     /// </summary>
     TwinSetting = 194,
 
+    /// <summary>
+    /// On gear a crafter makes from a trophy: it counts as a quest item, but can never be upgraded or destabilized
+    /// </summary>
+    TrophyGear = 195,
+
     /* custom */
     LinkedPortalOneSummon = 9001,
     LinkedPortalTwoSummon = 9002,

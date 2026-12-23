@@ -6,6 +6,12 @@ namespace ACE.Server.Entity;
 
 public class CreateList
 {
+    /// <summary>
+    /// A set is complete once its probabilities add up to this. Slightly under 1, as float
+    /// sums of a set that is meant to total 1 can land just short of it.
+    /// </summary>
+    public const float FullSetProbability = 0.99999f;
+
     public List<PropertiesCreateList> Items;
 
     public List<CreateListSet> Sets; // only for items w/ Treasure flag and probability
@@ -40,7 +46,7 @@ public class CreateList
             if (useRNG)
             {
                 // handle sets in 0-1 chunks
-                if (totalProbability == 0.0f || totalProbability >= 1.0f)
+                if (totalProbability == 0.0f || totalProbability >= FullSetProbability)
                 {
                     totalProbability = 0.0f;
                     currentSet = new CreateListSet();

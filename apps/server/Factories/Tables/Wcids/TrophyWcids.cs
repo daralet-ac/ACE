@@ -9,7 +9,8 @@ namespace ACE.Server.Factories.Tables.Wcids;
 /// per-quality WCIDs (base + quality - 1, quality 1-10 / Damaged-Peerless), stride 10.
 /// Also carries the legacy pre-refactor (single-WCID-per-trophy, mutated-quality) WCIDs,
 /// needed until the shard migration retires them - existing player-held trophies still
-/// carry these.
+/// carry these. Retail trophies with their own family are listed in RetailTrophyFamilies
+/// and resolve through the same methods.
 /// </summary>
 public static class TrophyWcids
 {
@@ -206,17 +207,65 @@ public static class TrophyWcids
             }
         }
 
-        return 0;
+        var familyBase = wcid - wcid % Stride;
+        return RetailTrophyFamilies.Get(familyBase) != null ? familyBase : 0;
     }
 
     /// <summary>
     /// Returns the WCID for a specific quality (1-10) of the trophy identified by
-    /// <paramref name="baseWcid"/> (its quality-1 / Damaged WCID).
+    /// <paramref name="baseWcid"/> (its quality-1 / Damaged WCID). A retail family doesn't have
+    /// every quality, so its quality is rounded to the nearest one with an item.
     /// </summary>
     public static uint GetTrophyWcid(uint baseWcid, int quality)
     {
-        quality = Math.Clamp(quality, MinQuality, MaxQuality);
+        var family = RetailTrophyFamilies.Get(baseWcid);
+        quality = Math.Clamp(quality, family?.MinQuality ?? MinQuality, family?.MaxQuality ?? MaxQuality);
         return baseWcid + (uint)(quality - MinQuality);
+    }
+
+    /// <summary>
+    /// Returns the WCIDs an NPC's Give/Refuse rows are searched for, in order: the trophy's
+    /// WCID at its own quality, then its base (quality 1) WCID. A legacy trophy doesn't encode
+    /// its quality, so <paramref name="quality"/> supplies it. Any other item only matches itself.
+    /// A retail family's catch-all row is its lowest quality with an item, and it tries its retail item's
+    /// rows last. Generic trophies don't, so rows that pay for a retail item don't pay for them.
+    /// </summary>
+    public static uint[] GetEmoteMatchWcids(uint wcid, int? quality)
+    {
+        var baseWcid = ToBaseTrophyWcid(wcid);
+        if (baseWcid == 0)
+        {
+            return [wcid];
+        }
+
+        var family = RetailTrophyFamilies.Get(baseWcid);
+        if (family != null)
+        {
+            var lowestWcid = GetTrophyWcid(baseWcid, MinQuality);
+            return wcid == lowestWcid ? [wcid, family.RetailWcid] : [wcid, lowestWcid, family.RetailWcid];
+        }
+
+        var qualityWcid = IsLegacyTrophyWcid(wcid) ? GetTrophyWcid(baseWcid, quality ?? MinQuality) : wcid;
+
+        return qualityWcid == baseWcid ? [baseWcid] : [qualityWcid, baseWcid];
+    }
+
+    /// <summary>
+    /// Returns the base WCID of the trophy whose essence this one makes: a retail family makes its
+    /// generic trophy's essence, and any other trophy makes its own.
+    /// </summary>
+    public static uint GetEssenceBaseWcid(uint wcid)
+    {
+        var baseWcid = ToBaseTrophyWcid(wcid);
+        return (uint?)RetailTrophyFamilies.Get(baseWcid)?.Generic ?? baseWcid;
+    }
+
+    /// <summary>
+    /// Returns the retail item this trophy stands in for in recipes, or 0 if there is none.
+    /// </summary>
+    public static uint GetRetailWcid(uint wcid)
+    {
+        return RetailTrophyFamilies.GetRetailWcid(ToBaseTrophyWcid(wcid));
     }
 
     /// <summary>

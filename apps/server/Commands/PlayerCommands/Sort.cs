@@ -387,7 +387,7 @@ public class Sort
 
         // ---------- PART C: Combine stacks of the same item into as few stacks as possible ----------
         // Groups items by the same compatibility fields HandleActionStackableMerge checks
-        // (WeenieClassId, TrophyQuality, SpellDID, Spell2, BoostValue) across the main pack and
+        // (WeenieClassId, TrophyQuality, TrophyTier, TrophyCreature, SpellDID, Spell2, BoostValue) across the main pack and
         // every side pack, then greedily drains the smallest stacks into the largest so duplicates
         // end up as full stacks instead of scattered partial ones. HandleActionStackableMerge
         // supports merging across the player's own containers directly (no relocation needed
@@ -420,7 +420,7 @@ public class Sort
             var simulatedStackSize = stackLocations.ToDictionary(sl => sl.Item.Guid.Full, sl => sl.Item.StackSize ?? 1);
 
             var groups = stackLocations
-                .GroupBy(sl => (sl.Item.WeenieClassId, sl.Item.TrophyQuality, sl.Item.SpellDID, sl.Item.Spell2, sl.Item.BoostValue))
+                .GroupBy(sl => (sl.Item.WeenieClassId, sl.Item.TrophyQuality, sl.Item.TrophyTier, sl.Item.TrophyCreature, sl.Item.SpellDID, sl.Item.Spell2, sl.Item.BoostValue))
                 .Where(g => g.Count() > 1);
 
             foreach (var group in groups)

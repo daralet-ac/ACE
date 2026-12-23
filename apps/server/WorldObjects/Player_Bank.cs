@@ -5,6 +5,7 @@ using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
 using ACE.Server.Entity;
 using ACE.Server.Factories;
+using ACE.Server.Factories.Tables;
 using ACE.Server.Managers;
 using ACE.Server.Network.GameEvent.Events;
 using ACE.Server.Network.GameMessages.Messages;
@@ -1393,7 +1394,7 @@ public partial class Player
 
         var groups = GetBankItems(bank)
             .Where(i => i is Stackable && (i.MaxStackSize ?? 1) > 1)
-            .GroupBy(i => (i.WeenieClassId, i.TrophyQuality, i.SpellDID, i.Spell2, i.BoostValue))
+            .GroupBy(i => (i.WeenieClassId, i.TrophyQuality, i.TrophyTier, i.TrophyCreature, i.SpellDID, i.Spell2, i.BoostValue))
             .Where(g => g.Count() > 1);
 
         foreach (var group in groups)
@@ -1456,6 +1457,7 @@ public partial class Player
             && a.Guid != b.Guid
             && a.WeenieClassId == b.WeenieClassId
             && a.TrophyQuality == b.TrophyQuality
+            && TrophyGrades.HaveSameSource(a, b)
             && a.SpellDID == b.SpellDID
             && a.Spell2 == b.Spell2
             && a.BoostValue == b.BoostValue;

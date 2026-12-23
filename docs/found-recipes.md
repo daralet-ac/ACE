@@ -264,11 +264,11 @@ Still to decide: each craft's materials and numbers, in its batch.
 
 | Craft | Skill | Slot | Made from (source on target) | Effect |
 |---|---|---|---|---|
-| Featherweight Padding | Leatherworking | armor modification | Wing on Leather | −25% of the armor's burden and −1% resource penalty per armor slot, instead of armor |
+| Featherweight Padding | Leatherworking | armor modification | Wing Membrane on Leather | −25% of the armor's burden and −1% resource penalty per armor slot, instead of armor |
 | Stalker's Dubbin | Leatherworking | armor treatment | Spirit Residue on Leather | +5 Deception per treated worn piece |
 | Hunter's Wraps | Leatherworking | armor treatment | Beast Sinew on Leather | Attunes to the creature type of the first monster that damages you; −2% damage from that type per treated worn piece |
 | Spellweave | Weaving | armor modification (armor with ward) | Spirit Residue on Fur | −2% spell mana cost per armor slot, instead of ward |
-| Gossamer Lining | Weaving | armor treatment | Wing on Fur | +4% protection against every damage type (the single treatments give 10% to two or three) |
+| Gossamer Lining | Weaving | armor treatment | Wing Membrane on Fur | +4% protection against every damage type (the single treatments give 10% to two or three) |
 | Mender's Bandage | Weaving | healing kit bandage | Linen Thread on Beast Sinew | The kit's heal over time is 20% stronger; its initial heal doesn't change (a Woven Bandage gives both 10%) |
 | Shield Boss | Armorsmithing | armor modification (shields) | Golem Rubble on Chitin | +25% of the shield's base armor level, no resource penalty |
 | Bulwark Plating | Armorsmithing | armor modification | Animal Bone on Chitin | +30% base armor level, +3% resource penalty per armor slot, +20% burden |
@@ -280,15 +280,15 @@ Still to decide: each craft's materials and numbers, in its batch.
 | Honed Edge | Weaponsmithing | weapon modification (melee and thrown) | Beast Sinew on Crystal Splinter | +5% critical chance |
 | Composite Limbs | Woodworking | weapon modification (launchers) | Animal Bone on Beast Sinew | +12% damage, 5% slower |
 | Barbed Arrowheads | Woodworking | ammo (a stack's next 1,000 arrows or 500 quarrels or darts, like Ammo Sharpening) | Chitin on Golem Rubble | As Serrated Edge: 10% chance per hit to bleed for 100% of the hit |
-| Flight Feathers | Woodworking | ammo (as above) | Wing on Beast Sinew | +5% missile attack skill |
+| Flight Feathers | Woodworking | ammo (as above) | Wing Membrane on Beast Sinew | +5% missile attack skill |
 | Volatile Oil | Spellcrafting | weapon treatment (casters, proc weapons) | Crystal Splinter on Spirit Residue | 20% of a war spell's damage also hits monsters within 3 m of the target |
 | Siphon Oil | Spellcrafting | weapon treatment (casters, proc weapons) | Animal Bone on Spirit Residue | 3% of spell damage dealt comes back as mana |
 | Spell Etching | Spellcrafting | weapon modification (weapons with a proc spell) | Crystal Splinter on Animal Bone | 25% more often procs |
 | Focusing Lens | Spellcrafting | weapon modification (casters) | Spirit Residue on Crystal Splinter | +5% spell critical chance, instead of Lacquer |
-| Jeweler's Polish | Jewelcrafting | jewelry treatment | Wing on Crystal Splinter | +1 damage rating per polished worn piece of jewelry |
+| Jeweler's Polish | Jewelcrafting | jewelry treatment | Wing Membrane on Crystal Splinter | +1 damage rating per polished worn piece of jewelry |
 | Twin Setting | Jewelcrafting | weapon or armor modification, or jewelry | Golem Rubble on Crystal Splinter | +1 to the item's jewel socket limit; Bezel Fragments then fill it |
 | Resonant Cut | Jewelcrafting | learned only (no item) | | A botched carve loses at most one quality (a carve that succeeds has no roll to improve) |
-| Gemcutter's Loupe | Jewelcrafting | tool, single item | Shimmering Wing on 25 Dense Golem Rubble (tier 5, difficulty 100) | Carried while salvaging: +25% salvage from gems |
+| Gemcutter's Loupe | Jewelcrafting | tool, single item | Shimmering Wing Membrane on 25 Dense Golem Rubble (tier 5, difficulty 100) | Carried while salvaging: +25% salvage from gems |
 
 Slots: armor modifications share the one-per-armor slot with Padding, Reinforcement and Weave; armor and jewelry treatments share the hour-long treatment slot; weapon treatments share the stone and oil slot; weapon modifications share the Grip and Lacquer slot; ammo crafts replace Ammo Sharpening on the stack. Twin Setting takes the item's one permanent modification: like every permanent modification, it replaces the one the item has, and another replaces it, after a warning. Replacing it takes its socket off, which is refused while every socket holds a jewel. The attuning crafts (Hunter's Wraps, Slayer's Edge) attune once and keep that type until they wear off.
 

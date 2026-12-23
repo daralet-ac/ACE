@@ -15,6 +15,7 @@ using ACE.Server.Entity;
 using ACE.Server.Entity.Actions;
 using ACE.Server.Entity.Mutations;
 using ACE.Server.Factories;
+using ACE.Server.Factories.Tables.Wcids;
 using ACE.Server.Network.GameEvent.Events;
 using ACE.Server.Network.GameMessages.Messages;
 using ACE.Server.WorldObjects;
@@ -37,8 +38,42 @@ public partial class RecipeManager
             return cookbook.Recipe;
         }
 
+        // a trophy stands in for its retail item at any quality
+        foreach (var (sourceWcid, targetWcid) in GetRetailRecipePairs(source.WeenieClassId, target.WeenieClassId))
+        {
+            cookbook = DatabaseManager.World.GetCachedCookbook(sourceWcid, targetWcid);
+            if (cookbook != null)
+            {
+                return cookbook.Recipe;
+            }
+        }
+
         // if none exists, try finding new recipe
         return GetNewRecipe(player, source, target);
+    }
+
+    /// <summary>
+    /// The source and target WCIDs to search again with, when a trophy is standing in for its retail item.
+    /// </summary>
+    public static IEnumerable<(uint Source, uint Target)> GetRetailRecipePairs(uint sourceWcid, uint targetWcid)
+    {
+        var retailSource = TrophyWcids.GetRetailWcid(sourceWcid);
+        var retailTarget = TrophyWcids.GetRetailWcid(targetWcid);
+
+        if (retailTarget != 0)
+        {
+            yield return (sourceWcid, retailTarget);
+        }
+
+        if (retailSource != 0)
+        {
+            yield return (retailSource, targetWcid);
+        }
+
+        if (retailSource != 0 && retailTarget != 0)
+        {
+            yield return (retailSource, retailTarget);
+        }
     }
 
     public static void UseObjectOnTarget(Player player, WorldObject source, WorldObject target, bool confirmed = false)

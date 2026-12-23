@@ -1429,7 +1429,7 @@ partial class Creature
             if (useRNG)
             {
                 // handle sets in 0-1 chunks
-                if (totalProbability >= 1.0f)
+                if (totalProbability >= CreateList.FullSetProbability)
                 {
                     totalProbability = 0.0f;
                     rng = ThreadSafeRandom.Next(0.0f, 1.0f);
@@ -1458,6 +1458,7 @@ partial class Creature
     {
         var createList = new CreateList(_createList);
         CreateListSetModifier modifier = null;
+        var currentSet = -1;
 
         var rng = ThreadSafeRandom.Next(0.0f, 1.0f);
         var totalProbability = 0.0f;
@@ -1476,9 +1477,11 @@ partial class Creature
 
             if (useRNG)
             {
-                // handle sets in 0-1 chunks
-                if (totalProbability == 0.0f || totalProbability >= 1.0f)
+                // Start a new set where the list itself does. Modified probabilities can't be used to find
+                // the end of a set, because they don't always add up to 1.
+                if (createList.ItemSets[i] != currentSet)
                 {
+                    currentSet = createList.ItemSets[i];
                     totalProbability = 0.0f;
                     rng = ThreadSafeRandom.Next(0.0f, 1.0f);
                     rngSelected = false;
@@ -1522,13 +1525,8 @@ partial class Creature
                     }
                 }
 
-                if (modifier != null)
-                {
-                    var probability = (float)
-                        Math.Round(shadeOrProbability * (item.WeenieClassId != 0 ? modifier.TrophyMod : modifier.NoneMod), 4);
-
-                    totalProbability += probability;
-                }
+                totalProbability +=
+                    shadeOrProbability * (item.WeenieClassId != 0 ? modifier.TrophyMod : modifier.NoneMod);
 
                 if (rngSelected || rng >= totalProbability)
                 {

@@ -9,6 +9,7 @@ using ACE.Entity.Models;
 using ACE.Server.Entity.Actions;
 using ACE.Server.Entity.PlayerUi;
 using ACE.Server.Factories;
+using ACE.Server.Factories.Tables;
 using ACE.Server.Managers;
 using ACE.Server.Network.GameEvent.Events;
 using ACE.Server.Network.GameMessages;
@@ -1304,6 +1305,7 @@ public partial class Container : WorldObject
 
                 if (
                     destinationItem.WeenieClassId != sourceItem.WeenieClassId
+                    || !TrophyGrades.HaveSameSource(destinationItem, sourceItem)
                     || destinationItem.StackSize == destinationItem.MaxStackSize
                 )
                 {

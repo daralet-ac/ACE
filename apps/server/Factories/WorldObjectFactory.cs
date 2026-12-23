@@ -558,7 +558,12 @@ public static class WorldObjectFactory
     /// <summary>
     /// Creates a new WorldObject from a CreateList item
     /// </summary>
-    public static WorldObject CreateNewWorldObject(PropertiesCreateList item, int tier = 1, float frigidBonus = 1.0f)
+    public static WorldObject CreateNewWorldObject(
+        PropertiesCreateList item,
+        int tier = 1,
+        float frigidBonus = 1.0f,
+        string creatureName = null
+    )
     {
         var isTreasure = (item.DestinationType & DestinationType.Treasure) != 0;
 
@@ -570,6 +575,8 @@ public static class WorldObjectFactory
         {
             return null;
         }
+
+        TrophyGrades.SetSource(wo, tier, creatureName);
 
         wo.DestinationType = (DestinationType)item.DestinationType;
 
