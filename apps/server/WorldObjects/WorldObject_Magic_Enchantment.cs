@@ -161,6 +161,7 @@ partial class WorldObject
             MagicFormulas.IsShortenedByWard(
                 addResult.Enchantment.StatModValue,
                 addResult.Enchantment.Duration,
+                isBeneficial: spell.IsBeneficial,
                 isResistableDebuff: this != targetPlayer && spell.IsHarmful && spell.IsResistable,
                 isDamageOverTime: spell.DotDuration > 0
             )

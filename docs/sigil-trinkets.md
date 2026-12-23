@@ -140,6 +140,8 @@ Rules they share:
 
 - Compass and Puzzle Box effects rolled their trigger twice per attack.
 - Treachery was checked again after the damage was dealt, spending a charge for nothing.
+- Treachery only counted hits from behind, not every sneak attack: specialized Deception has a wider arc and can sneak attack from the front.
+- The wearer's ward shortened Swift Killer's buff, as if its lower weapon time were a debuff.
 - Crushing's best chance rolls gave its worst chances.
 - Shielding did nothing on Void spells, but spent the charge and cooldown.
 - Exposure gave critical damage in place of the 5% critical chance in its text.
