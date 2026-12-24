@@ -40,7 +40,7 @@ partial class Creature
             return treasure;
         }
     }
-    private int _deathTreasureTier = 1;
+    private int _deathTreasureTier = 0;
 
     private bool onDeathEntered = false;
 
@@ -1183,7 +1183,7 @@ partial class Creature
                 var createdObjects = new List<WorldObject>();
                 foreach (var item in selected)
                 {
-                    var wo = WorldObjectFactory.CreateNewWorldObject(item, Tier ?? 1, frigidDropBonus, Name);
+                    var wo = WorldObjectFactory.CreateNewWorldObject(item, Tier ?? 0, frigidDropBonus, Name);
                     if (wo != null)
                     {
                         createdObjects.Add(wo);

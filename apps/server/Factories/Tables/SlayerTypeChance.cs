@@ -11,8 +11,10 @@ public static class SlayerTypeChance
     {
         switch (tier)
         {
-            case 1:
+            case 0:
             default:
+                return 0.005f;
+            case 1:
                 return 0.005f;
             case 2:
                 return 0.005f;
@@ -26,10 +28,65 @@ public static class SlayerTypeChance
                 return 0.005f;
             case 7:
                 return 0.005f;
-            case 8:
-                return 0.005f;
         }
     }
+
+    private static ChanceTable<CreatureType> T0_SlayerTypeChances = new ChanceTable<CreatureType>(
+        ChanceTableType.Weight
+    )
+    {
+        (CreatureType.Drudge, 1.0f),
+        (CreatureType.Olthoi, 1.0f),
+        (CreatureType.Banderling, 1.0f),
+        (CreatureType.Drudge, 1.0f),
+        (CreatureType.Mosswart, 1.0f),
+        (CreatureType.Lugian, 1.0f),
+        (CreatureType.Tumerok, 1.0f),
+        (CreatureType.Mite, 1.0f),
+        (CreatureType.Tusker, 1.0f),
+        (CreatureType.PhyntosWasp, 1.0f),
+        (CreatureType.Rat, 1.0f),
+        (CreatureType.Auroch, 1.0f),
+        (CreatureType.Cow, 1.0f),
+        (CreatureType.Golem, 1.0f),
+        (CreatureType.Undead, 1.0f),
+        (CreatureType.Gromnie, 1.0f),
+        (CreatureType.Reedshark, 1.0f),
+        (CreatureType.Armoredillo, 1.0f),
+        (CreatureType.Virindi, 1.0f),
+        (CreatureType.Wisp, 1.0f),
+        (CreatureType.Shadow, 1.0f),
+        (CreatureType.Mattekar, 1.0f),
+        (CreatureType.Mumiyah, 1.0f),
+        (CreatureType.Sclavus, 1.0f),
+        (CreatureType.ShallowsShark, 1.0f),
+        (CreatureType.Monouga, 1.0f),
+        (CreatureType.Zefir, 1.0f),
+        (CreatureType.Skeleton, 1.0f),
+        (CreatureType.Human, 1.0f),
+        (CreatureType.Shreth, 1.0f),
+        (CreatureType.Chittick, 1.0f),
+        (CreatureType.Moarsman, 1.0f),
+        (CreatureType.Slithis, 1.0f),
+        (CreatureType.FireElemental, 1.0f),
+        (CreatureType.LightningElemental, 1.0f),
+        (CreatureType.Grievver, 1.0f),
+        (CreatureType.Niffis, 1.0f),
+        (CreatureType.Ursuin, 1.0f),
+        (CreatureType.Crystal, 1.0f),
+        (CreatureType.HollowMinion, 1.0f),
+        (CreatureType.Idol, 1.0f),
+        (CreatureType.Doll, 1.0f),
+        (CreatureType.Marionette, 1.0f),
+        (CreatureType.Carenzi, 1.0f),
+        (CreatureType.Siraluun, 1.0f),
+        (CreatureType.AunTumerok, 1.0f),
+        (CreatureType.HeaTumerok, 1.0f),
+        (CreatureType.Simulacrum, 1.0f),
+        (CreatureType.AcidElemental, 1.0f),
+        (CreatureType.FrostElemental, 1.0f),
+        (CreatureType.GotrokLugian, 1.0f),
+    };
 
     private static ChanceTable<CreatureType> T1_SlayerTypeChances = new ChanceTable<CreatureType>(
         ChanceTableType.Weight
@@ -143,6 +200,9 @@ public static class SlayerTypeChance
         (CreatureType.AcidElemental, 1.0f),
         (CreatureType.FrostElemental, 1.0f),
         (CreatureType.GotrokLugian, 1.0f),
+        (CreatureType.Margul, 1.0f),
+        (CreatureType.Burun, 1.0f),
+        (CreatureType.Ghost, 1.0f),
     };
 
     private static ChanceTable<CreatureType> T3_SlayerTypeChances = new ChanceTable<CreatureType>(
@@ -265,67 +325,7 @@ public static class SlayerTypeChance
         (CreatureType.Ghost, 1.0f),
     };
 
-    private static ChanceTable<CreatureType> T5_SlayerTypeChances = new ChanceTable<CreatureType>(
-        ChanceTableType.Weight
-    )
-    {
-        (CreatureType.Drudge, 1.0f),
-        (CreatureType.Olthoi, 1.0f),
-        (CreatureType.Banderling, 1.0f),
-        (CreatureType.Drudge, 1.0f),
-        (CreatureType.Mosswart, 1.0f),
-        (CreatureType.Lugian, 1.0f),
-        (CreatureType.Tumerok, 1.0f),
-        (CreatureType.Mite, 1.0f),
-        (CreatureType.Tusker, 1.0f),
-        (CreatureType.PhyntosWasp, 1.0f),
-        (CreatureType.Rat, 1.0f),
-        (CreatureType.Auroch, 1.0f),
-        (CreatureType.Cow, 1.0f),
-        (CreatureType.Golem, 1.0f),
-        (CreatureType.Undead, 1.0f),
-        (CreatureType.Gromnie, 1.0f),
-        (CreatureType.Reedshark, 1.0f),
-        (CreatureType.Armoredillo, 1.0f),
-        (CreatureType.Virindi, 1.0f),
-        (CreatureType.Wisp, 1.0f),
-        (CreatureType.Shadow, 1.0f),
-        (CreatureType.Mattekar, 1.0f),
-        (CreatureType.Mumiyah, 1.0f),
-        (CreatureType.Sclavus, 1.0f),
-        (CreatureType.ShallowsShark, 1.0f),
-        (CreatureType.Monouga, 1.0f),
-        (CreatureType.Zefir, 1.0f),
-        (CreatureType.Skeleton, 1.0f),
-        (CreatureType.Human, 1.0f),
-        (CreatureType.Shreth, 1.0f),
-        (CreatureType.Chittick, 1.0f),
-        (CreatureType.Moarsman, 1.0f),
-        (CreatureType.Slithis, 1.0f),
-        (CreatureType.FireElemental, 1.0f),
-        (CreatureType.LightningElemental, 1.0f),
-        (CreatureType.Grievver, 1.0f),
-        (CreatureType.Niffis, 1.0f),
-        (CreatureType.Ursuin, 1.0f),
-        (CreatureType.Crystal, 1.0f),
-        (CreatureType.HollowMinion, 1.0f),
-        (CreatureType.Idol, 1.0f),
-        (CreatureType.Doll, 1.0f),
-        (CreatureType.Marionette, 1.0f),
-        (CreatureType.Carenzi, 1.0f),
-        (CreatureType.Siraluun, 1.0f),
-        (CreatureType.AunTumerok, 1.0f),
-        (CreatureType.HeaTumerok, 1.0f),
-        (CreatureType.Simulacrum, 1.0f),
-        (CreatureType.AcidElemental, 1.0f),
-        (CreatureType.FrostElemental, 1.0f),
-        (CreatureType.GotrokLugian, 1.0f),
-        (CreatureType.Margul, 1.0f),
-        (CreatureType.Burun, 1.0f),
-        (CreatureType.Ghost, 1.0f),
-    };
-
-    private static ChanceTable<CreatureType> T6_T8_SlayerTypeChances = new ChanceTable<CreatureType>(
+    private static ChanceTable<CreatureType> T5_T7_SlayerTypeChances = new ChanceTable<CreatureType>(
         ChanceTableType.Weight
     )
     {
@@ -387,19 +387,19 @@ public static class SlayerTypeChance
 
     private static readonly List<ChanceTable<CreatureType>> slayerTypeChance = new List<ChanceTable<CreatureType>>()
     {
+        T0_SlayerTypeChances,
         T1_SlayerTypeChances,
         T2_SlayerTypeChances,
         T3_SlayerTypeChances,
         T4_SlayerTypeChances,
-        T5_SlayerTypeChances,
-        T6_T8_SlayerTypeChances,
-        T6_T8_SlayerTypeChances,
-        T6_T8_SlayerTypeChances,
+        T5_T7_SlayerTypeChances,
+        T5_T7_SlayerTypeChances,
+        T5_T7_SlayerTypeChances,
     };
 
     public static CreatureType Roll(TreasureDeath profile)
     {
-        var table = slayerTypeChance[profile.Tier - 1];
+        var table = slayerTypeChance[profile.Tier];
 
         return table.Roll(profile.LootQualityMod);
     }

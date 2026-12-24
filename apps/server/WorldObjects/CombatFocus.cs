@@ -693,7 +693,7 @@ public class CombatFocus : WorldObject
 
     private void ActivateSpells(Player player, List<SpellId> spellIds)
     {
-        var spellLevel = Math.Clamp(player.GetPlayerTier(player.Level) - 1, 1, 7);
+        var spellLevel = Math.Clamp(player.GetPlayerTier(player.Level), 1, 7);
 
         foreach (var spellId in spellIds)
         {
@@ -722,11 +722,11 @@ public class CombatFocus : WorldObject
 
     private void DeactivateSpells(Player player, List<SpellId> spellIds, bool onLevelUp, int? startingLevel = null)
     {
-        var spellLevel = Math.Clamp(player.GetPlayerTier(player.Level) - 1, 1, 7);
+        var spellLevel = Math.Clamp(player.GetPlayerTier(player.Level), 1, 7);
 
         if (onLevelUp)
         {
-            var startingSpellLevel = Math.Clamp(player.GetPlayerTier(startingLevel) - 1, 1, 7);
+            var startingSpellLevel = Math.Clamp(player.GetPlayerTier(startingLevel), 1, 7);
 
             foreach (var spellId in spellIds)
             {

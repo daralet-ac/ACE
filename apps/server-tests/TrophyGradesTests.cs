@@ -23,19 +23,19 @@ public class TrophyGradesTests
 
     // the usual, 10% and rarest drops of each loot tier in TrophyQualityChance
     [TestMethod]
+    [DataRow(0, 1, 125, "")]
     [DataRow(1, 1, 125, "")]
-    [DataRow(2, 1, 125, "")]
-    [DataRow(2, 2, 125, "Superior ")]
-    [DataRow(3, 1, 175, "Flawed ")]
-    [DataRow(3, 2, 175, "")]
-    [DataRow(3, 3, 175, "Superior ")]
-    [DataRow(6, 4, 230, "Flawed ")]
-    [DataRow(6, 5, 230, "")]
-    [DataRow(6, 6, 230, "Superior ")]
-    [DataRow(6, 7, 230, "Exquisite ")]
-    [DataRow(8, 6, 270, "Flawed ")]
-    [DataRow(8, 7, 270, "")]
-    [DataRow(8, 10, 270, "Peerless ")]
+    [DataRow(1, 2, 125, "Superior ")]
+    [DataRow(2, 1, 175, "Flawed ")]
+    [DataRow(2, 2, 175, "")]
+    [DataRow(2, 3, 175, "Superior ")]
+    [DataRow(5, 4, 230, "Flawed ")]
+    [DataRow(5, 5, 230, "")]
+    [DataRow(5, 6, 230, "Superior ")]
+    [DataRow(5, 7, 230, "Exquisite ")]
+    [DataRow(7, 6, 270, "Flawed ")]
+    [DataRow(7, 7, 270, "")]
+    [DataRow(7, 10, 270, "Peerless ")]
     public void DroppedTrophy_MakesGearForTheCreaturesTier(int lootTier, int quality, int wieldDifficulty, string prefix)
     {
         var tier = TrophyGrades.GetTierFromLootTier(lootTier);
@@ -86,7 +86,7 @@ public class TrophyGradesTests
     {
         var trophy = CreateTrophy(ObsidianHeart + 5, 6, "Good Obsidian Heart");
 
-        TrophyGrades.SetSource(trophy, 6, "Obsidian Golem");
+        TrophyGrades.SetSource(trophy, 5, "Obsidian Golem");
 
         Assert.AreEqual(5, trophy.TrophyTier);
         Assert.AreEqual("Superior Obsidian Golem Heart", trophy.Name);
@@ -112,7 +112,7 @@ public class TrophyGradesTests
         var trophy = CreateTrophy(ObsidianHeart + 3, 4, "Crude Obsidian Heart");
         trophy.IconId = 0x06001FC5;
 
-        TrophyGrades.SetSource(trophy, 5, creatureName);
+        TrophyGrades.SetSource(trophy, 4, creatureName);
 
         Assert.AreEqual(iconId, trophy.IconId);
     }
@@ -142,11 +142,11 @@ public class TrophyGradesTests
             return trophy;
         }
 
-        var golem = Drop(5, "Obsidian Golem");
+        var golem = Drop(4, "Obsidian Golem");
 
-        Assert.IsTrue(TrophyGrades.HaveSameSource(golem, Drop(5, "Obsidian Golem")));
-        Assert.IsFalse(TrophyGrades.HaveSameSource(golem, Drop(6, "Obsidian Golem")));
-        Assert.IsFalse(TrophyGrades.HaveSameSource(golem, Drop(5, "Unstable Magma Golem")));
+        Assert.IsTrue(TrophyGrades.HaveSameSource(golem, Drop(4, "Obsidian Golem")));
+        Assert.IsFalse(TrophyGrades.HaveSameSource(golem, Drop(5, "Obsidian Golem")));
+        Assert.IsFalse(TrophyGrades.HaveSameSource(golem, Drop(4, "Unstable Magma Golem")));
     }
 
     [TestMethod]
@@ -158,7 +158,7 @@ public class TrophyGradesTests
             PropertiesString = new Dictionary<PropertyString, string> { [PropertyString.Name] = "Good Obsidian Heart" },
         };
         var trophy = CreateTrophy(ObsidianHeart + 5, 6, "Good Obsidian Heart");
-        TrophyGrades.SetSource(trophy, 6, "Obsidian Golem");
+        TrophyGrades.SetSource(trophy, 5, "Obsidian Golem");
 
         TrophyGrades.GetWeenie = _ => weenie;
         try

@@ -9,23 +9,23 @@ public static class ArmorModVsTypeChance
 {
     // for items that have a PropertyInt.MutateFilter that contains ArmorModVsType,
     // a preliminary roll is performed for each elemental type, that determines if the ArmorModVsType will get mutated
-    // this was a relatively rare mutation at lower tiers, and eor did not have extra chances beyond t6 for t7/t8
+    // this was a relatively rare mutation at lower tiers, and eor did not have extra chances beyond t5 for t6/t7
     private static readonly List<float> TierChances = new List<float>()
     {
-        0.00f, // T1
-        0.01f, // T2
-        0.05f, // T3
-        0.08f, // T4
-        0.25f, // T5
+        0.00f, // T0
+        0.01f, // T1
+        0.05f, // T2
+        0.08f, // T3
+        0.25f, // T4
+        0.40f, // T5
         0.40f, // T6
         0.40f, // T7
-        0.40f, // T8
     };
 
     public static bool Roll(int tier)
     {
         // shortcut
-        if (tier < 2)
+        if (tier < 1)
         {
             return false;
         }
@@ -33,7 +33,7 @@ public static class ArmorModVsTypeChance
         // quality mod?
         var rng = ThreadSafeRandom.Next(0.0f, 1.0f);
 
-        return rng < TierChances[tier - 1];
+        return rng < TierChances[tier];
     }
 
     // if the initial roll was successful for an elemental type,
@@ -44,25 +44,25 @@ public static class ArmorModVsTypeChance
 
     // starting with a more conservative table found in the cache, until this data is verified more
 
-    private static ChanceTable<int> ArmorModVsType_T2_QualityLevel = new ChanceTable<int>() { (1, 1.0f) };
+    private static ChanceTable<int> ArmorModVsType_T1_QualityLevel = new ChanceTable<int>() { (1, 1.0f) };
 
-    private static ChanceTable<int> ArmorModVsType_T3_QualityLevel = new ChanceTable<int>() { (1, 0.5f), (2, 0.5f), };
+    private static ChanceTable<int> ArmorModVsType_T2_QualityLevel = new ChanceTable<int>() { (1, 0.5f), (2, 0.5f), };
 
-    private static ChanceTable<int> ArmorModVsType_T4_QualityLevel = new ChanceTable<int>()
+    private static ChanceTable<int> ArmorModVsType_T3_QualityLevel = new ChanceTable<int>()
     {
         (1, 0.25f),
         (2, 0.50f),
         (3, 0.25f),
     };
 
-    private static ChanceTable<int> ArmorModVsType_T5_QualityLevel = new ChanceTable<int>()
+    private static ChanceTable<int> ArmorModVsType_T4_QualityLevel = new ChanceTable<int>()
     {
         (2, 0.25f),
         (3, 0.50f),
         (4, 0.25f),
     };
 
-    private static ChanceTable<int> ArmorModVsType_T6_T8_QualityLevel = new ChanceTable<int>()
+    private static ChanceTable<int> ArmorModVsType_T5_T7_QualityLevel = new ChanceTable<int>()
     {
         (2, 0.25f),
         (3, 0.35f),
@@ -73,23 +73,23 @@ public static class ArmorModVsTypeChance
     private static readonly List<ChanceTable<int>> qualityLevels = new List<ChanceTable<int>>()
     {
         null,
+        ArmorModVsType_T1_QualityLevel,
         ArmorModVsType_T2_QualityLevel,
         ArmorModVsType_T3_QualityLevel,
         ArmorModVsType_T4_QualityLevel,
-        ArmorModVsType_T5_QualityLevel,
-        ArmorModVsType_T6_T8_QualityLevel,
-        ArmorModVsType_T6_T8_QualityLevel,
-        ArmorModVsType_T6_T8_QualityLevel,
+        ArmorModVsType_T5_T7_QualityLevel,
+        ArmorModVsType_T5_T7_QualityLevel,
+        ArmorModVsType_T5_T7_QualityLevel,
     };
 
     public static int RollQualityLevel(TreasureDeath profile)
     {
-        if (profile.Tier < 2)
+        if (profile.Tier < 1)
         {
             return 0;
         }
 
-        var table = qualityLevels[profile.Tier - 1];
+        var table = qualityLevels[profile.Tier];
 
         // quality mod?
         return table.Roll(profile.LootQualityMod);

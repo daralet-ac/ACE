@@ -25,7 +25,7 @@ public static partial class LootGenerationFactory
                 wo = CreateRandomScroll(profile);
                 break;
             default:
-                var genericLootMatrixIndex = profile.Tier - 1;
+                var genericLootMatrixIndex = profile.Tier;
                 var upperLimit = LootTables.GenericLootMatrix[genericLootMatrixIndex].Length - 1;
 
                 chance = ThreadSafeRandom.Next(0, upperLimit);

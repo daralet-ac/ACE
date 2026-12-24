@@ -8,7 +8,7 @@ A throwaway MSTest harness against the local world database and the 30119 dats r
 
 Limits:
 - Profiles are weighted by how many creature weenies use them, not by how often those creatures spawn or are killed.
-- Only tiers 1-6 came up. No creature in the local database uses a tier 7 or 8 profile.
+- Only tiers 0-5 came up. No creature in the local database uses a tier 6 or 7 profile.
 - It counts items, not salvage. How much salvage an item gives depends on its workmanship and value.
 - Vendors, quest rewards and recipes aren't included; those are covered under "Other sources" below.
 

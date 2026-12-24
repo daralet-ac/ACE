@@ -509,7 +509,7 @@ public static class LootTables
 
     // Tinks baked into quest gear on pickup [tier]: the median workmanship of regular loot at that tier,
     // so quest gear matches a fully tinkered loot item of the same tier. Loot weapons score their damage
-    // against the T8 maximum, so their workmanship runs lower than armor's.
+    // against the T7 maximum, so their workmanship runs lower than armor's.
     public static readonly int[] QuestItemWeaponTinksPerTier = [1, 1, 2, 2, 3, 4, 5, 7];
     public static readonly int[] QuestItemArmorTinksPerTier = [1, 2, 3, 4, 5, 6, 7, 8];
 
@@ -555,10 +555,10 @@ public static class LootTables
     public static readonly float[] BonusCritMultiplierPerTier = [0.0f, 0.1f, 0.15f, 0.2f, 0.25f, 0.3f, 0.4f, 0.5f];
 
     // Jewelry Ward Level per Tier - index == tier, the bottom of each tier's ring/bracelet ward roll (TierPower), so
-    // retiered/stabilized jewelry matches freshly generated jewelry. Index 9 is the top of tier 8.
+    // retiered/stabilized jewelry matches freshly generated jewelry. The last entry is the top of tier 7.
     public static readonly int[] JewelryBaseWardLeverPerTier =
     [
-        0,
+        Server.Entity.TierPower.GetJewelryBaseWard(0),
         Server.Entity.TierPower.GetJewelryBaseWard(1),
         Server.Entity.TierPower.GetJewelryBaseWard(2),
         Server.Entity.TierPower.GetJewelryBaseWard(3),
@@ -567,7 +567,6 @@ public static class LootTables
         Server.Entity.TierPower.GetJewelryBaseWard(6),
         Server.Entity.TierPower.GetJewelryBaseWard(7),
         Server.Entity.TierPower.GetJewelryBaseWard(8),
-        Server.Entity.TierPower.GetJewelryBaseWard(9),
     ];
 
     // Jewelry Rating per Tier
@@ -646,7 +645,7 @@ public static class LootTables
 
     // 2H Sword (Great Sword, Nodachi, Shasqa)
 
-    // Launcher and caster damage mods roll in the multiplier ranges from tier 2 up (TierPower); tier 1 keeps its values.
+    // Launcher and caster damage mods roll in the multiplier ranges from tier 1 up (TierPower); tier 0 keeps its values.
     // Melee and thrown damage rolls come from each weapon's own speed and variance (GetMeleeDamageRollRange).
 
     // Atlatl - Large
@@ -3841,8 +3840,8 @@ public static class LootTables
     }
 
     /// <summary>
-    /// The Armor Level one loot tier adds for an armor style: loot armor at tier T rolls between this x (T - 1)
-    /// and this x T. Matches AssignArmorLevel, which keys shields by wcid rather than style.
+    /// The Armor Level one loot tier adds for an armor style: loot armor at tier T rolls between this x T
+    /// and this x (T + 1). Matches AssignArmorLevel, which keys shields by wcid rather than style.
     /// </summary>
     public static int GetArmorStyleBaseArmorLevel(int? armorStyle)
     {

@@ -18,9 +18,9 @@ public static class JewelryWcids
     // - teardrop crown
 
     // trinkets: drop rate 15% consistently per tier, 2.5% for each of the 6 trinkets
-    // scaling the pre-t7 tables to 85% / 15%
+    // scaling the pre-t6 tables to 85% / 15%
 
-    private static ChanceTable<WeenieClassName> T1_T2_Chances = new ChanceTable<WeenieClassName>()
+    private static ChanceTable<WeenieClassName> T0_T1_Chances = new ChanceTable<WeenieClassName>()
     {
         (WeenieClassName.amulet, 0.10f),
         (WeenieClassName.bracelet, 0.30f),
@@ -30,7 +30,7 @@ public static class JewelryWcids
         (WeenieClassName.ringjeweled, 0.05f)
     };
 
-    private static ChanceTable<WeenieClassName> T3_T4_Chances = new ChanceTable<WeenieClassName>()
+    private static ChanceTable<WeenieClassName> T2_T3_Chances = new ChanceTable<WeenieClassName>()
     {
         (WeenieClassName.amulet, 0.10f),
         (WeenieClassName.bracelet, 0.15f),
@@ -42,7 +42,7 @@ public static class JewelryWcids
         (WeenieClassName.ringjeweled, 0.15f)
     };
 
-    private static ChanceTable<WeenieClassName> T5_T8_Chances = new ChanceTable<WeenieClassName>()
+    private static ChanceTable<WeenieClassName> T4_T7_Chances = new ChanceTable<WeenieClassName>()
     {
         (WeenieClassName.amulet, 0.10f),
         (WeenieClassName.bracelet, 0.10f),
@@ -56,22 +56,22 @@ public static class JewelryWcids
 
     private static List<ChanceTable<WeenieClassName>> tierChances = new List<ChanceTable<WeenieClassName>>()
     {
-        T1_T2_Chances,
-        T1_T2_Chances,
-        T3_T4_Chances,
-        T3_T4_Chances,
-        T5_T8_Chances,
-        T5_T8_Chances,
-        T5_T8_Chances,
-        T5_T8_Chances,
+        T0_T1_Chances,
+        T0_T1_Chances,
+        T2_T3_Chances,
+        T2_T3_Chances,
+        T4_T7_Chances,
+        T4_T7_Chances,
+        T4_T7_Chances,
+        T4_T7_Chances,
     };
 
     public static WeenieClassName Roll(int tier)
     {
-        // todo: add unique profiles for t7 / t8?
-        tier = Math.Clamp(tier, 1, 8);
+        // todo: add unique profiles for t6 / t7?
+        tier = Math.Clamp(tier, 0, 7);
 
-        return tierChances[tier - 1].Roll();
+        return tierChances[tier].Roll();
     }
 
     private static readonly HashSet<WeenieClassName> _combined = new HashSet<WeenieClassName>();

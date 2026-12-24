@@ -1400,7 +1400,7 @@ partial class Player
         ?? new()
         {
             TreasureType = 2222,
-            Tier = 8,
+            Tier = 7,
             LootQualityMod = 0,
             UnknownChances = 19,
             ItemChance = 100,

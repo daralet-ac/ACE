@@ -41,16 +41,16 @@ public class LootGen
             return;
         }
 
-        var tier = 1;
+        var tier = 0;
         if (parameters.Length > 1)
         {
             int.TryParse(parameters[1], out tier);
         }
 
-        if (tier < 1 || tier > 8)
+        if (tier < 0 || tier > 7)
         {
             session.Network.EnqueueSend(
-                new GameMessageSystemChat($"Loot Tier must be a number between 0 and 8", ChatMessageType.Broadcast)
+                new GameMessageSystemChat($"Loot Tier must be a number between 0 and 7", ChatMessageType.Broadcast)
             );
             return;
         }

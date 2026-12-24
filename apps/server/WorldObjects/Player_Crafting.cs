@@ -242,7 +242,7 @@ partial class Player
                 var random = new Random();
                 var roll = random.NextDouble();
                 var basechance = 0.001 * (double)item.GemCount;
-                var tierModifier = 1.0 / Math.Pow(2, (double)item.Tier);
+                var tierModifier = 1.0 / Math.Pow(2, (double)item.Tier + 1);
 
                 var gemBonusWithTier = (basechance * tierModifier);
 

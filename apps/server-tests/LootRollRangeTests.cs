@@ -18,7 +18,7 @@ public class LootRollRangeTests
     [TestMethod]
     public void MeleeWeapon_ShowsDamageModsAndSubtypeBonusAtTheirRolls()
     {
-        const int tier = 6;
+        const int tier = 5;
         var axe = CreateMeleeAxe(tier);
 
         var (minimum, maximum) = LootGenerationFactory.GetMeleeDamageRollRange(axe, tier);
@@ -27,7 +27,7 @@ public class LootRollRangeTests
         axe.Damage = (int)Math.Round(low + (high - low) * 0.25);
 
         // attack and defense both rolled, so each is scaled to 75%, here at the middle of its range
-        var tierBonus = LootTables.WeaponOffenseModBonusPerTier[tier - 1];
+        var tierBonus = LootTables.WeaponOffenseModBonusPerTier[tier];
         var modLow = (0.1 + tierBonus) * 0.75;
         var modHigh = (0.2 + tierBonus) * 0.75;
         var mod = (modLow + modHigh) / 2;
@@ -35,7 +35,7 @@ public class LootRollRangeTests
         axe.WeaponPhysicalDefense = 1 + mod;
         axe.WeaponMagicalDefense = 1 + mod;
 
-        var critLow = 0.1 + LootTables.BonusCritChancePerTier[tier - 1];
+        var critLow = 0.1 + LootTables.BonusCritChancePerTier[tier];
         axe.CriticalFrequency = critLow + 0.05 * 0.4;
 
         var ranges = LootGenerationFactory.GetLootItemRollRanges(axe).ToDictionary(r => r.Stat);
@@ -50,9 +50,9 @@ public class LootRollRangeTests
     [TestMethod]
     public void MeleeWeapon_SingleModIsNotScaledDown()
     {
-        const int tier = 3;
+        const int tier = 2;
         var axe = CreateMeleeAxe(tier);
-        var tierBonus = LootTables.WeaponOffenseModBonusPerTier[tier - 1];
+        var tierBonus = LootTables.WeaponOffenseModBonusPerTier[tier];
         axe.WeaponOffense = 1 + 0.1 + tierBonus;
 
         var range = LootGenerationFactory.GetLootItemRollRanges(axe).Single(r => r.Stat == "Bonus to Attack Skill");
@@ -63,7 +63,7 @@ public class LootRollRangeTests
     [TestMethod]
     public void TinkeredWeapon_ShowsTheRollItDroppedWith()
     {
-        const int tier = 6;
+        const int tier = 5;
         var axe = CreateMeleeAxe(tier);
 
         var (minimum, maximum) = LootGenerationFactory.GetMeleeDamageRollRange(axe, tier);
@@ -83,7 +83,7 @@ public class LootRollRangeTests
     [TestMethod]
     public void HeavyArmor_ShowsArmorWardModsAndRatings()
     {
-        const int tier = 7;
+        const int tier = 6;
         const int slots = 4;
         var armor = CreateItem(
             WeenieType.Clothing,
@@ -107,7 +107,7 @@ public class LootRollRangeTests
 
         // attack and the defense pair rolled: two types, so 75%, and four slots of ten
         var scale = 0.75 * slots / 10.0;
-        var tierBonus = LootTables.ArmorSkillModBonusPerTier[tier - 1];
+        var tierBonus = LootTables.ArmorSkillModBonusPerTier[tier];
         var modLow = (0.1 + tierBonus) * scale;
         var modHigh = (0.2 + tierBonus) * scale;
         armor.ArmorAttackMod = modHigh;
@@ -135,7 +135,7 @@ public class LootRollRangeTests
     [TestMethod]
     public void Ring_ShowsWardAndRating()
     {
-        const int tier = 5;
+        const int tier = 4;
         var ring = CreateItem(
             WeenieType.Generic,
             ItemType.Jewelry,
@@ -156,7 +156,7 @@ public class LootRollRangeTests
 
         AssertRange(ranges["Ward Level"], wardLow, wardHigh, 0);
 
-        // the rating rolls from 2 to 4 at tier 5
+        // the rating rolls from 2 to 4 at tier 4
         Assert.AreEqual(2, ranges["Crit Damage Rating"].Low);
         Assert.AreEqual(4, ranges["Crit Damage Rating"].High);
         Assert.AreEqual(1.0, ranges["Crit Damage Rating"].Quality.Value, 1e-6);
@@ -165,7 +165,7 @@ public class LootRollRangeTests
     [TestMethod]
     public void Caster_ShowsItsDamageAndRestorationMods()
     {
-        const int tier = 6;
+        const int tier = 5;
         var orb = CreateItem(
             WeenieType.Caster,
             ItemType.Caster,

@@ -313,7 +313,7 @@ public static class TownGuardUpgrades
                 continue;
             }
 
-            var piece = WorldObjectFactory.CreateNewWorldObject(entry, guard.Tier ?? 1);
+            var piece = WorldObjectFactory.CreateNewWorldObject(entry, guard.Tier ?? 0);
             if (piece == null)
             {
                 continue;

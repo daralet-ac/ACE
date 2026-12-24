@@ -22,7 +22,7 @@ public static class QualityChance
         1.0f
     };
 
-    private static readonly List<float> T1_QualityChances = new List<float>()
+    private static readonly List<float> T0_QualityChances = new List<float>()
     {
         1.0f,
         0.0f,
@@ -38,7 +38,7 @@ public static class QualityChance
         0.0f,
     };
 
-    private static readonly List<float> T2_QualityChances = new List<float>()
+    private static readonly List<float> T1_QualityChances = new List<float>()
     {
         0.75f,
         1.00f,
@@ -54,7 +54,7 @@ public static class QualityChance
         0.0f,
     };
 
-    private static readonly List<float> T3_QualityChances = new List<float>()
+    private static readonly List<float> T2_QualityChances = new List<float>()
     {
         0.20f,
         0.50f,
@@ -70,7 +70,7 @@ public static class QualityChance
         0.0f,
     };
 
-    private static readonly List<float> T4_QualityChances = new List<float>()
+    private static readonly List<float> T3_QualityChances = new List<float>()
     {
         0.0f,
         0.10f,
@@ -79,6 +79,22 @@ public static class QualityChance
         0.90f,
         1.00f,
         0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+        0.0f,
+    };
+
+    private static readonly List<float> T4_QualityChances = new List<float>()
+    {
+        0.0f,
+        0.0f,
+        0.10f,
+        0.30f,
+        0.70f,
+        0.90f,
+        1.00f,
         0.0f,
         0.0f,
         0.0f,
@@ -90,13 +106,13 @@ public static class QualityChance
     {
         0.0f,
         0.0f,
+        0.0f,
         0.10f,
-        0.30f,
-        0.70f,
+        0.25f,
+        0.50f,
+        0.75f,
         0.90f,
         1.00f,
-        0.0f,
-        0.0f,
         0.0f,
         0.0f,
         0.0f,
@@ -107,34 +123,18 @@ public static class QualityChance
         0.0f,
         0.0f,
         0.0f,
+        0.0f,
         0.10f,
         0.25f,
         0.50f,
         0.75f,
         0.90f,
         1.00f,
-        0.0f,
         0.0f,
         0.0f,
     };
 
     private static readonly List<float> T7_QualityChances = new List<float>()
-    {
-        0.0f,
-        0.0f,
-        0.0f,
-        0.0f,
-        0.10f,
-        0.25f,
-        0.50f,
-        0.75f,
-        0.90f,
-        1.00f,
-        0.0f,
-        0.0f,
-    };
-
-    private static readonly List<float> T8_QualityChances = new List<float>()
     {
         0.0f,
         0.0f,
@@ -157,8 +157,10 @@ public static class QualityChance
     {
         switch (tier)
         {
-            case 1:
+            case 0:
             default:
+                return T0_QualityChances;
+            case 1:
                 return T1_QualityChances;
             case 2:
                 return T2_QualityChances;
@@ -172,8 +174,6 @@ public static class QualityChance
                 return T6_QualityChances;
             case 7:
                 return T7_QualityChances;
-            case 8:
-                return T8_QualityChances;
         }
     }
 
@@ -183,7 +183,7 @@ public static class QualityChance
     /// <param name="treasureDeath">The chances are based on treasureDeath.Tier, and can be increased with treasureDeath.LootQualityMod</param>
     private static bool RollTierChance(TreasureDeath treasureDeath)
     {
-        var tierChance = QualityChancePerTier[treasureDeath.Tier - 1];
+        var tierChance = QualityChancePerTier[treasureDeath.Tier];
 
         // use for initial roll? logic seems backwards here...
         var rng = ThreadSafeRandom.NextInterval(treasureDeath.LootQualityMod);

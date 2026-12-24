@@ -114,7 +114,7 @@ public static class PlayerUiCorpseData
                 ["ItemWeenieClassId"] = item.WeenieClassId,
                 ["ListedPrice"] = item.Value ?? 0,
                 ["ItemTier"] = tier,
-                ["MarketVendorTier"] = tier ?? 0,
+                ["MarketVendorTier"] = tier ?? PlayerMarketVendorFilter.UntieredVendorTier,
                 ["CreatedAtUtc"] = DateTime.UtcNow,
                 ["ExpiresAtUtc"] = DateTime.UtcNow,
             };

@@ -442,7 +442,7 @@ public static partial class LootGenerationFactory
     }
 
     /// <summary>
-    /// The 0-7 tier index for a quest item's wield requirement (its current one if none is given).
+    /// The 0-7 tier for a quest item's wield requirement (its current one if none is given).
     /// </summary>
     public static int GetQuestItemTierIndex(WorldObject wo, int? requirement = null)
     {
@@ -810,11 +810,11 @@ public static partial class LootGenerationFactory
     }
 
     /// <summary>
-    /// A quest weapon's Damage range at tier index t: what loot of its speed and variance rolls (GetMeleeDamageRollRange)
+    /// A quest weapon's Damage range at tier t: what loot of its speed and variance rolls (GetMeleeDamageRollRange)
     /// </summary>
     private static (int Minimum, int Maximum) GetQuestItemDamageRange(WorldObject wo, int tier)
     {
-        var (minimum, maximum) = GetMeleeDamageRollRange(wo, tier + 1);
+        var (minimum, maximum) = GetMeleeDamageRollRange(wo, tier);
 
         return ((int)Math.Round(minimum), (int)Math.Round(maximum));
     }

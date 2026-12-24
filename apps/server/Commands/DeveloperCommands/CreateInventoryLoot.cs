@@ -23,9 +23,8 @@ public class CreateInventoryLoot
     )]
     public static void HandleCILoot(Session session, params string[] parameters)
     {
-        var tier = 1;
-        int.TryParse(parameters[0], out tier);
-        tier = Math.Clamp(tier, 1, 8);
+        int.TryParse(parameters[0], out var tier);
+        tier = Math.Clamp(tier, 0, 7);
 
         var numItems = 1;
         if (parameters.Length > 1)

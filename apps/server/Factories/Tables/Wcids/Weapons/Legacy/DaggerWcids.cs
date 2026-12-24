@@ -43,7 +43,7 @@ public static class DaggerWcids
         (WeenieClassName.jittefrost, 1.0f),
     };
 
-    private static ChanceTable<WeenieClassName> DaggerWcids_Aluvian_T1 = new ChanceTable<WeenieClassName>(
+    private static ChanceTable<WeenieClassName> DaggerWcids_Aluvian_T0 = new ChanceTable<WeenieClassName>(
         ChanceTableType.Weight
     )
     {
@@ -73,7 +73,7 @@ public static class DaggerWcids
         (WeenieClassName.dirkfrost, 1.0f),
     };
 
-    private static ChanceTable<WeenieClassName> DaggerWcids_Gharundim_T1 = new ChanceTable<WeenieClassName>(
+    private static ChanceTable<WeenieClassName> DaggerWcids_Gharundim_T0 = new ChanceTable<WeenieClassName>(
         ChanceTableType.Weight
     )
     {
@@ -103,7 +103,7 @@ public static class DaggerWcids
         (WeenieClassName.dirkfrost, 1.0f),
     };
 
-    private static ChanceTable<WeenieClassName> DaggerWcids_Sho_T1 = new ChanceTable<WeenieClassName>(
+    private static ChanceTable<WeenieClassName> DaggerWcids_Sho_T0 = new ChanceTable<WeenieClassName>(
         ChanceTableType.Weight
     )
     {
@@ -145,35 +145,35 @@ public static class DaggerWcids
         switch (heritage)
         {
             case TreasureHeritageGroup.Aluvian:
-                if (tier > 1)
+                if (tier > 0)
                 {
                     weapon = DaggerWcids_Aluvian.Roll();
                 }
                 else
                 {
-                    weapon = DaggerWcids_Aluvian_T1.Roll();
+                    weapon = DaggerWcids_Aluvian_T0.Roll();
                 }
 
                 break;
             case TreasureHeritageGroup.Gharundim:
-                if (tier > 1)
+                if (tier > 0)
                 {
                     weapon = DaggerWcids_Gharundim.Roll();
                 }
                 else
                 {
-                    weapon = DaggerWcids_Gharundim_T1.Roll();
+                    weapon = DaggerWcids_Gharundim_T0.Roll();
                 }
 
                 break;
             case TreasureHeritageGroup.Sho:
-                if (tier > 1)
+                if (tier > 0)
                 {
                     weapon = DaggerWcids_Sho.Roll();
                 }
                 else
                 {
-                    weapon = DaggerWcids_Sho_T1.Roll();
+                    weapon = DaggerWcids_Sho_T0.Roll();
                 }
 
                 break;
@@ -192,7 +192,7 @@ public static class DaggerWcids
 
     static DaggerWcids()
     {
-        foreach (var entry in DaggerWcids_Aluvian_T1)
+        foreach (var entry in DaggerWcids_Aluvian_T0)
         {
             _combined.TryAdd(entry.result, TreasureWeaponType.Dagger);
         }
@@ -202,7 +202,7 @@ public static class DaggerWcids
             _combined.TryAdd(entry.result, TreasureWeaponType.Dagger);
         }
 
-        foreach (var entry in DaggerWcids_Gharundim_T1)
+        foreach (var entry in DaggerWcids_Gharundim_T0)
         {
             _combined.TryAdd(entry.result, TreasureWeaponType.Dagger);
         }
@@ -212,7 +212,7 @@ public static class DaggerWcids
             _combined.TryAdd(entry.result, TreasureWeaponType.Dagger);
         }
 
-        foreach (var entry in DaggerWcids_Sho_T1)
+        foreach (var entry in DaggerWcids_Sho_T0)
         {
             _combined.TryAdd(entry.result, TreasureWeaponType.Dagger);
         }

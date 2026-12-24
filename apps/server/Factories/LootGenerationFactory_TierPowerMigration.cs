@@ -15,7 +15,7 @@ namespace ACE.Server.Factories;
 /// tier's range, and its tinks keep their share of the untinkered value. Flat ward tinks (Silver +3, Pyreal +2,
 /// White Jade +1) come off and go back on as the share each now adds, and Pyreal's armor share drops from 5% to 3%.
 /// Maces, staves and thrown axes, clubs, daggers and shuriken take their weenies' lower variance (0.75 to 0.6),
-/// keeping their own share of it. Tier 1 didn't change. Run once, with migrate-tier-power, after the world-db import; a migrated item is marked so a
+/// keeping their own share of it. Tier 0 didn't change. Run once, with migrate-tier-power, after the world-db import; a migrated item is marked so a
 /// second run skips it.
 /// </summary>
 public static partial class LootGenerationFactory
@@ -28,21 +28,21 @@ public static partial class LootGenerationFactory
 
     /// <summary>
     /// The tier an item rolled at: its loot tier, or a rolled quest item's tier from its wield requirement.
-    /// 0 for an item the migration leaves alone.
+    /// Null for an item the migration leaves alone.
     /// </summary>
-    internal static int GetTierPowerMigrationTier(WorldObject wo)
+    internal static int? GetTierPowerMigrationTier(WorldObject wo)
     {
-        if (wo.Tier is > 0)
+        if (wo.Tier != null)
         {
-            return wo.Tier.Value;
+            return wo.Tier;
         }
 
         if (wo.QuestItemRollQuality != null)
         {
-            return GetQuestItemTierIndex(wo) + 1;
+            return GetQuestItemTierIndex(wo);
         }
 
-        return 0;
+        return null;
     }
 
     /// <summary>
@@ -65,7 +65,7 @@ public static partial class LootGenerationFactory
         else
         {
             var tier = GetTierPowerMigrationTier(wo);
-            var quest = wo.Tier is not > 0;
+            var quest = wo.Tier == null;
             var meleeOrThrown = wo.WeenieType is not (WeenieType.Caster or WeenieType.MissileLauncher)
                 && (wo.ItemType == ItemType.MeleeWeapon || wo.WeenieType == WeenieType.Missile);
 
@@ -73,37 +73,37 @@ public static partial class LootGenerationFactory
             var previousWeaponTime = MigrateWeaponSpeed(wo, changes);
             var previousVariance = MigrateWeaponVariance(wo, changes);
 
-            // melee and thrown weapons rolled tier 1 in a narrower band too
-            if (meleeOrThrown && tier >= 1)
+            // melee and thrown weapons rolled tier 0 in a narrower band too
+            if (meleeOrThrown && tier is { } weaponTier)
             {
-                MigrateWeaponDamage(wo, tier, quest, previousWeaponTime, previousVariance, changes);
+                MigrateWeaponDamage(wo, weaponTier, quest, previousWeaponTime, previousVariance, changes);
             }
 
-            if (tier >= 2)
+            if (tier is { } itemTier and >= 1)
             {
                 switch (wo.WeenieType)
                 {
                     case WeenieType.Caster:
-                        MigrateCaster(wo, tier, changes);
+                        MigrateCaster(wo, itemTier, changes);
                         break;
                     case WeenieType.MissileLauncher:
-                        MigrateLauncher(wo, tier, changes);
+                        MigrateLauncher(wo, itemTier, changes);
                         break;
                     default:
                         if (wo.ItemType == ItemType.Jewelry)
                         {
-                            MigrateJewelryWard(wo, tier, quest, changes);
+                            MigrateJewelryWard(wo, itemTier, quest, changes);
                         }
                         else if (wo.ItemType is ItemType.Armor or ItemType.Clothing)
                         {
-                            MigrateArmorLevel(wo, tier, quest, changes);
-                            MigrateArmorWard(wo, tier, quest, changes);
+                            MigrateArmorLevel(wo, itemTier, quest, changes);
+                            MigrateArmorWard(wo, itemTier, quest, changes);
                         }
                         break;
                 }
             }
 
-            if (changes.Count == before && tier < 2)
+            if (changes.Count == before && tier is null or < 1)
             {
                 return false;
             }
@@ -455,7 +455,7 @@ public static partial class LootGenerationFactory
         }
 
         var necklace = wo.ValidLocations == EquipMask.NeckWear ? 2 : 1;
-        var t = Math.Clamp(tier, 1, 8);
+        var t = Math.Clamp(tier, 0, 7);
 
         var (_, _, whiteJade) = GetWardTinks(wo, quest);
         var flatTinks = quest ? wo.WardLevel.Value - (wo.BaseWard ?? wo.WardLevel.Value) : whiteJade * PreviousWhiteJadeTinkWard;
@@ -480,7 +480,7 @@ public static partial class LootGenerationFactory
     }
 
     /// <summary>
-    /// Ammo: a stack takes its weenie's damage, which world-db sets by tier (and which fixes the T4 darts' 32). Run the
+    /// Ammo: a stack takes its weenie's damage, which world-db sets by tier (and which fixes the T3 darts' 32). Run the
     /// migration after the world-db import.
     /// </summary>
     private static void MigrateAmmo(WorldObject wo, List<string> changes)

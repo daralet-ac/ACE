@@ -380,7 +380,7 @@ public static class ArmorWcids
         (WeenieClassName.leggingsalduressa, 0.20f),
     };
 
-    // olthoi armor, t7+
+    // olthoi armor, t6+
     // introduced 08-2008 - ancient powers
     private static ChanceTable<WeenieClassName> OlthoiWcids = new ChanceTable<WeenieClassName>()
     {
@@ -396,7 +396,7 @@ public static class ArmorWcids
         (WeenieClassName.ace37291_olthoishield, 0.10f),
     };
 
-    // olthoi heritage armor, t7+
+    // olthoi heritage armor, t6+
     // introduced 08-2008 - ancient powers
 
 
@@ -434,7 +434,7 @@ public static class ArmorWcids
         (WeenieClassName.ace38483_radiantbloodgirth, 0.33f),
     };
 
-    // empyrean, tier 6+
+    // empyrean, tier 5+
     // introduced 05-2010 - celebration
     private static ChanceTable<WeenieClassName> HaebreanWcids = new ChanceTable<WeenieClassName>()
     {
@@ -449,7 +449,7 @@ public static class ArmorWcids
         (WeenieClassName.ace42757_haebreanvambraces, 0.11f),
     };
 
-    // empyrean, tier 6+
+    // empyrean, tier 5+
     // introduced 07-2010 - filling in the blanks
     private static ChanceTable<WeenieClassName> KnorrAcademyWcids = new ChanceTable<WeenieClassName>()
     {
@@ -464,7 +464,7 @@ public static class ArmorWcids
         (WeenieClassName.ace43068_knorracademyhelm, 0.11f),
     };
 
-    // tier 6+ leather
+    // tier 5+ leather
     // introduced: 03-2011 - hidden in shadows
     private static ChanceTable<WeenieClassName> SedgemailLeatherWcids = new ChanceTable<WeenieClassName>()
     {
@@ -478,21 +478,21 @@ public static class ArmorWcids
 
     // over-robes
     // introduced: 10-2011 - cloak of darkness
-    private static ChanceTable<WeenieClassName> OverRobe_T3_T5_Wcids = new ChanceTable<WeenieClassName>()
+    private static ChanceTable<WeenieClassName> OverRobe_T2_T4_Wcids = new ChanceTable<WeenieClassName>()
     {
-        (WeenieClassName.ace44799_faranoverrobe, 0.25f), // aluvian? t3+
-        (WeenieClassName.ace44800_dhovestandoverrobe, 0.25f), // gharu'ndim? t3+
-        (WeenieClassName.ace44801_suikanoverrobe, 0.25f), // sho? t3+
-        (WeenieClassName.ace44802_vestirioverrobe, 0.25f), // viamontian? t3+
+        (WeenieClassName.ace44799_faranoverrobe, 0.25f), // aluvian? t2+
+        (WeenieClassName.ace44800_dhovestandoverrobe, 0.25f), // gharu'ndim? t2+
+        (WeenieClassName.ace44801_suikanoverrobe, 0.25f), // sho? t2+
+        (WeenieClassName.ace44802_vestirioverrobe, 0.25f), // viamontian? t2+
     };
 
-    private static ChanceTable<WeenieClassName> OverRobe_T6_T8_Wcids = new ChanceTable<WeenieClassName>()
+    private static ChanceTable<WeenieClassName> OverRobe_T5_T7_Wcids = new ChanceTable<WeenieClassName>()
     {
-        (WeenieClassName.ace44799_faranoverrobe, 0.20f), // aluvian? t3+
-        (WeenieClassName.ace44800_dhovestandoverrobe, 0.20f), // gharu'ndim? t3+
-        (WeenieClassName.ace44801_suikanoverrobe, 0.20f), // sho? t3+
-        (WeenieClassName.ace44802_vestirioverrobe, 0.20f), // viamontian? t3+
-        (WeenieClassName.ace44803_empyreanoverrobe, 0.20f), // empyrean? t6+?
+        (WeenieClassName.ace44799_faranoverrobe, 0.20f), // aluvian? t2+
+        (WeenieClassName.ace44800_dhovestandoverrobe, 0.20f), // gharu'ndim? t2+
+        (WeenieClassName.ace44801_suikanoverrobe, 0.20f), // sho? t2+
+        (WeenieClassName.ace44802_vestirioverrobe, 0.20f), // viamontian? t2+
+        (WeenieClassName.ace44803_empyreanoverrobe, 0.20f), // empyrean? t5+?
     };
 
     private static ChanceTable<WeenieClassName> ClothAluvianWcids = new ChanceTable<WeenieClassName>(
@@ -793,13 +793,13 @@ public static class ArmorWcids
 
     public static WeenieClassName RollOverRobeWcid(TreasureDeath treasureDeath)
     {
-        if (treasureDeath.Tier < 6)
+        if (treasureDeath.Tier < 5)
         {
-            return OverRobe_T3_T5_Wcids.Roll();
+            return OverRobe_T2_T4_Wcids.Roll();
         }
         else
         {
-            return OverRobe_T6_T8_Wcids.Roll();
+            return OverRobe_T5_T7_Wcids.Roll();
         }
     }
 
@@ -856,7 +856,7 @@ public static class ArmorWcids
         //BuildCombined(KnorrAcademyWcids, TreasureArmorType.KnorrAcademy);
         //BuildCombined(SedgemailLeatherWcids, TreasureArmorType.Sedgemail);
         //BuildCombined(OverRobe_T3_T5_Wcids, TreasureArmorType.Overrobe);
-        ////BuildCombined(OverRobe_T6_T8_Wcids, TreasureArmorType.Overrobe);
+        ////BuildCombined(OverRobe_T5_T7_Wcids, TreasureArmorType.Overrobe);
         //BuildCombined(ClothAluvianWcids, TreasureArmorType.Cloth);
         //BuildCombined(ClothGharuWcids, TreasureArmorType.Cloth);
         //BuildCombined(ClothShoWcids, TreasureArmorType.Cloth);

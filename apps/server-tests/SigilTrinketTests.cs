@@ -312,7 +312,7 @@ public class SigilTrinketTests
     private static bool Roll(SigilTrinket trinket, int? effectId, List<Skill> skills)
     {
         return LootGenerationFactory.TryApplyRandomMatchingMap(
-            new TreasureDeath { Tier = 5 },
+            new TreasureDeath { Tier = 4 },
             trinket,
             effectId,
             SigilTrinketConfig.GetCandidates((int)SigilTrinketType.Scarab),
@@ -548,7 +548,7 @@ public class SigilTrinketTests
         {
             var seen = new HashSet<SpellId>();
 
-            for (var lootTier = 2; lootTier <= 8; lootTier++)
+            for (var lootTier = 1; lootTier <= 7; lootTier++)
             {
                 var level = DamageFormulas.GetWeaponMasterTier(lootTier);
                 var atLevel = SpellLevelProgression.GetSpellAtLevel(spell, level, true);

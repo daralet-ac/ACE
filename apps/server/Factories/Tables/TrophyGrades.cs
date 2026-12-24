@@ -36,12 +36,12 @@ public static class TrophyGrades
     private const int MaxRank = 3;
 
     /// <summary>
-    /// The trophy tier of a creature's loot tier (1-8). Loot tier 1 has no tier of its own, so that no crafter gear
+    /// The trophy tier of a creature's loot tier (0-7). Loot tier 0 has no tier of its own, so that no crafter gear
     /// needs less than 125 to wield.
     /// </summary>
     public static int GetTierFromLootTier(int lootTier)
     {
-        return Math.Clamp(lootTier - 1, MinTier, MaxTier);
+        return Math.Clamp(lootTier, MinTier, MaxTier);
     }
 
     /// <summary>
@@ -54,7 +54,7 @@ public static class TrophyGrades
 
     public static int GetWieldDifficulty(int tier)
     {
-        return LootGenerationFactory.GetWieldDifficultyPerTier(tier + 1);
+        return LootGenerationFactory.GetWieldDifficultyPerTier(tier);
     }
 
     /// <summary>
@@ -62,7 +62,7 @@ public static class TrophyGrades
     /// </summary>
     public static int GetRequiredLevel(int tier)
     {
-        return LootGenerationFactory.GetRequiredLevelPerTier(tier + 1);
+        return LootGenerationFactory.GetRequiredLevelPerTier(tier);
     }
 
     /// <summary>
@@ -111,7 +111,7 @@ public static class TrophyGrades
     /// <summary>
     /// Sets a dropped trophy's tier, name and icon from the creature that dropped it
     /// </summary>
-    /// <param name="lootTier">1-8</param>
+    /// <param name="lootTier">0-7</param>
     public static void SetSource(WorldObject wo, int lootTier, string creatureName)
     {
         if (!IsTrophy(wo))

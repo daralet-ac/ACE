@@ -74,13 +74,13 @@ public sealed class DbPlayerMarketRepository : IPlayerMarketRepository
             .AsNoTracking()
             .Where(l => !l.IsSold && !l.IsCancelled && l.ExpiresAtUtc > nowUtc);
 
-        // Tier 0 market vendors show "non-tier" listings.
-        // Those are currently stored with null ItemTier (and MarketVendorTier==0).
-        // Additionally, treat any listing explicitly marked vendor tier 0 as visible on tier 0 vendors.
-        if (vendorTier == 0)
+        // The untiered market vendor shows "non-tier" listings.
+        // Those are stored with null ItemTier (and MarketVendorTier -1).
+        // Additionally, treat any listing explicitly marked for the untiered vendor as visible there.
+        if (vendorTier == PlayerMarketVendorFilter.UntieredVendorTier)
         {
             return baseQuery
-                .Where(l => !l.ItemTier.HasValue || l.MarketVendorTier == 0)
+                .Where(l => !l.ItemTier.HasValue || l.MarketVendorTier == PlayerMarketVendorFilter.UntieredVendorTier)
                 .ToList();
         }
 

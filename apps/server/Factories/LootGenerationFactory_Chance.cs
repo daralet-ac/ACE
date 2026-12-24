@@ -20,28 +20,28 @@ public static partial class LootGenerationFactory
 
                 switch (tier)
                 {
-                    case 1:
+                    case 0:
                         wield = 50;
                         break;
-                    case 2:
+                    case 1:
                         wield = 125;
                         break;
-                    case 3:
+                    case 2:
                         wield = 175;
                         break;
-                    case 4:
+                    case 3:
                         wield = 230;
                         break;
-                    case 5:
+                    case 4:
                         wield = 260;
                         break;
-                    case 6:
+                    case 5:
                         wield = 290;
                         break;
-                    case 7:
+                    case 6:
                         wield = 320;
                         break;
-                    case 8:
+                    case 7:
                         wield = 350;
                         break;
                 }
@@ -51,28 +51,28 @@ public static partial class LootGenerationFactory
 
                 switch (tier)
                 {
-                    case 1:
+                    case 0:
                         wield = 50;
                         break;
-                    case 2:
+                    case 1:
                         wield = 125;
                         break;
-                    case 3:
+                    case 2:
                         wield = 175;
                         break;
-                    case 4:
+                    case 3:
                         wield = 230;
                         break;
-                    case 5:
+                    case 4:
                         wield = 260;
                         break;
-                    case 6:
+                    case 5:
                         wield = 290;
                         break;
-                    case 7:
+                    case 6:
                         wield = 320;
                         break;
-                    case 8:
+                    case 7:
                         wield = 350;
                         break;
                 }
@@ -82,28 +82,28 @@ public static partial class LootGenerationFactory
 
                 switch (tier)
                 {
-                    case 1:
+                    case 0:
                         wield = 50;
                         break;
-                    case 2:
+                    case 1:
                         wield = 125;
                         break;
-                    case 3:
+                    case 2:
                         wield = 175;
                         break;
-                    case 4:
+                    case 3:
                         wield = 230;
                         break;
-                    case 5:
+                    case 4:
                         wield = 260;
                         break;
-                    case 6:
+                    case 5:
                         wield = 290;
                         break;
-                    case 7:
+                    case 6:
                         wield = 320;
                         break;
-                    case 8:
+                    case 7:
                         wield = 350;
                         break;
                 }
@@ -119,13 +119,13 @@ public static partial class LootGenerationFactory
         switch (maxDamageMod)
         {
             case 15:
-                //tier 1
+                //tier 0
                 switch (tier)
                 {
-                    case 1:
+                    case 0:
                         damageMod = 0;
                         break;
-                    case 2:
+                    case 1:
                         var chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 80)
                         {
@@ -141,7 +141,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 3:
+                    case 2:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -161,7 +161,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 4:
+                    case 3:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -178,6 +178,26 @@ public static partial class LootGenerationFactory
                         else
                         {
                             damageMod = .09;
+                        }
+
+                        break;
+                    case 4:
+                        chance = ThreadSafeRandom.Next(0, 99);
+                        if (chance < 50)
+                        {
+                            damageMod = .09;
+                        }
+                        else if (chance < 80)
+                        {
+                            damageMod = .10;
+                        }
+                        else if (chance < 95)
+                        {
+                            damageMod = .11;
+                        }
+                        else
+                        {
+                            damageMod = .12;
                         }
 
                         break;
@@ -205,26 +225,6 @@ public static partial class LootGenerationFactory
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
-                            damageMod = .09;
-                        }
-                        else if (chance < 80)
-                        {
-                            damageMod = .10;
-                        }
-                        else if (chance < 95)
-                        {
-                            damageMod = .11;
-                        }
-                        else
-                        {
-                            damageMod = .12;
-                        }
-
-                        break;
-                    case 7:
-                        chance = ThreadSafeRandom.Next(0, 99);
-                        if (chance < 50)
-                        {
                             damageMod = .11;
                         }
                         else if (chance < 80)
@@ -237,7 +237,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 8:
+                    case 7:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -256,13 +256,13 @@ public static partial class LootGenerationFactory
                 }
                 break;
             case 18:
-                //tier 1
+                //tier 0
                 switch (tier)
                 {
-                    case 1:
+                    case 0:
                         damageMod = 0;
                         break;
-                    case 2:
+                    case 1:
                         var chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 80)
                         {
@@ -278,7 +278,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 3:
+                    case 2:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -298,7 +298,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 4:
+                    case 3:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -318,7 +318,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 5:
+                    case 4:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -338,7 +338,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 6:
+                    case 5:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -358,7 +358,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 7:
+                    case 6:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -374,7 +374,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 8:
+                    case 7:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -393,13 +393,13 @@ public static partial class LootGenerationFactory
                 }
                 break;
             case 20:
-                //tier 1
+                //tier 0
                 switch (tier)
                 {
-                    case 1:
+                    case 0:
                         damageMod = 0;
                         break;
-                    case 2:
+                    case 1:
                         var chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 80)
                         {
@@ -415,7 +415,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 3:
+                    case 2:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -435,7 +435,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 4:
+                    case 3:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -455,7 +455,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 5:
+                    case 4:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -475,7 +475,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 6:
+                    case 5:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -495,7 +495,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 7:
+                    case 6:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -515,7 +515,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 8:
+                    case 7:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -538,13 +538,13 @@ public static partial class LootGenerationFactory
                 }
                 break;
             case 22:
-                //tier 1
+                //tier 0
                 switch (tier)
                 {
-                    case 1:
+                    case 0:
                         damageMod = 0;
                         break;
-                    case 2:
+                    case 1:
                         var chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 80)
                         {
@@ -560,7 +560,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 3:
+                    case 2:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -580,7 +580,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 4:
+                    case 3:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -600,7 +600,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 5:
+                    case 4:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -620,7 +620,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 6:
+                    case 5:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -640,7 +640,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 7:
+                    case 6:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -660,7 +660,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 8:
+                    case 7:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -687,13 +687,13 @@ public static partial class LootGenerationFactory
                 }
                 break;
             case 25:
-                //tier 1
+                //tier 0
                 switch (tier)
                 {
-                    case 1:
+                    case 0:
                         damageMod = 0;
                         break;
-                    case 2:
+                    case 1:
                         var chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 80)
                         {
@@ -713,7 +713,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 3:
+                    case 2:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -733,7 +733,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 4:
+                    case 3:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -757,7 +757,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 5:
+                    case 4:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -781,7 +781,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 6:
+                    case 5:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -801,7 +801,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 7:
+                    case 6:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -821,7 +821,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 8:
+                    case 7:
                         chance = ThreadSafeRandom.Next(0, 99);
                         if (chance < 50)
                         {
@@ -864,13 +864,12 @@ public static partial class LootGenerationFactory
         switch (wield)
         {
             case 0:
-                switch (profile.Tier) // Only Tiers 1-6
+                switch (profile.Tier) // Only tiers up to 5
                 {
                     case 0:
-                    case 1:
                         meleeMod = 0;
                         break;
-                    case 2:
+                    case 1:
                         if (chance <= 20)
                         {
                             meleeMod = 0.01;
@@ -893,7 +892,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 3:
+                    case 2:
                         if (chance <= 20)
                         {
                             meleeMod = 0.03;
@@ -920,7 +919,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 4:
+                    case 3:
                         if (chance <= 20)
                         {
                             meleeMod = 0.04;
@@ -947,7 +946,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 5:
+                    case 4:
                         if (chance <= 20)
                         {
                             meleeMod = 0.06;
@@ -978,7 +977,7 @@ public static partial class LootGenerationFactory
                         }
 
                         break;
-                    case 6:
+                    case 5:
                         if (chance <= 20)
                         {
                             meleeMod = 0.08;
@@ -1239,11 +1238,11 @@ public static partial class LootGenerationFactory
         {
             switch (tier)
             {
+                case 0:
                 case 1:
-                case 2:
                     magicMissileDefenseMod = 0;
                     break;
-                case 3:
+                case 2:
                     var chance = ThreadSafeRandom.Next(1, 100);
                     if (chance > 95)
                     {
@@ -1251,7 +1250,7 @@ public static partial class LootGenerationFactory
                     }
 
                     break;
-                case 4:
+                case 3:
                     chance = ThreadSafeRandom.Next(1, 100);
                     if (chance > 95)
                     {
@@ -1267,7 +1266,7 @@ public static partial class LootGenerationFactory
                     }
 
                     break;
-                case 5:
+                case 4:
                     chance = ThreadSafeRandom.Next(1, 1000);
                     if (chance > 950)
                     {
@@ -1283,7 +1282,7 @@ public static partial class LootGenerationFactory
                     }
 
                     break;
-                case 6:
+                case 5:
                     chance = ThreadSafeRandom.Next(1, 1000);
                     if (chance > 975)
                     {
@@ -1307,7 +1306,7 @@ public static partial class LootGenerationFactory
                     }
 
                     break;
-                case 7:
+                case 6:
                     chance = ThreadSafeRandom.Next(1, 1000);
                     if (chance > 990)
                     {
@@ -1339,7 +1338,7 @@ public static partial class LootGenerationFactory
                     }
 
                     break;
-                default: // tier 8
+                default: // tier 7
                     chance = ThreadSafeRandom.Next(1, 1000);
                     if (chance > 998)
                     {

@@ -16,18 +16,18 @@ public class Mutation
         // if at least 6 tiers are defined,
         // if we are rolling for a higher tier,
         // fall back on highest tier?
-        if (Chances.Count >= 8 && tier > Chances.Count)
+        if (Chances.Count >= 8 && tier >= Chances.Count)
         {
-            tier = Chances.Count;
+            tier = Chances.Count - 1;
         }
 
-        if (tier < 1 || tier > Chances.Count)
+        if (tier < 0 || tier >= Chances.Count)
         {
             return false;
         }
 
         // does it pass the roll to mutate for the tier?
-        if (rng >= Chances[tier - 1])
+        if (rng >= Chances[tier])
         {
             return false;
         }

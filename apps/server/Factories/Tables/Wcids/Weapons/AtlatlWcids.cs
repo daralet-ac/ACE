@@ -6,13 +6,13 @@ namespace ACE.Server.Factories.Tables.Wcids.Weapons;
 
 public static class AtlatlWcids
 {
-    private static ChanceTable<WeenieClassName> T1_T4_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight)
+    private static ChanceTable<WeenieClassName> T0_T3_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight)
     {
         (WeenieClassName.atlatl, 1.0f),
         (WeenieClassName.atlatlroyal, 1.0f)
     };
 
-    private static ChanceTable<WeenieClassName> T5_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight)
+    private static ChanceTable<WeenieClassName> T4_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight)
     {
         (WeenieClassName.atlatl, 4.0f),
         (WeenieClassName.atlatlroyal, 4.0f),
@@ -25,7 +25,7 @@ public static class AtlatlWcids
         (WeenieClassName.atlatlelectric, 1.0f)
     };
 
-    private static ChanceTable<WeenieClassName> T6_T8_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight)
+    private static ChanceTable<WeenieClassName> T5_T7_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight)
     {
         (WeenieClassName.atlatlslashing, 1.0f),
         (WeenieClassName.atlatlpiercing, 1.0f),
@@ -38,19 +38,19 @@ public static class AtlatlWcids
 
     private static readonly List<ChanceTable<WeenieClassName>> atlatlTiers = new List<ChanceTable<WeenieClassName>>()
     {
-        T1_T4_Chances,
-        T1_T4_Chances,
-        T1_T4_Chances,
-        T1_T4_Chances,
-        T5_Chances,
-        T6_T8_Chances,
-        T6_T8_Chances,
-        T6_T8_Chances,
+        T0_T3_Chances,
+        T0_T3_Chances,
+        T0_T3_Chances,
+        T0_T3_Chances,
+        T4_Chances,
+        T5_T7_Chances,
+        T5_T7_Chances,
+        T5_T7_Chances,
     };
 
     public static WeenieClassName Roll(int tier, out TreasureWeaponType weaponType)
     {
-        var roll = atlatlTiers[tier - 1].Roll();
+        var roll = atlatlTiers[tier].Roll();
 
         switch (roll) // Modify weapon type so we get correct mutations.
         {

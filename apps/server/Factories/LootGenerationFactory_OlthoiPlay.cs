@@ -28,9 +28,9 @@ public static partial class LootGenerationFactory
         // https://asheron.fandom.com/wiki/Pitted_Slag
         // If killed by an Olthoi, a small amount may be dropped by creatures level 100 or greater.
 
-        // interpreting this to mean t5+
+        // interpreting this to mean t4+
 
-        if (tier < 5)
+        if (tier < 4)
         {
             return null;
         }
@@ -38,15 +38,15 @@ public static partial class LootGenerationFactory
         // The chance of the killed creature having slag on their corpse is based exclusively on level
         // (ie. a level 220 creature will drop slag far more often than a level 100)
 
-        // T5 = 1 in 5 chance
-        // T6 = 1 in 4 chance
-        // T7 = 1 in 3 chance
-        // T8 = 1 in 2 chance
+        // T4 = 1 in 5 chance
+        // T5 = 1 in 4 chance
+        // T6 = 1 in 3 chance
+        // T7 = 1 in 2 chance
         var slagChance = tier switch
         {
-            5 => 5,
-            6 => 4,
-            7 => 3,
+            4 => 5,
+            5 => 4,
+            6 => 3,
             _ => 2
         };
 
@@ -121,15 +121,15 @@ public static partial class LootGenerationFactory
 
         var tier = GetTierHeuristic(player.Level ?? 0);
 
-        if (tier < 5)
+        if (tier < 4)
         {
             return null; // if less than level 100, never drop any slag
         }
 
         var maxRoll = tier switch
         {
-            5 => 5,
-            6 => 10,
+            4 => 5,
+            5 => 10,
             _ => 15
         };
 
@@ -173,21 +173,21 @@ public static partial class LootGenerationFactory
         switch (level)
         {
             case < 20:
-                return 1; // 1-19
+                return 0; // 1-19
             case < 40:
-                return 2; // 20-39
+                return 1; // 20-39
             case < 60:
-                return 3; // 40-59
+                return 2; // 40-59
             case < 100:
-                return 4; // 60-99
+                return 3; // 60-99
             case < 135:
-                return 5; // 100-134
+                return 4; // 100-134
             case < 185:
-                return 6; // 135-184
+                return 5; // 135-184
             case < 275:
-                return 7; // 185-274
+                return 6; // 185-274
             default:
-                return 8; // 275
+                return 7; // 275
         }
     }
 

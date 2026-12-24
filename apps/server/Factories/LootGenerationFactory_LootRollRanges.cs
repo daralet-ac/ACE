@@ -54,9 +54,7 @@ public static partial class LootGenerationFactory
     public static List<QuestItemRollRange> GetLootItemRollRanges(WorldObject wo)
     {
         var ranges = new List<QuestItemRollRange>();
-        var tier = GetLootItemTier(wo);
-
-        if (tier < 1)
+        if (GetLootItemTier(wo) is not { } tier)
         {
             return ranges;
         }
@@ -87,11 +85,11 @@ public static partial class LootGenerationFactory
         return ranges;
     }
 
-    private static int GetLootItemTier(WorldObject wo)
+    private static int? GetLootItemTier(WorldObject wo)
     {
         if (wo.Tier is { } tier)
         {
-            return Math.Clamp(tier, 0, 8);
+            return Math.Clamp(tier, 0, 7);
         }
 
         if (wo.WieldRequirements == WieldRequirement.RawAttrib && wo.WieldDifficulty is { } wieldDifficulty)
@@ -99,7 +97,7 @@ public static partial class LootGenerationFactory
             return GetTierFromWieldDifficulty(wieldDifficulty);
         }
 
-        return 0;
+        return null;
     }
 
     /// <summary>
@@ -150,8 +148,8 @@ public static partial class LootGenerationFactory
     {
         if (wo.WeenieType == WeenieType.Caster)
         {
-            // tier 1 casters don't roll a damage or restoration mod (TryMutateCasterWeaponDamage)
-            if (tier < 2)
+            // tier 0 casters don't roll a damage or restoration mod (TryMutateCasterWeaponDamage)
+            if (tier < 1)
             {
                 return;
             }
@@ -170,14 +168,14 @@ public static partial class LootGenerationFactory
         {
             var damageMod = GetUntinkeredStat(wo, wo.DamageMod, wo.BaseDamageMod);
 
-            if (tier >= 2)
+            if (tier >= 1)
             {
                 var (minimum, maximum) = TierPower.GetMultiplierRange(tier);
                 AddLootRange(ranges, "Damage Modifier", damageMod, minimum, maximum, true, LootBonusPercent);
             }
             else
             {
-                // tier 1 launchers roll in the range from before the tier rework, sized by the launcher's speed as it
+                // tier 0 launchers roll in the range from before the tier rework, sized by the launcher's speed as it
                 // dropped
                 var weenie = wo.Weenie ?? DatabaseManager.World?.GetCachedWeenie(wo.WeenieClassId);
                 var weaponTime = weenie?.GetProperty(PropertyInt.WeaponTime) ?? wo.WeaponTime ?? 0;
@@ -221,7 +219,7 @@ public static partial class LootGenerationFactory
         var rolledDefense = physicalDefense is > 1 || magicalDefense is > 1;
         var multiplier = GetRolledTypesMultiplier((rolledOffense ? 1 : 0) + (rolledDefense ? 1 : 0));
 
-        var index = Math.Clamp(tier - 1, 0, 7);
+        var index = Math.Clamp(tier, 0, 7);
         var minimum = (LootTables.WeaponBaseOffenseMod + LootTables.WeaponOffenseModBonusPerTier[index]) * multiplier;
         var maximum = (LootTables.WeaponBaseOffenseMod * 2 + LootTables.WeaponOffenseModBonusPerTier[index]) * multiplier;
 
@@ -289,7 +287,7 @@ public static partial class LootGenerationFactory
 
     private static void AddLootWeaponSubtypeBonusRange(WorldObject wo, int tier, List<QuestItemRollRange> ranges)
     {
-        var index = Math.Clamp(tier - 1, 0, 7);
+        var index = Math.Clamp(tier, 0, 7);
 
         switch (GetLootSubtypeBonus(wo))
         {
@@ -325,11 +323,11 @@ public static partial class LootGenerationFactory
     }
 
     /// <summary>
-    /// The armor and ward levels AssignArmorLevel rolls, from tier 2 up
+    /// The armor and ward levels AssignArmorLevel rolls, from tier 1 up
     /// </summary>
     private static void AddLootArmorLevelRanges(WorldObject wo, int tier, List<QuestItemRollRange> ranges)
     {
-        if (tier < 2 || wo.ArmorType == null)
+        if (tier < 1 || wo.ArmorType == null)
         {
             return;
         }
@@ -391,7 +389,7 @@ public static partial class LootGenerationFactory
         var scale = GetRolledTypesMultiplier(rolledTypeCount) * (miscClothing ? 0.5 : (wo.ArmorSlots ?? 1) / 10.0);
 
         var baseMod = LootTables.ArmorBaseSkillMod * (wo.ValidLocations == EquipMask.HeadWear ? 2.0 : 1.0);
-        var tierBonus = LootTables.ArmorSkillModBonusPerTier[Math.Clamp(tier - 1, 0, 7)];
+        var tierBonus = LootTables.ArmorSkillModBonusPerTier[Math.Clamp(tier, 0, 7)];
         var minimum = (baseMod + tierBonus) * scale;
         var maximum = (baseMod * 2 + tierBonus) * scale;
 
@@ -471,18 +469,18 @@ public static partial class LootGenerationFactory
     }
 
     /// <summary>
-    /// The two ratings TryMutateGearRating rolls from tier 6 up: 0 to (tier - 4) per armor slot each, heavy armor's
+    /// The two ratings TryMutateGearRating rolls from tier 5 up: 0 to (tier - 3) per armor slot each, heavy armor's
     /// crit resist one more
     /// </summary>
     private static void AddLootArmorGearRatingRanges(WorldObject wo, int tier, List<QuestItemRollRange> ranges)
     {
-        if (tier < 6)
+        if (tier < 5)
         {
             return;
         }
 
         var armorSlots = wo.ArmorSlots ?? 1;
-        var maximum = (tier - 4) * armorSlots;
+        var maximum = (tier - 3) * armorSlots;
 
         void AddRating(string stat, int? value, int offset)
         {
@@ -508,7 +506,7 @@ public static partial class LootGenerationFactory
 
     /// <summary>
     /// The ward and rating TryMutateJewelryMods rolls: ward up to the next tier's bottom (doubled on necklaces), and a
-    /// rating from (tier - 1) / 2 up to tier - 1 (on necklaces, from 2 x (tier - 1) up to 4 x (tier - 1))
+    /// rating from tier / 2 up to the tier itself (on necklaces, from 2 x tier up to 4 x tier)
     /// </summary>
     private static void AddLootJewelryRanges(WorldObject wo, int tier, List<QuestItemRollRange> ranges)
     {
@@ -516,7 +514,7 @@ public static partial class LootGenerationFactory
         var necklaceMultiplier = necklace ? 2 : 1;
 
         var wardMinimum = GetBaseWardOfTier(tier) * necklaceMultiplier;
-        var wardMaximum = GetBaseWardOfTier(Math.Clamp(tier + 1, 1, 9)) * necklaceMultiplier;
+        var wardMaximum = GetBaseWardOfTier(Math.Clamp(tier + 1, 0, 8)) * necklaceMultiplier;
         var wardLevel = GetUntinkeredStat(wo, wo.WardLevel, wo.BaseWard);
 
         AddLootRange(ranges, "Ward Level", wardLevel is > 0 ? wardLevel : null, wardMinimum, wardMaximum, false, LootWhole);
@@ -529,13 +527,13 @@ public static partial class LootGenerationFactory
 
         if (necklace)
         {
-            AddRating("Healing Boost Rating", wo.GearHealingBoost, 2 * (tier - 1), 4 * (tier - 1));
-            AddRating("Max Health Rating", wo.GearMaxHealth, 2 * (tier - 1), 4 * (tier - 1));
+            AddRating("Healing Boost Rating", wo.GearHealingBoost, 2 * tier, 4 * tier);
+            AddRating("Max Health Rating", wo.GearMaxHealth, 2 * tier, 4 * tier);
             return;
         }
 
-        var ratingMinimum = (tier - 1) / 2.0;
-        var ratingMaximum = tier - 1.0;
+        var ratingMinimum = tier / 2.0;
+        var ratingMaximum = (double)tier;
 
         if (wo.ValidLocations == EquipMask.FingerWear)
         {

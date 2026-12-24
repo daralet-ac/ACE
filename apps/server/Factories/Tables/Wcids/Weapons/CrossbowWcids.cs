@@ -6,14 +6,14 @@ namespace ACE.Server.Factories.Tables.Wcids.Weapons;
 
 public static class CrossbowWcids
 {
-    private static ChanceTable<WeenieClassName> T1_T4_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight)
+    private static ChanceTable<WeenieClassName> T0_T3_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight)
     {
         (WeenieClassName.crossbowlight, 1.00f),
         (WeenieClassName.crossbowheavy, 1.00f),
         (WeenieClassName.crossbowarbalest, 1.00f),
     };
 
-    private static ChanceTable<WeenieClassName> T5_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight)
+    private static ChanceTable<WeenieClassName> T4_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight)
     {
         (WeenieClassName.crossbowlight, 5.00f),
         (WeenieClassName.crossbowheavy, 5.00f),
@@ -34,7 +34,7 @@ public static class CrossbowWcids
         (WeenieClassName.ace31808_electriccompoundcrossbow, 1.0f),
     };
 
-    private static ChanceTable<WeenieClassName> T6_T8_Chances = new ChanceTable<WeenieClassName>()
+    private static ChanceTable<WeenieClassName> T5_T7_Chances = new ChanceTable<WeenieClassName>()
     {
         (WeenieClassName.crossbowslashing, 0.075f),
         (WeenieClassName.crossbowpiercing, 0.075f),
@@ -54,19 +54,19 @@ public static class CrossbowWcids
 
     private static readonly List<ChanceTable<WeenieClassName>> crossbowTiers = new List<ChanceTable<WeenieClassName>>()
     {
-        T1_T4_Chances,
-        T1_T4_Chances,
-        T1_T4_Chances,
-        T1_T4_Chances,
-        T5_Chances,
-        T6_T8_Chances,
-        T6_T8_Chances,
-        T6_T8_Chances,
+        T0_T3_Chances,
+        T0_T3_Chances,
+        T0_T3_Chances,
+        T0_T3_Chances,
+        T4_Chances,
+        T5_T7_Chances,
+        T5_T7_Chances,
+        T5_T7_Chances,
     };
 
     public static WeenieClassName Roll(int tier, out TreasureWeaponType weaponType)
     {
-        var roll = crossbowTiers[tier - 1].Roll();
+        var roll = crossbowTiers[tier].Roll();
 
         if (roll == WeenieClassName.crossbowlight)
         {

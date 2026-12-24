@@ -211,11 +211,11 @@ internal static class DamageFormulas
     }
 
     /// <summary>
-    /// The weapon tier (1-7) that scales Weapon Master debuffs, from the weapon's loot tier
+    /// The weapon tier (1-7) that scales Weapon Master debuffs, from the weapon's loot tier: tier 0 counts as 1
     /// </summary>
     public static int GetWeaponMasterTier(int? weaponLootTier)
     {
-        return Math.Clamp((weaponLootTier ?? 1) - 1, 1, 7);
+        return Math.Clamp(weaponLootTier ?? 0, 1, 7);
     }
 
     /// <summary>

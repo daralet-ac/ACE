@@ -8,13 +8,13 @@ namespace ACE.Server.Factories.Tables;
 
 public static class CloakChance
 {
-    private static ChanceTable<int> T1_ItemMaxLevel = new ChanceTable<int>() { (1, 1.0f) };
+    private static ChanceTable<int> T0_ItemMaxLevel = new ChanceTable<int>() { (1, 1.0f) };
 
-    private static ChanceTable<int> T2_ItemMaxLevel = new ChanceTable<int>() { (1, 0.99f), (2, 0.01f), };
+    private static ChanceTable<int> T1_ItemMaxLevel = new ChanceTable<int>() { (1, 0.99f), (2, 0.01f), };
 
-    private static ChanceTable<int> T3_T4_ItemMaxLevel = new ChanceTable<int>() { (1, 0.44f), (2, 0.55f), (3, 0.01f), };
+    private static ChanceTable<int> T2_T3_ItemMaxLevel = new ChanceTable<int>() { (1, 0.44f), (2, 0.55f), (3, 0.01f), };
 
-    private static ChanceTable<int> T5_ItemMaxLevel = new ChanceTable<int>()
+    private static ChanceTable<int> T4_ItemMaxLevel = new ChanceTable<int>()
     {
         (1, 0.04f),
         (2, 0.40f),
@@ -22,7 +22,7 @@ public static class CloakChance
         (4, 0.01f),
     };
 
-    private static ChanceTable<int> T6_ItemMaxLevel = new ChanceTable<int>()
+    private static ChanceTable<int> T5_ItemMaxLevel = new ChanceTable<int>()
     {
         (1, 0.04f),
         (2, 0.30f),
@@ -30,7 +30,7 @@ public static class CloakChance
         (4, 0.01f),
     };
 
-    private static ChanceTable<int> T7_T8_ItemMaxLevel = new ChanceTable<int>()
+    private static ChanceTable<int> T6_T7_ItemMaxLevel = new ChanceTable<int>()
     {
         (2, 0.45f),
         (3, 0.50f),
@@ -40,19 +40,19 @@ public static class CloakChance
 
     private static List<ChanceTable<int>> cloakLevels = new List<ChanceTable<int>>()
     {
+        T0_ItemMaxLevel,
         T1_ItemMaxLevel,
-        T2_ItemMaxLevel,
-        T3_T4_ItemMaxLevel,
-        T3_T4_ItemMaxLevel,
+        T2_T3_ItemMaxLevel,
+        T2_T3_ItemMaxLevel,
+        T4_ItemMaxLevel,
         T5_ItemMaxLevel,
-        T6_ItemMaxLevel,
-        T7_T8_ItemMaxLevel,
-        T7_T8_ItemMaxLevel,
+        T6_T7_ItemMaxLevel,
+        T6_T7_ItemMaxLevel,
     };
 
     public static int Roll_ItemMaxLevel(TreasureDeath profile)
     {
-        var table = cloakLevels[profile.Tier - 1];
+        var table = cloakLevels[profile.Tier];
 
         return table.Roll(profile.LootQualityMod);
     }

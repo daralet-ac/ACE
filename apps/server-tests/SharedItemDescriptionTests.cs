@@ -50,7 +50,7 @@ public class SharedItemDescriptionTests
         var json = "{\"WeenieType\":6,\"PropertiesInt\":{\"Damage\":100,\"ItemType\":1},\"PropertiesFloat\":{\"DamageVariance\":0.5},"
             + "\"PropertiesString\":{\"Name\":\"Longsword\"},\"PropertiesDID\":{\"Icon\":100667956},\"PropertiesSpellBook\":{\"2101\":1,\"2102\":1}}";
 
-        var facts = new SnapshotItemFacts(json, new Dictionary<string, object> { ["ItemTier"] = 6, ["ListedPrice"] = 1000, ["ItemTier2"] = null });
+        var facts = new SnapshotItemFacts(json, new Dictionary<string, object> { ["ItemTier"] = 5, ["ListedPrice"] = 1000, ["ItemTier2"] = null });
 
         Assert.AreEqual(100, facts.Int("DamageRaw"));
         Assert.AreEqual(0.5, facts.Double("DamageVarianceRaw"));
@@ -62,7 +62,7 @@ public class SharedItemDescriptionTests
         Assert.AreEqual(2, facts.Int(ItemColumns.SpellCount));
         StringAssert.Contains(facts.Text("SpellBookRaw"), "\"2101\":1");
         StringAssert.Contains(facts.Text("AllPropertiesIntRaw"), "\"Damage\":100");
-        Assert.AreEqual(6, facts.Int("ItemTier"), "row values come from the row");
+        Assert.AreEqual(5, facts.Int("ItemTier"), "row values come from the row");
         Assert.AreEqual(1000, facts.Int("ListedPrice"));
     }
 
@@ -89,7 +89,7 @@ public class SharedItemDescriptionTests
             + "\"PropertiesFloat\":{\"DamageVariance\":0.5,\"WeaponOffense\":1.1},\"PropertiesString\":{\"Name\":\"Longsword\"},"
             + "\"PropertiesSpellBook\":{\"2101\":1}}";
 
-        var (listing, spellIds) = MarketRepository.Describe(new SnapshotItemFacts(json, new Dictionary<string, object> { ["ItemTier"] = 6, ["ItemWeenieClassId"] = 351u }));
+        var (listing, spellIds) = MarketRepository.Describe(new SnapshotItemFacts(json, new Dictionary<string, object> { ["ItemTier"] = 5, ["ItemWeenieClassId"] = 351u }));
 
         Assert.AreEqual("Longsword", listing.ItemName);
         Assert.AreEqual("Weapon", listing.ItemCategory);
@@ -97,7 +97,7 @@ public class SharedItemDescriptionTests
         Assert.AreEqual(100, listing.BaseDamage);
         Assert.AreEqual(75, listing.AvgDamage);
         Assert.AreEqual(1.1, listing.WeaponOffense);
-        Assert.AreEqual(6, listing.ItemTier);
+        Assert.AreEqual(5, listing.ItemTier);
         Assert.AreEqual(351u, listing.ItemWeenieClassId);
         CollectionAssert.AreEqual(new[] { 2101 }, spellIds);
 
@@ -111,11 +111,11 @@ public class SharedItemDescriptionTests
     [TestMethod]
     public void ABowsDpsIsItsArrowsDamageAtSixtyOverWeaponTime()
     {
-        // WeaponType 8 is Bow; its damage is the tier's arrow damage (16 at ItemTier 6) times its DamageMod
+        // WeaponType 8 is Bow; its damage is the tier's arrow damage (16 at ItemTier 5) times its DamageMod
         var json = "{\"WeenieType\":3,\"PropertiesInt\":{\"ItemType\":256,\"WeaponType\":8,\"Damage\":0,\"WeaponTime\":56},"
             + "\"PropertiesFloat\":{\"DamageMod\":1.664}}";
 
-        var (listing, _) = MarketRepository.Describe(new SnapshotItemFacts(json, new Dictionary<string, object> { ["ItemTier"] = 6 }));
+        var (listing, _) = MarketRepository.Describe(new SnapshotItemFacts(json, new Dictionary<string, object> { ["ItemTier"] = 5 }));
 
         Assert.AreEqual(60.0 / 56, listing.AttacksPerSecond!.Value, 1e-9);
         Assert.AreEqual(16 * 1.664 * 60 / 56, listing.Dps!.Value, 1e-9);

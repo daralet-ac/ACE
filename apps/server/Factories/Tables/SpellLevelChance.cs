@@ -16,32 +16,32 @@ public static class SpellLevelChance
         8: 7-8 (should be 6-8)
     */
 
+    private static ChanceTable<int> T0_SpellLevelChances = new ChanceTable<int>() { (1, 1.0f), };
+
     private static ChanceTable<int> T1_SpellLevelChances = new ChanceTable<int>() { (1, 1.0f), };
 
-    private static ChanceTable<int> T2_SpellLevelChances = new ChanceTable<int>() { (1, 1.0f), };
+    private static ChanceTable<int> T2_SpellLevelChances = new ChanceTable<int>() { (1, 0.95f), (2, 0.05f), };
 
-    private static ChanceTable<int> T3_SpellLevelChances = new ChanceTable<int>() { (1, 0.95f), (2, 0.05f), };
+    private static ChanceTable<int> T3_SpellLevelChances = new ChanceTable<int>() { (2, 1.0f), };
 
-    private static ChanceTable<int> T4_SpellLevelChances = new ChanceTable<int>() { (2, 1.0f), };
+    private static ChanceTable<int> T4_SpellLevelChances = new ChanceTable<int>() { (2, 0.95f), (3, 0.05f), };
 
-    private static ChanceTable<int> T5_SpellLevelChances = new ChanceTable<int>() { (2, 0.95f), (3, 0.05f), };
+    private static ChanceTable<int> T5_SpellLevelChances = new ChanceTable<int>() { (3, 1.0f), };
 
-    private static ChanceTable<int> T6_SpellLevelChances = new ChanceTable<int>() { (3, 1.0f), };
+    private static ChanceTable<int> T6_SpellLevelChances = new ChanceTable<int>() { (3, 0.95f), (4, 0.05f), };
 
-    private static ChanceTable<int> T7_SpellLevelChances = new ChanceTable<int>() { (3, 0.95f), (4, 0.05f), };
-
-    private static ChanceTable<int> T8_SpellLevelChances = new ChanceTable<int>() { (3, 0.85f), (4, 0.15f), };
+    private static ChanceTable<int> T7_SpellLevelChances = new ChanceTable<int>() { (3, 0.85f), (4, 0.15f), };
 
     private static readonly List<ChanceTable<int>> spellLevelChances = new List<ChanceTable<int>>()
     {
+        T0_SpellLevelChances,
         T1_SpellLevelChances,
         T2_SpellLevelChances,
         T3_SpellLevelChances,
         T4_SpellLevelChances,
         T5_SpellLevelChances,
         T6_SpellLevelChances,
-        T7_SpellLevelChances,
-        T8_SpellLevelChances
+        T7_SpellLevelChances
     };
 
     static SpellLevelChance() { }
@@ -51,6 +51,6 @@ public static class SpellLevelChance
     /// </summary>
     public static int Roll(int tier)
     {
-        return spellLevelChances[tier - 1].Roll();
+        return spellLevelChances[tier].Roll();
     }
 }

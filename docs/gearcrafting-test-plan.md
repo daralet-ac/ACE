@@ -34,7 +34,7 @@ Each check has an ID, the steps, and what should happen. Record Pass, Fail (with
 | Sapphire | 1059399 | Ruby | 1059389 |
 | Amber | 1059119 | Diamond | 1059209 |
 
-Loot to tinker, made with `/lootgen <wcid> 6` (tier 6, so it has workmanship and mods): Long Sword 351, Longbow 306, a war wand 31823, Chainmail Hauberk 71 (Heavy), Kite Shield 91 (Heavy shield), Studded Leather Breastplate 42 (Light), Buckler 44 (Light shield), Leather Cap 45 (Light), Gloves 121 and Cap 118 (Cloth), Sigil Trinkets 1050250 (Scarab) and 1050255 (Compass). Read stats with `/propertydump` on the item, before and after each tinker.
+Loot to tinker, made with `/lootgen <wcid> 5` (tier 5, so it has workmanship and mods): Long Sword 351, Longbow 306, a war wand 31823, Chainmail Hauberk 71 (Heavy), Kite Shield 91 (Heavy shield), Studded Leather Breastplate 42 (Light), Buckler 44 (Light shield), Leather Cap 45 (Light), Gloves 121 and Cap 118 (Cloth), Sigil Trinkets 1050250 (Scarab) and 1050255 (Compass). Read stats with `/propertydump` on the item, before and after each tinker.
 
 Tinker with `/usewith <salvage> on <item>` and answer the chance prompt. Each check uses a fresh item unless it says otherwise.
 
@@ -61,7 +61,7 @@ Tinker with `/usewith <salvage> on <item>` and answer the chance prompt. Each ch
 
 | ID | Steps | Expected |
 |---|---|---|
-| C1 | `/lootgen 1050250 6`, propertydump | Has a workmanship and a gem material: Hematite, Tiger Eye or Bloodstone. |
+| C1 | `/lootgen 1050250 5`, propertydump | Has a workmanship and a gem material: Hematite, Tiger Eye or Bloodstone. |
 | C2 | Salvage the trinket (Ust) | Gives salvage of its gem. |
 | C3 | Hematite on a trinket | Chance prompt names Gearcrafting; on success the cooldown is 4% shorter (never under half the best roll of its pace). |
 | C4 | Tiger Eye on a trinket | Trigger chance +5% (capped at 100%). |
@@ -154,8 +154,8 @@ Armor and Ward bonuses are of the untinkered values; the per-slot mods are 0.125
 
 | ID | Steps | Expected |
 |---|---|---|
-| J1 | `/lootgen 71 6` ×20 and melee weapons, jewelry | Some come out Gold or Silver. |
-| J2 | `/lootgen 42 6` ×30 | Some come out Mattekar Hide; appraisal shows the material name "Mattekar Hide". |
+| J1 | `/lootgen 71 5` ×20 and melee weapons, jewelry | Some come out Gold or Silver. |
+| J2 | `/lootgen 42 5` ×30 | Some come out Mattekar Hide; appraisal shows the material name "Mattekar Hide". |
 | J3 | Salvage a Mattekar Hide item | Gives a Mattekar Hide salvage stack (1059720-1059729 by workmanship), with the Small Mattekar Hide overlay (0x06001A64) on the hide bag icon. |
 | J4 | `/ci 1059723 10` twice | The stacks merge. |
 | J5 | Put Mattekar salvage in the bank | Sorted with the other hides under Leatherworking. |
@@ -231,7 +231,7 @@ Needs dat 30123 on the client and the server, and the world-db gadget content. C
 | H1-H7 | Pass | Breastplate Armor 1557 → 1981; Run +0.25% from Reedshark only; Perception +0.125% from Mattekar only; Stamina Regeneration from Mattekar and Gromnie; Buckler gets Shield, not Dual Wield. Hides on Chainmail and cloth Gloves refused. |
 | I1-I5 | Pass | Linen adds a 0.5% penalty to Gloves that had none; Velvet, Silk, Wool and Satin add their two mods at 0.125% per slot. An 11th tinker on the Wk10 Gloves is refused. |
 | I6-I8 | Pass (after fix) | First run failed: wearing the gear made no Mana Conversion Bonus and wrecked the War Magic Bonus, because spell 6950 in dat 30121/30122 kept MetaSpellId 6854 (it was copied from War Magic Bonus), and the server takes Spell.Id from MetaSpellId. Fixed by patching that one field in `Dat Builder\Portal\30122\0E00000E.bin` and rebuilding 30122 (the old file is `client_portal_30122_badmeta.dat`); the bad registry row was deleted. Now: Gloves + Cap give Mana Conversion Bonus 6950 at +1.25% with War Magic Bonus 6854 separate; with both off (unequipped in the database, then relog) the bonuses are gone. Taking them off in the client UI was not checked. |
-| J1 | Pass | 11 Chainmail, 6 Long Swords and 4 rings at tier 6 (rolls made while the pack was full never arrived) (/lootgen): Gold (60) on a Chainmail and a ring, Silver (63) on a Chainmail and a Long Sword. Every metal roll was a weapon or armor metal (57-64). |
+| J1 | Pass | 11 Chainmail, 6 Long Swords and 4 rings at tier 5 (rolls made while the pack was full never arrived) (/lootgen): Gold (60) on a Chainmail and a ring, Silver (63) on a Chainmail and a Long Sword. Every metal roll was a weapon or armor metal (57-64). |
 | J2 | Pass | 10 Studded Leather Breastplates: 3 Mattekar Hide (72), the rest Leather, Armoredillo or Gromnie. The salvage message names it "Mattekar Hide Studded Leather Breastplate". |
 | J3 | Pass | `/salvage` on two Wk6 Mattekar breastplates: "(W6 : 4 units)", the second "combined with Mattekar Hide Salvage". Stack 1059725 Wk6, MaterialType 72, overlay 0x06001A64, icon 0x06009255. The client didn't crash. |
 | J4 | Pass | Two `/ci 1059723 10` stacks: "Combining this salvage will produce 20 units of workmanship 4" → one stack of 20. |

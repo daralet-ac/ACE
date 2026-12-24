@@ -8,10 +8,10 @@ public static class WorkmanshipChance
     // The power score (an item's rolls against the best its type can roll, 0 to 1) each workmanship from 2 to 10
     // starts at. A higher score never gets a lower workmanship, so a stronger item never shows less than a weaker one.
     // Stats grow much faster at the top tiers than the bottom, so the steps are placed to land each tier's typical
-    // drop on that tier (t0 1, t1 1-2, t2 2-3, t3 3-4, t4 4-5, t5 5-7, t6 6-8, t7 7-10) rather than spaced evenly.
+    // drop on that tier (t0 1, t0 1-2, t1 2-3, t2 3-4, t3 4-5, t4 5-7, t5 6-8, t6 7-10) rather than spaced evenly.
     private static readonly double[] PowerScoreThresholds = [0.165, 0.22, 0.28, 0.35, 0.45, 0.575, 0.76, 0.83, 0.89];
 
-    // The workmanship each tier (t0 - t7) rolls for items with no stats to judge them by.
+    // The workmanship each tier (t0 - t6) rolls for items with no stats to judge them by.
     private static readonly int[] MinWorkmanshipPerTier = [1, 1, 2, 3, 4, 5, 6, 7];
     private static readonly int[] MaxWorkmanshipPerTier = [1, 2, 3, 4, 5, 7, 8, 10];
 
@@ -37,7 +37,7 @@ public static class WorkmanshipChance
     }
 
     /// <summary>
-    /// Rolls a workmanship for an item of this tier (1-8) that has no stat rolls of its own to judge it by
+    /// Rolls a workmanship for an item of this tier (0-7) that has no stat rolls of its own to judge it by
     /// </summary>
     public static int Roll(int tier, float qualityMod = 0.0f, int cantripLevel = 0)
     {
@@ -48,9 +48,9 @@ public static class WorkmanshipChance
         // two rolls averaged, so most land on the tier's minimum and about 1 in 3 reach +1, 1 in 10 +2 and 1 in 40 +3
         var roll = (RollDiminished(lootQuality) + RollDiminished(lootQuality)) / 2;
 
-        var tierIndex = Math.Clamp(tier, 1, 8) - 1;
+        tier = Math.Clamp(tier, 0, 7);
 
-        var workmanship = MinWorkmanshipPerTier[tierIndex];
+        var workmanship = MinWorkmanshipPerTier[tier];
 
         foreach (var threshold in BonusRollThresholds)
         {
@@ -60,7 +60,7 @@ public static class WorkmanshipChance
             }
         }
 
-        return Math.Min(workmanship, MaxWorkmanshipPerTier[tierIndex]);
+        return Math.Min(workmanship, MaxWorkmanshipPerTier[tier]);
     }
 
     private static double RollDiminished(float lootQuality)

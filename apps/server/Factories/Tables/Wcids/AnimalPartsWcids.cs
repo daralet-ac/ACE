@@ -199,7 +199,7 @@ public static class AnimalPartsWcids
     }
 
     /// <summary>
-    /// The family's item for a loot tier (1-8): tiers 1 and 2 the tier-1 item, then one material tier per loot tier.
+    /// The family's item for a loot tier (0-7): tiers 0 and 1 the tier-1 item, then one material tier per loot tier.
     /// </summary>
     public static WeenieClassName GetItem(AnimalPartFamily family, int tier)
     {
@@ -207,11 +207,11 @@ public static class AnimalPartsWcids
     }
 
     /// <summary>
-    /// The material tier (1-7) a loot tier (1-8) drops.
+    /// The material tier (1-7) a loot tier (0-7) drops.
     /// </summary>
     public static int GetMaterialTier(int lootTier)
     {
-        return Math.Max(1, Math.Clamp(lootTier, 1, 8) - 1);
+        return Math.Clamp(lootTier, 1, 7);
     }
 
     /// <summary>

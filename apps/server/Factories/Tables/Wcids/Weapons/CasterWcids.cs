@@ -6,7 +6,7 @@ namespace ACE.Server.Factories.Tables.Wcids.Weapons;
 
 public static class CasterWcids
 {
-    private static ChanceTable<WeenieClassName> T1_T2_T3_T4_T5_Chances = new ChanceTable<WeenieClassName>(
+    private static ChanceTable<WeenieClassName> T0_T1_T2_T3_T4_Chances = new ChanceTable<WeenieClassName>(
         ChanceTableType.Weight
     )
     {
@@ -16,7 +16,7 @@ public static class CasterWcids
         (WeenieClassName.wand, 1.0f),
     };
 
-    private static ChanceTable<WeenieClassName> T6_T7_T8_Chances = new ChanceTable<WeenieClassName>(
+    private static ChanceTable<WeenieClassName> T5_T6_T7_Chances = new ChanceTable<WeenieClassName>(
         ChanceTableType.Weight
     )
     {
@@ -52,19 +52,19 @@ public static class CasterWcids
 
     private static readonly List<ChanceTable<WeenieClassName>> casterTiers = new List<ChanceTable<WeenieClassName>>()
     {
-        T1_T2_T3_T4_T5_Chances,
-        T1_T2_T3_T4_T5_Chances,
-        T1_T2_T3_T4_T5_Chances,
-        T1_T2_T3_T4_T5_Chances,
-        T1_T2_T3_T4_T5_Chances,
-        T6_T7_T8_Chances,
-        T6_T7_T8_Chances,
-        T6_T7_T8_Chances
+        T0_T1_T2_T3_T4_Chances,
+        T0_T1_T2_T3_T4_Chances,
+        T0_T1_T2_T3_T4_Chances,
+        T0_T1_T2_T3_T4_Chances,
+        T0_T1_T2_T3_T4_Chances,
+        T5_T6_T7_Chances,
+        T5_T6_T7_Chances,
+        T5_T6_T7_Chances
     };
 
     public static WeenieClassName Roll(int tier)
     {
-        return casterTiers[tier - 1].Roll();
+        return casterTiers[tier].Roll();
     }
 
     private static readonly HashSet<WeenieClassName> _combined = new HashSet<WeenieClassName>();

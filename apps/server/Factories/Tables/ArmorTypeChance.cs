@@ -6,6 +6,15 @@ namespace ACE.Server.Factories.Tables;
 
 public static class ArmorTypeChance
 {
+    private static ChanceTable<TreasureArmorType> T0_Chances = new ChanceTable<TreasureArmorType>(
+        ChanceTableType.Weight
+    )
+    {
+        (TreasureArmorType.Leather, 1.0f),
+        (TreasureArmorType.StuddedLeather, 1.0f),
+        (TreasureArmorType.Chainmail, 1.0f),
+    };
+
     private static ChanceTable<TreasureArmorType> T1_Chances = new ChanceTable<TreasureArmorType>(
         ChanceTableType.Weight
     )
@@ -22,6 +31,9 @@ public static class ArmorTypeChance
         (TreasureArmorType.Leather, 1.0f),
         (TreasureArmorType.StuddedLeather, 1.0f),
         (TreasureArmorType.Chainmail, 1.0f),
+        (TreasureArmorType.Platemail, 1.0f),
+        (TreasureArmorType.Scalemail, 1.0f),
+        (TreasureArmorType.Yoroi, 1.0f),
     };
 
     private static ChanceTable<TreasureArmorType> T3_Chances = new ChanceTable<TreasureArmorType>(
@@ -46,23 +58,11 @@ public static class ArmorTypeChance
         (TreasureArmorType.Platemail, 1.0f),
         (TreasureArmorType.Scalemail, 1.0f),
         (TreasureArmorType.Yoroi, 1.0f),
-    };
-
-    private static ChanceTable<TreasureArmorType> T5_Chances = new ChanceTable<TreasureArmorType>(
-        ChanceTableType.Weight
-    )
-    {
-        (TreasureArmorType.Leather, 1.0f),
-        (TreasureArmorType.StuddedLeather, 1.0f),
-        (TreasureArmorType.Chainmail, 1.0f),
-        (TreasureArmorType.Platemail, 1.0f),
-        (TreasureArmorType.Scalemail, 1.0f),
-        (TreasureArmorType.Yoroi, 1.0f),
         (TreasureArmorType.HeritageLow, 1.0f),
         (TreasureArmorType.Covenant, 1.0f),
     };
 
-    private static ChanceTable<TreasureArmorType> T6_Chances = new ChanceTable<TreasureArmorType>(
+    private static ChanceTable<TreasureArmorType> T5_Chances = new ChanceTable<TreasureArmorType>(
         ChanceTableType.Weight
     )
     {
@@ -78,7 +78,7 @@ public static class ArmorTypeChance
     };
 
     // added, from mag-loot logs
-    private static ChanceTable<TreasureArmorType> T7_Chances = new ChanceTable<TreasureArmorType>(
+    private static ChanceTable<TreasureArmorType> T6_Chances = new ChanceTable<TreasureArmorType>(
         ChanceTableType.Weight
     )
     {
@@ -95,7 +95,7 @@ public static class ArmorTypeChance
         (TreasureArmorType.OlthoiHeritage, 1.0f),
     };
 
-    private static ChanceTable<TreasureArmorType> T8_Chances = new ChanceTable<TreasureArmorType>(
+    private static ChanceTable<TreasureArmorType> T7_Chances = new ChanceTable<TreasureArmorType>(
         ChanceTableType.Weight
     )
     {
@@ -114,30 +114,41 @@ public static class ArmorTypeChance
 
     private static readonly List<ChanceTable<TreasureArmorType>> armorTiers = new List<ChanceTable<TreasureArmorType>>()
     {
+        T0_Chances,
         T1_Chances,
         T2_Chances,
         T3_Chances,
         T4_Chances,
         T5_Chances,
         T6_Chances,
-        T7_Chances,
-        T8_Chances
+        T7_Chances
     };
 
-    private static ChanceTable<TreasureArmorType> T1_T2_Warrior_Chances = new ChanceTable<TreasureArmorType>(
+    private static ChanceTable<TreasureArmorType> T0_T1_Warrior_Chances = new ChanceTable<TreasureArmorType>(
         ChanceTableType.Weight
     )
     {
         (TreasureArmorType.Chainmail, 1.0f),
     };
 
-    private static ChanceTable<TreasureArmorType> T3_T4_Warrior_Chances = new ChanceTable<TreasureArmorType>(
+    private static ChanceTable<TreasureArmorType> T2_T3_Warrior_Chances = new ChanceTable<TreasureArmorType>(
         ChanceTableType.Weight
     )
     {
         (TreasureArmorType.Chainmail, 1.0f),
         (TreasureArmorType.Platemail, 1.0f),
         (TreasureArmorType.Scalemail, 1.0f),
+    };
+
+    private static ChanceTable<TreasureArmorType> T4_Warrior_Chances = new ChanceTable<TreasureArmorType>(
+        ChanceTableType.Weight
+    )
+    {
+        (TreasureArmorType.Chainmail, 1.0f),
+        (TreasureArmorType.Platemail, 1.0f),
+        (TreasureArmorType.Scalemail, 1.0f),
+        (TreasureArmorType.Celdon, 1.0f),
+        (TreasureArmorType.Covenant, 1.0f),
     };
 
     private static ChanceTable<TreasureArmorType> T5_Warrior_Chances = new ChanceTable<TreasureArmorType>(
@@ -149,21 +160,10 @@ public static class ArmorTypeChance
         (TreasureArmorType.Scalemail, 1.0f),
         (TreasureArmorType.Celdon, 1.0f),
         (TreasureArmorType.Covenant, 1.0f),
-    };
-
-    private static ChanceTable<TreasureArmorType> T6_Warrior_Chances = new ChanceTable<TreasureArmorType>(
-        ChanceTableType.Weight
-    )
-    {
-        (TreasureArmorType.Chainmail, 1.0f),
-        (TreasureArmorType.Platemail, 1.0f),
-        (TreasureArmorType.Scalemail, 1.0f),
-        (TreasureArmorType.Celdon, 1.0f),
-        (TreasureArmorType.Covenant, 1.0f),
         (TreasureArmorType.Nariyid, 1.0f),
     };
 
-    private static ChanceTable<TreasureArmorType> T7_T8_Warrior_Chances = new ChanceTable<TreasureArmorType>(
+    private static ChanceTable<TreasureArmorType> T6_T7_Warrior_Chances = new ChanceTable<TreasureArmorType>(
         ChanceTableType.Weight
     )
     {
@@ -181,17 +181,17 @@ public static class ArmorTypeChance
         ChanceTable<TreasureArmorType>
     >()
     {
-        T1_T2_Warrior_Chances,
-        T1_T2_Warrior_Chances,
-        T3_T4_Warrior_Chances,
-        T3_T4_Warrior_Chances,
+        T0_T1_Warrior_Chances,
+        T0_T1_Warrior_Chances,
+        T2_T3_Warrior_Chances,
+        T2_T3_Warrior_Chances,
+        T4_Warrior_Chances,
         T5_Warrior_Chances,
-        T6_Warrior_Chances,
-        T7_T8_Warrior_Chances,
-        T7_T8_Warrior_Chances
+        T6_T7_Warrior_Chances,
+        T6_T7_Warrior_Chances
     };
 
-    private static ChanceTable<TreasureArmorType> T1_T2_Rogue_Chances = new ChanceTable<TreasureArmorType>(
+    private static ChanceTable<TreasureArmorType> T0_T1_Rogue_Chances = new ChanceTable<TreasureArmorType>(
         ChanceTableType.Weight
     )
     {
@@ -199,13 +199,23 @@ public static class ArmorTypeChance
         (TreasureArmorType.StuddedLeather, 1.0f),
     };
 
-    private static ChanceTable<TreasureArmorType> T3_T4_Rogue_Chances = new ChanceTable<TreasureArmorType>(
+    private static ChanceTable<TreasureArmorType> T2_T3_Rogue_Chances = new ChanceTable<TreasureArmorType>(
         ChanceTableType.Weight
     )
     {
         (TreasureArmorType.Leather, 1.0f),
         (TreasureArmorType.StuddedLeather, 1.0f),
         (TreasureArmorType.Yoroi, 1.0f),
+    };
+
+    private static ChanceTable<TreasureArmorType> T4_Rogue_Chances = new ChanceTable<TreasureArmorType>(
+        ChanceTableType.Weight
+    )
+    {
+        (TreasureArmorType.Leather, 1.0f),
+        (TreasureArmorType.StuddedLeather, 1.0f),
+        (TreasureArmorType.Yoroi, 1.0f),
+        (TreasureArmorType.Koujia, 1.0f),
     };
 
     private static ChanceTable<TreasureArmorType> T5_Rogue_Chances = new ChanceTable<TreasureArmorType>(
@@ -216,20 +226,10 @@ public static class ArmorTypeChance
         (TreasureArmorType.StuddedLeather, 1.0f),
         (TreasureArmorType.Yoroi, 1.0f),
         (TreasureArmorType.Koujia, 1.0f),
-    };
-
-    private static ChanceTable<TreasureArmorType> T6_Rogue_Chances = new ChanceTable<TreasureArmorType>(
-        ChanceTableType.Weight
-    )
-    {
-        (TreasureArmorType.Leather, 1.0f),
-        (TreasureArmorType.StuddedLeather, 1.0f),
-        (TreasureArmorType.Yoroi, 1.0f),
-        (TreasureArmorType.Koujia, 1.0f),
         (TreasureArmorType.Lorica, 1.0f),
     };
 
-    private static ChanceTable<TreasureArmorType> T7_T8_Rogue_Chances = new ChanceTable<TreasureArmorType>(
+    private static ChanceTable<TreasureArmorType> T6_T7_Rogue_Chances = new ChanceTable<TreasureArmorType>(
         ChanceTableType.Weight
     )
     {
@@ -245,28 +245,36 @@ public static class ArmorTypeChance
         ChanceTable<TreasureArmorType>
     >()
     {
-        T1_T2_Rogue_Chances,
-        T1_T2_Rogue_Chances,
-        T3_T4_Rogue_Chances,
-        T3_T4_Rogue_Chances,
+        T0_T1_Rogue_Chances,
+        T0_T1_Rogue_Chances,
+        T2_T3_Rogue_Chances,
+        T2_T3_Rogue_Chances,
+        T4_Rogue_Chances,
         T5_Rogue_Chances,
-        T6_Rogue_Chances,
-        T7_T8_Rogue_Chances,
-        T7_T8_Rogue_Chances
+        T6_T7_Rogue_Chances,
+        T6_T7_Rogue_Chances
     };
 
-    private static ChanceTable<TreasureArmorType> T1_T2_Caster_Chances = new ChanceTable<TreasureArmorType>(
+    private static ChanceTable<TreasureArmorType> T0_T1_Caster_Chances = new ChanceTable<TreasureArmorType>(
         ChanceTableType.Weight
     )
     {
         (TreasureArmorType.Cloth, 1.0f),
     };
 
-    private static ChanceTable<TreasureArmorType> T3_T4_Caster_Chances = new ChanceTable<TreasureArmorType>(
+    private static ChanceTable<TreasureArmorType> T2_T3_Caster_Chances = new ChanceTable<TreasureArmorType>(
         ChanceTableType.Weight
     )
     {
         (TreasureArmorType.Cloth, 1.0f),
+    };
+
+    private static ChanceTable<TreasureArmorType> T4_Caster_Chances = new ChanceTable<TreasureArmorType>(
+        ChanceTableType.Weight
+    )
+    {
+        (TreasureArmorType.Cloth, 1.0f),
+        (TreasureArmorType.Amuli, 1.0f),
     };
 
     private static ChanceTable<TreasureArmorType> T5_Caster_Chances = new ChanceTable<TreasureArmorType>(
@@ -275,18 +283,10 @@ public static class ArmorTypeChance
     {
         (TreasureArmorType.Cloth, 1.0f),
         (TreasureArmorType.Amuli, 1.0f),
-    };
-
-    private static ChanceTable<TreasureArmorType> T6_Caster_Chances = new ChanceTable<TreasureArmorType>(
-        ChanceTableType.Weight
-    )
-    {
-        (TreasureArmorType.Cloth, 1.0f),
-        (TreasureArmorType.Amuli, 1.0f),
         (TreasureArmorType.Chiran, 1.0f),
     };
 
-    private static ChanceTable<TreasureArmorType> T7_T8_Caster_Chances = new ChanceTable<TreasureArmorType>(
+    private static ChanceTable<TreasureArmorType> T6_T7_Caster_Chances = new ChanceTable<TreasureArmorType>(
         ChanceTableType.Weight
     )
     {
@@ -300,33 +300,33 @@ public static class ArmorTypeChance
         ChanceTable<TreasureArmorType>
     >()
     {
-        T1_T2_Caster_Chances,
-        T1_T2_Caster_Chances,
-        T3_T4_Caster_Chances,
-        T3_T4_Caster_Chances,
+        T0_T1_Caster_Chances,
+        T0_T1_Caster_Chances,
+        T2_T3_Caster_Chances,
+        T2_T3_Caster_Chances,
+        T4_Caster_Chances,
         T5_Caster_Chances,
-        T6_Caster_Chances,
-        T7_T8_Caster_Chances,
-        T7_T8_Caster_Chances
+        T6_T7_Caster_Chances,
+        T6_T7_Caster_Chances
     };
 
     public static TreasureArmorType Roll(int tier)
     {
-        return armorTiers[tier - 1].Roll();
+        return armorTiers[tier].Roll();
     }
 
     public static TreasureArmorType RollWarrior(int tier)
     {
-        return armorWarriorTiers[tier - 1].Roll();
+        return armorWarriorTiers[tier].Roll();
     }
 
     public static TreasureArmorType RollRogue(int tier)
     {
-        return armorRogueTiers[tier - 1].Roll();
+        return armorRogueTiers[tier].Roll();
     }
 
     public static TreasureArmorType RollCaster(int tier)
     {
-        return armorCasterTiers[tier - 1].Roll();
+        return armorCasterTiers[tier].Roll();
     }
 }

@@ -207,9 +207,9 @@ Decided (2026-12-16):
 
 Cleanup (2026-12-17, feature/crafting-cleanup):
 
-- **Dyes get their own found recipes,** one per colour for each skill: Formula: X Dye teaches the vial (Alchemy, with its crushed plant), Recipe: X Dye Pot teaches the pot (Cooking). Nine colours, so 18 recipe items (1052658-1052675), tiers 4-8. Dyeing an item with a pot needs no found recipe, so the pots are what gets traded.
+- **Dyes get their own found recipes,** one per colour for each skill: Formula: X Dye teaches the vial (Alchemy, with its crushed plant), Recipe: X Dye Pot teaches the pot (Cooking). Nine colours, so 18 recipe items (1052658-1052675), tiers 3-7. Dyeing an item with a pot needs no found recipe, so the pots are what gets traded.
 - **The baseline's ingredients stay open:** Hot Sauce, Health Oil, Concentrated Health Oil, the infusions and Aqua Incanta are steps of Daralet's steaks and Osseus potions, so no bundle gates them, as the design above says.
-- **Gems of Protection are kept but don't drop:** their four found recipes have tiers 0-0, and `FoundRecipeRegistry.RollDrop` skips a found recipe with MaxTier 0. The recipes stay gated, so nobody can make the gems until they have a use. A player who already learned one keeps it.
+- **Gems of Protection are kept but don't drop:** their four found recipes have tiers 0 to -1, and `FoundRecipeRegistry.RollDrop` skips a found recipe with MaxTier -1. The recipes stay gated, so nobody can make the gems until they have a use. A player who already learned one keeps it.
 - **Stamps:** the ten Flag stamps that needed a skill (3834-3843: Jewelcrafting, Alchemy, Cooking, Woodworking, Leadership) need none now.
 - **Siraluun crafts stay as they are:** the claws only drop from Siraluun, which never spawn (no archetype settings), so nothing else drops them. The hairpins, scissors, hairgel and brushes come back with the Siraluun.
 
@@ -220,18 +220,18 @@ The unique crafts above were written before seven-tier crafting (`profession-cra
 - **Improved crafts become trait recipes.** A found recipe for a basic craft (for example "Pattern: Armor Padding") teaches no new item and no stronger effect: it gives the player a trait (Bountiful, Thrifty or Deft) on that basic craft, at every grade. The item made is the same as anyone's, so it stacks and trades freely, and the basic crafts keep their value. Trait recipes don't gate their craft: everyone can still make it. This replaces Improved Armor Padding, Arcane Weave, Reinforcement, Sharpening and Weight Stones, Grips and Arcane Oil, and every basic craft can get one.
 - **Unique crafts come in all seven grades.** One found recipe teaches the craft at every grade; each grade needs that tier's material and passes that grade's difficulty, and its wield cap is the grade's, as with the basic crafts. Twin Setting is graded too: its grade limits which gear it fits, and a jewel can't exceed the item's workmanship anyway. It raises the item's socket limit by one (to 3 on jewelry, two-handed weapons, launchers and casters, 2 elsewhere), which Bezel Fragments then fill. Crafts that aren't graded are single items: Gemcutter's Loupe, and the Phase 4 carry-overs (Feast, Trail Jerky, Volatile Flask, Fortifying Tonic) unless their batch decides otherwise.
 - **No early, mid and late.** Grades and the quality ceiling already scale a craft's power, so the found recipes of graded crafts and trait recipes drop at every tier. Only single items keep a minimum drop tier, set in their batch. The Phase 4 Cooking and Alchemy bundles keep their tier ranges.
-- **Quality ceiling by drop tier.** A dropped copy's quality is `ceiling × roll²`, with the ceiling `100 − 10 × (8 − tier)` of the creature or chest that dropped it (tier 1: 30, tier 8: 100), so good copies can't be farmed in low areas. A server property holds the ceilings. Copies made with `/ci` keep the full range; copies already dropped keep their quality.
+- **Quality ceiling by drop tier.** A dropped copy's quality is `ceiling × roll²`, with the ceiling `100 − 10 × (7 − tier)` of the creature or chest that dropped it (tier 0: 30, tier 7: 100), so good copies can't be farmed in low areas. A server property holds the ceilings. Copies made with `/ci` keep the full range; copies already dropped keep their quality.
 
 | Drop tier | Ceiling | Common | Superior | Exquisite | Masterwork |
 |---|---|---|---|---|---|
-| 1 | 30 | 100% | – | – | – |
-| 2 | 40 | 100% | – | – | – |
-| 3 | 50 | 89% | 11% | – | – |
-| 4 | 60 | 82% | 18% | – | – |
-| 5 | 70 | 76% | 24% | – | – |
-| 6 | 80 | 71% | 23% | 7% | – |
-| 7 | 90 | 67% | 22% | 12% | – |
-| 8 | 100 | 63% | 20% | 11% | 5% |
+| 0 | 30 | 100% | – | – | – |
+| 1 | 40 | 100% | – | – | – |
+| 2 | 50 | 89% | 11% | – | – |
+| 3 | 60 | 82% | 18% | – | – |
+| 4 | 70 | 76% | 24% | – | – |
+| 5 | 80 | 71% | 23% | 7% | – |
+| 6 | 90 | 67% | 22% | 12% | – |
+| 7 | 100 | 63% | 20% | 11% | 5% |
 
 - **Barbed Arrowheads and Flight Feathers** fit into the ammo crafts (Long Sticks, arrowhead tiers, elemental oils); how is decided in their batch.
 
@@ -245,7 +245,7 @@ Still to decide: each craft's materials and numbers, in its batch.
 
 **Batch 1, built (2026-12-17, feature/phase-5-unique-crafts):**
 
-- **Trait recipes:** PropertyBool 193 `FoundRecipeTraitOnly` marks a found recipe whose recipes stay open; `FoundRecipeRegistry.CanMake` and the refusal only count found recipes without it, and `GetCombined` (the traits) counts all of them. Sixteen trait recipes, 1052761-1052776, each listing every grade of one basic craft and dropping at tiers 1-8:
+- **Trait recipes:** PropertyBool 193 `FoundRecipeTraitOnly` marks a found recipe whose recipes stay open; `FoundRecipeRegistry.CanMake` and the refusal only count found recipes without it, and `GetCombined` (the traits) counts all of them. Sixteen trait recipes, 1052761-1052776, each listing every grade of one basic craft and dropping at tiers 0-7:
 
 | Skill | Found recipes |
 |---|---|
@@ -298,7 +298,7 @@ What was built:
 
 - **Items:** 23 crafts in seven grades, 1068000-1068160 (seven IDs each, in the table's order), and the Gemcutter's Loupe, 1068161. Each grade copies that grade's basic craft (same weenie type, wield cap, stack and icon, value doubled) and sets its kind. Icons are the basic crafts' for now.
 - **Recipes:** 10651-10811, one per craft and grade (difficulty 1/25/50/.../150, skill as in the table); 10812 the Loupe; 10813-10819 put a Mender's Bandage into each kit tier (copies of the Woven Bandage recipes 10024-10034 that also set `PropertyFloat.HealkitHealOverTimeMod` 213 to 1.2, and don't touch the kit bonus).
-- **Found recipes:** 1052777-1052801, one per craft in the table's order, then Technique: Gemcutter's Loupe (1052800) and Technique: Resonant Cut (1052801, no recipes). They drop at tiers 1-8. Jewelcrafting's word is Technique, with icons 0x060D70CA-CD.
+- **Found recipes:** 1052777-1052801, one per craft in the table's order, then Technique: Gemcutter's Loupe (1052800) and Technique: Resonant Cut (1052801, no recipes). They drop at tiers 0-7. Jewelcrafting's word is Technique, with icons 0x060D70CA-CD.
 - **Server:** `ArmorCraftKind` 4-7, `ArmorTreatmentKind` 4-9 and `WeaponTreatmentKind` 7-18 (Twin Setting is kind 18 of WeaponTreatment, so it needs no new weenie type). New properties: Int 552 `WeaponTreatmentActiveKind` (which hourly treatment a weapon has; older stones are still told apart by damage type), Int 553 `CraftAttunedCreatureType`, Float 213 `HealkitHealOverTimeMod`, Bool 194 `TwinSetting`. `AmmoEffect` adds Barbed 1 and Fletched 2. Splash damage is in `CraftSplash.cs`.
 - **Crafted bleed:** the Bleeding spell (6410), scaled so its four ticks come to 100% of the hit (40% until 2026-12-22) before the target's bleed resistance.
 - **Tests:** `UniqueCraftTests`.

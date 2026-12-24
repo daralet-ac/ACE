@@ -5,7 +5,7 @@ In-game checks for the crafting work: [profession-crafts.md](profession-crafts.m
 Setup for every phase: a test character with the relevant trade skills trained, plenty of pack space, and salvage of each workmanship band (1-3, 4-5, 6-7, 8-10). Spawn items with `/ci <wcid> [amount]`. Salvage stacks by unit, so `/ci 1059610 25` gives 25 units of Iron Wk1.
 
 Useful admin commands:
-- `/lootgen <wcid> <tier>` makes a loot copy of an item at a tier, which sets its wield requirement: tier 2 = 125, 3 = 175, 4 = 200, 5 = 215, 6 = 230, 7 = 250, 8 = 270.
+- `/lootgen <wcid> <tier>` makes a loot copy of an item at a tier, which sets its wield requirement: tier 1 = 125, 2 = 175, 3 = 200, 4 = 215, 5 = 230, 6 = 250, 7 = 270.
 - `/setproperty <Type>.<Name> <value>` changes the last item you appraised, for example `/setproperty PropertyInt.Tier 5`.
 
 Salvage WCIDs run Wk1 to Wk10 in order, so the four bands are base, base+3, base+5 and base+7 (Wk1, Wk4, Wk6, Wk8).
@@ -504,46 +504,46 @@ Give the appraised armor ward
 /setproperty PropertyInt.WardLevel 20
 ```
 
-Or roll a tier 6 loot hauberk, which has ward
-```
-/lootgen 72 6
-```
-
-Wield caps, in pairs: tier 3 armor (175) refuses a plain craft; tier 5 (215) refuses a Superior one; tier 7 (250) refuses an Exquisite one; tier 8 (270) takes a Masterwork one.
-
-Tier 3 hauberk (175)
-```
-/lootgen 72 3
-```
-
-Armor Padding: refused by the tier 3 hauberk
-```
-/ci 1052540
-```
-
-Tier 5 hauberk (215)
+Or roll a tier 5 loot hauberk, which has ward
 ```
 /lootgen 72 5
 ```
 
-Plain Armor Padding: refused by the tier 5 hauberk
+Wield caps, in pairs: tier 2 armor (175) refuses a plain craft; tier 4 (215) refuses a Superior one; tier 6 (250) refuses an Exquisite one; tier 7 (270) takes a Masterwork one.
+
+Tier 2 hauberk (175)
+```
+/lootgen 72 2
+```
+
+Armor Padding: refused by the tier 2 hauberk
+```
+/ci 1052540
+```
+
+Tier 4 hauberk (215)
+```
+/lootgen 72 4
+```
+
+Plain Armor Padding: refused by the tier 4 hauberk
 ```
 /ci 1052541
 ```
 
-Tier 7 hauberk (250)
+Tier 6 hauberk (250)
 ```
-/lootgen 72 7
+/lootgen 72 6
 ```
 
-Exquisite Armor Padding: refused by the tier 7 hauberk
+Exquisite Armor Padding: refused by the tier 6 hauberk
 ```
 /ci 1052542
 ```
 
-Tier 8 hauberk (270): takes the Masterwork Armor Padding
+Tier 7 hauberk (270): takes the Masterwork Armor Padding
 ```
-/lootgen 72 8
+/lootgen 72 7
 ```
 
 Revert: Scouring Stone, and Iron salvage to tinker the armor first.
@@ -699,21 +699,21 @@ Masterwork Lacquer
 /ci 1052599 5
 ```
 
-Wield caps, in pairs: a tier 3 sword (175) refuses a plain grip; a tier 8 sword (270) takes a Masterwork one.
+Wield caps, in pairs: a tier 2 sword (175) refuses a plain grip; a tier 7 sword (270) takes a Masterwork one.
 
-Tier 3 Long Sword (175)
+Tier 2 Long Sword (175)
 ```
-/lootgen 351 3
+/lootgen 351 2
 ```
 
-Balanced Grip: refused by the tier 3 sword
+Balanced Grip: refused by the tier 2 sword
 ```
 /ci 1052588
 ```
 
-Tier 8 Long Sword (270): takes an Exquisite grip
+Tier 7 Long Sword (270): takes an Exquisite grip
 ```
-/lootgen 351 8
+/lootgen 351 7
 ```
 
 - [ ] Balanced and Weighted Grips fit melee weapons, bows, crossbows, atlatls and thrown weapons. They refuse casters.
@@ -1006,7 +1006,7 @@ Needs dat iteration 30121 (SkillTable entry 42 and the skill icon) on the client
 - [ ] The Recipe Book's tinkering page lists the seven gems and what each does.
 
 ### Trinket tinkering
-Get a trinket with `/lootgen` (a Sigil Trinket of tier 3 or higher) and gem salvage stacks (`/create` Wk1: Hematite 1059250, Tiger Eye 1059420, Bloodstone 1059170, Sapphire 1059390, Ruby 1059380, Amber 1059110, Diamond 1059200; add 0-9 for Wk1-10).
+Get a trinket with `/lootgen` (a Sigil Trinket of tier 2 or higher) and gem salvage stacks (`/create` Wk1: Hematite 1059250, Tiger Eye 1059420, Bloodstone 1059170, Sapphire 1059390, Ruby 1059380, Amber 1059110, Diamond 1059200; add 0-9 for Wk1-10).
 - [ ] A new loot trinket shows a workmanship and a gem material (Hematite, Tiger Eye or Bloodstone). A trinket from before the update gets both on the next login; a vendor or boxed trinket with no level requirement gets neither.
 - [ ] Salvaging a loot trinket gives salvage of its gem.
 - [ ] Each tinker gem can be dragged onto a trinket, shows the chance prompt, and on success says what it changed: Hematite −4% cooldown, Tiger Eye +5% trigger chance, Bloodstone −10% reserved vitals.

@@ -27,9 +27,9 @@ public class ShowTierMobs
             CommandHandlerHelper.WriteOutputInfo(session, $"Invalid tier {parameters[0]}");
             return;
         }
-        if (tier < 1 || tier > 8)
+        if (tier > 7)
         {
-            CommandHandlerHelper.WriteOutputInfo(session, "Please enter a tier between 1-8");
+            CommandHandlerHelper.WriteOutputInfo(session, "Please enter a tier between 0-7");
             return;
         }
         using (var ctx = new WorldDbContext())

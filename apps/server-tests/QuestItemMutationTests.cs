@@ -25,7 +25,7 @@ public class QuestItemMutationTests
         Assert.IsFalse(QuestItemMutation.UsesRequiredLevelTiering(ItemType.Armor, WeenieType.Clothing, WieldRequirement.RawAttrib));
         Assert.IsFalse(QuestItemMutation.UsesRequiredLevelTiering(ItemType.MeleeWeapon, WeenieType.MeleeWeapon, WieldRequirement.RawAttrib));
 
-        // a level 50 requirement is tier 6 - read on the attribute ladder it used to come out as tier 1
+        // a level 50 requirement is tier 5 - read on the attribute ladder it used to come out as tier 0
         Assert.AreEqual(5, QuestItemMutation.GetTierIndex(true, 50));
         Assert.AreEqual(0, QuestItemMutation.GetTierIndex(false, 50));
 
@@ -69,10 +69,10 @@ public class QuestItemMutationTests
     [TestMethod]
     public void CasterRanges_FollowTheMultiplierAndRestorationLadders()
     {
-        // war and Nether casters share the T6 multiplier range, with restoration at the same place on its own ladder
-        Assert.AreEqual(TierPower.GetMultiplierRange(6), ((float, float))QuestItemMutation.GetCasterDamageModRange(5));
-        Assert.AreEqual(TierPower.GetWarRestorationRange(6), ((float, float))QuestItemMutation.GetCasterRestorationRange(5, false));
-        Assert.AreEqual(TierPower.GetNetherRestorationRange(6), ((float, float))QuestItemMutation.GetCasterRestorationRange(5, true));
+        // war and Nether casters share the T5 multiplier range, with restoration at the same place on its own ladder
+        Assert.AreEqual(TierPower.GetMultiplierRange(5), ((float, float))QuestItemMutation.GetCasterDamageModRange(5));
+        Assert.AreEqual(TierPower.GetWarRestorationRange(5), ((float, float))QuestItemMutation.GetCasterRestorationRange(5, false));
+        Assert.AreEqual(TierPower.GetNetherRestorationRange(5), ((float, float))QuestItemMutation.GetCasterRestorationRange(5, true));
 
         var (minimum, maximum) = QuestItemMutation.GetCasterDamageModRange(5);
         var (netherMinimum, netherMaximum) = QuestItemMutation.GetCasterRestorationRange(5, true);
@@ -84,15 +84,15 @@ public class QuestItemMutationTests
     [TestMethod]
     public void Ranges_MatchLootAndTheAuthoredTierMinimums()
     {
-        // T2 platemail
+        // T1 platemail
         Assert.AreEqual((95, 190), QuestItemMutation.GetArmorLevelRange(95, 1));
 
-        // Platemail Hauberk of the Ogre (T2, 4 slots) is authored at 28 ward; Shroud of Cazamal (T5 robe, 8 slots),
-        // authored at 192, now rolls in the doubled T5 range
+        // Platemail Hauberk of the Ogre (T1, 4 slots) is authored at 28 ward; Shroud of Cazamal (T4 robe, 8 slots),
+        // authored at 192, now rolls in the doubled T4 range
         Assert.AreEqual((28, 56), QuestItemMutation.GetWardLevelRange(7, 1, 4));
         Assert.AreEqual((384, 768), QuestItemMutation.GetWardLevelRange(6, 4, 8));
 
-        // a T6 ring, a T4 necklace like the Amulet of Impulse, and a T8 ring: jewelry ward doubles every tier
+        // a T5 ring, a T3 necklace like the Amulet of Impulse, and a T7 ring: jewelry ward doubles every tier
         Assert.AreEqual((64, 128), QuestItemMutation.GetJewelryWardLevelRange(5, false));
         Assert.AreEqual((32, 64), QuestItemMutation.GetJewelryWardLevelRange(3, true));
         Assert.AreEqual((256, 512), QuestItemMutation.GetJewelryWardLevelRange(7, false));
@@ -113,7 +113,7 @@ public class QuestItemMutationTests
         var slow = CreateMeleeWeapon(LootTables.WeaponSubtype.TwohandMace, 10, 230, weaponTime: 68, variance: 0.75);
         var fast = CreateMeleeWeapon(LootTables.WeaponSubtype.TwohandMace, 10, 230, weaponTime: 34, variance: 0.75);
 
-        for (var tier = 1; tier <= 8; tier++)
+        for (var tier = 0; tier <= 7; tier++)
         {
             var (slowMinimum, slowMaximum) = LootGenerationFactory.GetMeleeDamageRollRange(slow, tier);
             var (fastMinimum, fastMaximum) = LootGenerationFactory.GetMeleeDamageRollRange(fast, tier);
@@ -187,7 +187,7 @@ public class QuestItemMutationTests
     [TestMethod]
     public void MutateQuestItem_MeleeWeapon_RollsFromTheMedianAndBakesInIronTinks()
     {
-        // Obsidian Axe: T6 AxeLarge, authored at the old tier minimum (47), under the new one
+        // Obsidian Axe: T5 AxeLarge, authored at the old tier minimum (47), under the new one
         var (minimum, maximum) = AxeLargeRange(5);
 
         for (var i = 0; i < Rolls; i++)
@@ -233,7 +233,7 @@ public class QuestItemMutationTests
     [TestMethod]
     public void MutateQuestItem_LevelGatedJewelry_UsesItsRequiredLevelTier()
     {
-        // Rytheran's Jeweled Ring: level 50 (T6) ring, authored at 18 ward. The old tier-1 reading let it reach 36.
+        // Rytheran's Jeweled Ring: level 50 (T5) ring, authored at 18 ward. The old tier-0 reading let it reach 36.
         for (var i = 0; i < Rolls; i++)
         {
             var ring = CreateItem(
@@ -260,7 +260,7 @@ public class QuestItemMutationTests
     [TestMethod]
     public void MutateQuestItem_LifeCaster_RollsTheLadderWithNetherRestoration()
     {
-        // Staff of Clarity: T6 life caster authored at 1.84 / 1.84
+        // Staff of Clarity: T5 life caster authored at 1.84 / 1.84
         var (minimum, maximum) = QuestItemMutation.GetCasterDamageModRange(5);
 
         for (var i = 0; i < Rolls; i++)
@@ -295,7 +295,7 @@ public class QuestItemMutationTests
     [TestMethod]
     public void MutateQuestItem_MissileLauncher_BakesInMahoganyTinksSizedOffItsRoll()
     {
-        // T6 large bow, authored at the old tier minimum (3.02), under the new one
+        // T5 large bow, authored at the old tier minimum (3.02), under the new one
         var (minimum, maximum) = BowLargeRange(5);
 
         for (var i = 0; i < Rolls; i++)
@@ -314,7 +314,7 @@ public class QuestItemMutationTests
     [TestMethod]
     public void MutateQuestItem_HeavyArmor_GetsArmorTinksAndWardTinksPerSlot()
     {
-        // Platemail Hauberk of the Ogre: T2, 4 slots
+        // Platemail Hauberk of the Ogre: T1, 4 slots
         for (var i = 0; i < Rolls; i++)
         {
             var hauberk = CreateArmor(ArmorStyle.Platemail, ArmorWeightClass.Heavy, armorLevel: 120, wardLevel: 28, armorSlots: 4, wieldDifficulty: 125);
@@ -348,20 +348,20 @@ public class QuestItemMutationTests
         {
             var axe = CreateMeleeWeapon(LootTables.WeaponSubtype.AxeLarge, 47, 230);
             LootGenerationFactory.MutateQuestItem(axe);
-            var t6Roll = axe.BaseDamage.Value;
+            var t5Roll = axe.BaseDamage.Value;
 
             Assert.IsTrue(UpgradeKit.UpgradeItem(null, axe, 250));
 
-            // the stored roll quality lands in the same place in the T7 range, plus the rounding it had at T6
-            var (t6Minimum, t6Maximum) = AxeLargeRange(5);
-            var (t7Minimum, t7Maximum) = AxeLargeRange(6);
+            // the stored roll quality lands in the same place in the T6 range, plus the rounding it had at T5
+            var (t5Minimum, t5Maximum) = AxeLargeRange(5);
+            var (t6Minimum, t6Maximum) = AxeLargeRange(6);
             var quality = axe.QuestItemRollQuality.Value;
-            var expected = QuestItemMutation.GetRollValue(t7Minimum, t7Maximum, quality) + (t6Roll - QuestItemMutation.GetRollValue(t6Minimum, t6Maximum, quality));
+            var expected = QuestItemMutation.GetRollValue(t6Minimum, t6Maximum, quality) + (t5Roll - QuestItemMutation.GetRollValue(t5Minimum, t5Maximum, quality));
 
             Assert.AreEqual(250, axe.WieldDifficulty);
             Assert.AreEqual(5, axe.QuestItemTinks);
             Assert.AreEqual((int)Math.Round(expected, MidpointRounding.AwayFromZero), axe.BaseDamage);
-            AssertBetween((t7Minimum + t7Maximum) / 2.0 - 1, t7Maximum, axe.BaseDamage.Value);
+            AssertBetween((t6Minimum + t6Maximum) / 2.0 - 1, t6Maximum, axe.BaseDamage.Value);
             Assert.AreEqual(axe.BaseDamage + 5 * (int)(axe.BaseDamage * 0.075), axe.Damage);
         }
     }
@@ -369,7 +369,7 @@ public class QuestItemMutationTests
     [TestMethod]
     public void UpgradeItem_KeepsALowTierRollsQualityThatItsRoundedValueLost()
     {
-        // T1 AxeLarge (5-7) only rolls 6 or 7, so the whole number alone can't say how good the roll was
+        // T0 AxeLarge (5-7) only rolls 6 or 7, so the whole number alone can't say how good the roll was
         for (var i = 0; i < Rolls; i++)
         {
             var axe = CreateMeleeWeapon(LootTables.WeaponSubtype.AxeLarge, 6, 50);
@@ -378,9 +378,9 @@ public class QuestItemMutationTests
 
             Assert.IsTrue(UpgradeKit.UpgradeItem(null, axe, 250));
 
-            // within a point of where that quality lands at T7, not snapped to its middle or top
-            var (t7Minimum, t7Maximum) = AxeLargeRange(6);
-            var expected = QuestItemMutation.GetRollValue(t7Minimum, t7Maximum, quality);
+            // within a point of where that quality lands at T6, not snapped to its middle or top
+            var (t6Minimum, t6Maximum) = AxeLargeRange(6);
+            var expected = QuestItemMutation.GetRollValue(t6Minimum, t6Maximum, quality);
             AssertBetween(expected - 1, expected + 1, axe.BaseDamage.Value);
         }
     }
@@ -406,7 +406,7 @@ public class QuestItemMutationTests
 
             Assert.IsTrue(UpgradeKit.UpgradeItemToRequirement(ring, 50));
 
-            // within a point of where that quality lands in a ring's T6 ward range
+            // within a point of where that quality lands in a ring's T5 ward range
             var (minimum, maximum) = QuestItemMutation.GetJewelryWardLevelRange(5, false);
             var expected = QuestItemMutation.GetRollValue(minimum, maximum, quality);
             AssertBetween(expected - 1, expected + 1, ring.BaseWard.Value);
@@ -437,14 +437,14 @@ public class QuestItemMutationTests
             // rolled under the old rules: no tinks, not mutable any more
             var axe = CreateMeleeWeapon(LootTables.WeaponSubtype.AxeLarge, 50, 230);
             axe.MutableQuestItem = false;
-            var scaled = ScaleUpAxeLargeDamageToT7(50);
+            var scaled = ScaleUpAxeLargeDamageToT6(50);
 
             Assert.IsTrue(UpgradeKit.UpgradeItem(null, axe, 250));
 
-            var (t7Minimum, t7Maximum) = AxeLargeRange(6);
+            var (t6Minimum, t6Maximum) = AxeLargeRange(6);
             Assert.AreEqual(5, axe.QuestItemTinks);
             Assert.IsTrue(axe.BaseDamage >= scaled);
-            AssertBetween(QuestItemMutation.RollWholeMainStat(t7Minimum, t7Minimum, t7Maximum, 0), t7Maximum, axe.BaseDamage.Value);
+            AssertBetween(QuestItemMutation.RollWholeMainStat(t6Minimum, t6Minimum, t6Maximum, 0), t6Maximum, axe.BaseDamage.Value);
             Assert.AreEqual(axe.BaseDamage + 5 * (int)(axe.BaseDamage * 0.075), axe.Damage);
         }
     }
@@ -454,17 +454,17 @@ public class QuestItemMutationTests
     {
         var hauberk = CreateArmor(ArmorStyle.Platemail, ArmorWeightClass.Heavy, armorLevel: 120, wardLevel: 28, armorSlots: 4, wieldDifficulty: 125);
         LootGenerationFactory.MutateQuestItem(hauberk);
-        var t2Ward = hauberk.BaseWard.Value;
+        var t1Ward = hauberk.BaseWard.Value;
         var quality = hauberk.QuestItemWardRollQuality.Value;
 
         Assert.IsTrue(UpgradeKit.UpgradeItem(null, hauberk, 250));
 
-        // the stored ward roll quality lands in the same place in the doubled T7 range (7 per slot, 4 slots), plus
-        // the rounding it had at T2
-        var (t2Minimum, t2Maximum) = QuestItemMutation.GetWardLevelRange(7, 1, 4);
-        var (t7Minimum, t7Maximum) = QuestItemMutation.GetWardLevelRange(7, 6, 4);
+        // the stored ward roll quality lands in the same place in the doubled T6 range (7 per slot, 4 slots), plus
+        // the rounding it had at T1
+        var (t1Minimum, t1Maximum) = QuestItemMutation.GetWardLevelRange(7, 1, 4);
+        var (t6Minimum, t6Maximum) = QuestItemMutation.GetWardLevelRange(7, 6, 4);
         var expectedWard = (int)Math.Round(
-            QuestItemMutation.GetRollValue(t7Minimum, t7Maximum, quality) + (t2Ward - QuestItemMutation.GetRollValue(t2Minimum, t2Maximum, quality)),
+            QuestItemMutation.GetRollValue(t6Minimum, t6Maximum, quality) + (t1Ward - QuestItemMutation.GetRollValue(t1Minimum, t1Maximum, quality)),
             MidpointRounding.AwayFromZero
         );
 
@@ -477,7 +477,7 @@ public class QuestItemMutationTests
     [TestMethod]
     public void RollRanges_ShowTheFinalSpreadOfAnUnrolledItem()
     {
-        // Obsidian Axe on a vendor: T6 AxeLarge, authored under the new range's median, with 4 Iron tinks at either end
+        // Obsidian Axe on a vendor: T5 AxeLarge, authored under the new range's median, with 4 Iron tinks at either end
         var axe = CreateMeleeWeapon(LootTables.WeaponSubtype.AxeLarge, 55, 230);
         var (minimum, maximum) = AxeLargeRange(5);
         int Tinked(int value) => value + 4 * QuestItemMutation.GetPercentTinkBonus(value, Salvage.IronTinkPercent);
@@ -519,13 +519,13 @@ public class QuestItemMutationTests
         {
             var bow = CreateMissileLauncher(LootTables.WeaponSubtype.BowLarge, 3.02, 230);
             LootGenerationFactory.MutateQuestItem(bow);
-            var t6Roll = bow.BaseDamageMod.Value;
+            var t5Roll = bow.BaseDamageMod.Value;
 
             Assert.IsTrue(UpgradeKit.UpgradeItem(null, bow, 250));
 
-            // the T6 tinks come off before the rescale, so only the roll moves up to T7, and the new tinks size off it
+            // the T5 tinks come off before the rescale, so only the roll moves up to T6, and the new tinks size off it
             Assert.AreEqual(5, bow.QuestItemTinks);
-            Assert.AreEqual(ScaleUpBowLargeDamageModToT7(t6Roll), bow.BaseDamageMod.Value, 1e-5);
+            Assert.AreEqual(ScaleUpBowLargeDamageModToT6(t5Roll), bow.BaseDamageMod.Value, 1e-5);
             Assert.AreEqual(bow.BaseDamageMod.Value * (1 + 5 * Salvage.MahoganyTinkPercent), bow.DamageMod.Value, 1e-6);
         }
     }
@@ -533,7 +533,7 @@ public class QuestItemMutationTests
     [TestMethod]
     public void RollRanges_ArmorShowsArmorLevelAsItRollsAndWardBySlots()
     {
-        // Platemail Hauberk of the Ogre: T2 (95-190), 4 slots, authored at its 143 armor level floor; its 32 ward sits
+        // Platemail Hauberk of the Ogre: T1 (95-190), 4 slots, authored at its 143 armor level floor; its 32 ward sits
         // under the 42 median. Protections average 1.0 now, so the armor level isn't scaled by them
         var hauberk = CreateArmor(ArmorStyle.Platemail, ArmorWeightClass.Heavy, armorLevel: 143, wardLevel: 32, armorSlots: 4, wieldDifficulty: 125);
 
@@ -552,7 +552,7 @@ public class QuestItemMutationTests
 
         var range = LootGenerationFactory.GetQuestItemRollRanges(staff, null).Single();
 
-        // a life caster's tinks go on restoration, so it shows the T6 Nether restoration range from its median
+        // a life caster's tinks go on restoration, so it shows the T5 Nether restoration range from its median
         var (minimum, maximum) = QuestItemMutation.GetCasterRestorationRange(5, true);
         Assert.AreEqual("Restoration Healing Bonus", range.Stat);
         Assert.AreEqual((QuestItemMutation.RollMainStat(2.0625, minimum, maximum, 0) * (1 + 4 * Salvage.LavenderJadeTinkPercent) - 1) * 100, range.Low, 1e-4);
@@ -593,30 +593,30 @@ public class QuestItemMutationTests
         {
             var wand = CreateCaster(Skill.WarMagic, 230, 2.68, 1.42);
             LootGenerationFactory.MutateQuestItem(wand);
-            var t6Roll = wand.BaseElementalDamageMod.Value;
+            var t5Roll = wand.BaseElementalDamageMod.Value;
 
             Assert.IsTrue(UpgradeKit.UpgradeItem(null, wand, 250));
 
-            var t7Roll = wand.BaseElementalDamageMod.Value;
+            var t6Roll = wand.BaseElementalDamageMod.Value;
             Assert.AreEqual(5, wand.QuestItemTinks);
-            Assert.AreEqual(ScaleUpCasterDamageModToT7(t6Roll), t7Roll, 1e-5);
-            Assert.AreEqual(t7Roll * (1 + 5 * Salvage.GreenGarnetTinkPercent), wand.ElementalDamageMod.Value, 1e-6);
-            Assert.AreEqual(QuestItemMutation.GetCasterRestorationMod(6, t7Roll, false), wand.WeaponRestorationSpellsMod.Value, 1e-5);
+            Assert.AreEqual(ScaleUpCasterDamageModToT6(t5Roll), t6Roll, 1e-5);
+            Assert.AreEqual(t6Roll * (1 + 5 * Salvage.GreenGarnetTinkPercent), wand.ElementalDamageMod.Value, 1e-6);
+            Assert.AreEqual(QuestItemMutation.GetCasterRestorationMod(6, t6Roll, false), wand.WeaponRestorationSpellsMod.Value, 1e-5);
         }
     }
 
     [TestMethod]
     public void RollRanges_FollowAnUpgradeKitsTierShift()
     {
-        // an Upgrade Kit from T6 to T7 adds 2.5% to the attack mod (WeaponOffenseModBonusPerTier)
+        // an Upgrade Kit from T5 to T6 adds 2.5% to the attack mod (WeaponOffenseModBonusPerTier)
         var axe = CreateMeleeWeapon(LootTables.WeaponSubtype.AxeLarge, 55, 230, new() { [PropertyFloat.WeaponOffense] = 1.15 });
         LootGenerationFactory.MutateQuestItem(axe);
-        var t6Quality = LootGenerationFactory.GetQuestItemRollRanges(axe, axe.Weenie).Single(range => range.Stat == "Bonus to Attack Skill").Quality.Value;
+        var t5Quality = LootGenerationFactory.GetQuestItemRollRanges(axe, axe.Weenie).Single(range => range.Stat == "Bonus to Attack Skill").Quality.Value;
 
         Assert.IsTrue(UpgradeKit.UpgradeItem(null, axe, 250));
 
         AssertRange(LootGenerationFactory.GetQuestItemRollRanges(axe, axe.Weenie).Single(range => range.Stat == "Bonus to Attack Skill"), 17.5, 27.5, (axe.WeaponOffense.Value - 1) * 100);
-        Assert.AreEqual(t6Quality, LootGenerationFactory.GetQuestItemRollRanges(axe, axe.Weenie).Single(range => range.Stat == "Bonus to Attack Skill").Quality.Value, 1e-6);
+        Assert.AreEqual(t5Quality, LootGenerationFactory.GetQuestItemRollRanges(axe, axe.Weenie).Single(range => range.Stat == "Bonus to Attack Skill").Quality.Value, 1e-6);
     }
 
     [TestMethod]
@@ -626,19 +626,19 @@ public class QuestItemMutationTests
         {
             var staff = CreateCaster(Skill.LifeMagic, 230, 1.84, 1.84);
             LootGenerationFactory.MutateQuestItem(staff);
-            var t6Roll = staff.BaseElementalDamageMod.Value;
+            var t5Roll = staff.BaseElementalDamageMod.Value;
 
             Assert.IsTrue(UpgradeKit.UpgradeItem(null, staff, 250));
 
             // the elemental roll is rescaled on the ladder, and restoration follows it on the Nether ladder, so the
             // restoration tinks must be off it first
-            var t7Roll = staff.BaseElementalDamageMod.Value;
-            var t7Restoration = staff.BaseWeaponRestorationSpellsMod.Value;
+            var t6Roll = staff.BaseElementalDamageMod.Value;
+            var t6Restoration = staff.BaseWeaponRestorationSpellsMod.Value;
             Assert.AreEqual(5, staff.QuestItemTinks);
-            Assert.AreEqual(ScaleUpCasterDamageModToT7(t6Roll), t7Roll, 1e-5);
-            Assert.AreEqual(t7Roll, staff.ElementalDamageMod.Value, 1e-6);
-            Assert.AreEqual(QuestItemMutation.GetCasterRestorationMod(6, t7Roll, true), t7Restoration, 1e-5);
-            Assert.AreEqual(t7Restoration * (1 + 5 * Salvage.LavenderJadeTinkPercent), staff.WeaponRestorationSpellsMod.Value, 1e-5);
+            Assert.AreEqual(ScaleUpCasterDamageModToT6(t5Roll), t6Roll, 1e-5);
+            Assert.AreEqual(t6Roll, staff.ElementalDamageMod.Value, 1e-6);
+            Assert.AreEqual(QuestItemMutation.GetCasterRestorationMod(6, t6Roll, true), t6Restoration, 1e-5);
+            Assert.AreEqual(t6Restoration * (1 + 5 * Salvage.LavenderJadeTinkPercent), staff.WeaponRestorationSpellsMod.Value, 1e-5);
         }
     }
 
@@ -650,30 +650,30 @@ public class QuestItemMutationTests
         Assert.AreEqual((current - low) / (high - low), range.Quality.Value, 1e-6, range.Stat);
     }
 
-    // ScaleUpDamage's arithmetic for AxeLarge, T6 (47-62) to T7 (69-92)
-    private static int ScaleUpAxeLargeDamageToT7(int t6Damage)
+    // ScaleUpDamage's arithmetic for AxeLarge, T5 (47-62) to T6 (69-92)
+    private static int ScaleUpAxeLargeDamageToT6(int t5Damage)
     {
-        var (t6Minimum, t6Maximum) = AxeLargeRange(5);
-        var (t7Minimum, t7Maximum) = AxeLargeRange(6);
-        var rollPercentile = (float)(t6Damage - t6Minimum) / (t6Maximum - t6Minimum);
-        return Convert.ToInt32(t7Minimum + (t7Maximum - t7Minimum) * rollPercentile);
+        var (t5Minimum, t5Maximum) = AxeLargeRange(5);
+        var (t6Minimum, t6Maximum) = AxeLargeRange(6);
+        var rollPercentile = (float)(t5Damage - t5Minimum) / (t5Maximum - t5Minimum);
+        return Convert.ToInt32(t6Minimum + (t6Maximum - t6Minimum) * rollPercentile);
     }
 
-    // ScaleUpDamageMod's arithmetic for BowLarge, T6 to T7
-    private static double ScaleUpBowLargeDamageModToT7(double t6DamageMod)
+    // ScaleUpDamageMod's arithmetic for BowLarge, T5 to T6
+    private static double ScaleUpBowLargeDamageModToT6(double t5DamageMod)
     {
-        var t6Minimum = LootTables.GetMissileCasterSubtypeMinimumDamage(LootTables.WeaponSubtype.BowLarge, 5);
-        var t6Range = LootTables.GetMissileCasterSubtypeDamageRange(LootTables.WeaponSubtype.BowLarge, 5);
-        var t7Minimum = LootTables.GetMissileCasterSubtypeMinimumDamage(LootTables.WeaponSubtype.BowLarge, 6);
-        var t7Range = LootTables.GetMissileCasterSubtypeDamageRange(LootTables.WeaponSubtype.BowLarge, 6);
-        var rollPercentile = (float)(t6DamageMod - t6Minimum) / t6Range;
-        return t7Minimum + t7Range * rollPercentile;
+        var t5Minimum = LootTables.GetMissileCasterSubtypeMinimumDamage(LootTables.WeaponSubtype.BowLarge, 5);
+        var t5Range = LootTables.GetMissileCasterSubtypeDamageRange(LootTables.WeaponSubtype.BowLarge, 5);
+        var t6Minimum = LootTables.GetMissileCasterSubtypeMinimumDamage(LootTables.WeaponSubtype.BowLarge, 6);
+        var t6Range = LootTables.GetMissileCasterSubtypeDamageRange(LootTables.WeaponSubtype.BowLarge, 6);
+        var rollPercentile = (float)(t5DamageMod - t5Minimum) / t5Range;
+        return t6Minimum + t6Range * rollPercentile;
     }
 
     // the loot range of a large axe (CreateMeleeWeapon's Battle Axe speed and variance) at tier index t
     private static (int Minimum, int Maximum) AxeLargeRange(int tier)
     {
-        var (minimum, maximum) = LootGenerationFactory.GetMeleeDamageRollRange(CreateMeleeWeapon(LootTables.WeaponSubtype.AxeLarge, 10, 230), tier + 1);
+        var (minimum, maximum) = LootGenerationFactory.GetMeleeDamageRollRange(CreateMeleeWeapon(LootTables.WeaponSubtype.AxeLarge, 10, 230), tier);
 
         return ((int)Math.Round(minimum), (int)Math.Round(maximum));
     }
@@ -686,13 +686,13 @@ public class QuestItemMutationTests
         return (minimum, minimum + LootTables.GetMissileCasterSubtypeDamageRange(LootTables.WeaponSubtype.BowLarge, tier));
     }
 
-    // ScaleUpElementalAndRestoMod's arithmetic for a war-scale caster mod, T6 (2.5-3.75) to T7 (3.5-4.75)
-    private static double ScaleUpCasterDamageModToT7(double t6Mod)
+    // ScaleUpElementalAndRestoMod's arithmetic for a war-scale caster mod, T5 (2.5-3.75) to T6 (3.5-4.75)
+    private static double ScaleUpCasterDamageModToT6(double t5Mod)
     {
-        var (t6Minimum, t6Maximum) = QuestItemMutation.GetCasterDamageModRange(5);
-        var (t7Minimum, t7Maximum) = QuestItemMutation.GetCasterDamageModRange(6);
-        var rollPercentile = (float)(t6Mod - t6Minimum) / (float)(t6Maximum - t6Minimum);
-        return t7Minimum + (t7Maximum - t7Minimum) * rollPercentile;
+        var (t5Minimum, t5Maximum) = QuestItemMutation.GetCasterDamageModRange(5);
+        var (t6Minimum, t6Maximum) = QuestItemMutation.GetCasterDamageModRange(6);
+        var rollPercentile = (float)(t5Mod - t5Minimum) / (float)(t5Maximum - t5Minimum);
+        return t6Minimum + (t6Maximum - t6Minimum) * rollPercentile;
     }
 
     private static void AssertBetween(double minimum, double maximum, double value)

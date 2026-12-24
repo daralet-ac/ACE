@@ -560,7 +560,7 @@ public static class WorldObjectFactory
     /// </summary>
     public static WorldObject CreateNewWorldObject(
         PropertiesCreateList item,
-        int tier = 1,
+        int tier = 0,
         float frigidBonus = 1.0f,
         string creatureName = null
     )

@@ -59,11 +59,11 @@ public static class SigilTrinketWcids
                 {
                     default: // blue only
                         return SigilScarabWcids[0];
-                    case 6: // even chance between blue / yellow
-                    case 7:
+                    case 5: // even chance between blue / yellow
+                    case 6:
                         var rng = ThreadSafeRandom.Next(0, 1);
                         return SigilScarabWcids[rng];
-                    case 8: // even chance between blue / yellow / red
+                    case 7: // even chance between blue / yellow / red
                         rng = ThreadSafeRandom.Next(0, 2);
                         return SigilScarabWcids[rng];
                 }
@@ -72,11 +72,11 @@ public static class SigilTrinketWcids
                 {
                     default: // blue only
                         return SigilCompassWcids[0];
-                    case 6: // even chance between blue / yellow
-                    case 7:
+                    case 5: // even chance between blue / yellow
+                    case 6:
                         var rng = ThreadSafeRandom.Next(0, 1);
                         return SigilCompassWcids[rng];
-                    case 8: // even chance between blue / yellow / red
+                    case 7: // even chance between blue / yellow / red
                         rng = ThreadSafeRandom.Next(0, 2);
                         return SigilCompassWcids[rng];
                 }
@@ -85,11 +85,11 @@ public static class SigilTrinketWcids
                 {
                     default: // blue only
                         return SigilPuzzleBoxWcids[0];
-                    case 6: // even chance between blue / yellow
-                    case 7:
+                    case 5: // even chance between blue / yellow
+                    case 6:
                         var rng = ThreadSafeRandom.Next(0, 1);
                         return SigilPuzzleBoxWcids[rng];
-                    case 8: // even chance between blue / yellow / red
+                    case 7: // even chance between blue / yellow / red
                         rng = ThreadSafeRandom.Next(0, 2);
                         return SigilPuzzleBoxWcids[rng];
                 }
@@ -98,11 +98,11 @@ public static class SigilTrinketWcids
                 {
                     default: // blue only
                         return SigilPocketWatchWcids[0];
-                    case 6: // even chance between blue / yellow
-                    case 7:
+                    case 5: // even chance between blue / yellow
+                    case 6:
                         var rng = ThreadSafeRandom.Next(0, 1);
                         return SigilPocketWatchWcids[rng];
-                    case 8: // even chance between blue / yellow / red
+                    case 7: // even chance between blue / yellow / red
                         rng = ThreadSafeRandom.Next(0, 2);
                         return SigilPocketWatchWcids[rng];
                 }
@@ -111,11 +111,11 @@ public static class SigilTrinketWcids
                 {
                     default: // blue only
                         return SigilTopWcids[0];
-                    case 6: // even chance between blue / yellow
-                    case 7:
+                    case 5: // even chance between blue / yellow
+                    case 6:
                         var rng = ThreadSafeRandom.Next(0, 1);
                         return SigilTopWcids[rng];
-                    case 8: // even chance between blue / yellow / red
+                    case 7: // even chance between blue / yellow / red
                         rng = ThreadSafeRandom.Next(0, 2);
                         return SigilTopWcids[rng];
                 }
@@ -124,11 +124,11 @@ public static class SigilTrinketWcids
                 {
                     default: // blue only
                         return SigilGoggleWcids[0];
-                    case 6: // even chance between blue / yellow
-                    case 7:
+                    case 5: // even chance between blue / yellow
+                    case 6:
                         var rng = ThreadSafeRandom.Next(0, 1);
                         return SigilGoggleWcids[rng];
-                    case 8: // even chance between blue / yellow / red
+                    case 7: // even chance between blue / yellow / red
                         rng = ThreadSafeRandom.Next(0, 2);
                         return SigilGoggleWcids[rng];
                 }

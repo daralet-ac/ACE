@@ -47,10 +47,10 @@ public class CreateInventoryUnstableLoot
             return;
         }
 
-        if (!int.TryParse(parameters[1], out var tier) || tier < 1 || tier > 8)
+        if (!int.TryParse(parameters[1], out var tier) || tier < 0 || tier > 7)
         {
             session.Network.EnqueueSend(
-                new GameMessageSystemChat("Tier must be a number between 1 and 8.", ChatMessageType.Broadcast)
+                new GameMessageSystemChat("Tier must be a number between 0 and 7.", ChatMessageType.Broadcast)
             );
             return;
         }

@@ -667,18 +667,18 @@ public partial class MarketRepository
     // Launchers (Bow/Crossbow/Atlatl) carry no Damage/DamageVariance of their own — only a
     // DamageMod multiplier applied to whatever ammo is loaded, which isn't part of the item
     // snapshot. For a comparable DPS figure, we substitute the AmmoDam value from the matching
-    // ItemTier (1-8) in the project's verified per-tier missile table (weapontierdata.js
+    // ItemTier (0-7) in the project's verified per-tier missile table (weapontierdata.js
     // MISSILE_WEAPON_TIERS) — AmmoDam only varies by launcher type, not by Large/Small.
     private static readonly int[] AmmoDamByTierBow = { 6, 8, 10, 12, 14, 16, 18, 20 };
     private static readonly int[] AmmoDamByTierCrossbow = { 9, 12, 15, 18, 21, 24, 27, 30 };
     private static readonly int[] AmmoDamByTierAtlatl = { 12, 16, 20, 24, 28, 32, 36, 40 };
 
     private static string AmmoDamSqlCase(int[] ammoDamByTier) =>
-        "CASE ItemTier " + string.Join(" ", ammoDamByTier.Select((v, i) => $"WHEN {i + 1} THEN {v}")) + " ELSE NULL END";
+        "CASE ItemTier " + string.Join(" ", ammoDamByTier.Select((v, i) => $"WHEN {i} THEN {v}")) + " ELSE NULL END";
 
     // Casters (both War and Life Magic) don't swing/reload at all — DPS is instead modeled on
     // casting a common Bolt spell (Force/Flame/Frost/Acid/Lightning Bolt) at spell level = the
-    // item's own ItemTier. Cast time is fixed per tier (1.04s base + a per-tier windup, NOT
+    // item's own ItemTier + 1. Cast time is fixed per tier (1.04s base + a per-tier windup, NOT
     // moddable by WeaponTime/Quickness the way melee/missile swing speed is) and damage is the
     // tier's Bolt damage range midpoint, scaled by the item's own ElementalDamageMod — which Life
     // Magic casters also roll (at half the War Magic rate; see LootGenerationFactory_Caster.cs),
@@ -689,7 +689,7 @@ public partial class MarketRepository
     private static readonly double[] BoltAvgDamageByTier = { 9, 9, 18, 27, 36, 45, 54, 63 };
 
     private static string WarMagicBoltDpsSqlCase() =>
-        "CASE ItemTier " + string.Join(" ", BoltAvgDamageByTier.Select((dmg, i) => $"WHEN {i + 1} THEN {(dmg / BoltCastCycleTimeByTier[i]).ToString(System.Globalization.CultureInfo.InvariantCulture)}")) + " ELSE NULL END";
+        "CASE ItemTier " + string.Join(" ", BoltAvgDamageByTier.Select((dmg, i) => $"WHEN {i} THEN {(dmg / BoltCastCycleTimeByTier[i]).ToString(System.Globalization.CultureInfo.InvariantCulture)}")) + " ELSE NULL END";
 
     // DPS — a "weapon-only" reference figure, since a market listing has no wielder: one hit's damage times attacks a
     // second, 60 / WeaponTime (so it agrees with the atk/s the player plugin shows):
@@ -943,7 +943,7 @@ public partial class MarketRepository
             ItemWeenieClassId = (facts.UInt("ItemWeenieClassId") ?? 0),
             ListedPrice = (facts.Int("ListedPrice") ?? 0),
             ItemTier = itemTier,
-            MarketVendorTier = (facts.Int("MarketVendorTier") ?? 0),
+            MarketVendorTier = (facts.Int("MarketVendorTier") ?? -1),
             CreatedAtUtc = (facts.Date("CreatedAtUtc") ?? default),
             ExpiresAtUtc = (facts.Date("ExpiresAtUtc") ?? default),
             ItemName = itemName,
@@ -1288,12 +1288,12 @@ public partial class MarketRepository
 
         if (isCaster && weaponSkill is SkillWarMagic or SkillLifeMagic)
         {
-            if (!itemTier.HasValue || itemTier.Value < 1 || itemTier.Value > BoltAvgDamageByTier.Length)
+            if (!itemTier.HasValue || itemTier.Value < 0 || itemTier.Value >= BoltAvgDamageByTier.Length)
             {
                 return null;
             }
 
-            var i = itemTier.Value - 1;
+            var i = itemTier.Value;
             return (BoltAvgDamageByTier[i] * (elementalDamageMod ?? 1.0), BoltCastCycleTimeByTier[i]);
         }
 
@@ -1341,12 +1341,12 @@ public partial class MarketRepository
 
     private static double? AmmoDamage(int[] ammoDamByTier, int? itemTier, double? damageMod)
     {
-        if (!itemTier.HasValue || itemTier.Value < 1 || itemTier.Value > ammoDamByTier.Length)
+        if (!itemTier.HasValue || itemTier.Value < 0 || itemTier.Value >= ammoDamByTier.Length)
         {
             return null;
         }
 
-        return ammoDamByTier[itemTier.Value - 1] * (damageMod ?? 1.0);
+        return ammoDamByTier[itemTier.Value] * (damageMod ?? 1.0);
     }
 
     private static string? ComputeIconEffect(int? damageType, int? spellCount)

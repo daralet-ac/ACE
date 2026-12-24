@@ -37,7 +37,7 @@ public static partial class LootGenerationFactory
             return;
         }
 
-        var tier = Math.Clamp(profile.Tier - 1, 1, 7);
+        var tier = Math.Clamp(profile.Tier, 1, 7);
 
         // Keep level requirement slot for item-level gating
         sigilTrinket.WieldRequirements2 = WieldRequirement.Level;
@@ -148,7 +148,7 @@ public static partial class LootGenerationFactory
     private static int RollSigilTrinketLevel(TreasureDeath profile)
     {
         var roll = 100 * GetDiminishingRoll(profile);
-        var tier = Math.Clamp(profile.Tier - 1, 1, 7);
+        var tier = Math.Clamp(profile.Tier, 1, 7);
 
         var bonusLevel = roll switch
         {

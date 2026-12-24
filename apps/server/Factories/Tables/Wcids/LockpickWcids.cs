@@ -7,41 +7,41 @@ namespace ACE.Server.Factories.Tables.Wcids;
 
 public static class LockpickWcids
 {
-    private static ChanceTable<WeenieClassName> T1_Chances = new ChanceTable<WeenieClassName>()
+    private static ChanceTable<WeenieClassName> T0_Chances = new ChanceTable<WeenieClassName>()
     {
         (WeenieClassName.lockpickplain, 0.75f),
         (WeenieClassName.lockpickreliable, 0.25f),
     };
 
-    private static ChanceTable<WeenieClassName> T2_Chances = new ChanceTable<WeenieClassName>()
+    private static ChanceTable<WeenieClassName> T1_Chances = new ChanceTable<WeenieClassName>()
     {
         (WeenieClassName.lockpickplain, 0.25f),
         (WeenieClassName.lockpickreliable, 0.50f),
         (WeenieClassName.lockpickgood, 0.25f),
     };
 
-    private static ChanceTable<WeenieClassName> T3_Chances = new ChanceTable<WeenieClassName>()
+    private static ChanceTable<WeenieClassName> T2_Chances = new ChanceTable<WeenieClassName>()
     {
         (WeenieClassName.lockpickreliable, 0.25f),
         (WeenieClassName.lockpickgood, 0.50f),
         (WeenieClassName.lockpickexcell, 0.25f),
     };
 
-    private static ChanceTable<WeenieClassName> T4_Chances = new ChanceTable<WeenieClassName>()
+    private static ChanceTable<WeenieClassName> T3_Chances = new ChanceTable<WeenieClassName>()
     {
         (WeenieClassName.lockpickgood, 0.25f),
         (WeenieClassName.lockpickexcell, 0.50f),
         (WeenieClassName.lockpicksuperb, 0.25f),
     };
 
-    private static ChanceTable<WeenieClassName> T5_Chances = new ChanceTable<WeenieClassName>()
+    private static ChanceTable<WeenieClassName> T4_Chances = new ChanceTable<WeenieClassName>()
     {
         (WeenieClassName.lockpickexcell, 0.25f),
         (WeenieClassName.lockpicksuperb, 0.50f),
         (WeenieClassName.lockpickpeer, 0.25f),
     };
 
-    private static ChanceTable<WeenieClassName> T6_T8_Chances = new ChanceTable<WeenieClassName>()
+    private static ChanceTable<WeenieClassName> T5_T7_Chances = new ChanceTable<WeenieClassName>()
     {
         (WeenieClassName.lockpicksuperb, 0.25f),
         (WeenieClassName.lockpickpeer, 0.75f),
@@ -49,20 +49,20 @@ public static class LockpickWcids
 
     private static readonly List<ChanceTable<WeenieClassName>> lockpickTiers = new List<ChanceTable<WeenieClassName>>()
     {
+        T0_Chances,
         T1_Chances,
         T2_Chances,
         T3_Chances,
         T4_Chances,
-        T5_Chances,
-        T6_T8_Chances,
-        T6_T8_Chances,
-        T6_T8_Chances,
+        T5_T7_Chances,
+        T5_T7_Chances,
+        T5_T7_Chances,
     };
 
     public static WeenieClassName Roll(TreasureDeath profile)
     {
-        // todo: verify t7 / t8 chances
-        var table = lockpickTiers[profile.Tier - 1];
+        // todo: verify t6 / t7 chances
+        var table = lockpickTiers[profile.Tier];
 
         return table.Roll(profile.LootQualityMod);
     }

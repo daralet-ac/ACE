@@ -7,7 +7,7 @@ namespace ACE.Server.Factories.Tables.Wcids.Weapons;
 
 public static class BowWcids
 {
-    private static ChanceTable<WeenieClassName> BowWcids_All_T1_T5 = new ChanceTable<WeenieClassName>(
+    private static ChanceTable<WeenieClassName> BowWcids_All_T0_T4 = new ChanceTable<WeenieClassName>(
         ChanceTableType.Weight
     )
     {
@@ -19,7 +19,7 @@ public static class BowWcids
         (WeenieClassName.shouyumi, 2.0f),
     };
 
-    private static ChanceTable<WeenieClassName> BowWcids_All_T6_T8 = new ChanceTable<WeenieClassName>(
+    private static ChanceTable<WeenieClassName> BowWcids_All_T5_T7 = new ChanceTable<WeenieClassName>(
         ChanceTableType.Weight
     )
     {
@@ -45,7 +45,7 @@ public static class BowWcids
         (WeenieClassName.ace31801_electriccompoundbow, 1.0f),
     };
 
-    private static ChanceTable<WeenieClassName> BowWcids_Aluvian_T1_T5 = new ChanceTable<WeenieClassName>(
+    private static ChanceTable<WeenieClassName> BowWcids_Aluvian_T0_T4 = new ChanceTable<WeenieClassName>(
         ChanceTableType.Weight
     )
     {
@@ -53,7 +53,7 @@ public static class BowWcids
         (WeenieClassName.bowlong, 1.0f),
     };
 
-    private static ChanceTable<WeenieClassName> BowWcids_Aluvian_T6_T8 = new ChanceTable<WeenieClassName>(
+    private static ChanceTable<WeenieClassName> BowWcids_Aluvian_T5_T7 = new ChanceTable<WeenieClassName>(
         ChanceTableType.Weight
     )
     {
@@ -75,7 +75,7 @@ public static class BowWcids
         (WeenieClassName.ace31801_electriccompoundbow, 1.0f),
     };
 
-    private static ChanceTable<WeenieClassName> BowWcids_Gharundim_T1_T5 = new ChanceTable<WeenieClassName>(
+    private static ChanceTable<WeenieClassName> BowWcids_Gharundim_T0_T4 = new ChanceTable<WeenieClassName>(
         ChanceTableType.Weight
     )
     {
@@ -83,7 +83,7 @@ public static class BowWcids
         (WeenieClassName.yag, 1.0f),
     };
 
-    private static ChanceTable<WeenieClassName> BowWcids_Gharundim_T6_T8 = new ChanceTable<WeenieClassName>(
+    private static ChanceTable<WeenieClassName> BowWcids_Gharundim_T5_T7 = new ChanceTable<WeenieClassName>(
         ChanceTableType.Weight
     )
     {
@@ -105,7 +105,7 @@ public static class BowWcids
         (WeenieClassName.ace31801_electriccompoundbow, 1.0f),
     };
 
-    private static ChanceTable<WeenieClassName> BowWcids_Sho_T1_T5 = new ChanceTable<WeenieClassName>(
+    private static ChanceTable<WeenieClassName> BowWcids_Sho_T0_T4 = new ChanceTable<WeenieClassName>(
         ChanceTableType.Weight
     )
     {
@@ -113,7 +113,7 @@ public static class BowWcids
         (WeenieClassName.shouyumi, 1.0f),
     };
 
-    private static ChanceTable<WeenieClassName> BowWcids_Sho_T6_T8 = new ChanceTable<WeenieClassName>(
+    private static ChanceTable<WeenieClassName> BowWcids_Sho_T5_T7 = new ChanceTable<WeenieClassName>(
         ChanceTableType.Weight
     )
     {
@@ -142,46 +142,46 @@ public static class BowWcids
         switch (heritage)
         {
             case TreasureHeritageGroup.Aluvian:
-                if (tier > 5)
+                if (tier > 4)
                 {
-                    weapon = BowWcids_Aluvian_T6_T8.Roll();
+                    weapon = BowWcids_Aluvian_T5_T7.Roll();
                 }
                 else
                 {
-                    weapon = BowWcids_Aluvian_T1_T5.Roll();
+                    weapon = BowWcids_Aluvian_T0_T4.Roll();
                 }
 
                 break;
             case TreasureHeritageGroup.Gharundim:
-                if (tier > 5)
+                if (tier > 4)
                 {
-                    weapon = BowWcids_Gharundim_T6_T8.Roll();
+                    weapon = BowWcids_Gharundim_T5_T7.Roll();
                 }
                 else
                 {
-                    weapon = BowWcids_Gharundim_T1_T5.Roll();
+                    weapon = BowWcids_Gharundim_T0_T4.Roll();
                 }
 
                 break;
             case TreasureHeritageGroup.Sho:
-                if (tier > 5)
+                if (tier > 4)
                 {
-                    weapon = BowWcids_Sho_T6_T8.Roll();
+                    weapon = BowWcids_Sho_T5_T7.Roll();
                 }
                 else
                 {
-                    weapon = BowWcids_Sho_T1_T5.Roll();
+                    weapon = BowWcids_Sho_T0_T4.Roll();
                 }
 
                 break;
             default:
-                if (tier > 5)
+                if (tier > 4)
                 {
-                    weapon = BowWcids_All_T6_T8.Roll();
+                    weapon = BowWcids_All_T5_T7.Roll();
                 }
                 else
                 {
-                    weapon = BowWcids_All_T1_T5.Roll();
+                    weapon = BowWcids_All_T0_T4.Roll();
                 }
 
                 break;
@@ -197,42 +197,42 @@ public static class BowWcids
 
     static BowWcids()
     {
-        foreach (var entry in BowWcids_Aluvian_T1_T5)
+        foreach (var entry in BowWcids_Aluvian_T0_T4)
         {
             _combined.TryAdd(entry.result, TreasureWeaponType.Bow);
         }
 
-        foreach (var entry in BowWcids_Aluvian_T6_T8)
+        foreach (var entry in BowWcids_Aluvian_T5_T7)
         {
             _combined.TryAdd(entry.result, TreasureWeaponType.Bow);
         }
 
-        foreach (var entry in BowWcids_Gharundim_T1_T5)
+        foreach (var entry in BowWcids_Gharundim_T0_T4)
         {
             _combined.TryAdd(entry.result, TreasureWeaponType.Bow);
         }
 
-        foreach (var entry in BowWcids_Gharundim_T6_T8)
+        foreach (var entry in BowWcids_Gharundim_T5_T7)
         {
             _combined.TryAdd(entry.result, TreasureWeaponType.Bow);
         }
 
-        foreach (var entry in BowWcids_Sho_T1_T5)
+        foreach (var entry in BowWcids_Sho_T0_T4)
         {
             _combined.TryAdd(entry.result, TreasureWeaponType.Bow);
         }
 
-        foreach (var entry in BowWcids_Sho_T6_T8)
+        foreach (var entry in BowWcids_Sho_T5_T7)
         {
             _combined.TryAdd(entry.result, TreasureWeaponType.Bow);
         }
 
-        foreach (var entry in BowWcids_All_T1_T5)
+        foreach (var entry in BowWcids_All_T0_T4)
         {
             _combined.TryAdd(entry.result, TreasureWeaponType.Bow);
         }
 
-        foreach (var entry in BowWcids_All_T6_T8)
+        foreach (var entry in BowWcids_All_T5_T7)
         {
             _combined.TryAdd(entry.result, TreasureWeaponType.Bow);
         }

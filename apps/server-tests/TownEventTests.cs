@@ -511,16 +511,16 @@ public class TownEventTests
     [TestMethod]
     public void CrateLoot_RollsAtTheCratesTierAndQuality()
     {
-        var profile = new ACE.Database.Models.World.TreasureDeath { TreasureType = 10059, Tier = 2, LootQualityMod = 0, MagicItemChance = 100 };
+        var profile = new ACE.Database.Models.World.TreasureDeath { TreasureType = 10059, Tier = 1, LootQualityMod = 0, MagicItemChance = 100 };
 
-        var treasure = ACE.Server.WorldObjects.Gem.GetCrateTreasure(profile, 8, 0.5);
+        var treasure = ACE.Server.WorldObjects.Gem.GetCrateTreasure(profile, 7, 0.5);
 
-        Assert.AreEqual(8, treasure.Tier);
+        Assert.AreEqual(7, treasure.Tier);
         Assert.AreEqual(0.5f, treasure.LootQualityMod, 1e-6f);
         Assert.AreEqual(100, treasure.MagicItemChance);
 
         // the shared profile isn't touched
-        Assert.AreEqual(2, profile.Tier);
+        Assert.AreEqual(1, profile.Tier);
         Assert.AreEqual(0f, profile.LootQualityMod, 1e-6f);
 
         // and quality raises the rolls loot uses for its stats: 0.5 lifts the floor from 0 to about 0.155

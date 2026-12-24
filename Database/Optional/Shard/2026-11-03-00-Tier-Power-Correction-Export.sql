@@ -1,6 +1,8 @@
 /*
  * Tier power correction: export from the shard BACKUP taken before migrate-tier-power.
  *
+ * The backup has tiers in property 10007, counted 1-8; the command takes them 0-7, so the query lists them one lower.
+ *
  * Read-only. Lists every loot melee, thrown and launcher weapon with the Damage (or DamageMod) it rolled, for the
  * correct-tier-power-damage admin command, which puts back the damage the migration placed too low.
  *
@@ -13,7 +15,7 @@
 
 SELECT b.id,
        b.weenie_Class_Id AS wcid,
-       tier.value AS tier,
+       tier.value - 1 AS loot_tier,
        damage.value AS damage,
        base_damage.value AS base_damage,
        damage_mod.value AS damage_mod,

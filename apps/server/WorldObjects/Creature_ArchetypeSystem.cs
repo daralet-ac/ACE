@@ -1144,7 +1144,7 @@ partial class Creature
         var weightedEnemyDamage = TierPower.GetIncomingPercent(tier, statWeight);
         if (CurrentLandblock is not null && CurrentLandblock.IsFellowshipRequired())
         {
-            weightedEnemyDamage = TierPower.FellowshipIncomingPercent; // capstone dps setting: the T6 rate
+            weightedEnemyDamage = TierPower.FellowshipIncomingPercent; // capstone dps setting: the T5 rate
         }
 
         var weightedPlayerHealth = (
@@ -1236,7 +1236,7 @@ partial class Creature
         var weightedEnemyDamage = TierPower.GetIncomingPercent(tier, statWeight);
         if (CurrentLandblock is not null && CurrentLandblock.IsFellowshipRequired())
         {
-            weightedEnemyDamage = TierPower.FellowshipIncomingPercent; // capstone dps setting: the T6 rate
+            weightedEnemyDamage = TierPower.FellowshipIncomingPercent; // capstone dps setting: the T5 rate
         }
 
         var weightedPlayerHealth = (avgPlayerHealth[tier] + (avgPlayerHealth[tier + 1] - avgPlayerHealth[tier]) * statWeight);
@@ -1277,7 +1277,7 @@ partial class Creature
             * lethality;
 
         // base spell damage
-        var baseSpellDamage = TierPower.GetAvgSpellDamage(tier + 1);
+        var baseSpellDamage = TierPower.GetAvgSpellDamage(tier);
 
 
         if (DebugArchetypeSystem)

@@ -9,7 +9,10 @@ public class MarketListing
     public int Id { get; set; }
     public uint ItemWeenieClassId { get; set; }
     public int ListedPrice { get; set; }
+    /// <summary>0-7, or null for an item with no tier</summary>
     public int? ItemTier { get; set; }
+
+    /// <summary>0-7, or -1 for the vendor that takes items of any tier</summary>
     public int MarketVendorTier { get; set; }
     public DateTime CreatedAtUtc { get; set; }
     public DateTime ExpiresAtUtc { get; set; }

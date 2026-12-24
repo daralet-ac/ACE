@@ -107,7 +107,7 @@ public static partial class LootGenerationFactory
 
         // Add element to weapons above starter tier:
         // Longbow, Shortbow, Nayin, Shouyumi, Yag, Yumi, Warbow, Heavy Xbow, Light Xbow, Atlatl, Royal Atlatl
-        if (wo.Tier > 1)
+        if (wo.Tier > 0)
         {
             uint[] nonElementalMissileWeapons = { 306, 307, 334, 341, 360, 363, 30625, 311, 312, 12463, 20640 };
             if (nonElementalMissileWeapons.Contains(wo.WeenieClassId))
@@ -486,7 +486,7 @@ public static partial class LootGenerationFactory
 
     /// <summary>
     /// The DamageMod range a launcher rolled in at a tier before the tier rework: sized so the tier's previous weapon DPS
-    /// comes out of its previous ammo at this attack speed. Tier 1 launchers still roll in it, and workmanship
+    /// comes out of its previous ammo at this attack speed. Tier 0 launchers still roll in it, and workmanship
     /// compares launchers on it.
     /// </summary>
     internal static (double Minimum, double Maximum) GetPreviousLauncherDamageModRange(Skill weaponSkill, int tier, double hitsPerSecond)
@@ -531,12 +531,12 @@ public static partial class LootGenerationFactory
         var damageRoll = GetDiminishingRoll(profile);
         var hitsPerSecond = GetWeaponHitsPerSecond(wo, profile.Tier);
 
-        // the mod this roll gave before the tier rework: tier 1 keeps it, and workmanship is fitted to that scale
+        // the mod this roll gave before the tier rework: tier 0 keeps it, and workmanship is fitted to that scale
         var previousRange = GetPreviousLauncherDamageModRange(wo.WeaponSkill, tier, hitsPerSecond);
         var previousDamageMod = previousRange.Minimum + (previousRange.Maximum - previousRange.Minimum) * damageRoll;
 
-        // from tier 2 up, launchers roll in the multiplier ranges casters share (TierPower); ammo carries the rest
-        if (tier <= 1)
+        // from tier 1 up, launchers roll in the multiplier ranges casters share (TierPower); ammo carries the rest
+        if (tier <= 0)
         {
             wo.DamageMod = previousDamageMod;
         }
@@ -547,7 +547,7 @@ public static partial class LootGenerationFactory
         }
 
         // max possible damage (for workmanship)
-        var maximumPreviousDamageMod = GetPreviousLauncherDamageModRange(wo.WeaponSkill, 8, hitsPerSecond).Maximum;
+        var maximumPreviousDamageMod = GetPreviousLauncherDamageModRange(wo.WeaponSkill, 7, hitsPerSecond).Maximum;
 
         damageModPercentile = (previousDamageMod - 1) / (maximumPreviousDamageMod - 1);
         //Console.WriteLine($"damMod: {wo.DamageMod - 1} maxDamMod: {maxPossibleDamageMod} damModPercentile: {damageModPercentile}");

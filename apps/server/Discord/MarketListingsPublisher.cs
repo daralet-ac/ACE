@@ -28,14 +28,14 @@ public static class MarketListingsPublisher
 
     private static readonly IReadOnlyList<TierTarget> TierTargets =
     [
-        new(new("MiscThread", 0, 90), 0, "Miscellaneous Wares"),
-        new(new("Tier1Thread", 0, 90), 2, "Crude Wares"),
-        new(new("Tier2Thread", 0, 90), 3, "Common Wares"),
-        new(new("Tier3Thread", 0, 90), 4, "Fine Wares"),
-        new(new("Tier4Thread", 0, 90), 5, "Superior Wares"),
-        new(new("Tier5Thread", 0, 90), 6, "Exceptional Wares"),
-        new(new("Tier6Thread", 0, 90), 7, "Exquisite Wares"),
-        new(new("Tier7Thread", 0, 90), 8, "Peerless Wares"),
+        new(new("MiscThread", 0, 90), PlayerMarketVendorFilter.UntieredVendorTier, "Miscellaneous Wares"),
+        new(new("Tier1Thread", 0, 90), 1, "Crude Wares"),
+        new(new("Tier2Thread", 0, 90), 2, "Common Wares"),
+        new(new("Tier3Thread", 0, 90), 3, "Fine Wares"),
+        new(new("Tier4Thread", 0, 90), 4, "Superior Wares"),
+        new(new("Tier5Thread", 0, 90), 5, "Exceptional Wares"),
+        new(new("Tier6Thread", 0, 90), 6, "Exquisite Wares"),
+        new(new("Tier7Thread", 0, 90), 7, "Peerless Wares"),
     ];
 
     private static MarketChannelTarget LiveTargetDefaults = new("MarketLiveListings", 0, 20);

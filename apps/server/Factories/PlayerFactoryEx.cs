@@ -909,7 +909,7 @@ public static class PlayerFactoryEx
         AddCommonInventory(player, RelicAlduressa);
 
         // Create a dummy treasure profile for passing in tier value
-        var profile = new Database.Models.World.TreasureDeath { Tier = 7, LootQualityMod = 0 };
+        var profile = new Database.Models.World.TreasureDeath { Tier = 6, LootQualityMod = 0 };
 
         for (var i = 0; i < 12; i++)
         {
@@ -956,7 +956,7 @@ public static class PlayerFactoryEx
         AddCommonInventory(player, NobleRelic);
 
         // Create a dummy treasure profile for passing in tier value
-        var profile = new Database.Models.World.TreasureDeath { Tier = 7, LootQualityMod = 0 };
+        var profile = new Database.Models.World.TreasureDeath { Tier = 6, LootQualityMod = 0 };
 
         for (var i = 0; i < 12; i++)
         {
@@ -1004,7 +1004,7 @@ public static class PlayerFactoryEx
         AddCommonInventory(player, AncientRelic);
 
         // Create a dummy treasure profile for passing in tier value
-        var profile = new Database.Models.World.TreasureDeath { Tier = 7, LootQualityMod = 0 };
+        var profile = new Database.Models.World.TreasureDeath { Tier = 6, LootQualityMod = 0 };
 
         for (var i = 0; i < 12; i++)
         {

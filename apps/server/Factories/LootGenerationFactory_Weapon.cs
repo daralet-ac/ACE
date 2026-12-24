@@ -82,7 +82,7 @@ public static partial class LootGenerationFactory
     private static readonly int[] AvgQuicknessPerTier = [45, 65, 93, 118, 140, 160, 180, 195];
 
     /// <summary>
-    /// Returns the hits per second of a weapon, for a wielder with the average quickness of the tier (1-8).
+    /// Returns the hits per second of a weapon, for a wielder with the average quickness of the tier (0-7).
     /// WeaponTime is the time each hit takes, whatever the weapon type.
     /// </summary>
     private static double GetWeaponHitsPerSecond(WorldObject wo, int tier)
@@ -97,7 +97,7 @@ public static partial class LootGenerationFactory
             return 0.0;
         }
 
-        var quickness = AvgQuicknessPerTier[Math.Clamp(tier - 1, 0, AvgQuicknessPerTier.Length - 1)];
+        var quickness = AvgQuicknessPerTier[Math.Clamp(tier, 0, AvgQuicknessPerTier.Length - 1)];
 
         return 1.0 / WeaponSpeed.GetSecondsPerHit(weaponTime, quickness, isRanged);
     }
@@ -231,7 +231,7 @@ public static partial class LootGenerationFactory
 
     private static double GetWeaponModAmount(WorldObject wo, TreasureDeath treasureDeath, out float modPercentile)
     {
-        var tier = Math.Clamp(treasureDeath.Tier - 1, 0, 7);
+        var tier = Math.Clamp(treasureDeath.Tier, 0, 7);
         float[] bonusModRollPerTier = { 0.0f, 0.01f, 0.02f, 0.03f, 0.04f, 0.05f, 0.075f, 0.1f };
 
         var minMod = 0.1f;

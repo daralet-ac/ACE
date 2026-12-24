@@ -128,7 +128,7 @@ The four older grades (1053936-1053971) are grades 1, 3, 5 and 7. Grades 2, 4 an
 
 The creature parts are called crafting materials in game: their descriptions say so, and the bank lists them as "materials" (`/bank deposit materials`; "animal" still works). They stay apart from trophies. Trophies are species drops with a rolled 1-10 quality that feed Cooking and Alchemy essences; materials are generic drops whose tier is the creature's loot tier, and they feed the professions.
 
-Each of the 9 families has seven items. Loot tiers 1 and 2 both drop tier 1; above that, loot tier N drops tier N - 1 (`AnimalPartsWcids.GetMaterialTier`). The four older items are tiers 1, 3, 5 and 7, so stacks players already hold keep making what they made; tiers 2, 4 and 6 are new (WCIDs 1052679-1052713, every fourth one skipped: those were tier-8 items, removed and freed in the sheet).
+Each of the 9 families has seven items. Loot tiers 0 and 1 both drop tier 1; above that, loot tier N drops tier N (`AnimalPartsWcids.GetMaterialTier`). The four older items are tiers 1, 3, 5 and 7, so stacks players already hold keep making what they made; tiers 2, 4 and 6 are new (WCIDs 1052679-1052713, every fourth one skipped: those were tier-8 items, removed and freed in the sheet).
 
 | Family | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|
@@ -149,7 +149,7 @@ Each material shows its tier on its icon: IconOverlay (DataId 50) is retail's Ti
 
 **Crafts.** Each material tier makes the craft grade of the same number (see "World-db content" above for the craft table). The materials' Use text lists every craft they make. Cooking and Alchemy also have seven grades: one part makes one bundle of its grade at the Campfire (1053935) or Alchemy Table (1053955). Their skill gate is the difficulty row, and they award 25 skill XP per tier.
 
-Masterwork comes only from tier 7, which only loot-tier-8 creatures (level 100 and up) drop.
+Masterwork comes only from tier 7, which only loot-tier-7 creatures (level 100 and up) drop.
 
 Golem Rubble also carves into arrowheads, one rubble per bundle, at the rubble's own tier (docs/ammo-crafting.md). Wings (dropped by Zefirs and Phyntos Wasps) were Feathers until 2026-12-20: same items and recipes, renamed. On 2026-12-23 they became Wing Membranes, to tell them apart from the wasp wing trophies. Birds get a Feather family with the expansion.
 

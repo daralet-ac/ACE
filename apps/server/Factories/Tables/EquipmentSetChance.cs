@@ -9,7 +9,7 @@ namespace ACE.Server.Factories.Tables;
 
 public static class EquipmentSetChance
 {
-    // t7 and t8 armor has a ~1/3 chance of having an equipment set
+    // t6 and t7 armor has a ~1/3 chance of having an equipment set
     private static readonly ChanceTable<bool> armorSetChance = new ChanceTable<bool>()
     {
         (false, 0.66f),
@@ -39,7 +39,7 @@ public static class EquipmentSetChance
 
     public static EquipmentSet? Roll(WorldObject wo, TreasureDeath profile, TreasureRoll roll)
     {
-        if (profile.Tier < 6 || !roll.HasArmorLevel(wo))
+        if (profile.Tier < 5 || !roll.HasArmorLevel(wo))
         {
             return null;
         }

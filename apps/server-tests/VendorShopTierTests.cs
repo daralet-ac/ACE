@@ -11,14 +11,14 @@ namespace ACE.Server.Tests;
 public class VendorShopTierTests
 {
     [DataTestMethod]
-    [DataRow("Holtburg", 1)]
-    [DataRow("West Holtburg Outpost", 1)]
-    [DataRow("Hebian-to", 2)]
-    [DataRow("Hebian-To", 2)]
-    [DataRow("Qalaba'r", 5)]
-    [DataRow("Wai Jhou", 7)]
-    [DataRow("WaiJhou", 7)]
-    [DataRow("waijhou", 7)]
+    [DataRow("Holtburg", 0)]
+    [DataRow("West Holtburg Outpost", 0)]
+    [DataRow("Hebian-to", 1)]
+    [DataRow("Hebian-To", 1)]
+    [DataRow("Qalaba'r", 4)]
+    [DataRow("Wai Jhou", 6)]
+    [DataRow("WaiJhou", 6)]
+    [DataRow("waijhou", 6)]
     public void TownsAreMatchedWithoutSpacesCaseOrPunctuation(string town, int tier)
     {
         Assert.AreEqual(tier, Vendor.GetTownShopTier(town));
@@ -31,34 +31,34 @@ public class VendorShopTierTests
     [DataRow(null)]
     public void AnUnknownTownGivesNoTier(string town)
     {
-        Assert.AreEqual(0, Vendor.GetTownShopTier(town));
+        Assert.IsNull(Vendor.GetTownShopTier(town));
     }
 
     [TestMethod]
-    public void AShopSellsTheListTiersBelowItsOwn()
+    public void AShopSellsTheListTiersUpToItsOwn()
     {
-        Assert.IsTrue(Vendor.SellsDefaultItemTier(1, 0, false));
-        Assert.IsFalse(Vendor.SellsDefaultItemTier(1, 1, false));
-        Assert.IsTrue(Vendor.SellsDefaultItemTier(4, 2, false));
+        Assert.IsTrue(Vendor.SellsDefaultItemTier(0, 0, false));
+        Assert.IsFalse(Vendor.SellsDefaultItemTier(0, 1, false));
+        Assert.IsTrue(Vendor.SellsDefaultItemTier(3, 2, false));
 
-        // a shop with no tier stocks nothing from the list
-        Assert.IsFalse(Vendor.SellsDefaultItemTier(0, 0, false));
+        // a shop with no tier (-1) stocks nothing from the list
+        Assert.IsFalse(Vendor.SellsDefaultItemTier(-1, 0, false));
     }
 
     [TestMethod]
     public void AnItemForOneTierOnlySellsThere()
     {
-        Assert.IsTrue(Vendor.SellsDefaultItemTier(3, 2, true));
-        Assert.IsFalse(Vendor.SellsDefaultItemTier(3, 1, true));
-        Assert.IsFalse(Vendor.SellsDefaultItemTier(3, 3, true));
+        Assert.IsTrue(Vendor.SellsDefaultItemTier(2, 2, true));
+        Assert.IsFalse(Vendor.SellsDefaultItemTier(2, 1, true));
+        Assert.IsFalse(Vendor.SellsDefaultItemTier(2, 3, true));
     }
 
     [TestMethod]
     public void NoTownStocksTheTopListTier()
     {
         // tier-7 stock is for vendors given a higher Tier, not for towns
-        Assert.IsFalse(Vendor.SellsDefaultItemTier(7, 7, true));
-        Assert.IsTrue(Vendor.SellsDefaultItemTier(7, 6, true));
+        Assert.IsFalse(Vendor.SellsDefaultItemTier(6, 7, true));
+        Assert.IsTrue(Vendor.SellsDefaultItemTier(6, 6, true));
     }
 
     [DataTestMethod]

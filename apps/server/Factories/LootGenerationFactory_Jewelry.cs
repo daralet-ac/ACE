@@ -70,7 +70,7 @@ public static partial class LootGenerationFactory
 
         var totalGearRatingPercentile = 0.0;
 
-        if (profile.Tier > 1)
+        if (profile.Tier > 0)
         {
             wo.WieldRequirements = WieldRequirement.Level;
             wo.WieldSkillType = 0;
@@ -107,11 +107,11 @@ public static partial class LootGenerationFactory
 
     /// <summary>
     /// A jewelry ward roll for workmanship, which is fitted to jewelry ward before the tier rework: the roll's place in
-    /// its tier's previous range, against the previous best tier 8 roll
+    /// its tier's previous range, against the previous best tier 7 roll
     /// </summary>
     internal static float GetJewelryWardPercentile(int wardLevel, int tier, int necklaceMultiplier)
     {
-        var t = Math.Clamp(tier, 1, 8);
+        var t = Math.Clamp(tier, 0, 7);
         var range = ((double)GetBaseWardOfTier(t) * necklaceMultiplier, (double)GetBaseWardOfTier(t + 1) * necklaceMultiplier);
         var previousRange = (
             (double)TierPower.GetPreviousJewelryBaseWard(t) * necklaceMultiplier,
@@ -120,7 +120,7 @@ public static partial class LootGenerationFactory
 
         var previousWard = range.Item2 > range.Item1 ? TierPower.MapToRange(wardLevel, range, previousRange) : wardLevel;
 
-        return (float)(previousWard / (TierPower.GetPreviousJewelryBaseWard(9) * necklaceMultiplier));
+        return (float)(previousWard / (TierPower.GetPreviousJewelryBaseWard(8) * necklaceMultiplier));
     }
 
     private static bool TryMutateJewelryMods(
@@ -139,7 +139,7 @@ public static partial class LootGenerationFactory
         // Roll Ward
         var necklaceMulti = jewelryType is EquipMask.NeckWear ? 2 : 1;
         var baseWardOfTier = GetBaseWardOfTier(tier) * necklaceMulti;
-        var maxWardOfTier = GetBaseWardOfTier(Math.Clamp(tier + 1, 1, 9)) * necklaceMulti;
+        var maxWardOfTier = GetBaseWardOfTier(Math.Clamp(tier + 1, 0, 8)) * necklaceMulti;
         var range = maxWardOfTier - baseWardOfTier;
 
         wo.WardLevel = (int)Math.Max(1, (baseWardOfTier + range * GetDiminishingRoll(td)));
@@ -148,7 +148,7 @@ public static partial class LootGenerationFactory
         // Necklaces
         if (jewelryType == EquipMask.NeckWear)
         {
-            var minRating = (float)(tier - 1);
+            var minRating = (float)tier;
             var rollPercentile = GetDiminishingRoll(td);
             var ratingRoll = minRating * rollPercentile;
             var finalAmount = ratingRoll + minRating;
@@ -173,7 +173,7 @@ public static partial class LootGenerationFactory
         // Rings
         else if (jewelryType == EquipMask.FingerWear)
         {
-            var minRating = (float)(tier - 1) / 2;
+            var minRating = (float)tier / 2;
             var rollPercentile = GetDiminishingRoll(td);
             var ratingRoll = minRating * rollPercentile;
             var finalAmount = ratingRoll + minRating;
@@ -198,7 +198,7 @@ public static partial class LootGenerationFactory
         // Bracelets
         else if (jewelryType == EquipMask.WristWear)
         {
-            var minRating = (float)(tier - 1) / 2;
+            var minRating = (float)tier / 2;
             var rollPercentile = GetDiminishingRoll(td);
             var ratingRoll = minRating * rollPercentile;
             var finalAmount = ratingRoll + minRating;
@@ -269,7 +269,7 @@ public static partial class LootGenerationFactory
                             SpellId.WhirlingBlade6,
                             SpellId.WhirlingBlade7
                         };
-                        return slashBolts[tier - 1];
+                        return slashBolts[tier];
                     case 2:
                         SpellId[] slashStreaks =
                         {
@@ -282,7 +282,7 @@ public static partial class LootGenerationFactory
                             SpellId.WhirlingBladeStreak6,
                             SpellId.WhirlingBladeStreak7
                         };
-                        return slashStreaks[tier - 1];
+                        return slashStreaks[tier];
                     case 3:
                         SpellId[] slashVolleys =
                         {
@@ -295,7 +295,7 @@ public static partial class LootGenerationFactory
                             SpellId.BladeVolley6,
                             SpellId.BladeVolley7
                         };
-                        return slashVolleys[tier - 1];
+                        return slashVolleys[tier];
                     case 4:
                         SpellId[] slashBlasts =
                         {
@@ -308,7 +308,7 @@ public static partial class LootGenerationFactory
                             SpellId.BladeBlast6,
                             SpellId.BladeBlast7
                         };
-                        return slashBlasts[tier - 1];
+                        return slashBlasts[tier];
                 }
                 break;
             case 2:
@@ -326,7 +326,7 @@ public static partial class LootGenerationFactory
                             SpellId.ForceBolt6,
                             SpellId.ForceBolt7
                         };
-                        return pierceBolts[tier - 1];
+                        return pierceBolts[tier];
                     case 2:
                         SpellId[] pierceStreaks =
                         {
@@ -339,7 +339,7 @@ public static partial class LootGenerationFactory
                             SpellId.ForceStreak6,
                             SpellId.ForceStreak7
                         };
-                        return pierceStreaks[tier - 1];
+                        return pierceStreaks[tier];
                     case 3:
                         SpellId[] pierceVolleys =
                         {
@@ -352,7 +352,7 @@ public static partial class LootGenerationFactory
                             SpellId.ForceVolley6,
                             SpellId.ForceVolley7
                         };
-                        return pierceVolleys[tier - 1];
+                        return pierceVolleys[tier];
                     case 4:
                         SpellId[] pierceBlasts =
                         {
@@ -365,7 +365,7 @@ public static partial class LootGenerationFactory
                             SpellId.ForceBlast6,
                             SpellId.ForceBlast7
                         };
-                        return pierceBlasts[tier - 1];
+                        return pierceBlasts[tier];
                 }
                 break;
             case 3:
@@ -383,7 +383,7 @@ public static partial class LootGenerationFactory
                             SpellId.ShockWave6,
                             SpellId.ShockWave7
                         };
-                        return bludgeBolts[tier - 1];
+                        return bludgeBolts[tier];
                     case 2:
                         SpellId[] bludgeStreaks =
                         {
@@ -396,7 +396,7 @@ public static partial class LootGenerationFactory
                             SpellId.ShockwaveStreak6,
                             SpellId.ShockwaveStreak7
                         };
-                        return bludgeStreaks[tier - 1];
+                        return bludgeStreaks[tier];
                     case 3:
                         SpellId[] bludgeVolleys =
                         {
@@ -409,7 +409,7 @@ public static partial class LootGenerationFactory
                             SpellId.BludgeoningVolley6,
                             SpellId.BludgeoningVolley7
                         };
-                        return bludgeVolleys[tier - 1];
+                        return bludgeVolleys[tier];
                     case 4:
                         SpellId[] bludgeBlasts =
                         {
@@ -422,7 +422,7 @@ public static partial class LootGenerationFactory
                             SpellId.ShockBlast6,
                             SpellId.ShockBlast7
                         };
-                        return bludgeBlasts[tier - 1];
+                        return bludgeBlasts[tier];
                 }
                 break;
             case 4:
@@ -440,7 +440,7 @@ public static partial class LootGenerationFactory
                             SpellId.AcidStream6,
                             SpellId.AcidStream7
                         };
-                        return acidBolts[tier - 1];
+                        return acidBolts[tier];
                     case 2:
                         SpellId[] acidStreaks =
                         {
@@ -453,7 +453,7 @@ public static partial class LootGenerationFactory
                             SpellId.AcidStreak6,
                             SpellId.AcidStreak7
                         };
-                        return acidStreaks[tier - 1];
+                        return acidStreaks[tier];
                     case 3:
                         SpellId[] acidVolleys =
                         {
@@ -466,7 +466,7 @@ public static partial class LootGenerationFactory
                             SpellId.AcidVolley6,
                             SpellId.AcidVolley7
                         };
-                        return acidVolleys[tier - 1];
+                        return acidVolleys[tier];
                     case 4:
                         SpellId[] acidBlasts =
                         {
@@ -479,7 +479,7 @@ public static partial class LootGenerationFactory
                             SpellId.AcidBlast6,
                             SpellId.AcidBlast7
                         };
-                        return acidBlasts[tier - 1];
+                        return acidBlasts[tier];
                 }
                 break;
             case 5:
@@ -497,7 +497,7 @@ public static partial class LootGenerationFactory
                             SpellId.FlameBolt6,
                             SpellId.FlameBolt7
                         };
-                        return fireBolts[tier - 1];
+                        return fireBolts[tier];
                     case 2:
                         SpellId[] fireStreaks =
                         {
@@ -510,7 +510,7 @@ public static partial class LootGenerationFactory
                             SpellId.FlameStreak6,
                             SpellId.FlameStreak7
                         };
-                        return fireStreaks[tier - 1];
+                        return fireStreaks[tier];
                     case 3:
                         SpellId[] fireVolleys =
                         {
@@ -523,7 +523,7 @@ public static partial class LootGenerationFactory
                             SpellId.FlameVolley6,
                             SpellId.FlameVolley7
                         };
-                        return fireVolleys[tier - 1];
+                        return fireVolleys[tier];
                     case 4:
                         SpellId[] fireBlasts =
                         {
@@ -536,7 +536,7 @@ public static partial class LootGenerationFactory
                             SpellId.FlameBlast6,
                             SpellId.FlameBlast7
                         };
-                        return fireBlasts[tier - 1];
+                        return fireBlasts[tier];
                 }
                 break;
             case 6:
@@ -554,7 +554,7 @@ public static partial class LootGenerationFactory
                             SpellId.FrostBolt6,
                             SpellId.FrostBolt7
                         };
-                        return coldBolts[tier - 1];
+                        return coldBolts[tier];
                     case 2:
                         SpellId[] coldStreaks =
                         {
@@ -567,7 +567,7 @@ public static partial class LootGenerationFactory
                             SpellId.FrostStreak6,
                             SpellId.FrostStreak7
                         };
-                        return coldStreaks[tier - 1];
+                        return coldStreaks[tier];
                     case 3:
                         SpellId[] coldVolleys =
                         {
@@ -580,7 +580,7 @@ public static partial class LootGenerationFactory
                             SpellId.FrostVolley6,
                             SpellId.FrostVolley7
                         };
-                        return coldVolleys[tier - 1];
+                        return coldVolleys[tier];
                     case 4:
                         SpellId[] coldBlasts =
                         {
@@ -593,7 +593,7 @@ public static partial class LootGenerationFactory
                             SpellId.FrostBlast6,
                             SpellId.FrostBlast7
                         };
-                        return coldBlasts[tier - 1];
+                        return coldBlasts[tier];
                 }
                 break;
             case 7:
@@ -611,7 +611,7 @@ public static partial class LootGenerationFactory
                             SpellId.LightningBolt6,
                             SpellId.LightningBolt7
                         };
-                        return lightningBolts[tier - 1];
+                        return lightningBolts[tier];
                     case 2:
                         SpellId[] lightningStreaks =
                         {
@@ -624,7 +624,7 @@ public static partial class LootGenerationFactory
                             SpellId.LightningStreak6,
                             SpellId.LightningStreak7
                         };
-                        return lightningStreaks[tier - 1];
+                        return lightningStreaks[tier];
                     case 3:
                         SpellId[] lightningVolleys =
                         {
@@ -637,7 +637,7 @@ public static partial class LootGenerationFactory
                             SpellId.LightningVolley6,
                             SpellId.LightningVolley7
                         };
-                        return lightningVolleys[tier - 1];
+                        return lightningVolleys[tier];
                     case 4:
                         SpellId[] lightningBlasts =
                         {
@@ -650,7 +650,7 @@ public static partial class LootGenerationFactory
                             SpellId.LightningBlast6,
                             SpellId.LightningBlast7
                         };
-                        return lightningBlasts[tier - 1];
+                        return lightningBlasts[tier];
                 }
                 break;
         }

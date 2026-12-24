@@ -1273,7 +1273,7 @@ public static class MarketBroker
         int vendorTier;
         if (isNonTier)
         {
-            vendorTier = 0;
+            vendorTier = PlayerMarketVendorFilter.UntieredVendorTier;
             itemTier = null;
             wieldReq = null;
         }
@@ -1397,7 +1397,7 @@ public static class MarketBroker
     /// <summary>
     /// The loot tier a listing of this item goes under, and the wield requirement it came from. Weapons and armor take it
     /// from WieldDifficulty; clothing and jewelry from the required level. Null when neither says. Also used by the Daralet
-    /// Player plugin's loot rules (PlayerUiCorpseData), so "tier 6" means the same there as on the market.
+    /// Player plugin's loot rules (PlayerUiCorpseData), so "tier 5" means the same there as on the market.
     /// </summary>
     internal static int? GetItemTier(WorldObject item, out int? wieldReq)
     {
@@ -1449,7 +1449,7 @@ public static class MarketBroker
     }
 
     /// <summary>
-    /// Kinds of item listed without a tier (vendor tier 0).
+    /// Kinds of item listed without a tier (PlayerMarketVendorFilter.UntieredVendorTier).
     /// </summary>
     internal static bool IsNonTier(WorldObject item)
     {

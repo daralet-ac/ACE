@@ -124,8 +124,8 @@ public static partial class LootGenerationFactory
         // keeps its place in the range loot of its speed and variance rolls at each tier (GetMeleeDamageRollRange)
         var final = Convert.ToInt32(TierPower.MapToRange(
             target.Damage.Value,
-            GetMeleeDamageRollRange(target, currentTier + 1),
-            GetMeleeDamageRollRange(target, newTier + 1)
+            GetMeleeDamageRollRange(target, currentTier),
+            GetMeleeDamageRollRange(target, newTier)
         ));
 
         target.SetProperty(PropertyInt.Damage, final);
@@ -319,8 +319,8 @@ public static partial class LootGenerationFactory
         // tinks scale with it
         var final = TierPower.MapToRange(
             currentLevel,
-            TierPower.GetArmorRollRange(armorStyleBaseArmorLevel, Math.Clamp(currentTier, 1, 7) + 1),
-            TierPower.GetArmorRollRange(armorStyleBaseArmorLevel, Math.Clamp(newTier, 1, 7) + 1)
+            TierPower.GetArmorRollRange(armorStyleBaseArmorLevel, Math.Clamp(currentTier, 1, 7)),
+            TierPower.GetArmorRollRange(armorStyleBaseArmorLevel, Math.Clamp(newTier, 1, 7))
         );
 
         target.SetProperty(PropertyInt.ArmorLevel, (int)Math.Round(final));
@@ -343,8 +343,8 @@ public static partial class LootGenerationFactory
 
         // ward keeps its place in its tier's range, which doubles every tier (TierPower), so the roll and any tinks
         // scale with it
-        var (currentMinimum, currentMaximum) = TierPower.GetWardRollRange(armorStyleBaseWardLevel, Math.Clamp(currentTier, 1, 7) + 1);
-        var (newMinimum, newMaximum) = TierPower.GetWardRollRange(armorStyleBaseWardLevel, Math.Clamp(newTier, 1, 7) + 1);
+        var (currentMinimum, currentMaximum) = TierPower.GetWardRollRange(armorStyleBaseWardLevel, Math.Clamp(currentTier, 1, 7));
+        var (newMinimum, newMaximum) = TierPower.GetWardRollRange(armorStyleBaseWardLevel, Math.Clamp(newTier, 1, 7));
         var final = TierPower.MapToRange(
             currentLevel,
             (currentMinimum * armorSlots, currentMaximum * armorSlots),

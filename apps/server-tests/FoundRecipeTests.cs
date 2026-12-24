@@ -16,8 +16,8 @@ public class FoundRecipeTests
         Wcid = 1052636,
         Name = "Recipe: Home Cooking",
         Skill = Skill.Cooking,
-        MinTier = 1,
-        MaxTier = 3,
+        MinTier = 0,
+        MaxTier = 2,
         RecipeIds = new HashSet<uint> { 100, 101, 900 },
     };
 
@@ -26,8 +26,8 @@ public class FoundRecipeTests
         Wcid = 1052637,
         Name = "Recipe: Sweets",
         Skill = Skill.Cooking,
-        MinTier = 3,
-        MaxTier = 6,
+        MinTier = 2,
+        MaxTier = 5,
         RecipeIds = new HashSet<uint> { 200, 900 },
     };
 
@@ -182,16 +182,16 @@ public class FoundRecipeTests
     [TestMethod]
     public void Drops_ComeFromTheTiersPool()
     {
-        Assert.AreEqual(HomeCooking.Wcid, FoundRecipeRegistry.RollDrop(1, _ => 0).Wcid);
-        Assert.IsNull(FoundRecipeRegistry.RollDrop(7, _ => 0));
+        Assert.AreEqual(HomeCooking.Wcid, FoundRecipeRegistry.RollDrop(0, _ => 0).Wcid);
+        Assert.IsNull(FoundRecipeRegistry.RollDrop(6, _ => 0));
 
-        // tier 3 holds both, in WCID order
-        Assert.AreEqual(HomeCooking.Wcid, FoundRecipeRegistry.RollDrop(3, _ => 0).Wcid);
-        Assert.AreEqual(Sweets.Wcid, FoundRecipeRegistry.RollDrop(3, _ => 1).Wcid);
+        // tier 2 holds both, in WCID order
+        Assert.AreEqual(HomeCooking.Wcid, FoundRecipeRegistry.RollDrop(2, _ => 0).Wcid);
+        Assert.AreEqual(Sweets.Wcid, FoundRecipeRegistry.RollDrop(2, _ => 1).Wcid);
     }
 
     [TestMethod]
-    public void Drops_SkipTierZero_ButItStillGates()
+    public void Drops_SkipMaxTierMinusOne_ButItStillGates()
     {
         var gems = new FoundRecipeInfo
         {
@@ -199,14 +199,14 @@ public class FoundRecipeTests
             Name = "Formula: Lesser Gems of Protection",
             Skill = Skill.Alchemy,
             MinTier = 0,
-            MaxTier = 0,
+            MaxTier = -1,
             RecipeIds = new HashSet<uint> { 300 },
         };
 
         FoundRecipeRegistry.Load(new[] { HomeCooking, gems });
 
-        Assert.IsNull(FoundRecipeRegistry.RollDrop(0, _ => 0));
-        Assert.AreEqual(HomeCooking.Wcid, FoundRecipeRegistry.RollDrop(1, _ => 1).Wcid);
+        // the gems have the higher WCID, so they would come second in tier 0's pool
+        Assert.AreEqual(HomeCooking.Wcid, FoundRecipeRegistry.RollDrop(0, _ => 1).Wcid);
         StringAssert.Contains(FoundRecipeRegistry.GetRefusal(300), "Formula: Lesser Gems of Protection");
     }
 
@@ -262,10 +262,10 @@ public class FoundRecipeTests
     [TestMethod]
     public void QualityCeiling_ByDropTier()
     {
-        Assert.AreEqual(30, FoundRecipe.GetQualityCeiling(1, 10));
-        Assert.AreEqual(80, FoundRecipe.GetQualityCeiling(6, 10));
-        Assert.AreEqual(100, FoundRecipe.GetQualityCeiling(8, 10));
-        Assert.AreEqual(100, FoundRecipe.GetQualityCeiling(1, 0), "step 0 is no ceiling");
+        Assert.AreEqual(30, FoundRecipe.GetQualityCeiling(0, 10));
+        Assert.AreEqual(80, FoundRecipe.GetQualityCeiling(5, 10));
+        Assert.AreEqual(100, FoundRecipe.GetQualityCeiling(7, 10));
+        Assert.AreEqual(100, FoundRecipe.GetQualityCeiling(0, 0), "step 0 is no ceiling");
 
         Assert.AreEqual(30, FoundRecipe.RollQuality(1.0, 30));
         Assert.AreEqual(8, FoundRecipe.RollQuality(0.5, 30)); // 30 * 0.25 = 7.5, rounded up

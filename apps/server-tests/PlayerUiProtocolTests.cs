@@ -176,20 +176,20 @@ public class PlayerUiProtocolTests
         var ranges = ACE.Server.Factories.LootGenerationFactory.BuildLootFilterRanges(_ => null);
         PlayerUiRollRange Range(string category, string stat, int tier) => ranges.Single(r => r.Category == category && r.Stat == stat && r.Tier == tier);
 
-        Assert.IsTrue(ranges.All(r => r.Min <= r.Max && r.Tier is >= 1 and <= 8));
+        Assert.IsTrue(ranges.All(r => r.Min <= r.Max && r.Tier is >= 0 and <= 7));
 
-        // tier 8: 10-20% plus 10%, down to 75% when the defense rolled too
-        Assert.AreEqual(15.0, Range("Weapon", "AttackMod", 8).Min, 0.01);
-        Assert.AreEqual(30.0, Range("Weapon", "AttackMod", 8).Max, 0.01);
+        // tier 7: 10-20% plus 10%, down to 75% when the defense rolled too
+        Assert.AreEqual(15.0, Range("Weapon", "AttackMod", 7).Min, 0.01);
+        Assert.AreEqual(30.0, Range("Weapon", "AttackMod", 7).Max, 0.01);
 
-        // a tier 7 ring or bracelet's ratings are 3 to 6; a necklace's healing boost 12 to 24
-        Assert.AreEqual(3.0, Range("Jewelry", "GearDamage", 7).Min);
-        Assert.AreEqual(6.0, Range("Jewelry", "GearDamage", 7).Max);
-        Assert.AreEqual(24.0, Range("Jewelry", "GearHealingBoost", 7).Max);
+        // a tier 6 ring or bracelet's ratings are 3 to 6; a necklace's healing boost 12 to 24
+        Assert.AreEqual(3.0, Range("Jewelry", "GearDamage", 6).Min);
+        Assert.AreEqual(6.0, Range("Jewelry", "GearDamage", 6).Max);
+        Assert.AreEqual(24.0, Range("Jewelry", "GearHealingBoost", 6).Max);
 
-        // tier 1 casters roll no elemental damage, and tier 1 jewelry no ratings
-        Assert.IsFalse(ranges.Any(r => r.Stat == "ElementalDamageMod" && r.Tier == 1));
-        Assert.IsFalse(ranges.Any(r => r.Stat == "GearDamage" && r.Tier == 1));
+        // tier 0 casters roll no elemental damage, and tier 0 jewelry no ratings
+        Assert.IsFalse(ranges.Any(r => r.Stat == "ElementalDamageMod" && r.Tier == 0));
+        Assert.IsFalse(ranges.Any(r => r.Stat == "GearDamage" && r.Tier == 0));
     }
 
     [TestMethod]

@@ -8,39 +8,39 @@ namespace ACE.Server.Factories.Tables.Wcids;
 
 public static class SpellComponentWcids
 {
-    private static ChanceTable<WeenieClassName> T1_Chances = new ChanceTable<WeenieClassName>()
+    private static ChanceTable<WeenieClassName> T0_Chances = new ChanceTable<WeenieClassName>()
     {
         (WeenieClassName.peascarablead, 1.00f),
     };
 
-    private static ChanceTable<WeenieClassName> T2_Chances = new ChanceTable<WeenieClassName>()
+    private static ChanceTable<WeenieClassName> T1_Chances = new ChanceTable<WeenieClassName>()
     {
         (WeenieClassName.peascarablead, 0.50f),
         (WeenieClassName.peascarabiron, 0.50f),
     };
 
-    private static ChanceTable<WeenieClassName> T3_Chances = new ChanceTable<WeenieClassName>()
+    private static ChanceTable<WeenieClassName> T2_Chances = new ChanceTable<WeenieClassName>()
     {
         (WeenieClassName.peascarablead, 0.25f),
         (WeenieClassName.peascarabiron, 0.50f),
         (WeenieClassName.peascarabcopper, 0.25f),
     };
 
-    private static ChanceTable<WeenieClassName> T4_Chances = new ChanceTable<WeenieClassName>()
+    private static ChanceTable<WeenieClassName> T3_Chances = new ChanceTable<WeenieClassName>()
     {
         (WeenieClassName.peascarabiron, 0.25f),
         (WeenieClassName.peascarabcopper, 0.50f),
         (WeenieClassName.peascarabsilver, 0.25f),
     };
 
-    private static ChanceTable<WeenieClassName> T5_Chances = new ChanceTable<WeenieClassName>()
+    private static ChanceTable<WeenieClassName> T4_Chances = new ChanceTable<WeenieClassName>()
     {
         (WeenieClassName.peascarabcopper, 0.25f),
         (WeenieClassName.peascarabsilver, 0.50f),
         (WeenieClassName.peascarabgold, 0.25f),
     };
 
-    private static ChanceTable<WeenieClassName> T6_T8_Chances = new ChanceTable<WeenieClassName>()
+    private static ChanceTable<WeenieClassName> T5_T7_Chances = new ChanceTable<WeenieClassName>()
     {
         (WeenieClassName.peascarabsilver, 0.25f),
         (WeenieClassName.peascarabgold, 0.50f),
@@ -49,17 +49,17 @@ public static class SpellComponentWcids
 
     private static readonly List<ChanceTable<WeenieClassName>> peaTiers = new List<ChanceTable<WeenieClassName>>()
     {
+        T0_Chances,
         T1_Chances,
         T2_Chances,
         T3_Chances,
         T4_Chances,
-        T5_Chances,
-        T6_T8_Chances,
-        T6_T8_Chances,
-        T6_T8_Chances,
+        T5_T7_Chances,
+        T5_T7_Chances,
+        T5_T7_Chances,
     };
 
-    // level 8 spell components have a chance of dropping in t7 / t8
+    // level 8 spell components have a chance of dropping in t6 / t7
     private static ChanceTable<bool> level8SpellComponentChance = new ChanceTable<bool>()
     {
         (false, 0.6f),
@@ -362,7 +362,7 @@ public static class SpellComponentWcids
         var type = ThreadSafeRandom.Next(1, 6);
         var isPea = false;
 
-        if (profile.Tier > 1)
+        if (profile.Tier > 0)
         {
             isPea = ((ThreadSafeRandom.Next(1, 10) / 10) + profile.LootQualityMod) >= 1;
         }
@@ -405,7 +405,7 @@ public static class SpellComponentWcids
 
                 return tapers[ThreadSafeRandom.Next(0, tapers.Count - 1)];
             case 6:
-                var table = peaTiers[profile.Tier - 1];
+                var table = peaTiers[profile.Tier];
                 return table.Roll(profile.LootQualityMod);
         }
 
@@ -414,9 +414,9 @@ public static class SpellComponentWcids
 
     static SpellComponentWcids()
     {
-        T1_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight) { (WeenieClassName.scarablead, 1.0f), };
+        T0_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight) { (WeenieClassName.scarablead, 1.0f), };
 
-        T2_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight)
+        T1_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight)
         {
             (WeenieClassName.scarablead, 10.0f),
             (WeenieClassName.scarabiron, 10.0f),
@@ -424,7 +424,7 @@ public static class SpellComponentWcids
             (WeenieClassName.peascarabiron, 1.0f),
         };
 
-        T3_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight)
+        T2_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight)
         {
             (WeenieClassName.scarablead, 10.0f),
             (WeenieClassName.scarabiron, 20.0f),
@@ -434,7 +434,7 @@ public static class SpellComponentWcids
             (WeenieClassName.peascarabcopper, 1.0f),
         };
 
-        T4_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight)
+        T3_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight)
         {
             (WeenieClassName.scarabiron, 10.0f),
             (WeenieClassName.scarabcopper, 20.0f),
@@ -444,7 +444,7 @@ public static class SpellComponentWcids
             (WeenieClassName.peascarabsilver, 1.0f),
         };
 
-        T5_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight)
+        T4_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight)
         {
             (WeenieClassName.scarabcopper, 10.0f),
             (WeenieClassName.scarabsilver, 20.0f),
@@ -454,7 +454,7 @@ public static class SpellComponentWcids
             (WeenieClassName.peascarabgold, 1.0f),
         };
 
-        T6_T8_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight)
+        T5_T7_Chances = new ChanceTable<WeenieClassName>(ChanceTableType.Weight)
         {
             (WeenieClassName.scarabsilver, 10.0f),
             (WeenieClassName.scarabgold, 20.0f),
@@ -466,14 +466,14 @@ public static class SpellComponentWcids
 
         peaTiers = new List<ChanceTable<WeenieClassName>>()
         {
+            T0_Chances,
             T1_Chances,
             T2_Chances,
             T3_Chances,
             T4_Chances,
-            T5_Chances,
-            T6_T8_Chances,
-            T6_T8_Chances,
-            T6_T8_Chances,
+            T5_T7_Chances,
+            T5_T7_Chances,
+            T5_T7_Chances,
         };
     }
 }

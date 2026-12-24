@@ -74,18 +74,18 @@ public class AnimalPartsWcidsTests
     }
 
     [TestMethod]
-    public void LootTier_PicksMaterialTier_OneAndTwoShareTheFirst()
+    public void LootTier_PicksMaterialTier_ZeroAndOneShareTheFirst()
     {
+        Assert.AreEqual(WeenieClassName.golemrubble_crumbling, AnimalPartsWcids.GetItem(AnimalPartFamily.GolemRubble, -1));
         Assert.AreEqual(WeenieClassName.golemrubble_crumbling, AnimalPartsWcids.GetItem(AnimalPartFamily.GolemRubble, 0));
         Assert.AreEqual(WeenieClassName.golemrubble_crumbling, AnimalPartsWcids.GetItem(AnimalPartFamily.GolemRubble, 1));
-        Assert.AreEqual(WeenieClassName.golemrubble_crumbling, AnimalPartsWcids.GetItem(AnimalPartFamily.GolemRubble, 2));
-        Assert.AreEqual(WeenieClassName.golemrubble_loose, AnimalPartsWcids.GetItem(AnimalPartFamily.GolemRubble, 3));
-        Assert.AreEqual(WeenieClassName.golemrubble_normal, AnimalPartsWcids.GetItem(AnimalPartFamily.GolemRubble, 4));
-        Assert.AreEqual(WeenieClassName.golemrubble_weighty, AnimalPartsWcids.GetItem(AnimalPartFamily.GolemRubble, 7));
-        Assert.AreEqual(WeenieClassName.golemrubble_heavy, AnimalPartsWcids.GetItem(AnimalPartFamily.GolemRubble, 8));
-        Assert.AreEqual(WeenieClassName.golemrubble_heavy, AnimalPartsWcids.GetItem(AnimalPartFamily.GolemRubble, 12));
-        Assert.AreEqual(1, AnimalPartsWcids.GetMaterialTier(2));
-        Assert.AreEqual(7, AnimalPartsWcids.GetMaterialTier(8));
+        Assert.AreEqual(WeenieClassName.golemrubble_loose, AnimalPartsWcids.GetItem(AnimalPartFamily.GolemRubble, 2));
+        Assert.AreEqual(WeenieClassName.golemrubble_normal, AnimalPartsWcids.GetItem(AnimalPartFamily.GolemRubble, 3));
+        Assert.AreEqual(WeenieClassName.golemrubble_weighty, AnimalPartsWcids.GetItem(AnimalPartFamily.GolemRubble, 6));
+        Assert.AreEqual(WeenieClassName.golemrubble_heavy, AnimalPartsWcids.GetItem(AnimalPartFamily.GolemRubble, 7));
+        Assert.AreEqual(WeenieClassName.golemrubble_heavy, AnimalPartsWcids.GetItem(AnimalPartFamily.GolemRubble, 11));
+        Assert.AreEqual(1, AnimalPartsWcids.GetMaterialTier(1));
+        Assert.AreEqual(7, AnimalPartsWcids.GetMaterialTier(7));
     }
 
     [TestMethod]
@@ -93,7 +93,7 @@ public class AnimalPartsWcidsTests
     {
         for (var i = 0; i < 50; i++)
         {
-            Assert.AreEqual(WeenieClassName.golemrubble_normal, AnimalPartsWcids.Roll(4, CreatureType.Golem));
+            Assert.AreEqual(WeenieClassName.golemrubble_normal, AnimalPartsWcids.Roll(3, CreatureType.Golem));
         }
     }
 

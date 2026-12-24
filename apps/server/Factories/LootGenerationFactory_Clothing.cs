@@ -34,23 +34,23 @@ public static partial class LootGenerationFactory
         {
             switch (profile.Tier)
             {
+                case 0:
                 case 1:
-                case 2:
                 default:
                     maxType = (int)LootTables.ArmorTypeWarrior.ChainmailArmor;
                     break;
+                case 2:
                 case 3:
-                case 4:
                     maxType = (int)LootTables.ArmorTypeWarrior.ScalemailArmor;
                     break;
-                case 5:
+                case 4:
                     maxType = (int)LootTables.ArmorTypeWarrior.CovenantArmor;
                     break;
-                case 6:
+                case 5:
                     maxType = (int)LootTables.ArmorTypeWarrior.NariyidArmor;
                     break;
+                case 6:
                 case 7:
-                case 8:
                     maxType = (int)LootTables.ArmorTypeWarrior.OlthoiCeldonArmor;
                     break;
             }
@@ -66,23 +66,23 @@ public static partial class LootGenerationFactory
         {
             switch (profile.Tier)
             {
+                case 0:
                 case 1:
-                case 2:
                 default:
                     maxType = (int)LootTables.ArmorTypeRogue.StuddedLeatherArmor;
                     break;
+                case 2:
                 case 3:
-                case 4:
                     maxType = (int)LootTables.ArmorTypeRogue.YoroiArmor;
                     break;
-                case 5:
+                case 4:
                     maxType = (int)LootTables.ArmorTypeRogue.KoujiaArmor;
                     break;
-                case 6:
+                case 5:
                     maxType = (int)LootTables.ArmorTypeRogue.LoricaArmor;
                     break;
+                case 6:
                 case 7:
-                case 8:
                     maxType = (int)LootTables.ArmorTypeRogue.OlthoiKoujiaArmor;
                     break;
             }
@@ -99,21 +99,21 @@ public static partial class LootGenerationFactory
         {
             switch (profile.Tier)
             {
+                case 0:
                 case 1:
                 case 2:
                 case 3:
-                case 4:
                 default:
                     maxType = (int)LootTables.ArmorTypeCaster.RobesAndCloth;
                     break;
-                case 5:
+                case 4:
                     maxType = (int)LootTables.ArmorTypeCaster.AmuliArmor;
                     break;
-                case 6:
+                case 5:
                     maxType = (int)LootTables.ArmorTypeCaster.ChiranArmor;
                     break;
+                case 6:
                 case 7:
-                case 8:
                     maxType = (int)LootTables.ArmorTypeCaster.OlthoiAmuliArmor;
                     break;
             }
@@ -177,21 +177,18 @@ public static partial class LootGenerationFactory
         // wield requirements (attribute, type, amount)
         wo.WieldSkillType = 0;
 
-        if (profile.Tier > 0)
+        // clothing has a level requirement
+        if (wo.ArmorWeightClass == (int)ArmorWeightClass.None)
         {
-            // clothing has a level requirement
-            if (wo.ArmorWeightClass == (int)ArmorWeightClass.None)
-            {
-                wo.WieldRequirements = WieldRequirement.Level;
-                wo.WieldDifficulty = GetArmorLevelReq(profile.Tier);
-            }
-            // armor req based on weight class
-            else
-            {
-                wo.WieldRequirements = WieldRequirement.RawAttrib;
-                wo.WieldSkillType = GetWeightClassAttributeReq((ArmorWeightClass)wo.ArmorWeightClass);
-                wo.WieldDifficulty = GetWieldDifficultyPerTier(profile.Tier);
-            }
+            wo.WieldRequirements = WieldRequirement.Level;
+            wo.WieldDifficulty = GetArmorLevelReq(profile.Tier);
+        }
+        // armor req based on weight class
+        else
+        {
+            wo.WieldRequirements = WieldRequirement.RawAttrib;
+            wo.WieldSkillType = GetWeightClassAttributeReq((ArmorWeightClass)wo.ArmorWeightClass);
+            wo.WieldDifficulty = GetWieldDifficultyPerTier(profile.Tier);
         }
 
         AssignArmorLevel(wo, profile);
@@ -242,7 +239,7 @@ public static partial class LootGenerationFactory
             return;
         }
 
-        if (tier < 2)
+        if (tier < 1)
         {
             return;
         }
@@ -265,7 +262,7 @@ public static partial class LootGenerationFactory
         wo.SetProperty(PropertyInt.ArmorLevel, (int)newArmorLevel);
         wo.SetProperty(PropertyInt.WardLevel, (int)newWardLevel);
 
-        // tier 8 Covenant tops out at 12800
+        // tier 7 Covenant tops out at 12800
         if ((wo.ResistMagic == null || wo.ResistMagic < 9999) && wo.ArmorLevel > 13000)
         {
             _log.Warning($"[LOOT] Standard armor item exceeding upper AL threshold {wo.WeenieClassId} - {wo.Name}");
@@ -359,15 +356,15 @@ public static partial class LootGenerationFactory
 
     /// <summary>
     /// An armor piece's armor level for workmanship, which is fitted to armor before the tier rework: its place in its
-    /// tier's range, in the range the tier had before. Shields and tier 1 armor didn't change.
+    /// tier's range, in the range the tier had before. Shields and tier 0 armor didn't change.
     /// </summary>
     private static double GetPreviousScaleArmorLevel(WorldObject wo)
     {
         var armorLevel = wo.ArmorLevel ?? 0;
-        var tier = wo.Tier ?? 1;
+        var tier = wo.Tier ?? 0;
         var (styleArmorLevel, _) = GetArmorBaseLevels(wo);
 
-        if (tier < 2 || wo.IsShield || styleArmorLevel is not { } baseArmorLevel)
+        if (tier < 1 || wo.IsShield || styleArmorLevel is not { } baseArmorLevel)
         {
             return armorLevel;
         }
@@ -385,9 +382,9 @@ public static partial class LootGenerationFactory
     private static double GetPreviousScaleWardLevel(WorldObject wo)
     {
         var wardLevel = wo.WardLevel ?? 0;
-        var tier = wo.Tier ?? 1;
+        var tier = wo.Tier ?? 0;
 
-        if (tier < 2)
+        if (tier < 1)
         {
             return wardLevel;
         }
@@ -603,7 +600,7 @@ public static partial class LootGenerationFactory
         // workmanship
         wo.Workmanship = WorkmanshipChance.Roll(profile.Tier, profile.LootQualityMod);
 
-        if (roll != null && profile.Tier == 8)
+        if (roll != null && profile.Tier == 7)
         {
             TryMutateGearRating(wo, profile, roll, out var totalGearRatingPercentile);
         }
@@ -742,7 +739,7 @@ public static partial class LootGenerationFactory
     {
         totalGearRatingPercentile = 0;
 
-        if (profile.Tier < 6)
+        if (profile.Tier < 5)
         {
             return false;
         }
@@ -1197,7 +1194,7 @@ public static partial class LootGenerationFactory
         var lootQualityMod = td.LootQualityMod;
         var roll = ThreadSafeRandom.Next(lootQualityMod, 1);
 
-        var maxMod = Math.Max(tier - 4, 0);
+        var maxMod = Math.Max(tier - 3, 0);
         var mod = (int)(maxMod * roll);
 
         var maxPossibleMod = 3;
@@ -1208,7 +1205,7 @@ public static partial class LootGenerationFactory
 
     private static double GetArmorSkillAmount(TreasureDeath treasureDeath, WorldObject wo, out float modPercentile)
     {
-        var tier = Math.Clamp(treasureDeath.Tier - 1, 0, 7);
+        var tier = Math.Clamp(treasureDeath.Tier, 0, 7);
         float[] bonusModRollPerTier = { 0.0f, 0.01f, 0.02f, 0.03f, 0.04f, 0.05f, 0.075f, 0.1f };
 
         var doubleMod = wo.ValidLocations == EquipMask.HeadWear ? 2.0f : 1.0f; // Headwear gets double-value mods
@@ -1391,8 +1388,8 @@ public static partial class LootGenerationFactory
     }
 
     /// <summary>
-    /// The ward a piece is scored against for workmanship: the top of tier 7's range on the scale before the tier rework
-    /// (GetPreviousScaleWardLevel), for the piece's own base ward, plus 10%. So a tier 8 roll scores about 0.9 to 1.04
+    /// The ward a piece is scored against for workmanship: the top of tier 6's range on the scale before the tier rework
+    /// (GetPreviousScaleWardLevel), for the piece's own base ward, plus 10%. So a tier 7 roll scores about 0.9 to 1.04
     /// whatever its weight class. A table of its own fell out of step with the base wards, and scored Covenant's ward
     /// near 1.7 and Cloth's near 0.8, raising heavy armor's workmanship and lowering cloth's.
     /// </summary>
