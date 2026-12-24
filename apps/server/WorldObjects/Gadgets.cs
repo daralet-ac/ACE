@@ -14,7 +14,7 @@ using ACE.Server.Network.Structure;
 namespace ACE.Server.WorldObjects;
 
 /// <summary>
-/// A Gearcrafting gadget (PropertyInt.GadgetKind). docs/gearcrafting.md, "Gadgets".
+/// A Gearcrafting gadget (PropertyInt.GadgetKind). daralet-design/crafting/gearcrafting.md, "Gadgets".
 /// </summary>
 public enum GadgetKind
 {
@@ -209,7 +209,7 @@ public static class Gadgets
     public const int BonusSkillCap = 200;
 
     /// <summary>
-    /// Each gadget's grade I spell; grades II-VII follow it in order (docs/gearcrafting.md, IDs)
+    /// Each gadget's grade I spell; grades II-VII follow it in order (daralet-design/crafting/gearcrafting.md, IDs)
     /// </summary>
     private static readonly Dictionary<GadgetKind, uint> FirstSpell = new()
     {

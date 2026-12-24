@@ -14,7 +14,7 @@ namespace ACE.Server.Lfg;
 /// <summary>
 /// Looking for group: players looking for a group (/lfgroup) and fellowships looking for more (/lfmore). A player
 /// who fits a fellowship's lfm joins it at once, or once its leader says yes. Each new lfg or lfm is posted in the LFG channel, under
-/// the player's name, in a form everyone reads the same way. See docs/lfg.md.
+/// the player's name, in a form everyone reads the same way. See daralet-design/systems/lfg.md.
 ///
 /// Nothing is saved: an lfg lasts until the player stops it, joins a fellowship or logs out, and an lfm until the leader stops it,
 /// or the fellowship is full, locked (as it is once a capstone starts) or disbanded. Everything in here is changed while holding one

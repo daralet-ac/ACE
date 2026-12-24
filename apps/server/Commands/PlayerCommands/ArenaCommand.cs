@@ -12,7 +12,7 @@ using ACE.Server.WorldObjects;
 namespace ACE.Server.Commands.PlayerCommands;
 
 /// <summary>
-/// /arena: duels between players, in an instance of their own. See ArenaManager and docs/arena.md.
+/// /arena: duels between players, in an instance of their own. See ArenaManager and daralet-design/systems/arena.md.
 /// </summary>
 public class ArenaCommand
 {

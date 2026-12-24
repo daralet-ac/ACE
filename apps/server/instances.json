@@ -1,6 +1,6 @@
 {
   // Islands: groups of landblocks that are instanced. Nothing is an island until it is listed here.
-  // This is read once, when the server starts. See docs/instanced-landblocks.md.
+  // This is read once, when the server starts. See daralet-design/systems/instanced-landblocks.md.
   //
   // An example (remove the // to use it):
   //

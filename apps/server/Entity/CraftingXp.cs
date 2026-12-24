@@ -7,7 +7,7 @@ namespace ACE.Server.Entity;
 
 /// <summary>
 /// How much crafting XP a craft is worth, as the bonusMod of Player.TryAwardCraftingXp. The mod follows what the craft
-/// costs (docs/crafting-xp.md): 1.0 is a craft that uses up one crafting material. A click alone is worth HandsOnly,
+/// costs (daralet-design/crafting/crafting-xp.md): 1.0 is a craft that uses up one crafting material. A click alone is worth HandsOnly,
 /// each material used up adds PartMod, and reagents bought from vendors add the same for a material's worth of pyreals.
 /// </summary>
 public static class CraftingXp

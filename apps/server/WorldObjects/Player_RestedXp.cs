@@ -10,7 +10,7 @@ using ACE.Server.Managers;
 namespace ACE.Server.WorldObjects;
 
 /// <summary>
-/// Rested experience (RestedXpRules has the sums and the words, docs/rested-xp.md the design): built up while logged out,
+/// Rested experience (RestedXpRules has the sums and the words, daralet-design/systems/rested-xp.md the design): built up while logged out,
 /// or in a town landblock out of combat mode, and used up by kill XP, which earns rested_xp_bonus more while it lasts.
 /// </summary>
 partial class Player

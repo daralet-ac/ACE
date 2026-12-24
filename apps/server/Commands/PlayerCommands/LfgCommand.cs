@@ -7,7 +7,7 @@ namespace ACE.Server.Commands.PlayerCommands;
 
 /// <summary>
 /// /lfgroup and /lfmore: looking for group. The client keeps /lfg and /clfg for the LFG channel, and /party, /g, /group,
-/// /fellow, /fellows and /fellowship for fellowship chat, so those never reach the server. See LfgManager and docs/lfg.md.
+/// /fellow, /fellows and /fellowship for fellowship chat, so those never reach the server. See LfgManager and daralet-design/systems/lfg.md.
 /// </summary>
 public class LfgCommand
 {

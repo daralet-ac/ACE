@@ -42,7 +42,7 @@ public enum SigilTrinketImbue
 /// Gearcrafting's tinkers on Sigil Trinkets: three gems that each nudge one of the trinket's stats, and four gems that
 /// imbue it. What every tinker added is kept in its own SigilTrinketTinker* property, so the untinker and the
 /// Stabilization clamp can take it back out. Loot trinkets are made of one of the five tinker gems, so salvaging a
-/// trinket gives back a gem that tinkers trinkets. See docs/gearcrafting.md.
+/// trinket gives back a gem that tinkers trinkets. See daralet-design/crafting/gearcrafting.md.
 /// </summary>
 public static class TrinketTinkering
 {

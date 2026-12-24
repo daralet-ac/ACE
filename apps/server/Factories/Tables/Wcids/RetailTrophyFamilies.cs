@@ -5,7 +5,7 @@ using ACE.Entity.Enum;
 namespace ACE.Server.Factories.Tables.Wcids;
 
 /// <summary>
-/// A retail trophy brought back with quality levels (docs/retail-trophy-families.md, docs/golem-heart-trophies.md).
+/// A retail trophy brought back with quality levels (daralet-design/trophies/retail-trophy-families.md, daralet-design/trophies/golem-heart-trophies.md).
 /// </summary>
 /// <param name="BaseWcid">The WCID quality 1 has, or would have. Ten numbers are reserved per family.</param>
 /// <param name="RetailWcid">The original single-quality item, which recipes are written against.</param>

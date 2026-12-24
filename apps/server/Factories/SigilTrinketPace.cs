@@ -23,7 +23,7 @@ public enum SigilTrinketPaceType
 
 /// <summary>
 /// The ranges a pace gives a trinket. Each pace's shortest cooldown is the previous pace's longest. Loot rolls,
-/// Stabilization, level ups and Gearcrafting all read them from here. See docs/sigil-trinkets.md.
+/// Stabilization, level ups and Gearcrafting all read them from here. See daralet-design/combat/sigil-trinkets.md.
 /// </summary>
 internal sealed record SigilTrinketPace(
     SigilTrinketPaceType Type,

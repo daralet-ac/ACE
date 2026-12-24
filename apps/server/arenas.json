@@ -1,6 +1,6 @@
 {
   // The arena maps: where duels (/arena) are fought. Every duel gets an instance of its own of one of the enabled maps,
-  // picked at random, so any number of duels can use the same map at once. See docs/arena.md.
+  // picked at random, so any number of duels can use the same map at once. See daralet-design/systems/arena.md.
   // This is read once, when the server starts. A mistake in one map is logged ([ARENA] ...) and only leaves that map out.
   // An admin can look around a map without a duel with /instance open arena:<name>.
   //
