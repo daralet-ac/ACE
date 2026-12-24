@@ -25,7 +25,7 @@ public enum AnimalPartFamily
 
 /// <summary>
 /// Rolls the creature part an Animal Parts death treasure drops. The dying creature's type picks the family
-/// (docs/blacksmithing-split.md, "Which creatures drop which part"); the tier picks the quality.
+/// (daralet-design/crafting/blacksmithing-split.md, "Which creatures drop which part"); the tier picks the quality.
 /// </summary>
 public static class AnimalPartsWcids
 {

@@ -864,8 +864,8 @@ public class QuestManager
     /// </summary>
     private static readonly Dictionary<string, string[]> QuestChains = new()
     {
-        // Cragstone's Fists campaign - see world-db's
-        // Osteth - Northern/Olthoi North/Cragstones Fists Questline/Roadmap.md, Phase 0.5.
+        // Cragstone's Fists campaign - see
+        // daralet-design/world/olthoi-north/cragstones-fists/Roadmap.md, Phase 0.5.
         { "CragstonesFistIntroduced", new[] { "CragstonesFistsCampaignProgress" } },
         { "CampReconComplete", new[] { "CragstonesFistsCampaignProgress" } },
         { "AllScoutsFound", new[] { "CragstonesFistsCampaignProgress" } },

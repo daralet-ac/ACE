@@ -762,7 +762,7 @@ public static class DefaultPropertyManager
         ("iou_trades", new Property<bool>(false, "(non-retail function) If enabled, IOUs can be traded for objects that are missing in DB but added/restored later on")),
         ("item_dispel", new Property<bool>(false, "if enabled, allows players to dispel items. defaults to end of retail, where item dispels could only target creatures")),
         ("legacy_loot_system", new Property<bool>(false, "use the previous iteration of the ace lootgen system")),
-        ("lfg_matching_enabled", new Property<bool>(true, "(non-retail function) If enabled, /lfgroup and /lfmore find groups for players and players for fellowships, see docs/lfg.md. Turning it off drops everything that was waiting, and they then say it is off")),
+        ("lfg_matching_enabled", new Property<bool>(true, "(non-retail function) If enabled, /lfgroup and /lfmore find groups for players and players for fellowships, see daralet-design/systems/lfg.md. Turning it off drops everything that was waiting, and they then say it is off")),
         ("lifestone_broadcast_death", new Property<bool>(true, "if true, player deaths are additionally broadcast to other players standing near the destination lifestone")),
         ("loot_quality_mod", new Property<bool>(true, "if FALSE then the loot quality modifier of a Death Treasure profile does not affect loot generation")),
         ("npc_hairstyle_fullrange", new Property<bool>(false, "if TRUE, allows generated creatures to use full range of hairstyles. Retail only allowed first nine (0-8) out of 51")),
