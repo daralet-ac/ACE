@@ -1418,6 +1418,12 @@ public class Landblock : IActor
             wo.EnqueueActionBroadcast(p => p.RemoveTrackedObject(wo, fromPickup));
 
             wo.PhysicsObj.DestroyObject();
+
+            // a bank that's unloaded with the landblock isn't destroyed, but it's no longer one of the open banks to check
+            if (wo is Storage storage)
+            {
+                storage.OnDestroy();
+            }
         }
     }
 
@@ -1707,31 +1713,22 @@ public class Landblock : IActor
         actionQueue.Clear();
     }
 
-    public void ReloadObject(WorldObject wo)
+    /// <summary>
+    /// Saves the unsaved changes of one object and everything in it, without waiting for the next save of the landblock.
+    /// </summary>
+    public void SaveObject(WorldObject wo)
     {
-        ProcessPendingWorldObjectAdditionsAndRemovals();
-        SaveDB();
-
-        if (!wo.BiotaOriginatedFromOrHasBeenSavedToDatabase())
+        // as in SaveDB, nothing in an instance is ever saved
+        if (Instance != PersistentInstance)
         {
-            wo.Destroy(false);
-        }
-        else
-        {
-            RemoveWorldObjectInternal(wo.Guid, true);
+            return;
         }
 
-        ProcessPendingWorldObjectAdditionsAndRemovals();
-        actionQueue.Clear();
+        var biotas = new Collection<(Biota biota, ReaderWriterLockSlim rwLock)>();
 
-        DatabaseManager.World.ClearCachedInstancesByLandblock(Id.Landblock);
+        AddWorldObjectToBiotasSaveCollection(wo, biotas);
 
-        Task.Run(() =>
-        {
-            CreateWorldObjects();
-
-            SpawnDynamicShardObjects();
-        });
+        DatabaseManager.Shard.SaveBiotasInParallel(biotas, null);
     }
 
     private void SaveDB()
