@@ -338,13 +338,13 @@ public static class TrinketTinkering
     }
 
     /// <summary>
-    /// The loot tier (1-8) whose required level is this one; the highest tier at or under it
+    /// The loot tier (0-7) whose required level is this one; the highest tier at or under it
     /// </summary>
     public static int TierFromRequiredLevel(int requiredLevel)
     {
-        var tier = 1;
+        var tier = 0;
 
-        for (var t = 1; t <= 8; t++)
+        for (var t = 0; t <= 7; t++)
         {
             if (LootGenerationFactory.GetRequiredLevelPerTier(t) <= requiredLevel)
             {

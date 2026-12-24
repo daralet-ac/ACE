@@ -75,7 +75,7 @@ public class QuestMutateSim
             if (i == 0)
             {
                 name = wo.Name;
-                tier = LootGenerationFactory.GetQuestItemTierIndex(wo) + 1;
+                tier = LootGenerationFactory.GetQuestItemTierIndex(wo);
                 Record(authored, wo);
             }
 

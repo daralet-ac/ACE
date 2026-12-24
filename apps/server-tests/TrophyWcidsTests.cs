@@ -88,7 +88,7 @@ public class TrophyWcidsTests
     [TestMethod]
     public void RollTrophyWcid_RetailFamilyStaysInRangeWithFrigidBonus()
     {
-        for (var tier = 1; tier <= 8; tier++)
+        for (var tier = 0; tier <= 7; tier++)
         {
             for (var i = 0; i < 50; i++)
             {

@@ -1983,7 +1983,7 @@ public class AppraiseInfo
         else
         {
             var itemTier = LootGenerationFactory.GetTierFromWieldDifficulty(wo.WieldDifficulty ?? 1);
-            var rangeMinAtTier = Math.Round(LootTables.StaminaCostReductionPerTier[itemTier - 1] * 100, 0);
+            var rangeMinAtTier = Math.Round(LootTables.StaminaCostReductionPerTier[itemTier] * 100, 0);
 
             _additionalPropertiesLongDescriptionsText +=
                 $"~ Stamina Cost Reduction: Reduces stamina cost of attack by {ratingAmount}%. " +
@@ -2188,7 +2188,7 @@ public class AppraiseInfo
         else
         {
             var itemTier = LootGenerationFactory.GetTierFromWieldDifficulty(wo.WieldDifficulty ?? 1);
-            var rangeMinAtTier = Math.Round(LootTables.BonusCritChancePerTier[itemTier - 1] * 100, 0);
+            var rangeMinAtTier = Math.Round(LootTables.BonusCritChancePerTier[itemTier] * 100, 0);
 
             _additionalPropertiesLongDescriptionsText +=
                 $"~ Biting Strike: Increases critical chance by +{ratingAmount}%, additively. " +
@@ -2303,8 +2303,8 @@ public class AppraiseInfo
         else
         {
             var itemTier = LootGenerationFactory.GetTierFromWieldDifficulty(wo.WieldDifficulty ?? 1);
-            var rangeMinAtTier = Math.Round(LootTables.BonusCritMultiplierPerTier[itemTier - 1] * WorldObject.CrushingBlowScale * 100, 0);
-            var rangeMaxAtTier = Math.Round((LootTables.BonusCritMultiplierPerTier[itemTier - 1] + 0.5) * WorldObject.CrushingBlowScale * 100, 0);
+            var rangeMinAtTier = Math.Round(LootTables.BonusCritMultiplierPerTier[itemTier] * WorldObject.CrushingBlowScale * 100, 0);
+            var rangeMaxAtTier = Math.Round((LootTables.BonusCritMultiplierPerTier[itemTier] + 0.5) * WorldObject.CrushingBlowScale * 100, 0);
 
             _additionalPropertiesLongDescriptionsText +=
                 $"~ Crushing Blow: Increases critical damage by +{ratingAmount}%, additively. " +

@@ -15,7 +15,7 @@ public static partial class LootGenerationFactory
         int chance;
         uint aetheriaType;
 
-        if (tier < 5)
+        if (tier < 4)
         {
             return null;
         }
@@ -23,10 +23,10 @@ public static partial class LootGenerationFactory
         // TODO: drop percentage tweaks between types within a given tier, if needed
         switch (tier)
         {
-            case 5:
+            case 4:
                 aetheriaType = Aetheria.AetheriaBlue;
                 break;
-            case 6:
+            case 5:
                 chance = ThreadSafeRandom.Next(1, 10); // Example 50/50 split between color type
                 if (chance <= 5)
                 {
@@ -94,13 +94,13 @@ public static partial class LootGenerationFactory
             }
         }
 
-        // Perform an additional roll check for a chance at a higher Aetheria level for tiers 6+
-        if (tier > 5)
+        // Perform an additional roll check for a chance at a higher Aetheria level for tiers 5+
+        if (tier > 4)
         {
             if (ThreadSafeRandom.Next(1, 50) == 1)
             {
                 wo.ItemMaxLevel = 4;
-                if (tier > 6 && ThreadSafeRandom.Next(1, 5) == 1)
+                if (tier > 5 && ThreadSafeRandom.Next(1, 5) == 1)
                 {
                     wo.ItemMaxLevel = 5;
                 }

@@ -423,7 +423,7 @@ public static class DestabilizedLootForge
             }
         }
 
-        var tier = Math.Max((item.Tier ?? 1) - 1, 0);
+        var tier = Math.Max(item.Tier ?? 0, 0);
 
         if (item.ProcSpell != null)
         {

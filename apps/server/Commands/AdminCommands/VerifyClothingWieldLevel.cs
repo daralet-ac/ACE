@@ -147,7 +147,7 @@ public class VerifyClothingWieldLevel
 
             if (!foundIssues)
             {
-                Console.WriteLine($"Verified wield levels for {highTierClothing.Count:N0} pieces of t7 / t8 clothing");
+                Console.WriteLine($"Verified wield levels for {highTierClothing.Count:N0} pieces of t6 / t7 clothing");
             }
         }
     }

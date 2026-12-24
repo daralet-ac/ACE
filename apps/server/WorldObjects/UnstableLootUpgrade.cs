@@ -32,7 +32,7 @@ public static class UnstableLootUpgrade
             LootGenerationFactory.ApplyUnstableStabilizationParity(target, currentTier, newTier);
 
             target.SetProperty(PropertyInt.WieldDifficulty, newRequirement);
-            target.Tier = newTier + 1;
+            target.Tier = newTier;
 
             LootGenerationFactory.ApplyUnstableStabilizationPostTierUpgrades(target, currentTier, newTier);
             LootGenerationFactory.RecalculateWorkmanshipFromCurrentStats(target, newTier);
@@ -42,8 +42,8 @@ public static class UnstableLootUpgrade
             var currentRequiredLevel = target.WieldDifficulty ?? 1;
             var newRequiredLevel = Math.Max(currentRequiredLevel, GetRequiredLevelFromPlayerTier(player));
 
-            var currentTier = Math.Clamp(LootGenerationFactory.GetTierFromRequiredLevel(currentRequiredLevel) - 1, 0, 7);
-            var newTier = Math.Clamp(LootGenerationFactory.GetTierFromRequiredLevel(newRequiredLevel) - 1, 0, 7);
+            var currentTier = Math.Clamp(LootGenerationFactory.GetTierFromRequiredLevel(currentRequiredLevel), 0, 7);
+            var newTier = Math.Clamp(LootGenerationFactory.GetTierFromRequiredLevel(newRequiredLevel), 0, 7);
 
             if (!LootGenerationFactory.ApplyUnstableStabilizationTierUpgrades(target, currentTier, newTier))
             {
@@ -53,7 +53,7 @@ public static class UnstableLootUpgrade
             LootGenerationFactory.ApplyUnstableStabilizationParity(target, currentTier, newTier);
 
             target.SetProperty(PropertyInt.WieldDifficulty, newRequiredLevel);
-            target.Tier = newTier + 1;
+            target.Tier = newTier;
 
             LootGenerationFactory.ApplyUnstableStabilizationPostTierUpgrades(target, currentTier, newTier);
             LootGenerationFactory.RecalculateWorkmanshipFromCurrentStats(target, newTier);
@@ -73,8 +73,8 @@ public static class UnstableLootUpgrade
         {
             var currentRequiredLevel = target.WieldDifficulty ?? 1;
             var newRequiredLevel = Math.Max(currentRequiredLevel, GetRequiredLevelFromPlayerTier(player));
-            var currentRequiredTier = Math.Clamp(LootGenerationFactory.GetTierFromRequiredLevel(currentRequiredLevel) - 1, 0, 7);
-            var newRequiredTier = Math.Clamp(LootGenerationFactory.GetTierFromRequiredLevel(newRequiredLevel) - 1, 0, 7);
+            var currentRequiredTier = Math.Clamp(LootGenerationFactory.GetTierFromRequiredLevel(currentRequiredLevel), 0, 7);
+            var newRequiredTier = Math.Clamp(LootGenerationFactory.GetTierFromRequiredLevel(newRequiredLevel), 0, 7);
 
             return new StabilizationTierAnalysis(currentRequiredTier, newRequiredTier, "Level", player.Level ?? 1);
         }
@@ -114,7 +114,7 @@ public static class UnstableLootUpgrade
             ? LootGenerationFactory.GetTierFromRequiredLevel(requirementValue)
             : LootGenerationFactory.GetTierFromWieldDifficulty(requirementValue);
 
-        return Math.Clamp(tier - 1, 0, 7);
+        return Math.Clamp(tier, 0, 7);
     }
 
     private static int GetHighestWieldDifficultyForPlayer(Player player, WorldObject target)

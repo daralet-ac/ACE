@@ -614,7 +614,7 @@ public class ArmorPatch : Stackable
             return target.WieldDifficulty.Value;
         }
 
-        return target.Tier is > 0 ? LootGenerationFactory.GetWieldDifficultyPerTier(target.Tier.Value) : 0;
+        return target.Tier is >= 0 ? LootGenerationFactory.GetWieldDifficultyPerTier(target.Tier.Value) : 0;
     }
 
     public static bool CanPatch(int targetWieldReq, int maxWieldReq)

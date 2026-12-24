@@ -106,7 +106,7 @@ public class MigrateTierPower
     }
 
     /// <summary>
-    /// Loot items (tier 1 melee and thrown weapons rolled in a narrower band too), rolled quest items, ammo, and
+    /// Loot items (tier 0 melee and thrown weapons rolled in a narrower band too), rolled quest items, ammo, and
     /// weapons whose weenie's speed or variance changed, that haven't been migrated
     /// </summary>
     private static List<uint> GetCandidateIds()
@@ -116,7 +116,7 @@ public class MigrateTierPower
             ctx.Database.SetCommandTimeout(TimeSpan.FromMinutes(5));
 
             var tiered = ctx
-                .BiotaPropertiesInt.Where(i => i.Type == (ushort)PropertyInt.Tier && i.Value >= 1)
+                .BiotaPropertiesInt.Where(i => i.Type == (ushort)PropertyInt.Tier && i.Value >= 0)
                 .Select(i => i.ObjectId)
                 .ToList();
 

@@ -20,15 +20,13 @@ public static class QuestItemMutation
     }
 
     /// <summary>
-    /// The 0-7 tier index for a quest item's wield requirement.
+    /// The 0-7 tier for a quest item's wield requirement.
     /// </summary>
     public static int GetTierIndex(bool usesRequiredLevelTiering, int? requirement)
     {
-        var tier = usesRequiredLevelTiering
+        return usesRequiredLevelTiering
             ? LootGenerationFactory.GetTierFromRequiredLevel(requirement ?? 1)
             : LootGenerationFactory.GetTierFromWieldDifficulty(requirement ?? 50);
-
-        return Math.Clamp(tier - 1, 0, 7);
     }
 
     /// <summary>
@@ -67,20 +65,20 @@ public static class QuestItemMutation
     }
 
     /// <summary>
-    /// The range a caster's elemental damage mod rolls in at tier index t: the multiplier ladder (TierPower), the
+    /// The range a caster's elemental damage mod rolls in at tier t: the multiplier ladder (TierPower), the
     /// same for war and Nether (Life) casters.
     /// </summary>
     public static (double Min, double Max) GetCasterDamageModRange(int tier)
     {
-        return TierPower.GetMultiplierRange(tier + 1);
+        return TierPower.GetMultiplierRange(tier);
     }
 
     /// <summary>
-    /// The range a caster's restoration mod rolls in at tier index t, on the war or Nether ladder (TierPower)
+    /// The range a caster's restoration mod rolls in at tier t, on the war or Nether ladder (TierPower)
     /// </summary>
     public static (double Min, double Max) GetCasterRestorationRange(int tier, bool nether)
     {
-        return nether ? TierPower.GetNetherRestorationRange(tier + 1) : TierPower.GetWarRestorationRange(tier + 1);
+        return nether ? TierPower.GetNetherRestorationRange(tier) : TierPower.GetWarRestorationRange(tier);
     }
 
     /// <summary>
@@ -90,12 +88,12 @@ public static class QuestItemMutation
     {
         var position = TierPower.GetRollPosition(elementalDamageMod, GetCasterDamageModRange(tier));
 
-        return TierPower.GetRestorationForRoll(tier + 1, position, nether);
+        return TierPower.GetRestorationForRoll(tier, position, nether);
     }
 
     /// <summary>
-    /// The Armor Level loot armor rolls in at tier index t (AssignArmorLevel): doubling every tier from tier 2
-    /// (TierPower). Tier 1 keeps 0 to base.
+    /// The Armor Level loot armor rolls in at tier t (AssignArmorLevel): doubling every tier from tier 1
+    /// (TierPower). Tier 0 keeps 0 to base.
     /// </summary>
     public static (int Min, int Max) GetArmorLevelRange(int baseArmorLevel, int tier)
     {
@@ -104,13 +102,13 @@ public static class QuestItemMutation
             return (0, baseArmorLevel);
         }
 
-        var (minimum, maximum) = TierPower.GetArmorRollRange(baseArmorLevel, tier + 1);
+        var (minimum, maximum) = TierPower.GetArmorRollRange(baseArmorLevel, tier);
 
         return ((int)minimum, (int)maximum);
     }
 
     /// <summary>
-    /// The Armor Level a loot shield rolls in at tier index t: base x t to base x (t + 1), as before the tier rework,
+    /// The Armor Level a loot shield rolls in at tier t: base x t to base x (t + 1), as before the tier rework,
     /// since a shield's armor feeds the block check rather than damage mitigation.
     /// </summary>
     public static (int Min, int Max) GetShieldArmorLevelRange(int baseArmorLevel, int tier)
@@ -119,8 +117,8 @@ public static class QuestItemMutation
     }
 
     /// <summary>
-    /// The Ward Level loot armor rolls in at tier index t, per armor slot (AssignArmorLevel): doubling every tier
-    /// from tier 2 (TierPower). Tier 1 keeps 0 to one base per slot.
+    /// The Ward Level loot armor rolls in at tier t, per armor slot (AssignArmorLevel): doubling every tier
+    /// from tier 1 (TierPower). Tier 0 keeps 0 to one base per slot.
     /// </summary>
     public static (int Min, int Max) GetWardLevelRange(int baseWardLevel, int tier, int armorSlots)
     {
@@ -129,7 +127,7 @@ public static class QuestItemMutation
             return (0, baseWardLevel * armorSlots);
         }
 
-        var (minimum, maximum) = TierPower.GetWardRollRange(baseWardLevel, tier + 1);
+        var (minimum, maximum) = TierPower.GetWardRollRange(baseWardLevel, tier);
 
         return ((int)minimum * armorSlots, (int)maximum * armorSlots);
     }
@@ -139,10 +137,10 @@ public static class QuestItemMutation
     /// </summary>
     public static (int Min, int Max) GetJewelryWardLevelRange(int tier, bool isNecklace)
     {
-        var wardPerTier = LootTables.JewelryBaseWardLeverPerTier; // indexed by 1-based tier
+        var wardPerTier = LootTables.JewelryBaseWardLeverPerTier;
         var multiplier = isNecklace ? 2 : 1;
 
-        return (wardPerTier[tier + 1] * multiplier, wardPerTier[Math.Min(tier + 2, wardPerTier.Length - 1)] * multiplier);
+        return (wardPerTier[tier] * multiplier, wardPerTier[Math.Min(tier + 1, wardPerTier.Length - 1)] * multiplier);
     }
 
     /// <summary>

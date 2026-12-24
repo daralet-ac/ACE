@@ -14,7 +14,7 @@ and the combat skills, built around the seven builds people play:
 | Self | Life magic | Cloth | Sorcerer |
 
 Every number here comes from the server's own formulas, reproduced in [`combat-balance-model.py`](combat-balance-model.py)
-(`python3 docs/combat-balance-model.py [--after] [--markdown]`). It models tier 8 at level 100 against a same-level
+(`python3 docs/combat-balance-model.py [--after] [--markdown]`). It models tier 7 at level 100 against a same-level
 monster: bottom-roll gear, full power/accuracy bar, the tier's average Quickness (195), player attack and defense skill at
 the tier's average (300, Physical Defense specialized), and monster attack and defense at that plus the archetype
 system's 50-point gap. Every Combat Focus ability is simulated over time, used on cooldown against one target, so
@@ -96,7 +96,7 @@ Each ability alone, used on cooldown (after this pass):
 Fury and Overload are the two damage engines and are close (+62%, +64%); both are worth far more than a flat +100% for
 10 s suggests, because Enrage can't be evaded and Overload's discharge doubles magic skill. Steady Strike's attack skill
 is worth as much as its damage. Weapon Master depends on the weapon: the bleed (axe, dagger and their thrown versions) is
-strong, because it scales with the weapon's Damage over its type's top damage from before the tier rework, which tier 8
+strong, because it scales with the weapon's Damage over its type's top damage from before the tier rework, which tier 7
 weapons are ~5x; sword and unarmed are about half of it; mace and staff are defensive; spear only helps against groups.
 
 ### Enchanted Blade, spellcraft and Arcane Lore
@@ -109,7 +109,7 @@ Arcane Lore adds half its skill to the spellcraft both times:
 - **Damage**: the spell's damage x spellcraft x 1% x (1 + power bar), as for weapon procs. The weapon's own attribute mod
   and the monster's ward apply as to the weapon's hits, so the comparison below is like for like.
 
-On a two-handed Spellsword at T8 (300 War Magic, weapon damage including misses), per 10.5 s:
+On a two-handed Spellsword at T7 (300 War Magic, weapon damage including misses), per 10.5 s:
 
 | Weapon spellcraft | Arcane Lore | Damage added |
 |---|---|---:|
@@ -226,7 +226,7 @@ Every weapon specialization also doubles the attack height bonuses (+20% instead
    between two-handed Warrior and Blademaster.
 2. **Spellsword's damage.** Enchanted Blade (+8-24%) is its only damage ability, against Fury (+62%) for Warrior with the
    same defensive pairs. Rolling Enchanted Blade's spell level from the full skill instead of half to all of it (level
-   V-VII instead of III-VI at T8) would add roughly half again.
+   V-VII instead of III-VI at T7) would add roughly half again.
 3. **Weapon Master by weapon.** Axe and dagger bleeds are worth twice sword and unarmed's bonus, and spear's is only for
    groups. Either the bleed comes down (3 ticks instead of 4: axe +27% -> +20%), or sword/unarmed/spear come up.
 4. **Crossbows and atlatls deal ~12-14% less than bows.** All launchers share one damage-mod ladder, so the slower

@@ -342,12 +342,12 @@ public class StabilizationDevice : WorldObject
             return false;
         }
 
-        var targetTier = Math.Clamp(player.GetPlayerTier(player.Level ?? 1), 1, 8);
+        var targetTier = Math.Clamp(player.GetPlayerTier(player.Level ?? 1), 0, 7);
         var currentRequirement = sigilTrinket.WieldDifficulty2 ?? sigilTrinket.WieldDifficulty ?? 1;
-        var currentTier = Math.Clamp(LootGenerationFactory.GetTierFromRequiredLevel(currentRequirement), 1, 8);
+        var currentTier = Math.Clamp(LootGenerationFactory.GetTierFromRequiredLevel(currentRequirement), 0, 7);
 
-        var currentBand = Math.Clamp(currentTier - 1, 1, 7);
-        var targetBand = Math.Clamp(targetTier - 1, 1, 7);
+        var currentBand = Math.Clamp(currentTier, 1, 7);
+        var targetBand = Math.Clamp(targetTier, 1, 7);
 
         sigilTrinket.WieldDifficulty2 = LootGenerationFactory.GetRequiredLevelPerTier(targetTier);
 
@@ -490,9 +490,9 @@ public class StabilizationDevice : WorldObject
         if (target is SigilTrinket sigilTrinket)
         {
             var playerLevel = player?.Level ?? 1;
-            var targetTier = Math.Clamp((player?.GetPlayerTier(playerLevel) ?? 1) - 1, 0, 7);
+            var targetTier = Math.Clamp(player?.GetPlayerTier(playerLevel) ?? 0, 0, 7);
             var currentRequirement = sigilTrinket.WieldDifficulty2 ?? sigilTrinket.WieldDifficulty ?? 1;
-            var currentTier = Math.Clamp(LootGenerationFactory.GetTierFromRequiredLevel(currentRequirement) - 1, 0, 7);
+            var currentTier = Math.Clamp(LootGenerationFactory.GetTierFromRequiredLevel(currentRequirement), 0, 7);
             return new UnstableLootUpgrade.StabilizationTierAnalysis(currentTier, targetTier, "Level->PlayerTier", playerLevel);
         }
 

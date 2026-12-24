@@ -42,7 +42,7 @@ public static class DeveloperCommandUtilities
 
             if (loot.TrophyQuality != null)
             {
-                var newWcid = LootGenerationFactory.RollTrophyWcid(loot.WeenieClassId, loot.Tier ?? 1);
+                var newWcid = LootGenerationFactory.RollTrophyWcid(loot.WeenieClassId, loot.Tier ?? 0);
                 loot = WorldObjectFactory.CreateNewWorldObject(newWcid);
                 if (loot == null)
                 {

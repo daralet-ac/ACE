@@ -385,7 +385,7 @@ public class SpellPurge : Stackable
         }
 
 
-        var tier = (target.Tier ?? 1) - 1;
+        var tier = target.Tier ?? 0;
 
         if (target.ProcSpell != null)
         {

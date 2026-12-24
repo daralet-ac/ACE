@@ -51,7 +51,7 @@ public static class AxeWcids
         (WeenieClassName.onofrost, 1.0f),
     };
 
-    private static ChanceTable<WeenieClassName> AxeWcids_Aluvian_T1 = new ChanceTable<WeenieClassName>(
+    private static ChanceTable<WeenieClassName> AxeWcids_Aluvian_T0 = new ChanceTable<WeenieClassName>(
         ChanceTableType.Weight
     )
     {
@@ -87,7 +87,7 @@ public static class AxeWcids
         (WeenieClassName.ace41056_frostgreataxe, 1.0f),
     };
 
-    private static ChanceTable<WeenieClassName> AxeWcids_Gharundim_T1 = new ChanceTable<WeenieClassName>(
+    private static ChanceTable<WeenieClassName> AxeWcids_Gharundim_T0 = new ChanceTable<WeenieClassName>(
         ChanceTableType.Weight
     )
     {
@@ -123,7 +123,7 @@ public static class AxeWcids
         (WeenieClassName.ace41056_frostgreataxe, 1.0f),
     };
 
-    private static ChanceTable<WeenieClassName> AxeWcids_Sho_T1 = new ChanceTable<WeenieClassName>(
+    private static ChanceTable<WeenieClassName> AxeWcids_Sho_T0 = new ChanceTable<WeenieClassName>(
         ChanceTableType.Weight
     )
     {
@@ -164,35 +164,35 @@ public static class AxeWcids
         switch (heritage)
         {
             case TreasureHeritageGroup.Aluvian:
-                if (tier > 1)
+                if (tier > 0)
                 {
                     weapon = AxeWcids_Aluvian.Roll();
                 }
                 else
                 {
-                    weapon = AxeWcids_Aluvian_T1.Roll();
+                    weapon = AxeWcids_Aluvian_T0.Roll();
                 }
 
                 break;
             case TreasureHeritageGroup.Gharundim:
-                if (tier > 1)
+                if (tier > 0)
                 {
                     weapon = AxeWcids_Gharundim.Roll();
                 }
                 else
                 {
-                    weapon = AxeWcids_Gharundim_T1.Roll();
+                    weapon = AxeWcids_Gharundim_T0.Roll();
                 }
 
                 break;
             case TreasureHeritageGroup.Sho:
-                if (tier > 1)
+                if (tier > 0)
                 {
                     weapon = AxeWcids_Sho.Roll();
                 }
                 else
                 {
-                    weapon = AxeWcids_Sho_T1.Roll();
+                    weapon = AxeWcids_Sho_T0.Roll();
                 }
 
                 break;
@@ -223,7 +223,7 @@ public static class AxeWcids
 
     static AxeWcids()
     {
-        foreach (var entry in AxeWcids_Aluvian_T1)
+        foreach (var entry in AxeWcids_Aluvian_T0)
         {
             _combined.TryAdd(entry.result, TreasureWeaponType.Axe);
         }
@@ -233,7 +233,7 @@ public static class AxeWcids
             _combined.TryAdd(entry.result, TreasureWeaponType.Axe);
         }
 
-        foreach (var entry in AxeWcids_Gharundim_T1)
+        foreach (var entry in AxeWcids_Gharundim_T0)
         {
             _combined.TryAdd(entry.result, TreasureWeaponType.Axe);
         }
@@ -243,7 +243,7 @@ public static class AxeWcids
             _combined.TryAdd(entry.result, TreasureWeaponType.Axe);
         }
 
-        foreach (var entry in AxeWcids_Sho_T1)
+        foreach (var entry in AxeWcids_Sho_T0)
         {
             _combined.TryAdd(entry.result, TreasureWeaponType.Axe);
         }

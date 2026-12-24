@@ -6,7 +6,7 @@ public static class MissileMagicDefense
 {
     // WeaponMissileDefense / WeaponMagicDefense
 
-    private static readonly ChanceTable<float> T1_T6_Defense = new ChanceTable<float>()
+    private static readonly ChanceTable<float> T0_T5_Defense = new ChanceTable<float>()
     {
         (1.005f, 0.10f),
         (1.010f, 0.20f),
@@ -15,7 +15,7 @@ public static class MissileMagicDefense
         (1.025f, 0.10f),
     };
 
-    private static readonly ChanceTable<float> T7_T8_Defense = new ChanceTable<float>()
+    private static readonly ChanceTable<float> T6_T7_Defense = new ChanceTable<float>()
     {
         (1.005f, 0.05f),
         (1.010f, 0.10f),
@@ -36,13 +36,13 @@ public static class MissileMagicDefense
             return null;
         }
 
-        if (tier < 7)
+        if (tier < 6)
         {
-            return T1_T6_Defense.Roll();
+            return T0_T5_Defense.Roll();
         }
         else
         {
-            return T7_T8_Defense.Roll();
+            return T6_T7_Defense.Roll();
         }
     }
 }

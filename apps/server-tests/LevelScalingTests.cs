@@ -113,7 +113,7 @@ public class LevelScalingTests
             }
         }
 
-        // the design's examples: Shrouded L100 vs L10 kills in the T2 time, and nothing changes at the same level
+        // the design's examples: Shrouded L100 vs L10 kills in the T1 time, and nothing changes at the same level
         Assert.AreEqual(1.0f, LevelScaling.GetDamageTakenRatio(50, 50, false), 1e-5);
         Assert.AreEqual(11.43f, TierPower.GetKillTime(10), 1e-3);
         Assert.AreEqual(17.14f, TierPower.FellowshipKillTime, 1e-3);
@@ -122,7 +122,7 @@ public class LevelScalingTests
     [TestMethod]
     public void GearLevel_DamageHalfwayFromTheTiersFirstLevelAndNeverBelowTheMonster()
     {
-        // a level 15 or 19 in T2 gear deals damage judged at 12.5 or 14.5 against a level 10 capstone
+        // a level 15 or 19 in T1 gear deals damage judged at 12.5 or 14.5 against a level 10 capstone
         Assert.AreEqual(10f, LevelScaling.GetDamageGearLevel(10, 10), 1e-5);
         Assert.AreEqual(12.5f, LevelScaling.GetDamageGearLevel(15, 10), 1e-5);
         Assert.AreEqual(14.5f, LevelScaling.GetDamageGearLevel(19, 10), 1e-5);
@@ -145,7 +145,7 @@ public class LevelScalingTests
     [TestMethod]
     public void GearLevel_ArmorAndWardAreJudgedAtTheTiersFirstLevel()
     {
-        // armor and ward only change with the next tier's set: a level 19 in T2 armor is judged as a level 10 is, so
+        // armor and ward only change with the next tier's set: a level 19 in T1 armor is judged as a level 10 is, so
         // in a level 10 capstone their armor is worth what it is to a native level 10
         foreach (var level in new[] { 10, 15, 19 })
         {
@@ -157,7 +157,7 @@ public class LevelScalingTests
         Assert.AreEqual(50f, LevelScaling.GetArmorWardGearLevel(74, 10), 1e-5);
         Assert.AreEqual(100f, LevelScaling.GetArmorWardGearLevel(125, 10), 1e-5);
 
-        // judged at their own level, a level 19 needed 285 armor in a level 10 capstone, past the best T2 roll (200)
+        // judged at their own level, a level 19 needed 285 armor in a level 10 capstone, past the best T1 roll (200)
         Assert.IsTrue(TierPower.GetTargetArmor(19) > 200f);
         Assert.AreEqual(110f, TierPower.GetTargetArmor(LevelScaling.GetArmorWardGearLevel(19, 10)), 1e-3);
     }
@@ -165,7 +165,7 @@ public class LevelScalingTests
     [TestMethod]
     public void Duel_TheHigherFighterAlsoLosesTheirWeaponTiersEdge()
     {
-        // L100 (T8) hits L50 (T6): the health ratio, and weapons that are 4x as strong
+        // L100 (T7) hits L50 (T5): the health ratio, and weapons that are 4x as strong
         Assert.AreEqual(
             LevelScaling.GetDuelHealthRatio(100, 50) * 160f / 640f,
             LevelScaling.GetDuelDamageRatio(100, 50),

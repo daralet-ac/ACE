@@ -11,7 +11,7 @@ public class MutationFilter
 
     // MutationFilter -> Mutation -> MutationOutcome -> EffectList -> Effect
 
-    public bool TryMutate(WorldObject wo, int tier = 1, float qualityMod = 0.0f)
+    public bool TryMutate(WorldObject wo, int tier = 0, float qualityMod = 0.0f)
     {
         double rng;
         if (qualityMod >= 0)

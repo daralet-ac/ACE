@@ -8,17 +8,17 @@ public static partial class LootGenerationFactory
 {
     private static WorldObject CreateSummoningEssence(int tier, bool mutate = true)
     {
-        // Adding a spread of Pet Device levels for each tier - Level 200 pets should only be dropping in T8 Loot - HQ 2/29/2020
+        // Adding a spread of Pet Device levels for each tier - Level 200 pets should only be dropping in T7 Loot - HQ 2/29/2020
         // The spread is from Optim's Data
-        // T5-T8 20/35/30/15% split
-        // T8- 200,180,150,125
-        // T7- 180,150,125,100
-        // T6- 150,125,100,80
-        // T5- 125,100,80,50
-        // T4- 100,80,50
-        // T3- 80,50
-        // T2- 50
+        // T4-T7 20/35/30/15% split
+        // T7- 200,180,150,125
+        // T6- 180,150,125,100
+        // T5- 150,125,100,80
+        // T4- 125,100,80,50
+        // T3- 100,80,50
+        // T2- 80,50
         // T1- 50
+        // T0- 50
 
         // Tables are already 1-7, so removing them being Tier dependent
 
@@ -26,19 +26,19 @@ public static partial class LootGenerationFactory
         var chance = ThreadSafeRandom.Next(1, 100);
         if (chance > 80)
         {
-            petLevel = tier - 1;
+            petLevel = tier;
         }
         else if (chance > 45)
         {
-            petLevel = tier - 2;
+            petLevel = tier - 1;
         }
         else if (chance > 15)
         {
-            petLevel = tier - 3;
+            petLevel = tier - 2;
         }
         else
         {
-            petLevel = tier - 4;
+            petLevel = tier - 3;
         }
 
         if (petLevel < 2)
@@ -109,7 +109,7 @@ public static partial class LootGenerationFactory
         // thanks to morosity for this formula!
         var baseRating = ThreadSafeRandom.Next(1, 10);
 
-        var chance = 0.4f + tier * 0.02f;
+        var chance = 0.4f + (tier + 1) * 0.02f;
         var rng = ThreadSafeRandom.Next(0.0f, 1.0f);
         if (rng < chance)
         {

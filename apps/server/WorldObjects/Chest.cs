@@ -254,7 +254,7 @@ public partial class Chest : Container, Lock
 
         if (IsPlayerTierChest && player.IsShrouded())
         {
-            var baseTier = Tier ?? 1;
+            var baseTier = Tier ?? 0;
 
             Tier = player.GetPlayerTier(player.Level ?? 1);
 

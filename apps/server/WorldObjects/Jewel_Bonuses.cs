@@ -280,7 +280,7 @@ partial class Jewel
             return;
         }
 
-        var tier = Math.Round((float)playerAttacker.Level / 10);
+        var tier = Math.Round((float)playerAttacker.Level / 10) - 1;
         Hotspot.TryGenHotspot(playerAttacker, defender, (int)tier, damageType);
     }
 
@@ -300,7 +300,7 @@ partial class Jewel
             return;
         }
 
-        var tier = Math.Round((float)playerHealer.Level / 10);
+        var tier = Math.Round((float)playerHealer.Level / 10) - 1;
         Hotspot.TryGenHotspot(playerHealer, defender, (int)tier, DamageType.Health);
     }
 

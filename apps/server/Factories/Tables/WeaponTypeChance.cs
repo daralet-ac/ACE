@@ -71,10 +71,10 @@ public static class WeaponTypeChance
 
     public static TreasureWeaponType Roll(int tier, TreasureWeaponType filterToType = TreasureWeaponType.Undef)
     {
-        // todo: add unique profiles for t7 / t8?
-        //tier = Math.Clamp(tier, 1, 6);
+        // todo: add unique profiles for t6 / t7?
+        //tier = Math.Clamp(tier, 0, 5);
 
-        //return weaponTiers[tier - 1].Roll();
+        //return weaponTiers[tier].Roll();
 
         switch (filterToType)
         {

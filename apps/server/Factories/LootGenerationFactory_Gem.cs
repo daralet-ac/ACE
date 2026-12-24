@@ -15,7 +15,7 @@ public static partial class LootGenerationFactory
 {
     private static WorldObject CreateGem(TreasureDeath profile, bool isMagical, bool mutate = true)
     {
-        var idx = profile.Tier - 1;
+        var idx = profile.Tier;
 
         if (idx > 4)
         {
@@ -87,7 +87,7 @@ public static partial class LootGenerationFactory
     private static void AssignMagic_Gem(WorldObject wo, TreasureDeath profile)
     {
         var spellLevelIdx = ThreadSafeRandom.Next(0, 1);
-        var spellLevel = LootTables.GemSpellIndexMatrix[profile.Tier - 1][spellLevelIdx];
+        var spellLevel = LootTables.GemSpellIndexMatrix[profile.Tier][spellLevelIdx];
 
         var magicSchool = ThreadSafeRandom.Next(0, 1);
 
@@ -140,7 +140,7 @@ public static partial class LootGenerationFactory
 
         var castableMana = (int)_spell.BaseMana * 5;
 
-        wo.ItemMaxMana = RollItemMaxMana_New(wo.Tier ?? 1, wo.ArmorSlots ?? 1);
+        wo.ItemMaxMana = RollItemMaxMana_New(wo.Tier ?? 0, wo.ArmorSlots ?? 1);
         wo.ItemCurMana = wo.ItemMaxMana;
 
         // verified

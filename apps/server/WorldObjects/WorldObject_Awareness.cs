@@ -77,7 +77,7 @@ partial class WorldObject
             return false;
         }
 
-        if ((Tier ?? 0) == 0)
+        if (Tier == null)
         {
             return false;
         }

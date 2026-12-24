@@ -29,7 +29,7 @@ import sys
 AFTER = "--after" in sys.argv
 MARKDOWN = "--markdown" in sys.argv
 
-# ---------------------------------------------------------------- tier 8 (level 100) reference
+# ---------------------------------------------------------------- tier 7 (level 100) reference
 D = 640.0                     # TierPower.WeaponTargetDpsTable[7]
 QUICKNESS = 195               # LootGenerationFactory_Weapon.AvgQuicknessPerTier[7]
 PLAYER_SKILL = 300            # LevelScaling.AvgPlayerAttackSkillPerTier / AvgPlayerDefenseSkillPerTier (L100)
@@ -355,7 +355,7 @@ if __name__ == "__main__":
     for key, w in WEAPONS.items():
         hit = retained(PLAYER_SKILL * ATTACK_MULT[w.family])
         rows.append((w.name, [w.dps, hit, w.dps * hit]))
-    show(f"{LABEL} - weapons at T8 (x target), full power bar", rows, ["raw", "lands", "damage"])
+    show(f"{LABEL} - weapons at T7 (x target), full power bar", rows, ["raw", "lands", "damage"])
 
     # each ability alone, on the weapon it's used with
     single = [

@@ -95,7 +95,7 @@ public static partial class LootGenerationFactory
                     }
                 }
 
-                wo.ItemMaxMana = RollItemMaxMana_New(wo.Tier ?? 1, wo.ArmorSlots ?? 1);
+                wo.ItemMaxMana = RollItemMaxMana_New(wo.Tier ?? 0, wo.ArmorSlots ?? 1);
                 wo.ItemCurMana = wo.ItemMaxMana;
 
                 //wo.ItemSpellcraft = RollSpellcraft(wo, roll, profile);
@@ -343,15 +343,15 @@ public static partial class LootGenerationFactory
 
         switch (profile.Tier)
         {
-            case 1:
+            case 0:
                 if (ThreadSafeRandom.Next(1, (int)(100 * dropRateMod * lootQualityMod)) == 1)
                 {
                     numMinors = 1;
                 }
 
                 break;
+            case 1:
             case 2:
-            case 3:
                 if (ThreadSafeRandom.Next(1, (int)(50 * dropRateMod * lootQualityMod)) == 1)
                 {
                     numMinors = 1;
@@ -363,8 +363,8 @@ public static partial class LootGenerationFactory
                 }
 
                 break;
+            case 3:
             case 4:
-            case 5:
                 if (ThreadSafeRandom.Next(1, (int)(50 * dropRateMod * lootQualityMod)) == 1)
                 {
                     numMinors = 1;
@@ -381,8 +381,8 @@ public static partial class LootGenerationFactory
                 }
 
                 break;
+            case 5:
             case 6:
-            case 7:
             default:
                 if (ThreadSafeRandom.Next(1, (int)(50 * dropRateMod * lootQualityMod)) == 1)
                 {
@@ -434,17 +434,17 @@ public static partial class LootGenerationFactory
 
         switch (profile.Tier)
         {
-            case 1:
+            case 0:
                 numMajors = 0;
                 break;
-            case 2:
+            case 1:
                 if (ThreadSafeRandom.Next(1, (int)(500 * dropRateMod * lootQualityMod)) == 1)
                 {
                     numMajors = 1;
                 }
 
                 break;
-            case 3:
+            case 2:
                 if (ThreadSafeRandom.Next(1, (int)(500 * dropRateMod * lootQualityMod)) == 1)
                 {
                     numMajors = 1;
@@ -456,9 +456,9 @@ public static partial class LootGenerationFactory
                 }
 
                 break;
+            case 3:
             case 4:
             case 5:
-            case 6:
                 if (ThreadSafeRandom.Next(1, (int)(500 * dropRateMod * lootQualityMod)) == 1)
                 {
                     numMajors = 1;
@@ -470,7 +470,7 @@ public static partial class LootGenerationFactory
                 }
 
                 break;
-            case 7:
+            case 6:
             default:
                 if (ThreadSafeRandom.Next(1, (int)(500 * dropRateMod * lootQualityMod)) == 1)
                 {
@@ -497,7 +497,7 @@ public static partial class LootGenerationFactory
     {
         var numEpics = 0;
 
-        if (profile.Tier < 7)
+        if (profile.Tier < 6)
         {
             return 0;
         }
@@ -520,7 +520,7 @@ public static partial class LootGenerationFactory
             lootQualityMod = 1.0f - profile.LootQualityMod;
         }
 
-        // 25% base chance for no epics for tier 7
+        // 25% base chance for no epics for tier 6
         if (ThreadSafeRandom.Next(1, 4) > 1)
         {
             // 1% chance for 1 Epic, 0.1% chance for 2 Epics,
@@ -553,7 +553,7 @@ public static partial class LootGenerationFactory
     {
         var numLegendaries = 0;
 
-        if (profile.Tier < 8)
+        if (profile.Tier < 7)
         {
             return 0;
         }
@@ -595,20 +595,20 @@ public static partial class LootGenerationFactory
         int lowSpellTier;
         switch (tier)
         {
-            case 1:
+            case 0:
                 lowSpellTier = 1;
                 break;
-            case 2:
+            case 1:
                 lowSpellTier = 3;
                 break;
-            case 3:
+            case 2:
                 lowSpellTier = 4;
                 break;
-            case 4:
+            case 3:
                 lowSpellTier = 5;
                 break;
+            case 4:
             case 5:
-            case 6:
                 lowSpellTier = 6;
                 break;
             default:
@@ -624,18 +624,18 @@ public static partial class LootGenerationFactory
         int highSpellTier;
         switch (tier)
         {
-            case 1:
+            case 0:
                 highSpellTier = 3;
                 break;
-            case 2:
+            case 1:
                 highSpellTier = 5;
                 break;
+            case 2:
             case 3:
-            case 4:
                 highSpellTier = 6;
                 break;
+            case 4:
             case 5:
-            case 6:
                 highSpellTier = 7;
                 break;
             default:
@@ -697,19 +697,19 @@ public static partial class LootGenerationFactory
 
     private static readonly List<(int min, int max)> itemMaxMana_RandomRange = new List<(int min, int max)>()
     {
-        (200, 400), // T1
-        (400, 600), // T2
-        (600, 800), // T3
-        (800, 1000), // T4
-        (1000, 1200), // T5
-        (1200, 1400), // T6
-        (1400, 1600), // T7
-        (1600, 1800), // T8
+        (200, 400), // T0
+        (400, 600), // T1
+        (600, 800), // T2
+        (800, 1000), // T3
+        (1000, 1200), // T4
+        (1200, 1400), // T5
+        (1400, 1600), // T6
+        (1600, 1800), // T7
     };
 
     public static int RollItemMaxMana(int tier, int numSpells)
     {
-        var range = itemMaxMana_RandomRange[tier - 1];
+        var range = itemMaxMana_RandomRange[tier];
 
         var rng = ThreadSafeRandom.Next(range.min, range.max);
 
@@ -719,33 +719,33 @@ public static partial class LootGenerationFactory
     /// <summary>
     /// Rolls the ItemMaxMana for an object
     /// </summary>
-    public static int RollItemMaxMana_New(int tier = 1, int armorSlots = 1)
+    public static int RollItemMaxMana_New(int tier = 0, int armorSlots = 1)
     {
         var baseMaxMana = 15;
         switch (tier)
         {
+            case 0:
+                baseMaxMana = 15;
+                break;
             case 1:
                 baseMaxMana = 15;
                 break;
             case 2:
-                baseMaxMana = 15;
-                break;
-            case 3:
                 baseMaxMana = 30;
                 break;
-            case 4:
+            case 3:
                 baseMaxMana = 60;
                 break;
-            case 5:
+            case 4:
                 baseMaxMana = 120;
                 break;
-            case 6:
+            case 5:
                 baseMaxMana = 240;
                 break;
-            case 7:
+            case 6:
                 baseMaxMana = 480;
                 break;
-            case 8:
+            case 7:
                 baseMaxMana = 900;
                 break;
         }
@@ -760,35 +760,35 @@ public static partial class LootGenerationFactory
     /// </summary>
     public static float CalculateManaRate(WorldObject wo)
     {
-        var tier = wo.Tier ?? 1;
+        var tier = wo.Tier ?? 0;
         var armorSlots = wo.ArmorSlots ?? 1;
         var rng = (float)ThreadSafeRandom.Next(4.0f, 6.0f);
 
         var baseManaRate = -1.0f;
         switch (tier)
         {
+            case 0:
+                baseManaRate = -0.002083f;
+                break;
             case 1:
                 baseManaRate = -0.002083f;
                 break;
             case 2:
-                baseManaRate = -0.002083f;
-                break;
-            case 3:
                 baseManaRate = -0.004167f;
                 break;
-            case 4:
+            case 3:
                 baseManaRate = -0.008333f;
                 break;
-            case 5:
+            case 4:
                 baseManaRate = -0.016667f;
                 break;
-            case 6:
+            case 5:
                 baseManaRate = -0.033333f;
                 break;
-            case 7:
+            case 6:
                 baseManaRate = -0.066667f;
                 break;
-            case 8:
+            case 7:
                 baseManaRate = -0.125000f;
                 break;
         }
@@ -819,14 +819,14 @@ public static partial class LootGenerationFactory
     {
         return wo.Tier switch
         {
-            1 => 50,
-            2 => 100,
-            3 => 150,
-            4 => 200,
-            5 => 250,
-            6 => 300,
-            7 => 350,
-            8 => 400,
+            0 => 50,
+            1 => 100,
+            2 => 150,
+            3 => 200,
+            4 => 250,
+            5 => 300,
+            6 => 350,
+            7 => 400,
             _ => 1
         };
     }
@@ -1114,7 +1114,7 @@ public static partial class LootGenerationFactory
             }
         }
 
-        var tier = wo.Tier.Value - 1;
+        var tier = wo.Tier.Value;
 
         if (wo.ProcSpell != null)
         {

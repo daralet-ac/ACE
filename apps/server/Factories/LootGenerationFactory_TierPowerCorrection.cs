@@ -79,8 +79,8 @@ public static partial class LootGenerationFactory
             return null;
         }
 
-        var t = Math.Clamp(tier, 1, 8);
-        var quickness = AvgQuicknessPerTier[t - 1];
+        var t = Math.Clamp(tier, 0, 7);
+        var quickness = AvgQuicknessPerTier[t];
         var speedMod = 1.0 + (1 - weaponTime / 100.0) + quickness / 600.0;
         var targetDps = TierPower.GetPreviousWeaponDps(t);
         var animLength = WeaponAnimationLength.GetWeaponAnimLength(wo);
@@ -164,7 +164,7 @@ public static partial class LootGenerationFactory
             return TierPowerCorrection.NotSameItem;
         }
 
-        if (backup.Tier < 1 || wo.Tier is not > 0 || wo.QuestItemRollQuality != null)
+        if (backup.Tier < 0 || wo.Tier == null || wo.QuestItemRollQuality != null)
         {
             return TierPowerCorrection.NotALootWeapon;
         }
@@ -333,16 +333,16 @@ public static partial class LootGenerationFactory
         var top = fullBand ? band.Maximum : band.Middle;
         var place = GetPlaceInReachableBand(rolled, band.Minimum, top, false);
 
-        // from tier 2 up, launchers roll on the multiplier ladder; tier 1 still rolls the old band, at the new speeds
+        // from tier 1 up, launchers roll on the multiplier ladder; tier 0 still rolls the old band, at the new speeds
         var weenie = wo.Weenie ?? DatabaseManager.World?.GetCachedWeenie(wo.WeenieClassId);
         var weenieTime = weenie?.GetProperty(PropertyInt.WeaponTime) ?? wo.WeaponTime ?? 0;
-        (double Minimum, double Maximum) newRange = tier >= 2
+        (double Minimum, double Maximum) newRange = tier >= 1
             ? TierPower.GetMultiplierRange(tier)
             : GetPreviousLauncherDamageModRange(wo.WeaponSkill, tier, GetWeaponHitsPerSecond(weenieTime, true, tier));
         var corrected = newRange.Minimum + (newRange.Maximum - newRange.Minimum) * place;
 
-        // the migration moved tier 2 up from the old full band at the launcher's speed then, and left tier 1 alone
-        var migrated = tier >= 2
+        // the migration moved tier 1 up from the old full band at the launcher's speed then, and left tier 0 alone
+        var migrated = tier >= 1
             ? TierPower.MapToRange(
                 rolled,
                 GetPreviousLauncherDamageModRange(wo.WeaponSkill, tier, GetWeaponHitsPerSecond(wo, tier)),

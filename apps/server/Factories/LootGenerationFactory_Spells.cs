@@ -131,7 +131,7 @@ public partial class LootGenerationFactory
 
     private static SpellId RollProcLevel(WorldObject wo, TreasureDeath profile, SpellId procSpellId)
     {
-        var spellLevel = Math.Max(profile.Tier - 1, 1);
+        var spellLevel = Math.Max(profile.Tier, 1);
 
         var spellLevels = SpellLevelProgression.GetSpellLevels(procSpellId);
 
@@ -276,33 +276,33 @@ public partial class LootGenerationFactory
 
     private static readonly List<float> EnchantmentChances_Armor_MeleeMissileWeapon = new List<float>()
     {
-        0.00f, // T1
-        0.05f, // T2
-        0.10f, // T3
-        0.20f, // T4
-        0.40f, // T5
+        0.00f, // T0
+        0.05f, // T1
+        0.10f, // T2
+        0.20f, // T3
+        0.40f, // T4
+        0.60f, // T5
         0.60f, // T6
         0.60f, // T7
-        0.60f, // T8
     };
 
     private static readonly List<float> EnchantmentChances_Caster = new List<float>()
     {
+        0.60f, // T0
         0.60f, // T1
         0.60f, // T2
         0.60f, // T3
         0.60f, // T4
-        0.60f, // T5
+        0.75f, // T5
         0.75f, // T6
         0.75f, // T7
-        0.75f, // T8
     };
 
     private static int RollNumEnchantments_Armor_Weapon(WorldObject wo, TreasureDeath profile, TreasureRoll roll)
     {
         var tierChances = roll.IsCaster ? EnchantmentChances_Caster : EnchantmentChances_Armor_MeleeMissileWeapon;
 
-        var chance = tierChances[profile.Tier - 1];
+        var chance = tierChances[profile.Tier];
 
         var rng = ThreadSafeRandom.NextInterval(profile.LootQualityMod);
 
@@ -330,12 +330,12 @@ public partial class LootGenerationFactory
         {
             return 1;
         }
-        else if (profile.Tier < 6)
+        else if (profile.Tier < 5)
         {
             return 2;
         }
 
-        // tier 6+ has a chance for 3 enchantments
+        // tier 5+ has a chance for 3 enchantments
         rng = ThreadSafeRandom.NextInterval(profile.LootQualityMod * 0.1f);
 
         if (rng >= chance * 0.5f)

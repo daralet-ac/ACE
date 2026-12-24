@@ -413,19 +413,19 @@ public class Vendor : Creature
         // Lazy-expire old listings whenever a market vendor is opened.
         MarketServiceLocator.PlayerMarketRepository.ExpireListings(DateTime.UtcNow);
 
-        if (!Tier.HasValue || Tier.Value == 0)
+        if (Tier == null)
         {
             SetShopTier();
         }
 
-        var vendorTier = Tier.HasValue && Tier.Value != 0 ? Tier.Value : ShopTier;
+        var vendorTier = Tier ?? ShopTier ?? 0;
         var now = DateTime.UtcNow;
 
         List<ACE.Database.Models.Shard.PlayerMarketListing> listings;
         listings = MarketServiceLocator.PlayerMarketRepository.GetListingsForVendorTier(vendorTier, now).ToList();
 
         // Ordering logic mirrored from LoadMarketInventory
-        var isMiscTier = vendorTier == 0;
+        var isMiscTier = vendorTier == PlayerMarketVendorFilter.UntieredVendorTier;
 
         listings = listings
             .Select(l =>
@@ -700,14 +700,14 @@ public class Vendor : Creature
         // Lazy-expire old listings whenever a market vendor is opened.
         MarketServiceLocator.PlayerMarketRepository.ExpireListings(DateTime.UtcNow);
 
-        // Ensure we have a tier set for this vendor (Tier may be null/0 on some templates).
-        // Market vendors depend on tier routing.
-        if (!Tier.HasValue || Tier.Value == 0)
+        // Ensure we have a tier set for this vendor (Tier may be null on some templates).
+        // Market vendors depend on tier routing: the vendor of untiered items has UntieredVendorTier.
+        if (Tier == null)
         {
             SetShopTier();
         }
 
-        var vendorTier = Tier.HasValue && Tier.Value != 0 ? Tier.Value : ShopTier;
+        var vendorTier = Tier ?? ShopTier ?? 0;
         var now = DateTime.UtcNow;
 
         List<ACE.Database.Models.Shard.PlayerMarketListing> listings;
@@ -774,7 +774,7 @@ public class Vendor : Creature
             return stackSize > 1 ? (int)Math.Ceiling(listedPrice / (double)stackSize) : listedPrice;
         }
 
-        var isMiscTier = vendorTier == 0;
+        var isMiscTier = vendorTier == PlayerMarketVendorFilter.UntieredVendorTier;
 
         listings = listings
             .Select(l =>
@@ -1823,7 +1823,10 @@ public class Vendor : Creature
         NumServicesSold++;
     }
 
-    private int ShopTier = 0;
+    /// <summary>
+    /// The tier of the shop's stock and random items, or null until SetShopTier has worked it out
+    /// </summary>
+    private int? ShopTier;
     private int ShopRandomItemStockAmount = 0;
     private float ShopQualityMod = 0.0f;
     private bool RandomItemGenerationInitialized = false;
@@ -1917,18 +1920,18 @@ public class Vendor : Creature
             ShopHeritage = TreasureHeritageGroup.Invalid;
         }
 
-        if (ShopTier == 0) // We're not in a town and no defined shop tier! Fall back to the nearest town's tier.
+        if (ShopTier == null) // We're not in a town and no defined shop tier! Fall back to the nearest town's tier.
         {
             var nearestTown = Town.GetNearestTown(this);
 
-            ShopTier = (int)Town.GetTownTier(nearestTown) + 1;
+            ShopTier = (int)Town.GetTownTier(nearestTown);
         }
 
         // Let's overwrite the database values for MerchandiseMaxValue depending on our tier.
         switch (ShopTier)
         {
             default:
-            case 1:
+            case 0:
                 if (IsStarterOutpostVendor)
                 {
                     MerchandiseMaxValue = 1000;
@@ -1938,6 +1941,9 @@ public class Vendor : Creature
                     MerchandiseMaxValue = 50000;
                 }
 
+                break;
+            case 1:
+                MerchandiseMaxValue = 50000;
                 break;
             case 2:
                 MerchandiseMaxValue = 50000;
@@ -1949,15 +1955,12 @@ public class Vendor : Creature
                 MerchandiseMaxValue = 50000;
                 break;
             case 5:
-                MerchandiseMaxValue = 50000;
-                break;
-            case 6:
                 MerchandiseMaxValue = 75000;
                 break;
-            case 7:
+            case 6:
                 MerchandiseMaxValue = 100000;
                 break;
-            case 8:
+            case 7:
                 MerchandiseMaxValue = 1000000;
                 break;
         }
@@ -1970,7 +1973,7 @@ public class Vendor : Creature
             SetupRandomItemShop();
         }
 
-        if (ShopTier == 0)
+        if (ShopTier == null)
         {
             return;
         }
@@ -2066,7 +2069,7 @@ public class Vendor : Creature
     )
     {
         var item = LootGenerationFactory.CreateRandomLootObjects_New(
-            ShopTier,
+            ShopTier ?? 0,
             ShopQualityMod,
             (DealMagicalItems ?? false) ? TreasureItemCategory.MagicItem : TreasureItemCategory.Item,
             treasureItemType,
@@ -2194,7 +2197,7 @@ public class Vendor : Creature
         var towns = new (int tier, string[] names)[]
         {
             (
-                1,
+                0,
                 new[]
                 {
                     "South Holtburg Outpost",
@@ -2208,10 +2211,10 @@ public class Vendor : Creature
                     "Yaraq",
                 }
             ),
-            (2, new[] { "Cragstone", "Glenden Wood", "Arwic", "Hebian-to", "Sawato", "Tou-Tou", "Zaikhal", "Al-Arqas", "Tufa" }),
-            (3, new[] { "Rithwic", "Eastham", "Lytelthorpe", "Yanshi", "Lin", "Nanto", "Al-Jalima", "Samsur", "Uziz" }),
+            (1, new[] { "Cragstone", "Glenden Wood", "Arwic", "Hebian-to", "Sawato", "Tou-Tou", "Zaikhal", "Al-Arqas", "Tufa" }),
+            (2, new[] { "Rithwic", "Eastham", "Lytelthorpe", "Yanshi", "Lin", "Nanto", "Al-Jalima", "Samsur", "Uziz" }),
             (
-                4,
+                3,
                 new[]
                 {
                     "Dryreach",
@@ -2225,9 +2228,9 @@ public class Vendor : Creature
                     "Danby's Outpost",
                 }
             ),
-            (5, new[] { "Qalaba'r", "Kara", "Stonehold", "Colier", "Crater", "Bandit Castle", "Neydisa Castle", "Beach Fort" }),
-            (6, new[] { "Mountain Retreat", "Linvak Tukal", "Bluespire", "Greenspire", "Ahurenga", "Redspire" }),
-            (7, new[] { "Fort Tethana", "Wai Jhou", "Ayan Baqur", "Candeth Keep", "Timaru" }),
+            (4, new[] { "Qalaba'r", "Kara", "Stonehold", "Colier", "Crater", "Bandit Castle", "Neydisa Castle", "Beach Fort" }),
+            (5, new[] { "Mountain Retreat", "Linvak Tukal", "Bluespire", "Greenspire", "Ahurenga", "Redspire" }),
+            (6, new[] { "Fort Tethana", "Wai Jhou", "Ayan Baqur", "Candeth Keep", "Timaru" }),
         };
 
         var tiers = new Dictionary<string, int>();
@@ -2249,28 +2252,24 @@ public class Vendor : Creature
     }
 
     /// <summary>
-    /// The shop tier a vendor's town gives, or 0 when its town isn't one of the shop towns
+    /// The shop tier (0-7) a vendor's town gives, or null when its town isn't one of the shop towns
     /// </summary>
-    public static int GetTownShopTier(string townName)
+    public static int? GetTownShopTier(string townName)
     {
-        return TownShopTiers.TryGetValue(NormalizeTownName(townName), out var tier) ? tier : 0;
+        return TownShopTiers.TryGetValue(NormalizeTownName(townName), out var tier) ? tier : null;
     }
 
     private void SetShopTier()
     {
-        ShopTier = Tier ?? 0;
-
         var townName = GetProperty(PropertyString.TownName);
 
-        if (ShopTier == 0)
-        {
-            ShopTier = GetTownShopTier(townName);
-        }
+        // the untiered market vendor's -1 is for its listings, not its shop
+        ShopTier = Tier is >= 0 ? Tier : GetTownShopTier(townName);
 
         // a vendor in no shop town (an outpost, a camp, a wanderer) takes the nearest town's tier, as its random items do
-        if (ShopTier == 0 && Location != null)
+        if (ShopTier == null && Location != null)
         {
-            ShopTier = (int)Town.GetTownTier(Town.GetNearestTown(this)) + 1;
+            ShopTier = (int)Town.GetTownTier(Town.GetNearestTown(this));
         }
 
         var isStarterOutpost = StarterOutposts.Contains(NormalizeTownName(townName));
@@ -2288,20 +2287,18 @@ public class Vendor : Creature
     }
 
     /// <summary>
-    /// Whether a vendor of a shop tier stocks an item of its vendor type's list. A shop sells list items one tier
-    /// below its own; an item marked for one tier only sells at that tier. No town reaches the list's top tier, on
-    /// purpose: that stock is for vendors given a higher Tier.
+    /// Whether a vendor of a shop tier stocks an item of its vendor type's list: those of its own tier and below, and
+    /// an item marked for one tier only at that tier. No town reaches the list's top tier, on purpose: that stock is
+    /// for vendors given a higher Tier.
     /// </summary>
     public static bool SellsDefaultItemTier(int shopTier, int itemTier, bool onlyThisTier)
     {
-        var listTier = shopTier - 1;
-
         if (onlyThisTier)
         {
-            return itemTier == listTier;
+            return itemTier == shopTier;
         }
 
-        return itemTier <= listTier;
+        return itemTier <= shopTier;
     }
 
     private void LoadDefaultItems(
@@ -2318,7 +2315,7 @@ public class Vendor : Creature
                 continue;
             }
 
-            if (!SellsDefaultItemTier(ShopTier, itemTier, onlyThisTier))
+            if (!SellsDefaultItemTier(ShopTier ?? -1, itemTier, onlyThisTier))
             {
                 continue;
             }

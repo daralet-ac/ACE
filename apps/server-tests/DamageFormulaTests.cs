@@ -230,14 +230,14 @@ public class DamageFormulaTests
     // ---- Weapon Master
 
     [TestMethod]
-    public void WeaponMasterTier_IsTheLootTierMinusOneBetweenOneAndSeven()
+    public void WeaponMasterTier_IsTheLootTierBetweenOneAndSeven()
     {
         Assert.AreEqual(1, DamageFormulas.GetWeaponMasterTier(null));
+        Assert.AreEqual(1, DamageFormulas.GetWeaponMasterTier(0));
         Assert.AreEqual(1, DamageFormulas.GetWeaponMasterTier(1));
-        Assert.AreEqual(1, DamageFormulas.GetWeaponMasterTier(2));
-        Assert.AreEqual(4, DamageFormulas.GetWeaponMasterTier(5));
-        Assert.AreEqual(7, DamageFormulas.GetWeaponMasterTier(8));
-        Assert.AreEqual(7, DamageFormulas.GetWeaponMasterTier(12));
+        Assert.AreEqual(4, DamageFormulas.GetWeaponMasterTier(4));
+        Assert.AreEqual(7, DamageFormulas.GetWeaponMasterTier(7));
+        Assert.AreEqual(7, DamageFormulas.GetWeaponMasterTier(11));
     }
 
     [TestMethod]

@@ -1373,12 +1373,12 @@ public enum PropertyInt : ushort
     FoundRecipeSkill = 549,
 
     /// <summary>
-    /// On a found recipe: the lowest loot tier it drops at.
+    /// On a found recipe: the lowest loot tier (0-7) it drops at.
     /// </summary>
     FoundRecipeMinTier = 550,
 
     /// <summary>
-    /// On a found recipe: the highest loot tier it drops at.
+    /// On a found recipe: the highest loot tier (0-7) it drops at, or -1 if it never drops.
     /// </summary>
     FoundRecipeMaxTier = 551,
 
@@ -1429,6 +1429,13 @@ public enum PropertyInt : ushort
     /// </summary>
     TrophyTier = 559,
 
+    /// <summary>
+    /// The tier (0-7) of an item, creature, chest, vendor or zone, the same number players see. No tier at all is null, not
+    /// 0. Was 10007, counted 1-8, until 2026-12-23. Menhir mana fields use it for their strength instead (0-3).
+    /// </summary>
+    [AssessmentProperty]
+    Tier = 560,
+
     PCAPRecordedAutonomousMovement = 8007,
     PCAPRecordedMaxVelocityEstimated = 8030,
     PCAPRecordedPlacement = 8041,
@@ -1478,9 +1485,6 @@ public enum PropertyInt : ushort
     /// </summary>
     SalvageRefineMax = 9016,
     CombatAbilityId = 10000,
-
-    [AssessmentProperty]
-    Tier = 10007,
 
     [AssessmentProperty]
     ResistPerception = 10008,

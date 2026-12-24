@@ -118,7 +118,7 @@ public static partial class LootGenerationFactory
         TryMutateCasterWeaponDamage(wo, profile, out var damagePercentile);
 
         // T0 casters have damage penalty
-        if (profile.Tier == 1)
+        if (profile.Tier == 0)
         {
             var damagePenaltyRoll = ThreadSafeRandom.Next(0, 25);
             var finalRating = -25 + (int)(damagePenaltyRoll * GetDiminishingRoll(profile));
@@ -161,7 +161,7 @@ public static partial class LootGenerationFactory
 
         wo.ItemDifficulty = null;
 
-        if (profile.Tier == 1)
+        if (profile.Tier == 0)
         {
             //wo.Name += " (damaged)";
         }
@@ -228,7 +228,7 @@ public static partial class LootGenerationFactory
             return;
         }
 
-        var spellLevel = Math.Clamp(profile.Tier - 1, 1, 7);
+        var spellLevel = Math.Clamp(profile.Tier, 1, 7);
 
         wo.SpellDID = (uint)spellLevels[spellLevel - 1];
 
@@ -276,7 +276,7 @@ public static partial class LootGenerationFactory
     public static int GetCasterSubType(WorldObject wo)
     {
         var subType = 0;
-        if (wo.Tier <= 5)
+        if (wo.Tier <= 4)
         {
             for (var i = 0; i < LootTables.TimelineCasterWeaponsMatrix[0].Length; i++)
             {
@@ -306,11 +306,11 @@ public static partial class LootGenerationFactory
     private static bool RollMagicSkillMod(TreasureDeath treasureDeath, WorldObject wo)
     {
         var magicSkillMod = 0.0f;
-        var maxMagicSkillMod = (treasureDeath.Tier * 2.5f) / 100;
+        var maxMagicSkillMod = ((treasureDeath.Tier + 1) * 2.5f) / 100;
         var lootQualityMod = treasureDeath.LootQualityMod * 100;
         var roll = ThreadSafeRandom.Next((int)lootQualityMod, 100);
 
-        if (treasureDeath.Tier == 1)
+        if (treasureDeath.Tier == 0)
         {
             //switch (roll)
             //{
@@ -322,7 +322,7 @@ public static partial class LootGenerationFactory
             //    case 100: elementBonus += 0.025f; break;
             //}
         }
-        else if (treasureDeath.Tier == 2)
+        else if (treasureDeath.Tier == 1)
         {
             switch (roll)
             {
@@ -346,7 +346,7 @@ public static partial class LootGenerationFactory
                     break;
             }
         }
-        else if (treasureDeath.Tier == 3)
+        else if (treasureDeath.Tier == 2)
         {
             switch (roll)
             {
@@ -454,7 +454,7 @@ public static partial class LootGenerationFactory
     {
         //float[] minMod = { 0.10f, 0.11f, 0.12f, 0.13f, 0.14f, 0.15f, 0.175f, 0.2f };
 
-        //var tier = Math.Clamp(treasureDeath.Tier - 1, 0, minMod.Length);
+        //var tier = Math.Clamp(treasureDeath.Tier, 0, minMod.Length);
         var wardCleavingMod = 0.1f * GetDiminishingRoll(treasureDeath);
         wardCleavingMod += 0.1f;
 
@@ -474,7 +474,7 @@ public static partial class LootGenerationFactory
     {
         //float[] minMod = { 0.10f, 0.11f, 0.12f, 0.13f, 0.14f, 0.15f, 0.175f, 0.2f };
 
-        //var tier = Math.Clamp(treasureDeath.Tier - 1, 0, minMod.Length);
+        //var tier = Math.Clamp(treasureDeath.Tier, 0, minMod.Length);
         var armorCleavingMod = 0.1f * GetDiminishingRoll(treasureDeath);
         armorCleavingMod += 0.1f;
 
@@ -494,7 +494,7 @@ public static partial class LootGenerationFactory
     {
         float[] minMod = { 0.0f, 0.01f, 0.02f, 0.03f, 0.04f, 0.05f, 0.075f, 0.1f };
 
-        var tier = Math.Clamp(treasureDeath.Tier - 1, 0, minMod.Length);
+        var tier = Math.Clamp(treasureDeath.Tier, 0, minMod.Length);
         var staminaCostReductionMod = 0.1f * GetDiminishingRoll(treasureDeath);
         staminaCostReductionMod += minMod[tier];
 
@@ -512,7 +512,7 @@ public static partial class LootGenerationFactory
     {
         float[] minMod = { 0.0f, 0.01f, 0.015f, 0.02f, 0.025f, 0.03f, 0.04f, 0.05f };
 
-        var tier = Math.Clamp(treasureDeath.Tier - 1, 0, minMod.Length);
+        var tier = Math.Clamp(treasureDeath.Tier, 0, minMod.Length);
         var critChanceMod = 0.05f * GetDiminishingRoll(treasureDeath);
         critChanceMod += minMod[tier];
 
@@ -530,7 +530,7 @@ public static partial class LootGenerationFactory
     {
         float[] minMod = { 0.0f, 0.1f, 0.15f, 0.2f, 0.25f, 0.3f, 0.4f, 0.5f };
 
-        var tier = Math.Clamp(treasureDeath.Tier - 1, 0, minMod.Length);
+        var tier = Math.Clamp(treasureDeath.Tier, 0, minMod.Length);
         var critDamageMod = 0.5f * GetDiminishingRoll(treasureDeath);
         critDamageMod += minMod[tier];
 
@@ -557,7 +557,7 @@ public static partial class LootGenerationFactory
     {
         float[] minMod = { 0.0f, 0.01f, 0.02f, 0.03f, 0.04f, 0.05f, 0.075f, 0.1f };
 
-        var tier = Math.Clamp(treasureDeath.Tier - 1, 0, minMod.Length);
+        var tier = Math.Clamp(treasureDeath.Tier, 0, minMod.Length);
         var defenseMod = 0.1f * GetDiminishingRoll(treasureDeath);
         defenseMod += minMod[tier];
 
@@ -577,11 +577,11 @@ public static partial class LootGenerationFactory
         var chance = 0;
         switch (tier)
         {
+            case 0:
             case 1:
-            case 2:
                 magicMod = 0;
                 break;
-            case 3:
+            case 2:
                 chance = ThreadSafeRandom.Next(1, 1000);
                 if (chance > 900)
                 {
@@ -602,6 +602,34 @@ public static partial class LootGenerationFactory
                 else if (chance > 500)
                 {
                     magicMod = 1;
+                }
+
+                break;
+            case 3:
+                chance = ThreadSafeRandom.Next(1, 1000);
+                if (chance > 900)
+                {
+                    magicMod = 10;
+                }
+                else if (chance > 800)
+                {
+                    magicMod = 9;
+                }
+                else if (chance > 700)
+                {
+                    magicMod = 8;
+                }
+                else if (chance > 600)
+                {
+                    magicMod = 7;
+                }
+                else if (chance > 500)
+                {
+                    magicMod = 6;
+                }
+                else
+                {
+                    magicMod = 5;
                 }
 
                 break;
@@ -689,34 +717,6 @@ public static partial class LootGenerationFactory
                 }
 
                 break;
-            case 7:
-                chance = ThreadSafeRandom.Next(1, 1000);
-                if (chance > 900)
-                {
-                    magicMod = 10;
-                }
-                else if (chance > 800)
-                {
-                    magicMod = 9;
-                }
-                else if (chance > 700)
-                {
-                    magicMod = 8;
-                }
-                else if (chance > 600)
-                {
-                    magicMod = 7;
-                }
-                else if (chance > 500)
-                {
-                    magicMod = 6;
-                }
-                else
-                {
-                    magicMod = 5;
-                }
-
-                break;
             default:
                 chance = ThreadSafeRandom.Next(1, 1000);
                 if (chance > 900)
@@ -762,8 +762,8 @@ public static partial class LootGenerationFactory
         int[] maxModPerTier = { 10, 20, 30, 40, 50, 75, 100, 126 };
         if (treasureDeath != null)
         {
-            var maxMod = (float)maxModPerTier[treasureDeath.Tier - 1] / 100;
-            var minMod = (float)maxModPerTier[treasureDeath.Tier - 1] / 200;
+            var maxMod = (float)maxModPerTier[treasureDeath.Tier] / 100;
+            var minMod = (float)maxModPerTier[treasureDeath.Tier] / 200;
             var bonusAmount = (maxMod - minMod) * GetDiminishingRoll(treasureDeath);
 
             elementBonus = minMod + bonusAmount;
@@ -784,8 +784,8 @@ public static partial class LootGenerationFactory
         int[] maxModPerTier = { 10, 20, 30, 40, 50, 75, 100, 126 };
         if (treasureDeath != null)
         {
-            var maxMod = (float)maxModPerTier[treasureDeath.Tier - 1] / 100;
-            var minMod = (float)maxModPerTier[treasureDeath.Tier - 1] / 200;
+            var maxMod = (float)maxModPerTier[treasureDeath.Tier] / 100;
+            var minMod = (float)maxModPerTier[treasureDeath.Tier] / 200;
             var bonusAmount = (maxMod - minMod) * GetDiminishingRoll(treasureDeath);
 
             restorationMod = minMod + bonusAmount + 1;
@@ -847,9 +847,9 @@ public static partial class LootGenerationFactory
     {
         damagePercentile = 0;
 
-        // tier 1 casters don't roll a damage or restoration mod
-        var tier = Math.Clamp(profile.Tier, 1, 8);
-        if (tier > 1)
+        // tier 0 casters don't roll a damage or restoration mod
+        var tier = Math.Clamp(profile.Tier, 0, 7);
+        if (tier > 0)
         {
             var roll = GetDiminishingRoll(profile);
 
@@ -862,10 +862,10 @@ public static partial class LootGenerationFactory
             wo.WeaponRestorationSpellsMod = TierPower.GetRestorationForRoll(tier, roll, nether);
 
             // workmanship is fitted to caster mods before the tier rework: the same roll in the previous range,
-            // against the previous best tier 8 roll
+            // against the previous best tier 7 roll
             var previous = TierPower.GetPreviousCasterModRange(tier);
             var previousDamageMod = previous.Minimum + (previous.Maximum - previous.Minimum) * roll;
-            var maxPreviousDamageMod = TierPower.GetPreviousCasterModRange(8).Maximum;
+            var maxPreviousDamageMod = TierPower.GetPreviousCasterModRange(7).Maximum;
 
             damagePercentile = (previousDamageMod - 1) / (maxPreviousDamageMod - 1);
         }

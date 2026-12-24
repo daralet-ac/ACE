@@ -40,9 +40,9 @@ public static class GemCountChance
     private static ChanceTable<int> GetChanceTable(byte gemCode, int tier)
     {
         // temporary code
-        if (tier > 6)
+        if (tier > 5)
         {
-            tier = 6;
+            tier = 5;
         }
 
         if (gemCodes.TryGetValue(gemCode, out var tiers) && tiers.TryGetValue(tier, out var chanceTable))

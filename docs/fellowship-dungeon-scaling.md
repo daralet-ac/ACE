@@ -19,11 +19,11 @@ two always agree.
 - **Scaled to the monster's level, whichever is higher.** Inside a fellowship landblock `CanScalePlayer` scales
   the player to the monster's level even when the player is lower or at the same level. Every ratio works
   either way.
-- **Damage taken: the T6 rate.** Monsters there deal `TierPower.FellowshipIncomingPercent` (6% of the
+- **Damage taken: the T5 rate.** Monsters there deal `TierPower.FellowshipIncomingPercent` (6% of the
   reference player's health per second, the level 50 target) instead of their own level's
   (`Creature_ArchetypeSystem.GetNewBaseDamage` and the spell damage multiplier). The health ratio in
   `GetMonsterDamageDealtHealthScalar` carries that to the visitor's own health.
-- **Damage dealt: the T6 kill time.** `GetMonsterDamageTakenHealthScalar` multiplies a Shrouded player's damage
+- **Damage dealt: the T5 kill time.** `GetMonsterDamageTakenHealthScalar` multiplies a Shrouded player's damage
   by `GetDamageTakenRatio`:
 
   ```
@@ -44,10 +44,10 @@ two always agree.
     to their own (`DamageGearLevelWeight` 0.5), for the attributes and skills that grow within a tier. A level 19 is
     judged at 14.5, a level 60 at 55.
 
-  Without it a level 19 needed 285 armor in a level 10 capstone, past the best T2 roll (200). With it the same gear
+  Without it a level 19 needed 285 armor in a level 10 capstone, past the best T1 roll (200). With it the same gear
   grows about 1.4x as hard (health lost per kill) from a tier's first level to its last, in every tier.
-- **Monsters are built for gear that climbs to mid-range by T6.** `TierPower`'s target gear multiplier is x1.0 at
-  T1, +0.1 a tier to x1.5 (the middle of each tier's x1-x2 roll) at T6, and x1.5 above. Low levels are mostly in
+- **Monsters are built for gear that climbs to mid-range by T5.** `TierPower`'s target gear multiplier is x1.0 at
+  T0, +0.1 a tier to x1.5 (the middle of each tier's x1-x2 roll) at T5, and x1.5 above. Low levels are mostly in
   fresh bottom rolls; later levels have the tinkering and crafting to reach the middle of their tier. Because the
   monster's level cancels in the ratios, a tier's multiplier only changes things for players whose gear level is in
   that tier, not for anyone scaled down from above it.

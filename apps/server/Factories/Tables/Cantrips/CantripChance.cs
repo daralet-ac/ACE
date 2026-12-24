@@ -12,19 +12,19 @@ public static class CantripChance
 {
     private static readonly ILogger _log = Log.ForContext(typeof(CantripChance));
 
-    private static ChanceTable<int> T1_NumCantrips = new ChanceTable<int>() { (0, 1.0f), };
+    private static ChanceTable<int> T0_NumCantrips = new ChanceTable<int>() { (0, 1.0f), };
 
-    private static ChanceTable<int> T2_NumCantrips = new ChanceTable<int>() { (1, 1.0f), };
+    private static ChanceTable<int> T1_NumCantrips = new ChanceTable<int>() { (1, 1.0f), };
 
-    private static ChanceTable<int> T3_NumCantrips = new ChanceTable<int>() { (1, 0.90f), (2, 0.10f), };
+    private static ChanceTable<int> T2_NumCantrips = new ChanceTable<int>() { (1, 0.90f), (2, 0.10f), };
+
+    private static ChanceTable<int> T3_NumCantrips = new ChanceTable<int>() { (1, 0.85f), (2, 0.10f), (3, 0.05f), };
 
     private static ChanceTable<int> T4_NumCantrips = new ChanceTable<int>() { (1, 0.85f), (2, 0.10f), (3, 0.05f), };
 
     private static ChanceTable<int> T5_NumCantrips = new ChanceTable<int>() { (1, 0.85f), (2, 0.10f), (3, 0.05f), };
 
-    private static ChanceTable<int> T6_NumCantrips = new ChanceTable<int>() { (1, 0.85f), (2, 0.10f), (3, 0.05f), };
-
-    private static ChanceTable<int> T7_T8_NumCantrips = new ChanceTable<int>()
+    private static ChanceTable<int> T6_T7_NumCantrips = new ChanceTable<int>()
     {
         (1, 0.7f),
         (2, 0.15f),
@@ -34,39 +34,40 @@ public static class CantripChance
 
     private static readonly List<ChanceTable<int>> _numCantrips = new List<ChanceTable<int>>()
     {
+        T0_NumCantrips,
         T1_NumCantrips,
         T2_NumCantrips,
         T3_NumCantrips,
         T4_NumCantrips,
         T5_NumCantrips,
-        T6_NumCantrips,
-        T7_T8_NumCantrips,
-        T7_T8_NumCantrips,
+        T6_T7_NumCantrips,
+        T6_T7_NumCantrips,
     };
 
     public static int RollNumCantrips(TreasureDeath profile)
     {
-        return _numCantrips[profile.Tier - 1].Roll(profile.LootQualityMod);
+        return _numCantrips[profile.Tier].Roll(profile.LootQualityMod);
     }
+
+    private static ChanceTable<int> T0_CantripLevel = new ChanceTable<int>() { (1, 1.0f) };
 
     private static ChanceTable<int> T1_CantripLevel = new ChanceTable<int>() { (1, 1.0f) };
 
-    private static ChanceTable<int> T2_CantripLevel = new ChanceTable<int>() { (1, 1.0f) };
+    private static ChanceTable<int> T2_CantripLevel = new ChanceTable<int>() { (1, 1.0f), };
 
-    private static ChanceTable<int> T3_CantripLevel = new ChanceTable<int>() { (1, 1.0f), };
+    private static ChanceTable<int> T3_CantripLevel = new ChanceTable<int>() { (1, 0.75f), (2, 0.25f), };
 
-    private static ChanceTable<int> T4_CantripLevel = new ChanceTable<int>() { (1, 0.75f), (2, 0.25f), };
+    private static ChanceTable<int> T4_CantripLevel = new ChanceTable<int>() { (1, 0.50f), (2, 0.50f), };
 
-    private static ChanceTable<int> T5_CantripLevel = new ChanceTable<int>() { (1, 0.50f), (2, 0.50f), };
+    private static ChanceTable<int> T5_CantripLevel = new ChanceTable<int>() { (1, 0.25f), (2, 0.74f), (3, 0.01f), };
 
-    private static ChanceTable<int> T6_CantripLevel = new ChanceTable<int>() { (1, 0.25f), (2, 0.74f), (3, 0.01f), };
+    private static ChanceTable<int> T6_CantripLevel = new ChanceTable<int>() { (2, 0.75f), (3, 0.25f), };
 
-    private static ChanceTable<int> T7_CantripLevel = new ChanceTable<int>() { (2, 0.75f), (3, 0.25f), };
-
-    private static ChanceTable<int> T8_CantripLevel = new ChanceTable<int>() { (2, 0.50f), (3, 0.49f), (4, 0.01f) };
+    private static ChanceTable<int> T7_CantripLevel = new ChanceTable<int>() { (2, 0.50f), (3, 0.49f), (4, 0.01f) };
 
     private static readonly List<ChanceTable<int>> _cantripLevels = new List<ChanceTable<int>>()
     {
+        T0_CantripLevel,
         T1_CantripLevel,
         T2_CantripLevel,
         T3_CantripLevel,
@@ -74,18 +75,17 @@ public static class CantripChance
         T5_CantripLevel,
         T6_CantripLevel,
         T7_CantripLevel,
-        T8_CantripLevel,
     };
 
     public static int RollCantripLevel(TreasureDeath profile)
     {
-        return cantripLevels[profile.Tier - 1].Roll(profile.LootQualityMod);
+        return cantripLevels[profile.Tier].Roll(profile.LootQualityMod);
     }
 
     public static int RollCantripLevelForTier(int tier, float qualityMod = 0.0f)
     {
-        tier = Math.Clamp(tier, 1, cantripLevels.Count);
-        return cantripLevels[tier - 1].Roll(qualityMod);
+        tier = Math.Clamp(tier, 0, cantripLevels.Count - 1);
+        return cantripLevels[tier].Roll(qualityMod);
     }
 
     public static int GetQuestCantripLevelForTier(int tier)
@@ -276,7 +276,7 @@ public static class CantripChance
         {
             var table = tables[i];
 
-            _log.Information($"Tier {i + 1}:");
+            _log.Information($"Tier {i}:");
 
             foreach (var entry in table)
             {

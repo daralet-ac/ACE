@@ -83,7 +83,7 @@ public class LootRegressionTests
         {
             var armor = CreateArmor(armorLevel: 200);
 
-            LootGenerationFactory.MutateArmorProtections(armor, new TreasureDeath { Tier = 5, LootQualityMod = 0.5f });
+            LootGenerationFactory.MutateArmorProtections(armor, new TreasureDeath { Tier = 4, LootQualityMod = 0.5f });
 
             // the armor level is the armor against the average damage type
             Assert.AreEqual(200, armor.ArmorLevel);
@@ -135,7 +135,7 @@ public class LootRegressionTests
         {
             var armor = CreateArmor(armorLevel: 200);
 
-            LootGenerationFactory.MutateArmorProtections(armor, new TreasureDeath { Tier = 5 });
+            LootGenerationFactory.MutateArmorProtections(armor, new TreasureDeath { Tier = 4 });
             var rolled = armor.ArmorLevel;
 
             // tinkered twice with steel

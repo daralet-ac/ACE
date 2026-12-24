@@ -74,7 +74,7 @@ public enum BankCategory : long
     Rings = 1L << 37,
     Bracelets = 1L << 38,
 
-    // The loot tier a piece of gear dropped at, shown to players as t0 to t7 for the server's tiers 1 to 8 (see TierOf).
+    // The loot tier a piece of gear dropped at, t0 to t7 (see TierOf).
     // Unlike every other tag, a tier narrows a pack instead of widening it: a pack tagged "swords t6" takes swords of
     // tier t6 only, and one tagged "t6" any gear of that tier.
     Tier0 = 1L << 39,
@@ -314,32 +314,32 @@ public static class BankCategories
     };
 
     /// <summary>
-    /// The server's loot tier (1-8) for each attribute wield requirement loot gives weapons, casters and weight-class armor
+    /// The loot tier (0-7) for each attribute wield requirement loot gives weapons, casters and weight-class armor
     /// (LootGenerationFactory.GetWieldDifficultyPerTier), and for each level requirement it gives jewelry and clothing
     /// (GetArmorLevelReq), for gear that doesn't carry its Tier.
     /// </summary>
     private static readonly Dictionary<int, int> TierByAttributeRequirement = new()
     {
-        { 50, 1 },
-        { 125, 2 },
-        { 175, 3 },
-        { 200, 4 },
-        { 215, 5 },
-        { 230, 6 },
-        { 250, 7 },
-        { 270, 8 },
+        { 50, 0 },
+        { 125, 1 },
+        { 175, 2 },
+        { 200, 3 },
+        { 215, 4 },
+        { 230, 5 },
+        { 250, 6 },
+        { 270, 7 },
     };
 
     private static readonly Dictionary<int, int> TierByLevelRequirement = new()
     {
-        { 1, 1 },
-        { 10, 2 },
-        { 20, 3 },
-        { 30, 4 },
-        { 40, 5 },
-        { 50, 6 },
-        { 75, 7 },
-        { 100, 8 },
+        { 1, 0 },
+        { 10, 1 },
+        { 20, 2 },
+        { 30, 3 },
+        { 40, 4 },
+        { 50, 5 },
+        { 75, 6 },
+        { 100, 7 },
     };
 
     /// <summary>
@@ -382,15 +382,15 @@ public static class BankCategories
     }
 
     /// <summary>
-    /// A piece of gear's tier tag, t0 to t7 for the server's loot tiers 1 to 8. Loot stores the tier on the item (Tier);
+    /// A piece of gear's tier tag, t0 to t7 for its loot tier. Loot stores the tier on the item (Tier);
     /// gear without it (from before it was stored) is placed by its wield requirement, attribute or level, from either
     /// of its two requirements. None if neither says.
     /// </summary>
     public static BankCategory TierOf(int? tier, WieldRequirement requirement, int? difficulty, WieldRequirement requirement2, int? difficulty2)
     {
-        var serverTier = tier ?? TierFromRequirement(requirement, difficulty) ?? TierFromRequirement(requirement2, difficulty2);
+        var lootTier = tier ?? TierFromRequirement(requirement, difficulty) ?? TierFromRequirement(requirement2, difficulty2);
 
-        return serverTier is >= 1 and <= 8 ? (BankCategory)((long)BankCategory.Tier0 << (serverTier.Value - 1)) : BankCategory.None;
+        return lootTier is >= 0 and <= 7 ? (BankCategory)((long)BankCategory.Tier0 << lootTier.Value) : BankCategory.None;
     }
 
     private static int? TierFromRequirement(WieldRequirement requirement, int? difficulty)

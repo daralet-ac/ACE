@@ -101,8 +101,8 @@ public class FoundRecipeInfo
     public uint Wcid { get; init; }
     public string Name { get; init; } = "";
     public Skill Skill { get; init; }
-    public int MinTier { get; init; } = 1;
-    public int MaxTier { get; init; } = 8;
+    public int MinTier { get; init; } = 0;
+    public int MaxTier { get; init; } = 7;
 
     /// <summary>
     /// Only teaches traits: its recipes need no found recipe, and learning it improves them
@@ -252,11 +252,11 @@ public class FoundRecipe : WorldObject
     }
 
     /// <summary>
-    /// The best quality a found recipe dropped at this loot tier can have: 100 at tier 8, step lower for each tier below
+    /// The best quality a found recipe dropped at this loot tier can have: 100 at tier 7, step lower for each tier below
     /// </summary>
     public static int GetQualityCeiling(int tier, long step)
     {
-        return Math.Clamp(MaxQuality - (int)Math.Max(0, step) * (8 - Math.Clamp(tier, 1, 8)), MinQuality, MaxQuality);
+        return Math.Clamp(MaxQuality - (int)Math.Max(0, step) * (7 - Math.Clamp(tier, 0, 7)), MinQuality, MaxQuality);
     }
 
     /// <summary>
@@ -636,8 +636,8 @@ public static class FoundRecipeRegistry
                     Wcid = wcid,
                     Name = weenie.GetProperty(PropertyString.Name) ?? $"#{wcid}",
                     Skill = (Skill)(weenie.GetProperty(PropertyInt.FoundRecipeSkill) ?? 0),
-                    MinTier = weenie.GetProperty(PropertyInt.FoundRecipeMinTier) ?? 1,
-                    MaxTier = weenie.GetProperty(PropertyInt.FoundRecipeMaxTier) ?? 8,
+                    MinTier = weenie.GetProperty(PropertyInt.FoundRecipeMinTier) ?? 0,
+                    MaxTier = weenie.GetProperty(PropertyInt.FoundRecipeMaxTier) ?? 7,
                     RecipeIds = FoundRecipe.ParseRecipeIds(weenie.GetProperty(PropertyString.FoundRecipeRecipes)),
                     TraitOnly = weenie.GetProperty(PropertyBool.FoundRecipeTraitOnly) ?? false,
                 }
@@ -732,8 +732,8 @@ public static class FoundRecipeRegistry
     /// </summary>
     public static FoundRecipeInfo RollDrop(int tier, Func<int, int> pick)
     {
-        // a found recipe with MaxTier 0 is kept but never drops (Gems of Protection, until they have a use)
-        var pool = Items.Where(i => i.MaxTier > 0 && tier >= i.MinTier && tier <= i.MaxTier).OrderBy(i => i.Wcid).ToList();
+        // a found recipe with MaxTier -1 is kept but never drops (Gems of Protection, until they have a use)
+        var pool = Items.Where(i => i.MaxTier >= 0 && tier >= i.MinTier && tier <= i.MaxTier).OrderBy(i => i.Wcid).ToList();
 
         return pool.Count == 0 ? null : pool[Math.Clamp(pick(pool.Count), 0, pool.Count - 1)];
     }

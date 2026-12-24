@@ -35,11 +35,11 @@ public static partial class LootGenerationFactory
     {
         var ranges = new List<PlayerUiRollRange>();
 
-        for (var tier = 1; tier <= 8; tier++)
+        for (var tier = 0; tier <= 7; tier++)
         {
             void Add(string category, string stat, double minimum, double maximum, Func<double, double> display)
             {
-                // nothing to say about a stat that can't roll above nothing at this tier (a tier 1 ring's ratings)
+                // nothing to say about a stat that can't roll above nothing at this tier (a tier 0 ring's ratings)
                 if (maximum < minimum || display(maximum) <= 0)
                 {
                     return;
@@ -60,7 +60,7 @@ public static partial class LootGenerationFactory
 
     private static void AddWeaponFilterRanges(int tier, Func<uint, Weenie> getWeenie, AddFilterRange add)
     {
-        var index = Math.Clamp(tier - 1, 0, 7);
+        var index = Math.Clamp(tier, 0, 7);
 
         // melee and thrown Damage: every loot weapon's own range at its speed and variance (GetMeleeDamageRollRange)
         var damage = MeleeLootWeenies(getWeenie)
@@ -73,7 +73,7 @@ public static partial class LootGenerationFactory
             add("Weapon", "BaseDamage", Math.Round(damage.Min(r => r.Minimum)), Math.Round(damage.Max(r => r.Maximum)), LootWhole);
         }
 
-        if (tier >= 2)
+        if (tier >= 1)
         {
             var (minimum, maximum) = TierPower.GetMultiplierRange(tier);
             add("Weapon", "DamageMod", minimum, maximum, LootBonusPercent);
@@ -85,7 +85,7 @@ public static partial class LootGenerationFactory
         }
         else
         {
-            // tier 1 launchers roll in the range from before the tier rework, sized by each launcher's speed
+            // tier 0 launchers roll in the range from before the tier rework, sized by each launcher's speed
             var launchers = LauncherLootWeenies(getWeenie)
                 .Select(w => GetPreviousLauncherDamageModRange(w.Skill, tier, GetWeaponHitsPerSecond(w.WeaponTime, true, tier)))
                 .Where(r => r.Maximum > r.Minimum)
@@ -117,7 +117,7 @@ public static partial class LootGenerationFactory
     /// </summary>
     private static void AddArmorFilterRanges(int tier, AddFilterRange add)
     {
-        var tierBonus = LootTables.ArmorSkillModBonusPerTier[Math.Clamp(tier - 1, 0, 7)];
+        var tierBonus = LootTables.ArmorSkillModBonusPerTier[Math.Clamp(tier, 0, 7)];
         var baseMod = LootTables.ArmorBaseSkillMod;
 
         var minimum = (baseMod + tierBonus) * GetRolledTypesMultiplier(5) / 10.0;
@@ -148,16 +148,16 @@ public static partial class LootGenerationFactory
     /// </summary>
     private static void AddJewelryFilterRanges(int tier, AddFilterRange add)
     {
-        add("Jewelry", "WardLevel", GetBaseWardOfTier(tier), GetBaseWardOfTier(Math.Clamp(tier + 1, 1, 9)) * 2, LootWhole);
+        add("Jewelry", "WardLevel", GetBaseWardOfTier(tier), GetBaseWardOfTier(Math.Clamp(tier + 1, 0, 8)) * 2, LootWhole);
 
         foreach (var stat in new[] { "GearCritDamage", "GearCritDamageResist", "GearDamage", "GearDamageResist" })
         {
-            add("Jewelry", stat, (tier - 1) / 2.0, tier - 1.0, Math.Floor);
+            add("Jewelry", stat, tier / 2.0, tier, Math.Floor);
         }
 
         foreach (var stat in new[] { "GearHealingBoost", "GearMaxHealth" })
         {
-            add("Jewelry", stat, 2 * (tier - 1), 4 * (tier - 1), Math.Floor);
+            add("Jewelry", stat, 2 * tier, 4 * tier, Math.Floor);
         }
     }
 

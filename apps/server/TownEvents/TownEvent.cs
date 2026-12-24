@@ -57,9 +57,9 @@ public sealed class TownEvent
     public readonly string TownName;
 
     /// <summary>
-    /// The town's tier counted from 1 (Holtburg is 1), the archetype tier of a raider scaled to the town
+    /// The town's tier (Holtburg is 0), the archetype tier of a raider scaled to the town
     /// </summary>
-    public readonly int TierFromOne;
+    public readonly int Tier;
 
     public readonly int MaxLevel;
 
@@ -317,7 +317,7 @@ public sealed class TownEvent
         forceChestRaid = chestRaid;
         StartedBy = startedBy;
         SupplyLevelStart = TownSupply.GetLevel(town);
-        TierFromOne = (int)Town.GetTownTier(town) + 1;
+        Tier = (int)Town.GetTownTier(town);
         MaxLevel = Town.GetTownMaxLevel(town);
         WaveCount = ThreadSafeRandom.Next(2, 4);
 
@@ -1022,7 +1022,7 @@ public sealed class TownEvent
         if (level != creature.Level)
         {
             attacker.Level = level;
-            attacker.Tier = TierFromOne;
+            attacker.Tier = Tier;
 
             // and casts its spells at the town's spell level
             TownCasterKits.ScaleSpellbook(attacker, TownGuardUpgrades.GetSpellLevel(Town.GetTownTier(TownName)));

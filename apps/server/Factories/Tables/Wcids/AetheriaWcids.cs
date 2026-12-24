@@ -18,17 +18,17 @@ public static class AetheriaWcids
         switch (tier)
         {
             // blue only
-            case 5:
+            case 4:
                 return aetheriaColors[0];
 
             // even chance between blue / yellow
-            case 6:
+            case 5:
                 var rng = ThreadSafeRandom.Next(0, 1);
                 return aetheriaColors[rng];
 
             // even chance between blue / yellow / red
+            case 6:
             case 7:
-            case 8:
                 rng = ThreadSafeRandom.Next(0, 2);
                 return aetheriaColors[rng];
         }

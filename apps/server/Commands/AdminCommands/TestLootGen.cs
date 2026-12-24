@@ -43,9 +43,9 @@ public class TestLootGen
             return;
         }
 
-        if (tier < 1 || tier > 8)
+        if (tier < 0 || tier > 7)
         {
-            Console.WriteLine($"Tier must be 1-8.  You entered tier {tier}, which does not exist!");
+            Console.WriteLine($"Tier must be 0-7.  You entered tier {tier}, which does not exist!");
             return;
         }
 

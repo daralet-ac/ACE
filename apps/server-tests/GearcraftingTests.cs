@@ -201,10 +201,10 @@ public class GearcraftingTests
     [TestMethod]
     public void TierFromRequiredLevel_InvertsTheLevelTable()
     {
-        Assert.AreEqual(1, TrinketTinkering.TierFromRequiredLevel(1));
-        Assert.AreEqual(3, TrinketTinkering.TierFromRequiredLevel(20));
-        Assert.AreEqual(7, TrinketTinkering.TierFromRequiredLevel(75));
-        Assert.AreEqual(8, TrinketTinkering.TierFromRequiredLevel(100));
+        Assert.AreEqual(0, TrinketTinkering.TierFromRequiredLevel(1));
+        Assert.AreEqual(2, TrinketTinkering.TierFromRequiredLevel(20));
+        Assert.AreEqual(6, TrinketTinkering.TierFromRequiredLevel(75));
+        Assert.AreEqual(7, TrinketTinkering.TierFromRequiredLevel(100));
     }
 
     [TestMethod]
@@ -214,7 +214,7 @@ public class GearcraftingTests
         loot.WieldRequirements2 = WieldRequirement.Level;
         loot.WieldDifficulty2 = 50;
         TrinketTinkering.MigrateGearcrafting(loot);
-        Assert.IsTrue(loot.ItemWorkmanship is >= 5 and <= 7, $"tier 6 rolled {loot.ItemWorkmanship}");
+        Assert.IsTrue(loot.ItemWorkmanship is >= 5 and <= 7, $"tier 5 rolled {loot.ItemWorkmanship}");
         Assert.IsTrue(TrinketTinkering.IsTrinketTinkerGem(loot.MaterialType), $"material {loot.MaterialType}");
 
         // a trinket that already has its workmanship still gets a material

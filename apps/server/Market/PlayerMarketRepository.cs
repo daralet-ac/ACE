@@ -118,9 +118,9 @@ public sealed class PlayerMarketRepository : IPlayerMarketRepository
             && !l.IsCancelled
             && l.ExpiresAtUtc > nowUtc);
 
-        if (vendorTier == 0)
+        if (vendorTier == PlayerMarketVendorFilter.UntieredVendorTier)
         {
-            return baseQuery.Where(l => !l.ItemTier.HasValue || l.MarketVendorTier == 0);
+            return baseQuery.Where(l => !l.ItemTier.HasValue || l.MarketVendorTier == PlayerMarketVendorFilter.UntieredVendorTier);
         }
 
         return baseQuery.Where(l =>

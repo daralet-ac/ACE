@@ -76,7 +76,7 @@ public class VerifyArmorLevels
 
                 armorStyles.TryGetValue(armorItem.Guid, out var armorStyle);
                 armorPatches.TryGetValue(armorItem.Guid, out var armorPatch);
-                var tier = tiers.TryGetValue(armorItem.Guid, out var itemTier) ? itemTier : 8;
+                var tier = tiers.TryGetValue(armorItem.Guid, out var itemTier) ? itemTier : 7;
 
                 var numArmorTinkerStr = numTinkers > 0 ? $" ({numTinkers})" : "";
 
@@ -193,7 +193,7 @@ public class VerifyArmorLevels
     public const double MaxArmorTinkPercent = 0.10;
 
     /// <summary>
-    /// Caps an item's Armor Level at the top of its style's range in its tier (TierPower; T8 for items with no tier),
+    /// Caps an item's Armor Level at the top of its style's range in its tier (TierPower; T7 for items with no tier),
     /// plus the most each tink could add (a share of that top, never less than 1) and any armor patch. Every tink but
     /// an imbue counts as an armor tink, so a capped item is never lowered below what tinkering could have made it.
     /// </summary>

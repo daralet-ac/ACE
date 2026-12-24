@@ -1245,7 +1245,7 @@ partial class Player
 
         if (weapon == null || (!weapon.WieldDifficulty.HasValue && !weapon.Tier.HasValue))
         {
-            return 1;
+            return 0;
         }
 
         if (weapon.Tier.HasValue)
@@ -1254,35 +1254,35 @@ partial class Player
         }
         else if (weapon.WieldDifficulty.Value == 300)
         {
-            weaponTier = 8;
+            weaponTier = 7;
         }
         else if (weapon.WieldDifficulty.Value == 275)
         {
-            weaponTier = 7;
+            weaponTier = 6;
         }
         else if (weapon.WieldDifficulty.Value == 250)
         {
-            weaponTier = 6;
+            weaponTier = 5;
         }
         else if (weapon.WieldDifficulty.Value == 225)
         {
-            weaponTier = 5;
+            weaponTier = 4;
         }
         else if (weapon.WieldDifficulty.Value == 200)
         {
-            weaponTier = 4;
+            weaponTier = 3;
         }
         else if (weapon.WieldDifficulty.Value == 150)
         {
-            weaponTier = 3;
+            weaponTier = 2;
         }
         else if (weapon.WieldDifficulty.Value == 100)
         {
-            weaponTier = 2;
+            weaponTier = 1;
         }
         else
         {
-            weaponTier = 1;
+            weaponTier = 0;
         }
 
         return weaponTier;
@@ -1299,7 +1299,7 @@ partial class Player
 
         if (weapon == null || (!weapon.WieldDifficulty.HasValue && !weapon.Tier.HasValue))
         {
-            return 1;
+            return 0;
         }
 
         if (weapon.Tier.HasValue)
@@ -1308,35 +1308,35 @@ partial class Player
         }
         else if (weapon.WieldDifficulty.Value == 300)
         {
-            weaponTier = 8;
+            weaponTier = 7;
         }
         else if (weapon.WieldDifficulty.Value == 275)
         {
-            weaponTier = 7;
+            weaponTier = 6;
         }
         else if (weapon.WieldDifficulty.Value == 250)
         {
-            weaponTier = 6;
+            weaponTier = 5;
         }
         else if (weapon.WieldDifficulty.Value == 225)
         {
-            weaponTier = 5;
+            weaponTier = 4;
         }
         else if (weapon.WieldDifficulty.Value == 200)
         {
-            weaponTier = 4;
+            weaponTier = 3;
         }
         else if (weapon.WieldDifficulty.Value == 150)
         {
-            weaponTier = 3;
+            weaponTier = 2;
         }
         else if (weapon.WieldDifficulty.Value == 100)
         {
-            weaponTier = 2;
+            weaponTier = 1;
         }
         else
         {
-            weaponTier = 1;
+            weaponTier = 0;
         }
 
         return weaponTier;

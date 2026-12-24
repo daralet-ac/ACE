@@ -51,7 +51,7 @@ public static class StaminaTable
     )
     {
         // Weapon tier and base cost
-        weaponTier = Math.Clamp(weaponTier - 1, 0, 7);
+        weaponTier = Math.Clamp(weaponTier, 0, 7);
         int[] staminaCosts = [40, 60, 80, 90, 100, 105, 115, 120];
         var baseCost = staminaCosts[weaponTier];
 

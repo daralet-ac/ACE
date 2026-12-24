@@ -277,7 +277,7 @@ public partial class Creature : Container
 
             var statWeight = 0.0f;
             var level = (float)(Level ?? 1);
-            var tier = (Tier ?? 1) - 1;
+            var tier = Tier ?? 0;
 
             switch (tier)
             {
@@ -705,23 +705,23 @@ public partial class Creature : Container
         switch (Level)
         {
             case < 10:
-                return 1;
+                return 0;
             case < 20:
-                return 2;
+                return 1;
             case < 30:
-                return 3;
+                return 2;
             case < 40:
-                return 4;
+                return 3;
             case < 50:
-                return 5;
+                return 4;
             case < 75:
-                return 6;
+                return 5;
             case < 100:
-                return 7;
+                return 6;
             case <= 126:
-                return 8;
+                return 7;
         }
-        return 1;
+        return 0;
     }
 
     public List<Creature> GetNearbyMonsters(double distance)
@@ -793,7 +793,7 @@ public partial class Creature : Container
 
         var statWeight = 0.0f;
         var level = (float)(Level ?? 1);
-        var tier = (Tier ?? 1) - 1;
+        var tier = Tier ?? 0;
 
         switch (tier)
         {

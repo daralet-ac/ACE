@@ -529,8 +529,7 @@ public class Hotspot : WorldObject
         uint wcid = 0;
         if (tier != null)
         {
-            var modifiedTier = (int)tier - 1;
-            modifiedTier = modifiedTier > 4 ? 4 : modifiedTier;
+            var modifiedTier = Math.Clamp(tier.Value, 0, 4);
 
             int[] flameHotspots = [1053902, 1053903, 1053904, 1053905, 1053906];
             int[] frostHotspots = [1053909, 1053910, 1053911, 1053912, 1053913];

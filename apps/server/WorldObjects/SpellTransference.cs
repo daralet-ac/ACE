@@ -365,7 +365,7 @@ public class SpellTransference : Stackable
                         player.TryConsumeFromInventoryWithNetworking(source, amountToAdd);
 
                         pearl.Tier = target.Tier;
-                        var wieldReq = LootGenerationFactory.GetWieldDifficultyPerTier(pearl.Tier ?? 1);
+                        var wieldReq = LootGenerationFactory.GetWieldDifficultyPerTier(pearl.Tier ?? 0);
                         pearl.LongDesc =
                             $"This pearl contains the spell {spell.Name}." +
                             $"\n\nIt may be applied to any loot-generated armor, clothing, jewelry, weapon, or caster with a Wield Requirement of {wieldReq} or greater." +
@@ -666,7 +666,7 @@ public class SpellTransference : Stackable
                         }
 
                         var newManaRate = LootGenerationFactory.CalculateManaRate(target);
-                        var tier = Math.Clamp((target.Tier ?? 1) - 1, 1, 7);
+                        var tier = Math.Clamp(target.Tier ?? 0, 0, 7);
                         var allSpells = target.Biota.GetKnownSpellsIds(target.BiotaDatabaseLock);
 
                         if (target.ProcSpell != null && target.ProcSpell != 0)
@@ -778,7 +778,7 @@ public class SpellTransference : Stackable
             }
         }
 
-        var tier = (target.Tier ?? 1) - 1;
+        var tier = target.Tier ?? 0;
 
         if (targetProcSpell != null || isProcSpell)
         {

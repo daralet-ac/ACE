@@ -146,7 +146,7 @@ public class CorrectTierPowerDamage
     }
 
     /// <summary>
-    /// The export's rows, tab separated with a header (mariadb -B): id, wcid, tier, damage, base_damage, damage_mod,
+    /// The export's rows, tab separated with a header (mariadb -B): id, wcid, loot_tier (0-7), damage, base_damage, damage_mod,
     /// base_damage_mod, created (Unix time), NULL where the backup has none
     /// </summary>
     internal static List<LootGenerationFactory.TierPowerBackupWeapon> ReadExport(string path)
@@ -155,8 +155,19 @@ public class CorrectTierPowerDamage
 
         foreach (var line in File.ReadLines(path))
         {
-            if (string.IsNullOrWhiteSpace(line) || line.StartsWith("id", StringComparison.OrdinalIgnoreCase))
+            if (string.IsNullOrWhiteSpace(line))
             {
+                continue;
+            }
+
+            if (line.StartsWith("id", StringComparison.OrdinalIgnoreCase))
+            {
+                // an export from before tiers counted from 0 has them one too high, in a column called tier
+                if (!line.Contains("loot_tier", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new FormatException($"expected a loot_tier column (export it again with the latest query): {line}");
+                }
+
                 continue;
             }
 

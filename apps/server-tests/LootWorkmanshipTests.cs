@@ -9,7 +9,7 @@ public class LootWorkmanshipTests
 {
     private const int Rolls = 20000;
 
-    // t0 - t7, indexed by tier - 1
+    // t0 - t7, indexed by tier
     private static readonly int[] TierMinimums = [1, 1, 2, 3, 4, 5, 6, 7];
     private static readonly int[] TierMaximums = [1, 2, 3, 4, 5, 7, 8, 10];
 
@@ -55,25 +55,25 @@ public class LootWorkmanshipTests
     [TestMethod]
     public void Roll_StaysInTheTiersRangeAndMostOftenMatchesTheTier()
     {
-        for (var tier = 1; tier <= 8; tier++)
+        for (var tier = 0; tier <= 7; tier++)
         {
             var counts = Enumerable.Range(0, Rolls)
                 .Select(_ => WorkmanshipChance.Roll(tier))
                 .GroupBy(workmanship => workmanship)
                 .ToDictionary(group => group.Key, group => group.Count());
 
-            Assert.IsTrue(counts.Keys.All(workmanship => workmanship >= TierMinimums[tier - 1]), $"tier {tier}");
-            Assert.IsTrue(counts.Keys.All(workmanship => workmanship <= TierMaximums[tier - 1]), $"tier {tier}");
+            Assert.IsTrue(counts.Keys.All(workmanship => workmanship >= TierMinimums[tier]), $"tier {tier}");
+            Assert.IsTrue(counts.Keys.All(workmanship => workmanship <= TierMaximums[tier]), $"tier {tier}");
 
             var mostCommon = counts.OrderByDescending(pair => pair.Value).First().Key;
-            Assert.AreEqual(TierMinimums[tier - 1], mostCommon, $"tier {tier}");
+            Assert.AreEqual(TierMinimums[tier], mostCommon, $"tier {tier}");
         }
     }
 
     [TestMethod]
     public void Roll_BetterDropsReachTheTopOfT7()
     {
-        var rolls = Enumerable.Range(0, Rolls).Select(_ => WorkmanshipChance.Roll(8)).ToList();
+        var rolls = Enumerable.Range(0, Rolls).Select(_ => WorkmanshipChance.Roll(7)).ToList();
 
         Assert.IsTrue(rolls.Contains(9));
         Assert.IsTrue(rolls.Contains(10));
@@ -82,8 +82,8 @@ public class LootWorkmanshipTests
     [TestMethod]
     public void Roll_LootQualityRaisesTheAverage()
     {
-        var plain = Enumerable.Range(0, Rolls).Average(_ => WorkmanshipChance.Roll(8));
-        var quality = Enumerable.Range(0, Rolls).Average(_ => WorkmanshipChance.Roll(8, 0.5f));
+        var plain = Enumerable.Range(0, Rolls).Average(_ => WorkmanshipChance.Roll(7));
+        var quality = Enumerable.Range(0, Rolls).Average(_ => WorkmanshipChance.Roll(7, 0.5f));
 
         Assert.IsTrue(quality > plain + 0.2, $"plain {plain}, quality {quality}");
     }
@@ -91,11 +91,11 @@ public class LootWorkmanshipTests
     [TestMethod]
     public void TrophyQuality_KeepsItsOriginalRanges()
     {
-        var t1 = Enumerable.Range(0, Rolls).Select(_ => TrophyQualityChance.Roll(1)).Distinct().ToList();
-        CollectionAssert.AreEquivalent(new[] { 1 }, t1);
+        var t0 = Enumerable.Range(0, Rolls).Select(_ => TrophyQualityChance.Roll(0)).Distinct().ToList();
+        CollectionAssert.AreEquivalent(new[] { 1 }, t0);
 
-        var t8 = Enumerable.Range(0, Rolls).Select(_ => TrophyQualityChance.Roll(8)).ToList();
-        Assert.IsTrue(t8.All(quality => quality is >= 6 and <= 10));
-        Assert.IsTrue(t8.Count(quality => quality == 7) > t8.Count(quality => quality == 6));
+        var t7 = Enumerable.Range(0, Rolls).Select(_ => TrophyQualityChance.Roll(7)).ToList();
+        Assert.IsTrue(t7.All(quality => quality is >= 6 and <= 10));
+        Assert.IsTrue(t7.Count(quality => quality == 7) > t7.Count(quality => quality == 6));
     }
 }

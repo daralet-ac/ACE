@@ -398,7 +398,7 @@ public class EmoteManager
                 {
                     // Prefer explicit PropertyInt values on the source WorldObject when present,
                     // otherwise fall back to emote fields or defaults.
-                    var trinketTier = WorldObject.GetProperty(PropertyInt.Tier) ?? emote.WealthRating ?? 2;
+                    var trinketTier = WorldObject.GetProperty(PropertyInt.Tier) ?? emote.WealthRating ?? 1;
 
                     // emote.Stat (optional) -> SigilTrinketType
                     var trinketType = emote.Stat.HasValue ? (SigilTrinketType)emote.Stat.Value : SigilTrinketType.Scarab;
@@ -497,7 +497,7 @@ public class EmoteManager
 
                 if (player != null)
                 {
-                    var treasureTier = emote.WealthRating ?? 1;
+                    var treasureTier = emote.WealthRating ?? 0;
 
                     var treasureType = (TreasureItemCategory?)emote.TreasureType ?? TreasureItemCategory.Undef;
 

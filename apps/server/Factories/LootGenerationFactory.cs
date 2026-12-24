@@ -36,26 +36,26 @@ public static partial class LootGenerationFactory
 
         coinRanges = new List<(int, int)>()
         {
-            (5, 25), // T1
-            (10, 50), // T2
-            (15, 75), // T3
-            (20, 100), // T4
-            (25, 125), // T5
-            (30, 150), // T6
-            (35, 175), // T7
-            (40, 200), // T8
+            (5, 25), // T0
+            (10, 50), // T1
+            (15, 75), // T2
+            (20, 100), // T3
+            (25, 125), // T4
+            (30, 150), // T5
+            (35, 175), // T6
+            (40, 200), // T7
         };
 
         ItemValue_TierMod = new List<int>()
         {
-            25, // T1
-            50, // T2
-            65, // T3
-            80, // T4
-            95, // T5
-            110, // T6
-            125, // T7
-            140, // T8
+            25, // T0
+            50, // T1
+            65, // T2
+            80, // T3
+            95, // T4
+            110, // T5
+            125, // T6
+            140, // T7
         };
     }
 
@@ -84,39 +84,39 @@ public static partial class LootGenerationFactory
             // Monsters towards the end of the tier should have higher drop rates and improved quality loot
             var minLevelOfTier = 1;
             var maxLevelOfTier = 1;
-            var creatureTier = creature.Tier ?? 1;
+            var creatureTier = creature.Tier ?? 0;
 
             switch (creatureTier)
             {
-                case 1:
+                case 0:
                     minLevelOfTier = 1;
                     maxLevelOfTier = 9;
                     break;
-                case 2:
+                case 1:
                     minLevelOfTier = 10;
                     maxLevelOfTier = 19;
                     break;
-                case 3:
+                case 2:
                     minLevelOfTier = 20;
                     maxLevelOfTier = 29;
                     break;
-                case 4:
+                case 3:
                     minLevelOfTier = 30;
                     maxLevelOfTier = 39;
                     break;
-                case 5:
+                case 4:
                     minLevelOfTier = 40;
                     maxLevelOfTier = 49;
                     break;
-                case 6:
+                case 5:
                     minLevelOfTier = 50;
                     maxLevelOfTier = 74;
                     break;
-                case 7:
+                case 6:
                     minLevelOfTier = 75;
                     maxLevelOfTier = 99;
                     break;
-                case 8:
+                case 7:
                     minLevelOfTier = 100;
                     maxLevelOfTier = 125;
                     break;
@@ -127,7 +127,7 @@ public static partial class LootGenerationFactory
             // Monsters that are higher level within their tier drop better loot.
             var levelsPerTier = maxLevelOfTier - minLevelOfTier + 1;
             var percentile = (float)(creature.Level - minLevelOfTier + 1) / levelsPerTier;
-            var tierMod = 1.0f / creatureTier; // Reduce the potency of this effect at higher tiers.
+            var tierMod = 1.0f / (creatureTier + 1); // Reduce the potency of this effect at higher tiers.
 
             var mod = minimumMod + (percentile * minimumMod * tierMod);
             mod = Math.Min(1.9f, mod); // cap at +90%
@@ -329,11 +329,11 @@ public static partial class LootGenerationFactory
                 var dropRate = PropertyManager.GetDouble("aetheria_drop_rate").Item;
                 var dropRateMod = 1.0 / dropRate;
 
-                // Coalesced Aetheria doesn't drop in loot tiers less than 5
+                // Coalesced Aetheria doesn't drop in loot tiers less than 4
                 // According to wiki, Weapon Mana Forge chests don't drop Aetheria
                 // An Aetheria drop was in addition to the normal drops of the mundane profile
                 // https://asheron.fandom.com/wiki/Announcements_-_2010/04_-_Shedding_Skin :: May 5th, 2010 entry
-                if (profile.Tier > 4 && lootBias != LootBias.Weapons && dropRate > 0)
+                if (profile.Tier > 3 && lootBias != LootBias.Weapons && dropRate > 0)
                 {
                     if (ThreadSafeRandom.Next(1, (int)(100 * dropRateMod)) <= 2) // base 1% to drop aetheria?
                     {
@@ -578,11 +578,11 @@ public static partial class LootGenerationFactory
     {
         return null; // Change this to enable drops of Coalisced Mana and Aetheria
 
-        //// coalesced mana only dropped in tiers 1-4
-        //if (profile.Tier <= 4)
+        //// coalesced mana only dropped in tiers 0-3
+        //if (profile.Tier <= 3)
         //    return TryRollCoalescedMana(profile);
 
-        //// aetheria dropped in tiers 5+
+        //// aetheria dropped in tiers 4+
         //else
         //    return TryRollAetheria(profile);
     }
@@ -1317,14 +1317,14 @@ public static partial class LootGenerationFactory
 
     private static List<(int min, int max)> itemValue_RandomRange = new List<(int min, int max)>()
     {
-        (50, 1000), // T1
-        (100, 1500), // T2
-        (200, 2000), // T3
-        (300, 2500), // T4
-        (400, 3000), // T5
-        (500, 3500), // T6
-        (600, 4000), // T7
-        (700, 4500), // T8
+        (50, 1000), // T0
+        (100, 1500), // T1
+        (200, 2000), // T2
+        (300, 2500), // T3
+        (400, 3000), // T4
+        (500, 3500), // T5
+        (600, 4000), // T6
+        (700, 4500), // T7
     };
 
     private static int Roll_ItemValue(WorldObject wo, int tier)
@@ -1335,11 +1335,11 @@ public static partial class LootGenerationFactory
         var materialMod = LootTables.getMaterialValueModifier(wo);
         var gemMod = LootTables.getGemMaterialValueModifier(wo);
 
-        var rngRange = itemValue_RandomRange[tier - 1];
+        var rngRange = itemValue_RandomRange[tier];
 
         var rng = ThreadSafeRandom.Next(rngRange.min, rngRange.max);
 
-        return (int)(rng * gemMod * materialMod * Math.Ceiling(tier / 2.0f));
+        return (int)(rng * gemMod * materialMod * Math.Ceiling((tier + 1) / 2.0f));
     }
 
     private static void MutateValue(WorldObject wo, int tier, TreasureRoll roll)
@@ -1380,10 +1380,10 @@ public static partial class LootGenerationFactory
         var materialMod = MaterialTable.GetValueMod(wo.MaterialType);
         var gemValue = GemMaterialChance.GemValue(wo.GemType);
 
-        var tierMod = ItemValue_TierMod[Math.Clamp(tier, 1, 8) - 1];
+        var tierMod = ItemValue_TierMod[Math.Clamp(tier, 0, 7)];
 
         var newValue = 0.0f;
-        newValue = (int)wo.Value * materialMod * (int)wo.Tier + gemValue;
+        newValue = (int)wo.Value * materialMod * ((int)wo.Tier + 1) + gemValue;
         newValue *= workmanshipMod * rng;
 
         var iValue = (int)Math.Ceiling(newValue);
@@ -1432,14 +1432,14 @@ public static partial class LootGenerationFactory
 
     private static readonly List<int> ItemValue_TierMod = new List<int>()
     {
-        25, // T1
-        50, // T2
-        100, // T3
-        250, // T4
-        500, // T5
-        1000, // T6
-        2000, // T7
-        3000, // T8
+        25, // T0
+        50, // T1
+        100, // T2
+        250, // T3
+        500, // T4
+        1000, // T5
+        2000, // T6
+        3000, // T7
     };
 
     /// <summary>
@@ -2045,11 +2045,11 @@ public static partial class LootGenerationFactory
                     var componentId = wo.GetProperty(PropertyDataId.SpellComponent) ?? 0;
                     if ((componentId > 6 && componentId < 49) || (componentId > 62 && componentId < 75)) // herbs, powders, potions and tapers
                     {
-                        wo.SetStackSize(Math.Min(2 * treasureDeath.Tier, wo.MaxStackSize ?? 1));
+                        wo.SetStackSize(Math.Min(2 * (treasureDeath.Tier + 1), wo.MaxStackSize ?? 1));
                     }
                     else if ((wo.GetProperty(PropertyDataId.SpellComponent) ?? 0) < 63) // scarabs and talismans
                     {
-                        wo.SetStackSize(Math.Min(treasureDeath.Tier, wo.MaxStackSize ?? 1));
+                        wo.SetStackSize(Math.Min(treasureDeath.Tier + 1, wo.MaxStackSize ?? 1));
                     }
                 }
             }
@@ -2276,19 +2276,19 @@ public static partial class LootGenerationFactory
     /// </summary>
     private static readonly List<(int min, int max)> coinRanges = new List<(int, int)>()
     {
-        (5, 50), // T1
-        (10, 200), // T2
-        (10, 500), // T3
-        (25, 1000), // T4
-        (50, 5000), // T5
+        (5, 50), // T0
+        (10, 200), // T1
+        (10, 500), // T2
+        (25, 1000), // T3
+        (50, 5000), // T4
+        (250, 5000), // T5
         (250, 5000), // T6
         (250, 5000), // T7
-        (250, 5000), // T8
     };
 
     private static void MutateCoins(WorldObject wo, TreasureDeath profile)
     {
-        var tierRange = coinRanges[profile.Tier - 1];
+        var tierRange = coinRanges[profile.Tier];
 
         // flat rng range, according to magloot corpse logs
         var rng = ThreadSafeRandom.Next(tierRange.min, tierRange.max);
@@ -2337,18 +2337,18 @@ public static partial class LootGenerationFactory
         }
     }
 
-    private static void RollWieldLevelReq_T7_T8(WorldObject wo, TreasureDeath profile)
+    private static void RollWieldLevelReq_T6_T7(WorldObject wo, TreasureDeath profile)
     {
-        if (profile.Tier < 7)
+        if (profile.Tier < 6)
         {
             return;
         }
 
         var wieldLevelReq = 150;
 
-        if (profile.Tier == 8)
+        if (profile.Tier == 7)
         {
-            // t8 had a 90% chance for 180
+            // t7 had a 90% chance for 180
             // loot quality mod?
             var rng = ThreadSafeRandom.Next(0.0f, 1.0f);
 
@@ -2374,19 +2374,19 @@ public static partial class LootGenerationFactory
     {
         switch (armorTier)
         {
-            case 2:
+            case 1:
                 return 10;
-            case 3:
+            case 2:
                 return 20;
-            case 4:
+            case 3:
                 return 30;
-            case 5:
+            case 4:
                 return 40;
-            case 6:
+            case 5:
                 return 50;
-            case 7:
+            case 6:
                 return 75;
-            case 8:
+            case 7:
                 return 100;
             default:
                 return 1;
@@ -2438,8 +2438,8 @@ public static partial class LootGenerationFactory
     }
 
     /// <summary>
-    /// The bottom of a ring or bracelet's ward roll at a tier (TierPower); a necklace's is double. Tier 9 is the top
-    /// of tier 8.
+    /// The bottom of a ring or bracelet's ward roll at a tier (TierPower); a necklace's is double. Tier 8 is the top
+    /// of tier 7.
     /// </summary>
     private static int GetBaseWardOfTier(int tier)
     {
@@ -2450,21 +2450,21 @@ public static partial class LootGenerationFactory
     {
         switch (tier)
         {
-            case 1:
+            case 0:
                 return 50;
-            case 2:
+            case 1:
                 return 125;
-            case 3:
+            case 2:
                 return 175;
-            case 4:
+            case 3:
                 return 200;
-            case 5:
+            case 4:
                 return 215;
-            case 6:
+            case 5:
                 return 230;
-            case 7:
+            case 6:
                 return 250;
-            case 8:
+            case 7:
                 return 270;
             default:
                 return 50;
@@ -2476,23 +2476,23 @@ public static partial class LootGenerationFactory
         switch (wieldDifficulty)
         {
             case 50:
-                return 1;
+                return 0;
             case 125:
-                return 2;
-            case 175:
-                return 3;
-            case 200:
-                return 4;
-            case 215:
-                return 5;
-            case 230:
-                return 6;
-            case 250:
-                return 7;
-            case 270:
-                return 8;
-            default:
                 return 1;
+            case 175:
+                return 2;
+            case 200:
+                return 3;
+            case 215:
+                return 4;
+            case 230:
+                return 5;
+            case 250:
+                return 6;
+            case 270:
+                return 7;
+            default:
+                return 0;
         }
     }
 
@@ -2500,21 +2500,21 @@ public static partial class LootGenerationFactory
     {
         switch (tier)
         {
-            case 1:
+            case 0:
                 return 1;
-            case 2:
+            case 1:
                 return 10;
-            case 3:
+            case 2:
                 return 20;
-            case 4:
+            case 3:
                 return 30;
-            case 5:
+            case 4:
                 return 40;
-            case 6:
+            case 5:
                 return 50;
-            case 7:
+            case 6:
                 return 75;
-            case 8:
+            case 7:
                 return 100;
             default:
                 return 1;
@@ -2526,21 +2526,21 @@ public static partial class LootGenerationFactory
         switch (requiredLevel)
         {
             case 10:
-                return 2;
-            case 20:
-                return 3;
-            case 30:
-                return 4;
-            case 40:
-                return 5;
-            case 50:
-                return 6;
-            case 75:
-                return 7;
-            case 100:
-                return 8;
-            default:
                 return 1;
+            case 20:
+                return 2;
+            case 30:
+                return 3;
+            case 40:
+                return 4;
+            case 50:
+                return 5;
+            case 75:
+                return 6;
+            case 100:
+                return 7;
+            default:
+                return 0;
         }
     }
 
@@ -2550,7 +2550,7 @@ public static partial class LootGenerationFactory
     /// </summary>
     private static void AssignJewelSlots(WorldObject wo)
     {
-        if (wo.Tier < 2)
+        if (wo.Tier < 1)
         {
             return;
         }

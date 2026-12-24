@@ -429,10 +429,10 @@ public class BankCategoryTests
     [TestMethod]
     public void Tiers_AreTheLootTierShownFromT0()
     {
-        // the tier loot stores on the item: server tier 1 is t0, 8 is t7
-        Assert.AreEqual(BankCategory.Tier0, BankCategories.TierOf(1, WieldRequirement.Invalid, null, WieldRequirement.Invalid, null));
-        Assert.AreEqual(BankCategory.Tier6, BankCategories.TierOf(7, WieldRequirement.Invalid, null, WieldRequirement.Invalid, null));
-        Assert.AreEqual(BankCategory.Tier7, BankCategories.TierOf(8, WieldRequirement.Level, 10, WieldRequirement.Invalid, null));
+        // the tier loot stores on the item: 0 is t0, 7 is t7
+        Assert.AreEqual(BankCategory.Tier0, BankCategories.TierOf(0, WieldRequirement.Invalid, null, WieldRequirement.Invalid, null));
+        Assert.AreEqual(BankCategory.Tier6, BankCategories.TierOf(6, WieldRequirement.Invalid, null, WieldRequirement.Invalid, null));
+        Assert.AreEqual(BankCategory.Tier7, BankCategories.TierOf(7, WieldRequirement.Level, 10, WieldRequirement.Invalid, null));
 
         // without it, the attribute or level wield requirement loot gives each tier, from either requirement
         Assert.AreEqual(BankCategory.Tier6, BankCategories.TierOf(null, WieldRequirement.RawAttrib, 250, WieldRequirement.Invalid, null));
@@ -443,7 +443,7 @@ public class BankCategoryTests
         // anything else is no tier
         Assert.AreEqual(BankCategory.None, BankCategories.TierOf(null, WieldRequirement.RawAttrib, 260, WieldRequirement.Invalid, null));
         Assert.AreEqual(BankCategory.None, BankCategories.TierOf(null, WieldRequirement.RawSkill, 250, WieldRequirement.Invalid, null));
-        Assert.AreEqual(BankCategory.None, BankCategories.TierOf(9, WieldRequirement.Invalid, null, WieldRequirement.Invalid, null));
+        Assert.AreEqual(BankCategory.None, BankCategories.TierOf(8, WieldRequirement.Invalid, null, WieldRequirement.Invalid, null));
         Assert.AreEqual(BankCategory.None, BankCategories.TierOf(null, WieldRequirement.Invalid, null, WieldRequirement.Invalid, null));
     }
 

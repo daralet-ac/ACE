@@ -155,7 +155,7 @@ public record PlayerUiXp(int Level, long TotalXp, long LevelXp, long NextLevelXp
 public record PlayerUiRollRanges(List<PlayerUiRollRange> Ranges);
 
 /// <summary>
-/// One stat's range at one tier (1-8, the market's): Category and Stat as the Market API names them (Weapon, AttackMod),
+/// One stat's range at one tier (0-7): Category and Stat as the Market API names them (Weapon, AttackMod),
 /// Min and Max in the units its filter is typed in.
 /// </summary>
 public record PlayerUiRollRange(string Category, string Stat, int Tier, double Min, double Max);

@@ -69,8 +69,8 @@ public static partial class LootGenerationFactory
             return 0.0f;
         }
 
-        // workmanship is fitted to weapon damage before the tier rework: compare to its best tier 8 roll, on this tier's scale
-        var targetBaseDps = TierPower.GetPreviousWeaponDps(8) * TierPower.GetWeaponScale(tier);
+        // workmanship is fitted to weapon damage before the tier rework: compare to its best tier 7 roll, on this tier's scale
+        var targetBaseDps = TierPower.GetPreviousWeaponDps(7) * TierPower.GetWeaponScale(tier);
         var targetAverageHitDamage = targetBaseDps / effectiveAttacksPerSecond;
         var weaponVariance = wo.DamageVariance.Value;
         var averageBaseMaxDamage = targetAverageHitDamage / ((((1 - weaponVariance) + 1) / 2 * 0.9) + 0.2);
@@ -101,9 +101,9 @@ public static partial class LootGenerationFactory
         }
 
         // workmanship is fitted to launcher mods before the tier rework: put this one at its roll's place in its tier's
-        // previous range, and compare to the best previous tier 8 roll
+        // previous range, and compare to the best previous tier 7 roll
         var previousDamageMod = wo.DamageMod.Value;
-        if (tier > 1)
+        if (tier > 0)
         {
             previousDamageMod = TierPower.MapToRange(
                 wo.DamageMod.Value,
@@ -112,7 +112,7 @@ public static partial class LootGenerationFactory
             );
         }
 
-        var maximumPreviousDamageMod = GetPreviousLauncherDamageModRange(wo.WeaponSkill, 8, effectiveAttacksPerSecond).Maximum;
+        var maximumPreviousDamageMod = GetPreviousLauncherDamageModRange(wo.WeaponSkill, 7, effectiveAttacksPerSecond).Maximum;
 
         if (maximumPreviousDamageMod <= 1)
         {
@@ -125,19 +125,19 @@ public static partial class LootGenerationFactory
     private static double GetCasterDamagePercentileFromCurrentStats(WorldObject wo)
     {
         // workmanship is fitted to caster mods before the tier rework: put the roll at its place in its tier's
-        // previous range, and compare to the previous best tier 8 roll
-        var tier = Math.Clamp(wo.Tier ?? 1, 1, 8);
+        // previous range, and compare to the previous best tier 7 roll
+        var tier = Math.Clamp(wo.Tier ?? 0, 0, 7);
         var previousRange = TierPower.GetPreviousCasterModRange(tier);
 
         double damageRoll;
         if (wo.ElementalDamageMod is { } damageMod)
         {
-            damageRoll = tier > 1 ? TierPower.MapToRange(damageMod, TierPower.GetMultiplierRange(tier), previousRange) : damageMod;
+            damageRoll = tier > 0 ? TierPower.MapToRange(damageMod, TierPower.GetMultiplierRange(tier), previousRange) : damageMod;
         }
         else if (wo.WeaponRestorationSpellsMod is { } restorationMod)
         {
             // a Life caster with only a restoration mod
-            damageRoll = tier > 1
+            damageRoll = tier > 0
                 ? TierPower.MapToRange(restorationMod, TierPower.GetNetherRestorationRange(tier), previousRange)
                 : (restorationMod - 1.0) * 2.0 + 1.0;
         }
@@ -146,7 +146,7 @@ public static partial class LootGenerationFactory
             damageRoll = 1.0;
         }
 
-        var maxPossibleDamage = TierPower.GetPreviousCasterModRange(8).Maximum;
+        var maxPossibleDamage = TierPower.GetPreviousCasterModRange(7).Maximum;
         if (maxPossibleDamage <= 1)
         {
             return 0.0;
@@ -276,7 +276,7 @@ public static partial class LootGenerationFactory
     private static double GetJewelryRatingPercentileFromCurrentStats(WorldObject wo)
     {
         var necklaceMultiplier = wo.ValidLocations is EquipMask.NeckWear ? 2 : 1;
-        var wardPercentile = (double)GetJewelryWardPercentile(wo.WardLevel ?? 0, wo.Tier ?? 1, necklaceMultiplier);
+        var wardPercentile = (double)GetJewelryWardPercentile(wo.WardLevel ?? 0, wo.Tier ?? 0, necklaceMultiplier);
 
         double ratingPercentile;
         if (wo.ValidLocations == EquipMask.NeckWear)
@@ -567,4 +567,4 @@ public static partial class LootGenerationFactory
 
         return result;
     }
-}
+}

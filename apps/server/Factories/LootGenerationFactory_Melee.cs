@@ -1712,8 +1712,8 @@ public static partial class LootGenerationFactory
         //    $" Avg DPS: {averageDamageWithCrits * effectiveAttacksPerSecond}");
 
         // max possible damage (for workmanship), on this tier's scale: workmanship is fitted to the weapon damage before
-        // the tier rework, whose best tier 8 roll this is, scaled the same as this tier's weapons (TierPower)
-        var targetBaseDps = TierPower.GetPreviousWeaponDps(8) * TierPower.GetWeaponScale(wo.Tier ?? 1);
+        // the tier rework, whose best tier 7 roll this is, scaled the same as this tier's weapons (TierPower)
+        var targetBaseDps = TierPower.GetPreviousWeaponDps(7) * TierPower.GetWeaponScale(wo.Tier ?? 0);
 
         var targetAverageHitDamage = targetBaseDps / effectiveAttacksPerSecond;
         var averageBaseMaxDamage = targetAverageHitDamage / ((((1 - weaponVariance) + 1) / 2 * 0.9) + 0.2);
@@ -1721,7 +1721,7 @@ public static partial class LootGenerationFactory
     }
 
     /// <summary>
-    /// The range a melee or thrown weapon's Damage rolls in at a tier (1-8), like armor's: from the tier's target DPS
+    /// The range a melee or thrown weapon's Damage rolls in at a tier (0-7), like armor's: from the tier's target DPS
     /// (TierPower) up to double it, the next tier's target, so a top roll keeps up with monsters to the end of the tier.
     /// The Damage that deals the target DPS is the target over the weapon's hits per second at the tier's average
     /// Quickness, sized for its variance and critical hits. Loot, quest items and Upgrade Kits all roll in it, so they

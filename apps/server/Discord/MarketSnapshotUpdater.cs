@@ -206,7 +206,7 @@ internal sealed class MarketSnapshotUpdater
                 .ThenBy(x => x.ItemType == (int)ItemType.TinkeringMaterial ? x.SalvageWorkKey : float.MaxValue)
                 .ThenBy(x => x.ItemType == (int)ItemType.TinkeringMaterial ? x.SalvageUnitPriceKey : int.MaxValue)
                 .ThenBy(x => x.ItemType == (int)ItemType.Gem ? x.GemMaterialKey : int.MaxValue)
-                .ThenBy(x => x.ItemType == (int)ItemType.Gem ? (marketTier == 0 ? x.Listing.ItemWeenieClassId : 0u) : (marketTier == 0 ? x.Listing.ItemWeenieClassId : 0u))
+                .ThenBy(x => marketTier == PlayerMarketVendorFilter.UntieredVendorTier ? x.Listing.ItemWeenieClassId : 0u)
                 .ThenBy(x => x.ItemType == (int)ItemType.Gem ? x.GemWorkKey : float.MaxValue)
                 .ThenBy(x => x.ItemType == (int)ItemType.Food ? x.ConsumableWeenieTypeKey : int.MaxValue)
                 .ThenBy(x => x.ItemType == (int)ItemType.Food ? x.ConsumableWcidKey : uint.MaxValue)

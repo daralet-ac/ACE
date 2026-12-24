@@ -26,16 +26,16 @@ public class TierPowerCorrectionTests
     private const int Created = LootGenerationFactory.CorrectWeaponsCreatedSince + 86400;
 
     [TestMethod]
-    public void Band_IsWhatT6LootRolledInBeforeTheRework()
+    public void Band_IsWhatT5LootRolledInBeforeTheRework()
     {
         // the old formula: (1 + (1 - 10/100) + 160/600) / 2.62 x 2 hits a second, for 50 DPS at 0.6 variance
-        var dagger = LootGenerationFactory.GetPreTimePerHitDamageBand(CreateMelee(Dagger, 6, 40, AttackType.DoubleStrike), 6).Value;
+        var dagger = LootGenerationFactory.GetPreTimePerHitDamageBand(CreateMelee(Dagger, 5, 40, AttackType.DoubleStrike), 5).Value;
         Assert.AreEqual(31.22, dagger.Minimum, 0.01);
         Assert.AreEqual(36.42, dagger.Middle, 0.01);
         Assert.AreEqual(41.63, dagger.Maximum, 0.01);
 
         // a Dirk at 20, one hit per 1.33s swing
-        var dirk = LootGenerationFactory.GetPreTimePerHitDamageBand(CreateMelee(FlamingDirk, 6, 43, AttackType.ThrustSlash), 6).Value;
+        var dirk = LootGenerationFactory.GetPreTimePerHitDamageBand(CreateMelee(FlamingDirk, 5, 43, AttackType.ThrustSlash), 5).Value;
         Assert.AreEqual(33.23, dirk.Minimum, 0.01);
         Assert.AreEqual(38.77, dirk.Middle, 0.01);
     }
@@ -43,14 +43,14 @@ public class TierPowerCorrectionTests
     [TestMethod]
     public void TopDaggerRollBeforeTheFix_LandsOnTheTopOfItsNewRange()
     {
-        // a T6 dagger that rolled 36, the best it could before #1276: the migration put it at 166
-        var dagger = Migrate(CreateMelee(Dagger, 6, 40, AttackType.DoubleStrike), damage: 36);
+        // a T5 dagger that rolled 36, the best it could before #1276: the migration put it at 166
+        var dagger = Migrate(CreateMelee(Dagger, 5, 40, AttackType.DoubleStrike), damage: 36);
         Assert.AreEqual(166, dagger.Damage);
 
         var changes = new List<string>();
-        Assert.AreEqual(Correction.Corrected, LootGenerationFactory.CorrectTierPowerDamage(dagger, Backup(Dagger, 6, 36), changes));
+        Assert.AreEqual(Correction.Corrected, LootGenerationFactory.CorrectTierPowerDamage(dagger, Backup(Dagger, 5, 36), changes));
 
-        var range = LootGenerationFactory.GetMeleeDamageRollRange(dagger, 6);
+        var range = LootGenerationFactory.GetMeleeDamageRollRange(dagger, 5);
         Assert.AreEqual((int)Math.Round(range.Maximum, MidpointRounding.AwayFromZero), dagger.Damage);
         Assert.AreEqual(1, changes.Count);
     }
@@ -59,16 +59,16 @@ public class TierPowerCorrectionTests
     public void TinkedDirk_KeepsItsTinksShareAtItsRealPlace()
     {
         // Maribel's Flaming Dirk: rolled 38 (of 33-39), tinked to 46; the migration made it 171, tinked 207
-        var dirk = Migrate(CreateMelee(FlamingDirk, 6, 43, AttackType.ThrustSlash), damage: 46, baseDamage: 38);
+        var dirk = Migrate(CreateMelee(FlamingDirk, 5, 43, AttackType.ThrustSlash), damage: 46, baseDamage: 38);
         Assert.AreEqual(207, dirk.Damage);
         Assert.AreEqual(171, dirk.BaseDamage);
 
         Assert.AreEqual(
             Correction.Corrected,
-            LootGenerationFactory.CorrectTierPowerDamage(dirk, Backup(FlamingDirk, 6, 46, 38), new List<string>())
+            LootGenerationFactory.CorrectTierPowerDamage(dirk, Backup(FlamingDirk, 5, 46, 38), new List<string>())
         );
 
-        var range = LootGenerationFactory.GetMeleeDamageRollRange(dirk, 6);
+        var range = LootGenerationFactory.GetMeleeDamageRollRange(dirk, 5);
         var corrected = range.Minimum + (range.Maximum - range.Minimum) * 5 / 6;
         Assert.AreEqual((int)Math.Round(corrected, MidpointRounding.AwayFromZero), dirk.BaseDamage);
         Assert.AreEqual((int)Math.Round(corrected + 36 * corrected / 171, MidpointRounding.AwayFromZero), dirk.Damage);
@@ -78,12 +78,12 @@ public class TierPowerCorrectionTests
     public void RollAboveTheMiddle_CameAfterTheFixAndReadsAgainstTheFullBand()
     {
         // 41 is out of reach of the half band (31-36), so it rolled in the full one (31-42)
-        var dagger = Migrate(CreateMelee(Dagger, 6, 40, AttackType.DoubleStrike), damage: 41);
+        var dagger = Migrate(CreateMelee(Dagger, 5, 40, AttackType.DoubleStrike), damage: 41);
 
         var changes = new List<string>();
-        var result = LootGenerationFactory.CorrectTierPowerDamage(dagger, Backup(Dagger, 6, 41), changes);
+        var result = LootGenerationFactory.CorrectTierPowerDamage(dagger, Backup(Dagger, 5, 41), changes);
 
-        var range = LootGenerationFactory.GetMeleeDamageRollRange(dagger, 6);
+        var range = LootGenerationFactory.GetMeleeDamageRollRange(dagger, 5);
         var expected = (int)Math.Round(range.Minimum + (range.Maximum - range.Minimum) * 10 / 11, MidpointRounding.AwayFromZero);
         Assert.AreEqual(expected, dagger.Damage, $"{result}: {string.Join(", ", changes)}");
     }
@@ -91,23 +91,23 @@ public class TierPowerCorrectionTests
     [TestMethod]
     public void BottomRoll_NeedsNoChange()
     {
-        var jambiya = Migrate(CreateMelee(Jambiya, 6, 40, AttackType.DoubleStrike), damage: 31);
+        var jambiya = Migrate(CreateMelee(Jambiya, 5, 40, AttackType.DoubleStrike), damage: 31);
         var damage = jambiya.Damage;
 
-        Assert.AreEqual(Correction.NoChange, LootGenerationFactory.CorrectTierPowerDamage(jambiya, Backup(Jambiya, 6, 31), new List<string>()));
+        Assert.AreEqual(Correction.NoChange, LootGenerationFactory.CorrectTierPowerDamage(jambiya, Backup(Jambiya, 5, 31), new List<string>()));
         Assert.AreEqual(damage, jambiya.Damage);
     }
 
     [TestMethod]
     public void SecondRun_FindsItAlreadyCorrected()
     {
-        var dagger = Migrate(CreateMelee(Dagger, 6, 40, AttackType.DoubleStrike), damage: 36);
-        LootGenerationFactory.CorrectTierPowerDamage(dagger, Backup(Dagger, 6, 36), new List<string>());
+        var dagger = Migrate(CreateMelee(Dagger, 5, 40, AttackType.DoubleStrike), damage: 36);
+        LootGenerationFactory.CorrectTierPowerDamage(dagger, Backup(Dagger, 5, 36), new List<string>());
         var damage = dagger.Damage;
 
         Assert.AreEqual(
             Correction.AlreadyCorrected,
-            LootGenerationFactory.CorrectTierPowerDamage(dagger, Backup(Dagger, 6, 36), new List<string>())
+            LootGenerationFactory.CorrectTierPowerDamage(dagger, Backup(Dagger, 5, 36), new List<string>())
         );
         Assert.AreEqual(damage, dagger.Damage);
     }
@@ -116,18 +116,18 @@ public class TierPowerCorrectionTests
     public void WeaponChangedSinceTheMigration_IsLeftAlone()
     {
         // not where the migration put it (re-rolled, edited, ...): left for a look by hand
-        var dagger = Migrate(CreateMelee(Dagger, 6, 40, AttackType.DoubleStrike), damage: 36);
+        var dagger = Migrate(CreateMelee(Dagger, 5, 40, AttackType.DoubleStrike), damage: 36);
         dagger.Damage = 200;
 
         var changes = new List<string>();
-        Assert.AreEqual(Correction.ChangedSinceMigration, LootGenerationFactory.CorrectTierPowerDamage(dagger, Backup(Dagger, 6, 36), changes));
+        Assert.AreEqual(Correction.ChangedSinceMigration, LootGenerationFactory.CorrectTierPowerDamage(dagger, Backup(Dagger, 5, 36), changes));
         Assert.AreEqual(200, dagger.Damage);
         Assert.AreEqual(1, changes.Count);
 
         // upgraded to another tier
-        var upgraded = Migrate(CreateMelee(Dagger, 6, 40, AttackType.DoubleStrike), damage: 36);
-        upgraded.Tier = 7;
-        Assert.AreEqual(Correction.TierChanged, LootGenerationFactory.CorrectTierPowerDamage(upgraded, Backup(Dagger, 6, 36), new List<string>()));
+        var upgraded = Migrate(CreateMelee(Dagger, 5, 40, AttackType.DoubleStrike), damage: 36);
+        upgraded.Tier = 6;
+        Assert.AreEqual(Correction.TierChanged, LootGenerationFactory.CorrectTierPowerDamage(upgraded, Backup(Dagger, 5, 36), new List<string>()));
     }
 
     [TestMethod]
@@ -138,7 +138,7 @@ public class TierPowerCorrectionTests
             ItemType.MissileWeapon,
             new()
             {
-                [PropertyInt.Tier] = 6,
+                [PropertyInt.Tier] = 5,
                 [PropertyInt.WeaponTime] = 57,
                 [PropertyInt.DefaultCombatStyle] = (int)CombatStyle.Bow,
                 [PropertyInt.WeaponSkill] = (int)Skill.Bow,
@@ -149,39 +149,39 @@ public class TierPowerCorrectionTests
         );
 
         // the best a bow could roll before #1276: the middle of its old band
-        var band = LootGenerationFactory.GetPreTimePerHitDamageBand(bow, 6).Value;
+        var band = LootGenerationFactory.GetPreTimePerHitDamageBand(bow, 5).Value;
         bow.DamageMod = band.Middle;
         Assert.IsTrue(LootGenerationFactory.MigrateToTierPower(bow, new List<string>()));
 
-        var backup = new LootGenerationFactory.TierPowerBackupWeapon(1, Longbow, 6, null, null, band.Middle, null, Created);
+        var backup = new LootGenerationFactory.TierPowerBackupWeapon(1, Longbow, 5, null, null, band.Middle, null, Created);
         Assert.AreEqual(Correction.Corrected, LootGenerationFactory.CorrectTierPowerDamage(bow, backup, new List<string>()));
-        Assert.AreEqual(TierPower.GetMultiplierRange(6).Maximum, bow.DamageMod.Value, 1e-4);
+        Assert.AreEqual(TierPower.GetMultiplierRange(5).Maximum, bow.DamageMod.Value, 1e-4);
     }
 
     [TestMethod]
     public void WeaponFromBeforeTheCleaveOverhaul_IsLeftAsMigrated()
     {
         // rolled on an earlier formula: left alone, as is a weapon with no creation time
-        var dagger = Migrate(CreateMelee(Dagger, 6, 40, AttackType.DoubleStrike), damage: 36);
+        var dagger = Migrate(CreateMelee(Dagger, 5, 40, AttackType.DoubleStrike), damage: 36);
 
         Assert.AreEqual(
             Correction.TooOld,
-            LootGenerationFactory.CorrectTierPowerDamage(dagger, Backup(Dagger, 6, 36, created: 1735689600), new List<string>())
+            LootGenerationFactory.CorrectTierPowerDamage(dagger, Backup(Dagger, 5, 36, created: 1735689600), new List<string>())
         );
-        Assert.AreEqual(Correction.TooOld, LootGenerationFactory.CorrectTierPowerDamage(dagger, Backup(Dagger, 6, 36, created: null), new List<string>()));
+        Assert.AreEqual(Correction.TooOld, LootGenerationFactory.CorrectTierPowerDamage(dagger, Backup(Dagger, 5, 36, created: null), new List<string>()));
         Assert.AreEqual(166, dagger.Damage);
     }
 
     [TestMethod]
     public void ThrownMigratedAtTheOldVariance_TakesTheNewOneWithTheCorrection()
     {
-        // a T6 shuriken migrated while its weenie still had 0.75 variance, before world-db lowered it to 0.6
+        // a T5 shuriken migrated while its weenie still had 0.75 variance, before world-db lowered it to 0.6
         var shuriken = CreateItem(
             WeenieType.Missile,
             ItemType.MissileWeapon,
             new()
             {
-                [PropertyInt.Tier] = 6,
+                [PropertyInt.Tier] = 5,
                 [PropertyInt.WeaponTime] = 80,
                 [PropertyInt.Damage] = 1,
                 [PropertyInt.DefaultCombatStyle] = (int)CombatStyle.ThrownWeapon,
@@ -193,7 +193,7 @@ public class TierPowerCorrectionTests
         );
         shuriken.WeaponTime = 112;
         shuriken.DamageVariance = 0.8;
-        var band = LootGenerationFactory.GetPreTimePerHitDamageBand(shuriken, 6).Value;
+        var band = LootGenerationFactory.GetPreTimePerHitDamageBand(shuriken, 5).Value;
         var rolled = (int)Math.Round(band.Middle);
         Migrate(shuriken, damage: rolled);
         Assert.AreEqual(0.8, shuriken.DamageVariance.Value, 1e-4);
@@ -203,13 +203,13 @@ public class TierPowerCorrectionTests
         var changes = new List<string>();
         Assert.AreEqual(
             Correction.Corrected,
-            LootGenerationFactory.CorrectTierPowerDamage(shuriken, Backup(Shuriken, 6, rolled), changes),
+            LootGenerationFactory.CorrectTierPowerDamage(shuriken, Backup(Shuriken, 5, rolled), changes),
             string.Join(", ", changes)
         );
 
         // its share of the variance, and the top of the range at 0.6
         Assert.AreEqual(0.64, shuriken.DamageVariance.Value, 1e-4);
-        var range = LootGenerationFactory.GetMeleeDamageRollRange(shuriken, 6);
+        var range = LootGenerationFactory.GetMeleeDamageRollRange(shuriken, 5);
         Assert.AreEqual((int)Math.Round(range.Maximum, MidpointRounding.AwayFromZero), shuriken.Damage);
     }
 

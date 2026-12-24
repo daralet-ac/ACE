@@ -221,8 +221,8 @@ public static class LevelScaling
     /// <summary>
     /// The level a scaled player's gear is judged at, the given weight of the way from their tier's first level to
     /// their own. Gear only steps up at a tier's first level (armor's wield level, weapons' attribute requirement),
-    /// while the targets climb all through the tier, so judged at their own level a level 19 in the best T2 gear was
-    /// held to targets near T3's.
+    /// while the targets climb all through the tier, so judged at their own level a level 19 in the best T1 gear was
+    /// held to targets near T2's.
     ///
     /// Never below the monster's level, so scaling never leaves a player stronger than meeting it unscaled, and a
     /// player scaled up to a higher monster (in a fellowship dungeon) keeps their own level.
