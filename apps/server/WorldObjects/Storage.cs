@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using ACE.Database;
@@ -22,6 +23,12 @@ public class Storage : Container
 
     // Per chest: two players can have two different bank chests open at the same time.
     private Player _bankUser;
+
+    // Goes up each time the bank is opened or closed, so a load that finishes after that can tell it's out of date.
+    private int _bankSession;
+
+    // The bank's own sizes, from its weenie, while it's fitted to what its viewer has in it (FitToContents). Null otherwise.
+    private (int Items, int Packs)? _ownCapacity;
 
     /// <summary>
     /// True once the viewer's bank items have been loaded from the database into this chest.
@@ -104,6 +111,8 @@ public class Storage : Container
 
         BankInventoryLoaded = false;
 
+        var bankSession = ++_bankSession;
+
         Translucency = 1f;
 
         PlayParticleEffect(PlayScript.Destroy, Guid);
@@ -136,7 +145,14 @@ public class Storage : Container
             true,
             biotas =>
             {
-                EnqueueAction(new ActionEventDelegate(() => SortBiotasIntoBank(biotas)));
+                EnqueueAction(new ActionEventDelegate(() =>
+                {
+                    // closed, and maybe opened by someone else, before the items arrived
+                    if (bankSession == _bankSession)
+                    {
+                        SortBiotasIntoBank(biotas);
+                    }
+                }));
             }
         );
     }
@@ -227,6 +243,8 @@ public class Storage : Container
         // banked bags of salvage from before salvage stacked become stacks, before the client is sent them
         _bankUser?.ConvertLegacySalvageInBank(this);
 
+        FitToContents();
+
         SendBankVaultInventory(_bankUser);
 
         if (_bankUser != null && IsOpen && Viewer == _bankUser.Guid.Full)
@@ -236,6 +254,52 @@ public class Storage : Container
             // offer to empty the viewer's "deposit" packs into the bank
             _bankUser.OfferDepositPacks(this);
         }
+    }
+
+    /// <summary>
+    /// The bank had no limit once, so some players have more in it than it holds now. The client shows as many slots as the bank
+    /// says it has, so for them it says it has enough for everything, until it's closed. It never grows past what was in it when
+    /// it opened, so what they have over the limit can be taken out but not added to.
+    /// </summary>
+    private void FitToContents()
+    {
+        // from the weenie: the size on this object may be one fitted to an earlier viewer, if the server stopped with it open
+        var weenie = DatabaseManager.World.GetCachedWeenie(WeenieClassId);
+
+        if (
+            weenie?.GetProperty(PropertyInt.ItemsCapacity) is not { } ownItems
+            || weenie.GetProperty(PropertyInt.ContainersCapacity) is not { } ownPacks
+        )
+        {
+            return;
+        }
+
+        _ownCapacity = (ownItems, ownPacks);
+
+        var items = CapacityFor(ownItems, Inventory.Values.Count(i => !i.UseBackpackSlot));
+        var packs = CapacityFor(ownPacks, Inventory.Values.Count(i => i.UseBackpackSlot));
+
+        if (ItemCapacity == items && ContainerCapacity == packs)
+        {
+            return;
+        }
+
+        ItemCapacity = items;
+        ContainerCapacity = packs;
+
+        // Only the sizes: sending the whole object again (GameMessageUpdateObject) here keeps the client's bank window from opening.
+        _bankUser?.Session.Network.EnqueueSend(
+            new GameMessagePublicUpdatePropertyInt(this, PropertyInt.ItemsCapacity, items),
+            new GameMessagePublicUpdatePropertyInt(this, PropertyInt.ContainersCapacity, packs)
+        );
+    }
+
+    /// <summary>
+    /// A size that fits everything in the bank, and is never less than its own. It's one byte on the wire, and -1 is no limit.
+    /// </summary>
+    public static byte CapacityFor(int ownCapacity, int count)
+    {
+        return ownCapacity < 0 ? byte.MaxValue : (byte)Math.Clamp(Math.Max(ownCapacity, count), 0, byte.MaxValue);
     }
 
     /// <summary>
@@ -256,6 +320,11 @@ public class Storage : Container
         if (free <= 0)
         {
             text += " My own slots are full.";
+
+            if (_ownCapacity is { Items: >= 0 } own && used > own.Items)
+            {
+                text += $" I only hold {own.Items:N0} now, so what you take out of the {used - own.Items:N0} over that may not fit again.";
+            }
         }
         else if (free * 10 <= capacity)
         {
@@ -345,8 +414,6 @@ public class Storage : Container
             new GameEventTell(this, "Please return with more items.", _bankUser, ChatMessageType.Tell)
         );
 
-        PlayParticleEffect(PlayScript.UnHide, Guid);
-
         FinishClose(_bankUser);
 
         AccountWealthTracker.Update(_bankUser);
@@ -368,14 +435,53 @@ public class Storage : Container
 
         _bankUser = null;
 
-        var landblock = CurrentLandblock;
+        ResetForNextUser();
+    }
 
-        if (landblock is null)
+    /// <summary>
+    /// Puts the bank back as it was before it was opened, and shows it again to everyone nearby.
+    /// The same object is kept: replacing it left the old one's physics object in the landblock, and clients that came
+    /// by later were shown that one (or nothing, once it was garbage collected) instead of the new bank.
+    /// </summary>
+    private void ResetForNextUser()
+    {
+        _bankSession++;
+
+        if (CurrentLandblock is null)
         {
-            _log.Information("[BANKING] Storage.Close({Player}) - landblock is null", player.Name);
+            _log.Warning("[BANKING] Storage 0x{Guid} closed without a landblock", Guid);
         }
 
-        landblock?.ReloadObject(this);
+        if (_ownCapacity is { } own)
+        {
+            ItemCapacity = CapacityFor(own.Items, 0);
+            ContainerCapacity = CapacityFor(own.Packs, 0);
+            _ownCapacity = null;
+        }
+
+        // Before the items are let go of. The save is queued ahead of the load the next Open() asks for.
+        CurrentLandblock?.SaveObject(this);
+
+        // Only let go of, never destroyed: destroying them would delete them from the database.
+        Inventory.Clear();
+        EncumbranceVal = 0;
+        Value = 0;
+        BankInventoryLoaded = false;
+
+        if (PhysicsObj is null)
+        {
+            return;
+        }
+
+        // A client that first saw the bank while it was open was told it's transparent, and UnHide doesn't undo that.
+        // Sent directly, in this order: a queued delete could arrive after the create and leave the bank missing.
+        foreach (var nearbyPlayer in PhysicsObj.ObjMaint.GetKnownPlayersValuesAsPlayer())
+        {
+            nearbyPlayer.Session.Network.EnqueueSend(new GameMessageDeleteObject(this));
+            nearbyPlayer.TrackObject(this);
+        }
+
+        PlayParticleEffect(PlayScript.UnHide, Guid);
     }
 
     /// <summary>
