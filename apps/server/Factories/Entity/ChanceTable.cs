@@ -14,7 +14,11 @@ public enum ChanceTableType
 
 public class ChanceTable<T> : List<(T result, float chance)>
 {
-    private bool verified;
+    // The entries in the order they are rolled, null until the first roll. Landblocks tick in parallel and share the static
+    // tables, so this is a copy: sorting the list itself would break any other thread that is reading it.
+    // Entries added after the first roll are not rolled.
+    private volatile (T result, float chance)[] verifiedEntries;
+    private readonly object verifyLock = new object();
     private ChanceTableType TableType;
     private float TotalWeight = 1.0f;
     private const decimal threshold = 0.0000001M;
@@ -31,49 +35,64 @@ public class ChanceTable<T> : List<(T result, float chance)>
         return -x.chance.CompareTo(y.chance);
     }
 
-    private void VerifyTable()
+    private (T result, float chance)[] GetVerifiedEntries()
     {
-        Sort(CompareByInverseChance); // Sort this list to make sure the smallest chances are at the end of the list so qualityMod can work properly.
+        return verifiedEntries ?? VerifyTable();
+    }
 
-        if (TableType == ChanceTableType.Weight)
+    private (T result, float chance)[] VerifyTable()
+    {
+        lock (verifyLock)
         {
-            TotalWeight = 0.0f;
-            foreach (var entry in this)
+            if (verifiedEntries != null)
             {
-                TotalWeight += entry.chance;
+                return verifiedEntries;
             }
+
+            var entries = ToArray();
+            Array.Sort(entries, CompareByInverseChance); // Sort the entries to make sure the smallest chances are at the end so qualityMod can work properly.
+
+            if (TableType == ChanceTableType.Weight)
+            {
+                var totalWeight = 0.0f;
+                foreach (var entry in entries)
+                {
+                    totalWeight += entry.chance;
+                }
+                TotalWeight = totalWeight;
+            }
+            else
+            {
+                var total = 0.0M;
+
+                foreach (var entry in entries)
+                {
+                    total += (decimal)(entry.chance);
+                }
+
+                if (Math.Abs(1.0M - total) > threshold)
+                {
+                    _log.Error($"Chance table adds up to {total}, expected 1.0: {string.Join(", ", entries)}");
+                }
+            }
+
+            // last, so no other thread sees the entries before TotalWeight is set
+            verifiedEntries = entries;
+
+            return entries;
         }
-        else
-        {
-            var total = 0.0M;
-
-            foreach (var entry in this)
-            {
-                total += (decimal)(entry.chance);
-            }
-
-            if (Math.Abs(1.0M - total) > threshold)
-            {
-                _log.Error($"Chance table adds up to {total}, expected 1.0: {string.Join(", ", this)}");
-            }
-        }
-
-        verified = true;
     }
 
     public T PseudoRandomRoll(int seed)
     {
-        if (!verified)
-        {
-            VerifyTable();
-        }
+        var entries = GetVerifiedEntries();
 
         var total = 0.0f;
 
         var random = new Random(seed);
         var rng = random.NextDouble();
 
-        foreach (var entry in this)
+        foreach (var entry in entries)
         {
             total += entry.chance / TotalWeight;
 
@@ -85,15 +104,12 @@ public class ChanceTable<T> : List<(T result, float chance)>
 
         //Console.WriteLine($"Rolled {rng}, everything >= {total}");
 
-        return this.Last(i => i.chance > 0).result;
+        return entries.Last(i => i.chance > 0).result;
     }
 
     public T Roll(float qualityMod = 0.0f, bool invertedQualityMod = false)
     {
-        if (!verified)
-        {
-            VerifyTable();
-        }
+        var entries = GetVerifiedEntries();
 
         var total = 0.0f;
 
@@ -121,7 +137,7 @@ public class ChanceTable<T> : List<(T result, float chance)>
             }
         }
 
-        foreach (var entry in this)
+        foreach (var entry in entries)
         {
             total += entry.chance / TotalWeight;
 
@@ -133,6 +149,6 @@ public class ChanceTable<T> : List<(T result, float chance)>
 
         //Console.WriteLine($"Rolled {rng}, everything >= {total}");
 
-        return this.Last(i => i.chance > 0).result;
+        return entries.Last(i => i.chance > 0).result;
     }
 }

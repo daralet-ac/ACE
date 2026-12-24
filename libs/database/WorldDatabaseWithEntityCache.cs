@@ -146,11 +146,11 @@ public class WorldDatabaseWithEntityCache : WorldDatabase
     private readonly ConcurrentDictionary<WeenieType, List<ACE.Entity.Models.Weenie>> weenieCacheByType =
         new ConcurrentDictionary<WeenieType, List<ACE.Entity.Models.Weenie>>();
 
-    private readonly Dictionary<
+    private readonly ConcurrentDictionary<
         uint /* Spell ID */
         ,
         ACE.Entity.Models.Weenie
-    > scrollsBySpellID = new Dictionary<uint, ACE.Entity.Models.Weenie>();
+    > scrollsBySpellID = new ConcurrentDictionary<uint, ACE.Entity.Models.Weenie>();
 
     private void PopulateWeenieSpecificCaches()
     {
