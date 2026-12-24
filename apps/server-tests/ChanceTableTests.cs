@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using ACE.Entity.Enum;
 using ACE.Server.Factories.Entity;
 using ACE.Server.Factories.Tables;
@@ -150,6 +151,69 @@ public class ChanceTableTests
         // their groups are empty: RollEnchantments ignores Undef, so they get no spells
         Assert.AreEqual(SpellId.Undef, SpellSelectionTable.Roll(12));
         Assert.AreEqual(SpellId.Undef, SpellSelectionTable.Roll(16));
+    }
+
+    [TestMethod]
+    [DataRow(ChanceTableType.Chance)]
+    [DataRow(ChanceTableType.Weight)]
+    public void FirstRollsFromManyThreads(ChanceTableType tableType)
+    {
+        // landblocks tick in parallel, so the first rolls of a table can come from several threads at once
+        const int Rounds = 500;
+        const int Entries = 200;
+        var threadCount = Math.Max(4, Environment.ProcessorCount);
+
+        // smallest first, so there is sorting to do. As chances they add up to 1.
+        const float Total = Entries * (Entries + 1) / 2;
+        var divisor = tableType == ChanceTableType.Chance ? Total : 1.0f;
+        var source = Enumerable.Range(1, Entries).Select(i => (i, i / divisor)).ToList();
+
+        var expectedTable = new ChanceTable<int>(tableType);
+        expectedTable.AddRange(source);
+        var expected = Enumerable.Range(0, threadCount).Select(expectedTable.PseudoRandomRoll).ToArray();
+
+        var freshTables = new ChanceTable<int>[Rounds];
+        for (var round = 0; round < Rounds; round++)
+        {
+            freshTables[round] = new ChanceTable<int>(tableType);
+            freshTables[round].AddRange(source);
+        }
+
+        var errors = new Exception[threadCount];
+        using var barrier = new Barrier(threadCount);
+
+        var threads = Enumerable
+            .Range(0, threadCount)
+            .Select(index => new Thread(() =>
+            {
+                foreach (var table in freshTables)
+                {
+                    barrier.SignalAndWait();
+
+                    try
+                    {
+                        // CantripChance reads its tables while they are being rolled
+                        if (index == 0)
+                        {
+                            Assert.AreEqual(Entries, table.Count(e => e.chance > 0));
+                        }
+
+                        Assert.AreEqual(expected[index], table.PseudoRandomRoll(index));
+                        Assert.IsTrue(table.Roll() > 0);
+                    }
+                    catch (Exception ex)
+                    {
+                        errors[index] ??= ex;
+                    }
+                }
+            }))
+            .ToList();
+
+        threads.ForEach(t => t.Start());
+        threads.ForEach(t => t.Join());
+
+        var failed = errors.Where(e => e != null).Select(e => $"{e.GetType().Name}: {e.Message}").ToList();
+        Assert.AreEqual(0, failed.Count, "\n" + string.Join("\n", failed));
     }
 
     private static bool IsChanceTable(Type type)
