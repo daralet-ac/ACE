@@ -1036,7 +1036,8 @@ partial class Player
     /// </summary>
     public void GrantItemXP(long amount)
     {
-        foreach (var item in EquippedObjects.Values.Where(i => i.HasItemLevel))
+        // an item in an arena match has the match's stats, which a level up would raise and write over its own
+        foreach (var item in EquippedObjects.Values.Where(i => i.HasItemLevel && !i.HasMatchStats))
         {
             GrantItemXP(item, amount);
         }

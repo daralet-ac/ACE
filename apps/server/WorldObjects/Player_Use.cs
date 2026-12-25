@@ -53,6 +53,12 @@ partial class Player
             return;
         }
 
+        if (!CanUseInArena(sourceItem))
+        {
+            SendArenaUseRefusal(sourceItem);
+            return;
+        }
+
         //if (sourceItem is not { CombatAbilityId: (int)CombatAbility.Backstab})
         //{
         //    EndStealth();
@@ -237,6 +243,12 @@ partial class Player
             {
                 SendUseDoneEvent(WeenieError.TradeItemBeingTraded);
                 //SendWeenieError(WeenieError.TradeItemBeingTraded);
+                return;
+            }
+
+            if (item.CurrentLandblock == null && !CanUseInArena(item))
+            {
+                SendArenaUseRefusal(item);
                 return;
             }
 

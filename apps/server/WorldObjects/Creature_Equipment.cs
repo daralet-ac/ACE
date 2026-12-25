@@ -232,6 +232,12 @@ partial class Creature
         return EquippedObjects.Values.FirstOrDefault(e => e.CurrentWieldedLocation == EquipMask.TrinketOne);
     }
 
+    /// <summary>
+    /// How many Sigil Trinket slots count: blue, then yellow, then red. All of them, except in an arena match
+    /// (Player.BeginArenaGear).
+    /// </summary>
+    protected int SigilTrinketSlots { get; set; } = 3;
+
     public List<SigilTrinket> GetEquippedSigilTrinkets()
     {
         var trinketsBlue =
@@ -246,17 +252,17 @@ partial class Creature
 
         var equippedTrinkets = new List<SigilTrinket>();
 
-        if (trinketsBlue != null)
+        if (trinketsBlue != null && SigilTrinketSlots >= 1)
         {
             equippedTrinkets.Add(trinketsBlue);
         }
 
-        if (trinketsYellow != null)
+        if (trinketsYellow != null && SigilTrinketSlots >= 2)
         {
             equippedTrinkets.Add(trinketsYellow);
         }
 
-        if (trinketsRed != null)
+        if (trinketsRed != null && SigilTrinketSlots >= 3)
         {
             equippedTrinkets.Add(trinketsRed);
         }
@@ -628,6 +634,20 @@ partial class Creature
         equippedItemsRatingCache[PropertyInt.GearFrigidProtection] -= (wo.GearFrigidProtection ?? 0);
     }
 
+    /// <summary>
+    /// Gives a worn item arena match stats, or its own back (null), and counts it again with them
+    /// </summary>
+    protected void SetEquippedMatchStats(WorldObject item, MatchStats stats)
+    {
+        RemoveItemFromEquippedItemsRatingCache(item);
+        RemoveItemFromEquippedItemsSkillModCache(item);
+
+        item.SetMatchStats(stats);
+
+        AddItemToEquippedItemsRatingCache(item);
+        AddItemToEquippedItemsSkillModCache(item);
+    }
+
     public int GetEquippedItemsRatingSum(PropertyInt rating)
     {
         if (equippedItemsRatingCache == null)
@@ -930,6 +950,8 @@ partial class Creature
 
         EquippedObjects[worldObject.Guid] = worldObject;
 
+        (this as Player)?.ApplyArenaStats(worldObject);
+
         AddItemToEquippedItemsRatingCache(worldObject);
         AddItemToEquippedItemsSkillModCache(worldObject);
 
@@ -1086,6 +1108,9 @@ partial class Creature
 
         RemoveItemFromEquippedItemsRatingCache(worldObject);
         RemoveItemFromEquippedItemsSkillModCache(worldObject);
+
+        // counted out with the stats it was counted in with, it has its own again
+        worldObject.SetMatchStats(null);
 
         //Console.WriteLine($"{Name} - Unequip: {GetArmorRunMod() + 1}");
         if (this is Player player)

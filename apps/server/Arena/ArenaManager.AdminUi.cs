@@ -21,7 +21,6 @@ public static partial class ArenaManager
         ArenaMatchKind Kind,
         int SideSize,
         bool Rated,
-        bool Scaled,
         string Map,
         DateTime EndedAt,
         DateTime? FightStartedAt,
@@ -47,7 +46,6 @@ public static partial class ArenaManager
                 match.Kind,
                 match.SideSize,
                 match.Rated,
-                match.Scaled,
                 match.Map?.Name,
                 match.EndedAt,
                 match.FightStartedAt == default ? null : match.FightStartedAt,
@@ -83,7 +81,7 @@ public static partial class ArenaManager
                     m.State.ToString(),
                     m.Map?.Name,
                     m.Rated,
-                    m.Scaled,
+                    true,
                     m.SideSize,
                     m.Instance?.Id,
                     m.State == ArenaMatchState.Fighting ? (now - m.FightStartedAt).TotalSeconds : null,
@@ -93,7 +91,7 @@ public static partial class ArenaManager
                 ))
                 .ToList();
 
-            var queued = queue.Entries.Select(e => $"{e.Describe()} ({DescribeDuel(e.Scaled, e.Rated)})").ToList();
+            var queued = queue.Entries.Select(e => $"{e.Describe()} ({DescribeDuel(e.Rated)})").ToList();
 
             var recent = recentResults
                 .Select(r => new AdminUiArenaResult(
@@ -101,7 +99,7 @@ public static partial class ArenaManager
                     r.Kind.ToString(),
                     r.Map,
                     r.Rated,
-                    r.Scaled,
+                    true,
                     r.SideSize,
                     (now - r.EndedAt).TotalSeconds,
                     r.FightStartedAt.HasValue ? (r.EndedAt - r.FightStartedAt.Value).TotalSeconds : null,

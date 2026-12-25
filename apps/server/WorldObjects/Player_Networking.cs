@@ -194,6 +194,7 @@ partial class Player
         AuditInventory();
         UpdateArmorModBuffs();
         UpdateSigilTrinketManaReservation();
+        RestoreArenaGearOnLogin();
 
         HandleMissingXp();
         HandleSkillCreditRefund();

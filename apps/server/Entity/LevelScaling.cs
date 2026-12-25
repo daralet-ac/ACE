@@ -48,11 +48,13 @@ public static class LevelScaling
      * Everyone there is scaled to the monster's level whichever is higher, and kills at the fellowship kill-time
      * target (TierPower.FellowshipKillTime) instead of the monster level's.
      *
-     * A scaled arena duel scales the higher-level fighter down to their opponent's level the same way, with the opponent
-     * in the monster's place (ArenaManager.IsScaledDuel), whether or not anyone is Shrouded. A player is not a monster,
+     * An arena duel scales the higher-level fighter down to their opponent's level the same way, with the opponent
+     * in the monster's place (ArenaManager.IsDuel), whether or not anyone is Shrouded. A player is not a monster,
      * so in a duel the monster tables are left out: damage both ways follows the fighters' average health at their
      * levels, and the higher fighter's also the weapon power of the two tiers (GetDuelDamageScalar), instead of the
-     * monster's health and armor. A raw duel is never scaled, Shrouded or not.
+     * monster's health and armor. Everyone in a duel wears the bottom roll of their tier's armor and ward
+     * (LootGenerationFactory.GetArenaStats), so that is what the scaling is measured against (GetDuelArmorWardModRatio),
+     * not the better rolls a player is expected to have against monsters.
      */
 
     /// <summary>
@@ -91,7 +93,7 @@ public static class LevelScaling
 
     public static float GetMonsterDamageDealtHealthScalar(Creature player, Creature monster)
     {
-        if (IsScaledDuel(player, monster))
+        if (IsArenaDuel(player, monster))
         {
             return GetDuelDamageScalar(monster, player);
         }
@@ -130,7 +132,7 @@ public static class LevelScaling
 
     public static float GetMonsterDamageTakenHealthScalar(Creature player, Creature monster)
     {
-        if (IsScaledDuel(player, monster))
+        if (IsArenaDuel(player, monster))
         {
             return GetDuelDamageScalar(player, monster);
         }
@@ -272,7 +274,7 @@ public static class LevelScaling
         }
 
         // an opponent in a duel is a player, whose armor is a player's: the higher fighter's damage is scaled instead (GetDuelDamageScalar)
-        if (IsScaledDuel(player, monster))
+        if (IsArenaDuel(player, monster))
         {
             return 1.0f;
         }
@@ -372,7 +374,9 @@ public static class LevelScaling
             return 1.0f;
         }
 
-        var scalarMod = GetArmorWardModRatio(player.Level.Value, monster.Level.Value, ward);
+        var scalarMod = IsArenaDuel(player, monster)
+            ? GetDuelArmorWardModRatio(player.Level.Value, monster.Level.Value, ward)
+            : GetArmorWardModRatio(player.Level.Value, monster.Level.Value, ward);
 
         if (PropertyManager.GetBool("debug_level_scaling_system").Item)
         {
@@ -536,7 +540,7 @@ public static class LevelScaling
     public static float GetPlayerBoostSpellScalar(Creature player, Creature monster)
     {
         // in a scaled duel, the lower-level fighter's harms and drains reach the higher one as if they were the same level
-        if (IsScaledDuel(player, monster) && CanScalePlayer(monster, player))
+        if (IsArenaDuel(player, monster) && CanScalePlayer(monster, player))
         {
             return GetPlayerBoostAtLevel(monster.Level.Value) / GetPlayerBoostAtLevel(player.Level.Value);
         }
@@ -590,6 +594,25 @@ public static class LevelScaling
 
         return SkillFormula.CalcArmorMod(TierPower.GetTargetArmor(monsterLevel))
             / SkillFormula.CalcArmorMod(TierPower.GetTargetArmor(gearLevel));
+    }
+
+    /// <summary>
+    /// Scales the higher fighter's armor/ward mod to the lower one's level in an arena duel, where both wear the bottom roll of
+    /// their level's tier: average gear then takes off exactly as much as the other fighter's does
+    /// </summary>
+    internal static float GetDuelArmorWardModRatio(int higherLevel, int lowerLevel, bool ward = false)
+    {
+        var higherGearLevel = TierPower.GetTierStartLevel(higherLevel);
+        var lowerGearLevel = TierPower.GetTierStartLevel(lowerLevel);
+
+        if (ward)
+        {
+            return SkillFormula.CalcWardMod(TierPower.GetReferenceWard(lowerGearLevel))
+                / SkillFormula.CalcWardMod(TierPower.GetReferenceWard(higherGearLevel));
+        }
+
+        return SkillFormula.CalcArmorMod(TierPower.GetReferenceArmor(lowerGearLevel))
+            / SkillFormula.CalcArmorMod(TierPower.GetReferenceArmor(higherGearLevel));
     }
 
     /// <summary>
@@ -748,16 +771,8 @@ public static class LevelScaling
             return false;
         }
 
-        // In an arena duel the duel decides, whatever anyone's Shrouding: a scaled duel scales the higher-level fighter down
-        // to the other one's level, and a raw duel is fought at the fighters' own levels
-        var duel = monster is Player ? ArenaManager.IsScaledDuel((Player)player, (Player)monster) : null;
-
-        if (duel == false)
-        {
-            return false;
-        }
-
-        if (duel != true && !player.EnchantmentManager.HasSpell((uint)SpellId.Shrouded))
+        // an arena duel scales the higher-level fighter down to the other one's level, whatever anyone's Shrouding
+        if (!IsArenaDuel(player, monster) && !player.EnchantmentManager.HasSpell((uint)SpellId.Shrouded))
         {
             return false;
         }
@@ -784,15 +799,15 @@ public static class LevelScaling
     }
 
     /// <summary>
-    /// True if these two are fighting each other in a scaled arena duel
+    /// True if these two are fighting each other in an arena duel
     /// </summary>
-    public static bool IsScaledDuel(Creature a, Creature b)
+    public static bool IsArenaDuel(Creature a, Creature b)
     {
-        return a is Player playerA && b is Player playerB && ArenaManager.IsScaledDuel(playerA, playerB) == true;
+        return a is Player playerA && b is Player playerB && ArenaManager.IsDuel(playerA, playerB);
     }
 
     /// <summary>
-    /// Damage one fighter does another in a scaled duel. The higher-level fighter does damage as if to someone with their
+    /// Damage one fighter does another in an arena duel. The higher-level fighter does damage as if to someone with their
     /// opponent's average health, and takes it as if they had the average health of their opponent's level: each fighter's
     /// damage is scaled by the average health at the defender's level over the average health at the attacker's.
     /// The higher fighter's damage is also scaled by the weapon power of the lower one's tier over their own (TierPower),

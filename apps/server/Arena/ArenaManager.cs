@@ -85,10 +85,10 @@ public static partial class ArenaManager
     private static bool Enabled => PropertyManager.GetBool("arena_dueling_enabled").Item;
 
     /// <summary>
-    /// The lowest level a player can be to duel (arena_dueling_minimum_level). 1 when there is no minimum.
+    /// The lowest level a player can be to duel (arena_dueling_minimum_level). Never below the lowest level fighters are scaled to.
     /// </summary>
     public static int MinimumLevel =>
-        (int)Math.Clamp(PropertyManager.GetLong("arena_dueling_minimum_level").Item, 1, int.MaxValue);
+        (int)Math.Clamp(PropertyManager.GetLong("arena_dueling_minimum_level").Item, LevelScaling.MinimumScaledLevel, int.MaxValue);
 
     private static TimeSpan AcceptTime =>
         TimeSpan.FromSeconds(Math.Max(5, PropertyManager.GetLong("arena_accept_seconds").Item));
@@ -110,27 +110,27 @@ public static partial class ArenaManager
     #region Ratings
 
     /// <summary>
-    /// Whether two players are fighting each other in a duel, and if they are, whether it is scaled. Null if they are not.
+    /// Whether two players are fighting each other in a duel, in which the higher-level one is scaled down to the other's level.
     /// LevelScaling asks this for every hit, so it takes no lock: the fighters of a duel never change once it is made.
     /// </summary>
-    public static bool? IsScaledDuel(Player a, Player b)
+    public static bool IsDuel(Player a, Player b)
     {
         if (a.InstanceId == Landblock.PersistentInstance || a.InstanceId != b.InstanceId)
         {
-            return null;
+            return false;
         }
 
         if (InstanceManager.Get(a.InstanceId)?.Owner is not ArenaMatch match)
         {
-            return null;
+            return false;
         }
 
         if (match.Get(a.Guid.Full) == null || match.Get(b.Guid.Full) == null)
         {
-            return null;
+            return false;
         }
 
-        return match.Scaled;
+        return true;
     }
 
     #endregion
@@ -219,11 +219,10 @@ public static partial class ArenaManager
     /// Puts a player in the queue, or changes what they are waiting for if they are in it already (they keep their place)
     /// </summary>
     /// <param name="levelBand">How many levels apart their opponent may be at most, 0 for any. Null for the server's default.</param>
-    /// <param name="scaled">To wait for a scaled duel, in which the higher-level fighter fights at their opponent's level</param>
     /// <param name="rated">False to wait for an unrated duel. Players are only paired with someone who wants the same kind of duel.</param>
-    public static void JoinQueue(Player player, int? levelBand, bool scaled = false, bool rated = true)
+    public static void JoinQueue(Player player, int? levelBand, bool rated = true)
     {
-        var why = WhyCantDuel(player) ?? (scaled ? WhyCantScale(player) : null);
+        var why = WhyCantDuel(player);
         if (why != null)
         {
             player.SendMessage(why);
@@ -259,7 +258,6 @@ public static partial class ArenaManager
                     Name = player.Name,
                     Level = player.Level ?? 1,
                     LevelBand = band,
-                    Scaled = scaled,
                     Rated = rated,
                     Address = AddressOf(player),
                     JoinedAt = already?.JoinedAt ?? UtcNow()
@@ -267,9 +265,9 @@ public static partial class ArenaManager
             );
 
             var bandText = band > 0 ? $", with an opponent within {band} level{(band == 1 ? "" : "s")} of you" : "";
-            var waitingFor = $" for {DescribeDuel(scaled, rated)}{bandText}";
+            var waitingFor = $" for {DescribeDuel(rated)}{bandText}";
             var others = queue.Entries.Count(e =>
-                e.Guid != guid && e.Size == 1 && e.Scaled == scaled && e.Rated == rated
+                e.Guid != guid && e.Size == 1 && e.Rated == rated
             );
 
             player.SendMessage(
@@ -283,9 +281,8 @@ public static partial class ArenaManager
     /// <summary>
     /// Asks another player to a duel
     /// </summary>
-    /// <param name="scaled">A scaled duel: the higher-level fighter fights at their opponent's level</param>
     /// <param name="rated">False for an unrated duel. A challenge is only rated if arena_rated_challenges is on, whatever is asked for.</param>
-    public static void Challenge(Player challenger, string targetName, bool scaled = false, bool rated = true)
+    public static void Challenge(Player challenger, string targetName, bool rated = true)
     {
         var target = PlayerManager.GetOnlinePlayer(targetName);
 
@@ -303,8 +300,7 @@ public static partial class ArenaManager
 
         var why =
             WhyCantDuel(challenger)
-            ?? WhyCantDuel(target, self: false)
-            ?? (scaled ? WhyCantScale(challenger) ?? WhyCantScale(target, self: false) : null);
+            ?? WhyCantDuel(target, self: false);
         if (why != null)
         {
             challenger.SendMessage(why);
@@ -353,7 +349,6 @@ public static partial class ArenaManager
             var match = NewMatch(
                 ArenaMatchKind.Challenge,
                 rated: rated && RatedChallenges && !(BlockSameAddress && sameAddress),
-                scaled,
                 now,
                 NewFighter(challenger, side: 0, accepted: true),
                 NewFighter(target, side: 1, accepted: false)
@@ -364,7 +359,7 @@ public static partial class ArenaManager
                     match,
                     match.Fighters[1],
                     target,
-                    $"{Introduce(challenger, scaled)} challenges you to {DescribeDuel(match.Scaled, match.Rated)} in the arena.{ExplainScaling(match.Scaled)} Nobody loses anything by being defeated. Will you fight?"
+                    $"{Introduce(challenger)} challenges you to {DescribeDuel(match.Rated)} in the arena.{MatchRules} Nobody loses anything by being defeated. Will you fight?"
                 )
             )
             {
@@ -378,7 +373,7 @@ public static partial class ArenaManager
             }
 
             challenger.SendMessage(
-                $"You challenge {target.Name} to {DescribeDuel(match.Scaled, match.Rated)}{(match.Rated || !rated ? "" : " (it can't be rated)")}. They have {AcceptTime.TotalSeconds:N0} seconds to answer."
+                $"You challenge {target.Name} to {DescribeDuel(match.Rated)}{(match.Rated || !rated ? "" : " (it can't be rated)")}. They have {AcceptTime.TotalSeconds:N0} seconds to answer."
             );
         }
     }
@@ -470,8 +465,8 @@ public static partial class ArenaManager
                 var waiting = queue.Find(guid);
 
                 return waiting.Size == 1
-                    ? $"You are number {place} of {queue.Count} in the arena queue, for {DescribeDuel(waiting.Scaled, waiting.Rated)}."
-                    : $"You are waiting with {waiting.Describe()}, number {place} of {queue.Count} in the arena queue, for {DescribeDuel(waiting.Scaled, waiting.Rated)}.";
+                    ? $"You are number {place} of {queue.Count} in the arena queue, for {DescribeDuel(waiting.Rated)}."
+                    : $"You are waiting with {waiting.Describe()}, number {place} of {queue.Count} in the arena queue, for {DescribeDuel(waiting.Rated)}.";
             }
 
             var watched = FindWatched(guid);
@@ -511,7 +506,7 @@ public static partial class ArenaManager
         {
             var lines = matches.Select(m => m.Describe()).ToList();
             lines.Add(
-                $"{queue.Count} in the queue{(queue.Count > 0 ? ": " + string.Join(", ", queue.Entries.Select(e => $"{e.Describe()} ({DescribeDuel(e.Scaled, e.Rated)})")) : "")}"
+                $"{queue.Count} in the queue{(queue.Count > 0 ? ": " + string.Join(", ", queue.Entries.Select(e => $"{e.Describe()} ({DescribeDuel(e.Rated)})")) : "")}"
             );
             return lines;
         }
@@ -815,7 +810,6 @@ public static partial class ArenaManager
     private static ArenaMatch NewMatch(
         ArenaMatchKind kind,
         bool rated,
-        bool scaled,
         DateTime now,
         params ArenaFighter[] fighters
     )
@@ -831,7 +825,6 @@ public static partial class ArenaManager
             Id = ++lastMatchId,
             Kind = kind,
             Rated = rated,
-            Scaled = scaled,
             Fighters = fighters.ToList(),
             State = ArenaMatchState.Accepting,
             Deadline = now + AcceptTime
@@ -984,12 +977,11 @@ public static partial class ArenaManager
             var match = NewMatch(
                 ArenaMatchKind.Queue,
                 rated: first.Rated && !sameAddress,
-                first.Scaled,
                 now,
                 fighters.ToArray()
             );
 
-            var kind = DescribeDuel(match.Scaled, match.Rated, match.SideSize);
+            var kind = DescribeDuel(match.Rated, match.SideSize);
 
             foreach (var fighter in match.Fighters)
             {
@@ -998,8 +990,8 @@ public static partial class ArenaManager
 
                 var question =
                     match.SideSize == 1
-                        ? $"An opponent has been found for {kind}: {Introduce(sides[1 - fighter.Side][0], match.Scaled)}.{ExplainScaling(match.Scaled)} Will you fight?"
-                        : $"Opponents have been found for your fellowship, for {kind}: {IntroduceFellowship(opponents.Name, sides[1 - fighter.Side], match.Scaled)}.{ExplainScaling(match.Scaled)} Will you fight?";
+                        ? $"An opponent has been found for {kind}: {Introduce(sides[1 - fighter.Side][0])}.{MatchRules} Will you fight?"
+                        : $"Opponents have been found for your fellowship, for {kind}: {IntroduceFellowship(opponents.Name, sides[1 - fighter.Side])}.{MatchRules} Will you fight?";
 
                 if (!Ask(match, fighter, player, question))
                 {
@@ -1057,7 +1049,7 @@ public static partial class ArenaManager
             var why =
                 player == null
                     ? $"{member.Name} is gone."
-                    : WhyCantDuel(player, self) ?? (entry.Scaled ? WhyCantScale(player, self) : null);
+                    : WhyCantDuel(player, self);
 
             if (why != null)
             {
@@ -1237,7 +1229,7 @@ public static partial class ArenaManager
             if (match.InInstance(player) && !player.Teleporting)
             {
                 fighter.Arrived = true;
-                OnPlayer(player, () => player.PrepareForArenaDuel());
+                OnPlayer(player, () => player.PrepareForArenaDuel(match.TrinketSlots));
             }
         }
 
@@ -1249,15 +1241,12 @@ public static partial class ArenaManager
 
             Tell(
                 match,
-                $"The duel begins in {match.LastAnnounced} seconds. Nobody can be harmed until then. Your own enchantments stay with you.",
+                $"The duel begins in {match.LastAnnounced} seconds. Nobody can be harmed until then. Your buffs are gone and your worn gear is evened out: no tinkers, imbues or item spells, and jewels at their lowest quality. {(match.TrinketSlots == 1 ? "Only your blue Sigil Trinket works" : match.TrinketSlots == 2 ? "Only your blue and yellow Sigil Trinkets work" : "All your Sigil Trinkets work")}. You can cast your own spells, but healing kits are the only consumables you can use.",
                 spectators: false
             );
             TellSpectators(match, $"The duel begins in {match.LastAnnounced} seconds.");
 
-            if (match.Scaled)
-            {
-                TellScaling(match);
-            }
+            TellScaling(match);
         }
         else if (now >= match.Deadline)
         {
@@ -1776,10 +1765,9 @@ public static partial class ArenaManager
         chain.EnqueueChain();
     }
 
-    /// <param name="scaled">Whose rating to show: the scaled board's for a scaled duel</param>
-    private static string Introduce(Player player, bool scaled)
+    private static string Introduce(Player player)
     {
-        var board = new ArenaBoard(1, scaled);
+        var board = new ArenaBoard(1);
 
         return $"{player.Name} (level {player.Level ?? 1}, {board.Name} arena rating {ArenaBoards.Get(player, board).Rating})";
     }
@@ -1787,20 +1775,20 @@ public static partial class ArenaManager
     /// <summary>
     /// "Bob's fellowship: Bob (level 120), Al (level 95), average 2v2 arena rating 1412"
     /// </summary>
-    private static string IntroduceFellowship(string leaderName, IReadOnlyList<Player> players, bool scaled)
+    private static string IntroduceFellowship(string leaderName, IReadOnlyList<Player> players)
     {
-        var board = new ArenaBoard(players.Count, scaled);
+        var board = new ArenaBoard(players.Count);
         var average = (int)Math.Round(players.Average(p => ArenaBoards.Get(p, board).Rating));
 
         return $"{leaderName}'s fellowship: {string.Join(", ", players.Select(p => $"{p.Name} (level {p.Level ?? 1})"))}, average {board.Name} arena rating {average}";
     }
 
     /// <summary>
-    /// "a raw duel", "a scaled, unrated duel", "a 3v3 raw duel"
+    /// "a duel", "an unrated duel", "a 3v3 duel"
     /// </summary>
-    public static string DescribeDuel(bool scaled, bool rated, int size = 1)
+    public static string DescribeDuel(bool rated, int size = 1)
     {
-        return $"a {(size > 1 ? $"{size}v{size} " : "")}{(scaled ? "scaled" : "raw")}{(rated ? "" : ", unrated")} duel";
+        return $"{(rated ? "a" : "an unrated")} {(size > 1 ? $"{size}v{size} " : "")}duel";
     }
 
     /// <summary>
@@ -1833,29 +1821,14 @@ public static partial class ArenaManager
         return null;
     }
 
-    private static string ExplainScaling(bool scaled)
-    {
-        return scaled ? " In a scaled duel the higher-level fighter fights at the other one's level." : "";
-    }
-
     /// <summary>
-    /// Why this player can't fight a scaled duel, or null if they can. Scaling only goes down to level 10 (LevelScaling),
-    /// so below that a scaled duel would be a raw one.
+    /// What someone asked to a duel has to know before they say yes
     /// </summary>
-    private static string WhyCantScale(Player player, bool self = true)
-    {
-        if ((player.Level ?? 1) >= LevelScaling.MinimumScaledLevel)
-        {
-            return null;
-        }
-
-        return self
-            ? $"Scaled duels are for level {LevelScaling.MinimumScaledLevel} and up."
-            : $"{player.Name} is not level {LevelScaling.MinimumScaledLevel} yet, and scaled duels are for level {LevelScaling.MinimumScaledLevel} and up.";
-    }
+    private const string MatchRules =
+        " Your buffs will be removed, worn gear is evened out, and a higher-level fighter fights at the other one's level.";
 
     /// <summary>
-    /// Tells the fighters of a scaled duel who fights at whose level
+    /// Tells the fighters who fights at whose level
     /// </summary>
     private static void TellScaling(ArenaMatch match)
     {
@@ -1863,19 +1836,24 @@ public static partial class ArenaManager
         {
             Tell(
                 match,
-                "This duel is scaled: of any two fighters, the higher-level one fights the other at their level."
+                "Of any two fighters, the higher-level one fights the other at their level."
             );
             return;
         }
 
         var lowest = match.Fighters.Min(f => f.Level);
 
+        if (match.Fighters.All(f => f.Level == lowest))
+        {
+            return;
+        }
+
         foreach (var fighter in match.Fighters)
         {
             var message =
                 fighter.Level > lowest
-                    ? $"This duel is scaled: you fight as if you were level {lowest}."
-                    : "This duel is scaled: your opponent fights as if they were your level.";
+                    ? $"You fight as if you were level {lowest}."
+                    : "Your opponent fights as if they were your level.";
 
             PlayerManager.GetOnlinePlayer(fighter.Guid)?.SendMessage(message);
         }

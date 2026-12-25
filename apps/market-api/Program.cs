@@ -393,9 +393,9 @@ app.MapGet("/api/events/endofbeta", async (int? limit, EndOfBetaRepository repos
 app.MapGet("/api/leaderboards/trade-skills", async (LeaderboardRepository repository, CancellationToken ct) =>
     Results.Ok(await repository.GetTradeSkillLeadersAsync(ct)));
 
-// size = how many fight on each side (1 = 1v1, up to the game's 9-person fellowship); scaled picks
-// the scaled-duel ladder instead of the raw one.
-app.MapGet("/api/leaderboards/arena", async (int? size, bool? scaled, int? limit, LeaderboardRepository repository, CancellationToken ct) =>
+// size = how many fight on each side (1 = 1v1, up to the game's 9-person fellowship). Every duel is scaled: the ladders
+// of the unscaled ones are retired, and scaled=false gets the same board.
+app.MapGet("/api/leaderboards/arena", async (int? size, int? limit, LeaderboardRepository repository, CancellationToken ct) =>
 {
     var teamSize = size ?? 1;
     if (teamSize < 1 || teamSize > 9)
@@ -403,7 +403,7 @@ app.MapGet("/api/leaderboards/arena", async (int? size, bool? scaled, int? limit
         return Results.BadRequest(new { error = "size must be between 1 and 9." });
     }
 
-    return Results.Ok(await repository.GetArenaBoardAsync(teamSize, scaled ?? false, limit ?? 50, ct));
+    return Results.Ok(await repository.GetArenaBoardAsync(teamSize, limit ?? 50, ct));
 });
 
 // The fastest completions of a capstone dungeon: dungeon is its website key (GlendenWoodDungeon), fellowshipSize

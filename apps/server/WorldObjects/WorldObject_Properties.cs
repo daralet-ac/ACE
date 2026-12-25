@@ -35,6 +35,22 @@ partial class WorldObject
     private Dictionary<PropertyInt64, long?> ephemeralPropertyInt64s { get; set; }
     private Dictionary<PropertyString, string> ephemeralPropertyStrings { get; set; }
 
+    private MatchStats _matchStats;
+
+    /// <summary>
+    /// True while the item has arena match stats in place of its own
+    /// </summary>
+    public bool HasMatchStats => _matchStats != null;
+
+    /// <summary>
+    /// Gives the item stats for an arena match, read instead of its own until they are taken off again (null). Anything
+    /// written to the item in the meantime still goes to its own stats.
+    /// </summary>
+    public void SetMatchStats(MatchStats stats)
+    {
+        _matchStats = stats;
+    }
+
     #region GetProperty Functions
     public bool? GetProperty(PropertyBool property)
     {
@@ -58,6 +74,11 @@ partial class WorldObject
 
     public double? GetProperty(PropertyFloat property)
     {
+        if (_matchStats != null && _matchStats.Floats.TryGetValue(property, out var matchValue))
+        {
+            return matchValue;
+        }
+
         if (ephemeralPropertyFloats != null && ephemeralPropertyFloats.TryGetValue(property, out var value))
         {
             return value;
@@ -78,6 +99,11 @@ partial class WorldObject
 
     public int? GetProperty(PropertyInt property)
     {
+        if (_matchStats != null && _matchStats.Ints.TryGetValue(property, out var matchValue))
+        {
+            return matchValue;
+        }
+
         if (ephemeralPropertyInts != null && ephemeralPropertyInts.TryGetValue(property, out var value))
         {
             return value;
@@ -513,6 +539,21 @@ partial class WorldObject
             }
         }
 
+        if (_matchStats != null)
+        {
+            foreach (var property in _matchStats.Floats)
+            {
+                if (property.Value.HasValue)
+                {
+                    results[property.Key] = property.Value.Value;
+                }
+                else
+                {
+                    results.Remove(property.Key);
+                }
+            }
+        }
+
         return results;
     }
 
@@ -577,6 +618,21 @@ partial class WorldObject
         if (ephemeralPropertyInts != null)
         {
             foreach (var property in ephemeralPropertyInts)
+            {
+                if (property.Value.HasValue)
+                {
+                    results[property.Key] = property.Value.Value;
+                }
+                else
+                {
+                    results.Remove(property.Key);
+                }
+            }
+        }
+
+        if (_matchStats != null)
+        {
+            foreach (var property in _matchStats.Ints)
             {
                 if (property.Value.HasValue)
                 {
@@ -781,6 +837,21 @@ partial class WorldObject
             }
         }
 
+        if (_matchStats != null)
+        {
+            foreach (var property in _matchStats.Floats.Where(r => keys.Contains((ushort)r.Key)))
+            {
+                if (property.Value.HasValue)
+                {
+                    results[property.Key] = property.Value.Value;
+                }
+                else
+                {
+                    results.Remove(property.Key);
+                }
+            }
+        }
+
         return results;
     }
 
@@ -845,6 +916,21 @@ partial class WorldObject
         if (ephemeralPropertyInts != null)
         {
             foreach (var property in ephemeralPropertyInts.Where(r => keys.Contains((ushort)r.Key)))
+            {
+                if (property.Value.HasValue)
+                {
+                    results[property.Key] = property.Value.Value;
+                }
+                else
+                {
+                    results.Remove(property.Key);
+                }
+            }
+        }
+
+        if (_matchStats != null)
+        {
+            foreach (var property in _matchStats.Ints.Where(r => keys.Contains((ushort)r.Key)))
             {
                 if (property.Value.HasValue)
                 {

@@ -21,6 +21,7 @@ public class ArenaCommand
         "Duel other players in an arena of your own.\n"
         + "Nobody loses anything by being defeated, and you go back to where you were afterwards.\n"
         + "Only non-player killers and player killer lites can duel.\n"
+        + "Everyone fights on even terms: buffs are removed, worn gear is evened out, and a higher-level fighter is scaled down to the other's level.\n"
         + "\n"
         + "-- Finding a duel --\n"
         + "/arena queue [levels]: wait for an opponent, optionally only within that many levels.\n"
@@ -28,14 +29,13 @@ public class ArenaCommand
         + "/arena leave: leave the queue, call off or give up your duel, or stop watching.\n"
         + "\n"
         + "-- Duel options (add to queue or challenge) --\n"
-        + "scaled: the higher-level fighter is scaled down to the other's level (level 10 and up).\n"
         + "unrated: changes no rating or record. Only pairs you with others who asked for unrated.\n"
         + "fellowship: (leaders only) your whole fellowship against another of the same size.\n"
         + "\n"
         + "-- Watching and rankings --\n"
         + "/arena watch [duel | name]: list duels, or watch one unseen, by number or fighter name.\n"
         + "/arena stats [name]: ratings and records on every board, yours or someone else's.\n"
-        + "/arena top [2v2] [scaled]: the best ratings on a board (1v1 raw if you say nothing).\n"
+        + "/arena top [2v2]: the best ratings on a board (1v1 if you say nothing).\n"
         + "/arena maps: the arenas duels are fought in.";
 
     private const string StaffUsage =
@@ -45,7 +45,7 @@ public class ArenaCommand
 
     private const string AdminUsage =
         "\n\n-- Admin --\n"
-        + "/arena reset <name> [2v2] [scaled]: resets rating and record, on every board or one.\n"
+        + "/arena reset <name> [2v2]: resets rating and record, on every board or one.\n"
         + "/arena restore <name>: gives back what the last resets took.\n"
         + "/arena unrank <name>: takes a character off /arena top (rating and record are kept).\n"
         + "/arena rerank <name>: puts them back on it.\n"
@@ -155,17 +155,16 @@ public class ArenaCommand
     /// <summary>
     /// What kind of duel was asked for
     /// </summary>
-    internal readonly record struct DuelOptions(bool Scaled, bool Unrated, bool Fellowship);
+    internal readonly record struct DuelOptions(bool Unrated, bool Fellowship);
 
     /// <summary>
-    /// Takes the words that say what kind of duel is wanted ("scaled", "unrated", "fellowship") out of what was typed, and returns the rest.
+    /// Takes the words that say what kind of duel is wanted ("unrated", "fellowship") out of what was typed, and returns the rest.
     /// For a name, only the words at the end count, so a name that has one of them in it still works.
     /// </summary>
     internal static List<string> TakeDuelOptions(IEnumerable<string> words, bool onlyAtTheEnd, out DuelOptions options)
     {
         var rest = words.Where(w => !string.IsNullOrWhiteSpace(w)).ToList();
-        bool scaled = false,
-            unrated = false,
+        bool unrated = false,
             fellowship = false;
 
         for (var i = rest.Count - 1; i >= 0; i--)
@@ -173,7 +172,7 @@ public class ArenaCommand
             switch (rest[i].ToLowerInvariant())
             {
                 case "scaled":
-                    scaled = true;
+                    // every duel is, so it's what they get. The plugin and old habits still say it.
                     break;
 
                 case "unrated":
@@ -198,7 +197,7 @@ public class ArenaCommand
             rest.RemoveAt(i);
         }
 
-        options = new DuelOptions(scaled, unrated, fellowship);
+        options = new DuelOptions(unrated, fellowship);
         return rest;
     }
 
@@ -212,7 +211,7 @@ public class ArenaCommand
             if (rest.Count > 1 || !int.TryParse(rest[0], out var parsed) || parsed < 0)
             {
                 player.SendMessage(
-                    "/arena queue [levels] [scaled] [unrated] [fellowship]: /arena queue 10 matches you with someone within 10 levels of you."
+                    "/arena queue [levels] [unrated] [fellowship]: /arena queue 10 matches you with someone within 10 levels of you."
                 );
                 return;
             }
@@ -222,11 +221,11 @@ public class ArenaCommand
 
         if (options.Fellowship)
         {
-            ArenaManager.JoinQueueWithFellowship(player, band, options.Scaled, rated: !options.Unrated);
+            ArenaManager.JoinQueueWithFellowship(player, band, rated: !options.Unrated);
         }
         else
         {
-            ArenaManager.JoinQueue(player, band, options.Scaled, rated: !options.Unrated);
+            ArenaManager.JoinQueue(player, band, rated: !options.Unrated);
         }
     }
 
@@ -236,17 +235,17 @@ public class ArenaCommand
 
         if (name.Length == 0)
         {
-            player.SendMessage("Who do you want to challenge? /arena challenge <name> [scaled] [unrated] [fellowship]");
+            player.SendMessage("Who do you want to challenge? /arena challenge <name> [unrated] [fellowship]");
             return;
         }
 
         if (options.Fellowship)
         {
-            ArenaManager.ChallengeFellowship(player, name, options.Scaled, rated: !options.Unrated);
+            ArenaManager.ChallengeFellowship(player, name, rated: !options.Unrated);
         }
         else
         {
-            ArenaManager.Challenge(player, name, options.Scaled, rated: !options.Unrated);
+            ArenaManager.Challenge(player, name, rated: !options.Unrated);
         }
     }
 
@@ -288,30 +287,26 @@ public class ArenaCommand
     }
 
     /// <summary>
-    /// Which board was asked for: "2v2", "scaled", "raw", in any order. 1v1 raw if nothing is said. Null if something else was said.
+    /// Which board was asked for: "2v2". 1v1 if nothing is said. "scaled" can be said too, and changes nothing. Null if something else was said.
     /// </summary>
     internal static ArenaBoard? ParseBoard(string text)
     {
         var size = 1;
-        var scaled = false;
 
         foreach (var word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
             if (word.Equals("scaled", StringComparison.OrdinalIgnoreCase))
             {
-                scaled = true;
+                continue;
             }
-            else if (word.Equals("raw", StringComparison.OrdinalIgnoreCase))
-            {
-                scaled = false;
-            }
-            else if (!ArenaBoard.TryParseSize(word, out size))
+
+            if (!ArenaBoard.TryParseSize(word, out size))
             {
                 return null;
             }
         }
 
-        return new ArenaBoard(size, scaled);
+        return new ArenaBoard(size);
     }
 
     private static void Top(Player player, string which)
@@ -319,7 +314,7 @@ public class ArenaCommand
         if (ParseBoard(which) is not ArenaBoard board)
         {
             player.SendMessage(
-                "/arena top shows the best 1v1 ratings. Name a board for another: /arena top 3v3, /arena top scaled, /arena top 2v2 scaled."
+                "/arena top shows the best 1v1 ratings. Name a board for another: /arena top 3v3."
             );
             return;
         }
@@ -370,7 +365,7 @@ public class ArenaCommand
 
         if (name.Length == 0)
         {
-            admin.SendMessage("/arena reset <name> [2v2] [scaled]: puts a character's arena rating and record back to the start.");
+            admin.SendMessage("/arena reset <name> [2v2]: puts a character's arena rating and record back to the start.");
             return;
         }
 
@@ -388,7 +383,7 @@ public class ArenaCommand
 
             if (board == null)
             {
-                admin.SendMessage("That is not a board. Try 2v2, scaled or 3v3 scaled.");
+                admin.SendMessage("That is not a board. Try 2v2.");
                 return;
             }
 

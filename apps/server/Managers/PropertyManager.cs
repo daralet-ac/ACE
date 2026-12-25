@@ -843,7 +843,7 @@ public static class DefaultPropertyManager
     public static readonly ReadOnlyDictionary<string, Property<long>> DefaultLongProperties = DictOf(
         ("arena_accept_seconds", new Property<long>(20, "(non-retail function) how many seconds players have to say yes to a duel in the arena (at least 5)")),
         ("arena_countdown_seconds", new Property<long>(10, "(non-retail function) how many seconds fighters have in the arena before a duel begins, in which nobody can be harmed (at least 3)")),
-        ("arena_dueling_minimum_level", new Property<long>(1, "(non-retail function) the lowest level a player can be to duel in the arena: to queue, to challenge, and to be challenged. 1 for any level")),
+        ("arena_dueling_minimum_level", new Property<long>(10, "(non-retail function) the lowest level a player can be to duel in the arena: to queue, to challenge, and to be challenged. Never below 10, the lowest level fighters can be scaled to")),
         ("arena_elo_k", new Property<long>(50, "(non-retail function) the K-factor of arena ratings: the most points a rated duel can be worth")),
         ("arena_queue_level_band", new Property<long>(0, "(non-retail function) how many levels apart the arena queue lets two players be, for players who don't ask for a band of their own with /arena queue <levels>. 0 for any level")),
         ("arena_time_limit_minutes", new Property<long>(20, "(non-retail function) how many minutes a duel in the arena lasts at most. A duel that runs out of time is a draw")),

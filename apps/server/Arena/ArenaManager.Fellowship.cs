@@ -51,12 +51,12 @@ public static partial class ArenaManager
     /// <summary>
     /// Why the players of a fellowship can't fight, or null if they all can
     /// </summary>
-    private static string WhyCantFellowshipDuel(IEnumerable<Player> members, Player leader, bool scaled)
+    private static string WhyCantFellowshipDuel(IEnumerable<Player> members, Player leader)
     {
         foreach (var member in members)
         {
             var self = member == leader;
-            var why = WhyCantDuel(member, self) ?? (scaled ? WhyCantScale(member, self) : null);
+            var why = WhyCantDuel(member, self);
 
             if (why != null)
             {
@@ -70,7 +70,7 @@ public static partial class ArenaManager
     /// <summary>
     /// The leader of a fellowship challenges another fellowship of the same size, by naming anybody in it
     /// </summary>
-    public static void ChallengeFellowship(Player challenger, string targetName, bool scaled = false, bool rated = true)
+    public static void ChallengeFellowship(Player challenger, string targetName, bool rated = true)
     {
         var why = WhyCantBringFellowship(challenger, out var ours);
         if (why != null)
@@ -110,7 +110,7 @@ public static partial class ArenaManager
             return;
         }
 
-        why = WhyCantFellowshipDuel(ours, challenger, scaled) ?? WhyCantFellowshipDuel(theirs, leader: null, scaled);
+        why = WhyCantFellowshipDuel(ours, challenger) ?? WhyCantFellowshipDuel(theirs, leader: null);
         if (why != null)
         {
             challenger.SendMessage(why);
@@ -161,12 +161,11 @@ public static partial class ArenaManager
             var match = NewMatch(
                 ArenaMatchKind.Challenge,
                 rated: rated && RatedChallenges && !(BlockSameAddress && sameAddress),
-                scaled,
                 now,
                 fighters
             );
 
-            var kind = DescribeDuel(match.Scaled, match.Rated, match.SideSize);
+            var kind = DescribeDuel(match.Rated, match.SideSize);
 
             foreach (var fighter in match.Fighters.Where(f => !f.Accepted))
             {
@@ -174,8 +173,8 @@ public static partial class ArenaManager
 
                 var question =
                     fighter.Side == 0
-                        ? $"{challenger.Name} is taking your fellowship into the arena for {kind}, against {IntroduceFellowship(theirLeader.Name, theirs, match.Scaled)}.{ExplainScaling(match.Scaled)} Nobody loses anything by being defeated. Will you fight?"
-                        : $"{IntroduceFellowship(challenger.Name, ours, match.Scaled)} challenges your fellowship to {kind} in the arena.{ExplainScaling(match.Scaled)} Nobody loses anything by being defeated. Will you fight?";
+                        ? $"{challenger.Name} is taking your fellowship into the arena for {kind}, against {IntroduceFellowship(theirLeader.Name, theirs)}.{MatchRules} Nobody loses anything by being defeated. Will you fight?"
+                        : $"{IntroduceFellowship(challenger.Name, ours)} challenges your fellowship to {kind} in the arena.{MatchRules} Nobody loses anything by being defeated. Will you fight?";
 
                 if (!Ask(match, fighter, player, question))
                 {
@@ -200,9 +199,9 @@ public static partial class ArenaManager
     /// Everyone in it is asked when one is found. Doing it again changes what it waits for, and keeps its place.
     /// </summary>
     /// <param name="levelBand">How many levels apart the two fellowships' highest levels may be at most, 0 for any. Null for the server's default.</param>
-    public static void JoinQueueWithFellowship(Player leader, int? levelBand, bool scaled = false, bool rated = true)
+    public static void JoinQueueWithFellowship(Player leader, int? levelBand, bool rated = true)
     {
-        var why = WhyCantBringFellowship(leader, out var members) ?? WhyCantFellowshipDuel(members, leader, scaled);
+        var why = WhyCantBringFellowship(leader, out var members) ?? WhyCantFellowshipDuel(members, leader);
         if (why != null)
         {
             leader.SendMessage(why);
@@ -241,7 +240,6 @@ public static partial class ArenaManager
                 Name = leader.Name,
                 Level = members.Max(p => p.Level ?? 1),
                 LevelBand = band,
-                Scaled = scaled,
                 Rated = rated,
                 Address = AddressOf(leader),
                 JoinedAt = already?.JoinedAt ?? UtcNow(),
@@ -259,7 +257,7 @@ public static partial class ArenaManager
             queue.Add(entryForFellowship);
 
             var bandText = band > 0 ? $", with the highest levels on each side within {band} of each other" : "";
-            var kind = DescribeDuel(scaled, rated, members.Count);
+            var kind = DescribeDuel(rated, members.Count);
 
             leader.SendMessage(
                 already != null
