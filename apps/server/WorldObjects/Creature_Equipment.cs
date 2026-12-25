@@ -279,47 +279,28 @@ partial class Creature
 
     protected List<SigilTrinket> GetHeldSigilTrinketsBlue()
     {
-        const uint empoweredScarabBlueLifeWcid = 1050250;
-        const uint empoweredScarabBlueWarWcid = 1050251;
-
-        var empoweredScarabsBlueLife = GetInventoryItemsOfWCID(empoweredScarabBlueLifeWcid).ConvertAll(x => (SigilTrinket)x);
-        var empoweredScarabsBlueWar = GetInventoryItemsOfWCID(empoweredScarabBlueWarWcid).ConvertAll(x => (SigilTrinket)x);
-
-        var heldTrinketsBlue = new List<SigilTrinket>();
-        heldTrinketsBlue.AddRange(empoweredScarabsBlueLife);
-        heldTrinketsBlue.AddRange(empoweredScarabsBlueWar);
-
-        return heldTrinketsBlue;
+        return GetHeldSigilTrinketsOfColor(SigilTrinketColor.Blue);
     }
 
     protected List<SigilTrinket> GetHeldSigilTrinketsYellow()
     {
-        const uint empoweredScarabYellowLifeWcid = 1050252;
-        const uint empoweredScarabYellowWarWcid = 1050253;
-
-        var empoweredScarabsYellowLife = GetInventoryItemsOfWCID(empoweredScarabYellowLifeWcid).ConvertAll(x => (SigilTrinket)x);
-        var empoweredScarabsYellowWar = GetInventoryItemsOfWCID(empoweredScarabYellowWarWcid).ConvertAll(x => (SigilTrinket)x);
-
-        var heldTrinketsYellow = new List<SigilTrinket>();
-        heldTrinketsYellow.AddRange(empoweredScarabsYellowLife);
-        heldTrinketsYellow.AddRange(empoweredScarabsYellowWar);
-
-        return heldTrinketsYellow;
+        return GetHeldSigilTrinketsOfColor(SigilTrinketColor.Yellow);
     }
 
     protected List<SigilTrinket> GetHeldSigilTrinketsRed()
     {
-        const uint empoweredScarabRedLifeWcid = 1050254;
-        const uint empoweredScarabRedWarWcid = 1050255;
+        return GetHeldSigilTrinketsOfColor(SigilTrinketColor.Red);
+    }
 
-        var empoweredScarabsRedLife = GetInventoryItemsOfWCID(empoweredScarabRedLifeWcid).ConvertAll(x => (SigilTrinket)x);
-        var empoweredScarabsRedWar = GetInventoryItemsOfWCID(empoweredScarabRedWarWcid).ConvertAll(x => (SigilTrinket)x);
-
-        var heldTrinketsRed = new List<SigilTrinket>();
-        heldTrinketsRed.AddRange(empoweredScarabsRedLife);
-        heldTrinketsRed.AddRange(empoweredScarabsRedWar);
-
-        return heldTrinketsRed;
+    /// <summary>
+    /// Every sigil trinket of this color in the main pack and side packs, whatever its shape (scarab, compass, top...)
+    /// </summary>
+    private List<SigilTrinket> GetHeldSigilTrinketsOfColor(SigilTrinketColor color)
+    {
+        return GetInventoryItemsOfTypeWeenieType(WeenieType.SigilTrinket)
+            .OfType<SigilTrinket>()
+            .Where(trinket => trinket.SigilTrinketColor == (int)color)
+            .ToList();
     }
 
     public CombatFocus GetEquippedCombatFocus()

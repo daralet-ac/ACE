@@ -551,7 +551,7 @@ public static class CharacterHandler
 
         switch (playtestLevel)
         {
-            case >= 75:
+            case >= 100:
                 player.SetProperty(PropertyInt.AetheriaBitfield, 7);
                 break;
             case >= 50:
