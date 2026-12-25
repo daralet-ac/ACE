@@ -22,12 +22,9 @@ public class LeaderboardRepository
     private const int PropertyIntNumDeaths = 43;
     private const int PropertyIntAllegianceRank = 30;
 
-    // Arena boards (ACE.Entity.Enum.Properties). The 1v1 boards have properties of their own; every
-    // team board (2v2, 3v3 scaled, ...) is a JSON object in ArenaTeamBoards keyed by the board's name.
-    private const int PropertyIntArenaRating = 526;
-    private const int PropertyIntArenaWins = 527;
-    private const int PropertyIntArenaLosses = 528;
-    private const int PropertyIntArenaDraws = 529;
+    // Arena boards (ACE.Entity.Enum.Properties). The 1v1 board has properties of its own; every team board is
+    // a JSON object in ArenaTeamBoards keyed by the name it's kept by ("3v3 scaled"). The unscaled boards
+    // (526-529, "3v3") are retired.
     private const int PropertyIntArenaScaledRating = 530;
     private const int PropertyIntArenaScaledWins = 531;
     private const int PropertyIntArenaScaledLosses = 532;
@@ -304,17 +301,17 @@ public class LeaderboardRepository
     }
 
     /// <summary>
-    /// The rated-duel ladder for one board (team size, scaled or not), best rating first. Characters an
+    /// The rated-duel ladder for one board (team size), best rating first. Characters an
     /// admin has taken off the rankings (ArenaRankingExcluded) and characters with no rated duel on the
     /// board (including ones reset to the starting rating) are left out, as in the game's /arena top.
     /// </summary>
-    public Task<List<ArenaLeaderboardEntry>> GetArenaBoardAsync(int size, bool scaled, int limit, CancellationToken ct)
+    public Task<List<ArenaLeaderboardEntry>> GetArenaBoardAsync(int size, int limit, CancellationToken ct)
     {
         limit = Math.Clamp(limit, 1, 100);
-        return size == 1 ? GetArenaOneOnOneAsync(scaled, limit, ct) : GetArenaTeamBoardAsync(size, scaled, limit, ct);
+        return size == 1 ? GetArenaOneOnOneAsync(limit, ct) : GetArenaTeamBoardAsync(size, limit, ct);
     }
 
-    private async Task<List<ArenaLeaderboardEntry>> GetArenaOneOnOneAsync(bool scaled, int limit, CancellationToken ct)
+    private async Task<List<ArenaLeaderboardEntry>> GetArenaOneOnOneAsync(int limit, CancellationToken ct)
     {
         await using var connection = new MySqlConnection(_dbOptions.ShardConnectionString);
         await connection.OpenAsync(ct);
@@ -339,10 +336,10 @@ public class LeaderboardRepository
             ORDER BY r.value DESC, COALESCE(w.value, 0) DESC, c.name
             LIMIT @limit
             """;
-        cmd.Parameters.AddWithValue("@ratingType", scaled ? PropertyIntArenaScaledRating : PropertyIntArenaRating);
-        cmd.Parameters.AddWithValue("@winsType", scaled ? PropertyIntArenaScaledWins : PropertyIntArenaWins);
-        cmd.Parameters.AddWithValue("@lossesType", scaled ? PropertyIntArenaScaledLosses : PropertyIntArenaLosses);
-        cmd.Parameters.AddWithValue("@drawsType", scaled ? PropertyIntArenaScaledDraws : PropertyIntArenaDraws);
+        cmd.Parameters.AddWithValue("@ratingType", PropertyIntArenaScaledRating);
+        cmd.Parameters.AddWithValue("@winsType", PropertyIntArenaScaledWins);
+        cmd.Parameters.AddWithValue("@lossesType", PropertyIntArenaScaledLosses);
+        cmd.Parameters.AddWithValue("@drawsType", PropertyIntArenaScaledDraws);
         cmd.Parameters.AddWithValue("@excludedType", PropertyBoolArenaRankingExcluded);
         cmd.Parameters.AddWithValue("@limit", limit);
 
@@ -375,10 +372,10 @@ public class LeaderboardRepository
 
     private static readonly JsonSerializerOptions TeamBoardJson = new() { PropertyNameCaseInsensitive = true };
 
-    private async Task<List<ArenaLeaderboardEntry>> GetArenaTeamBoardAsync(int size, bool scaled, int limit, CancellationToken ct)
+    private async Task<List<ArenaLeaderboardEntry>> GetArenaTeamBoardAsync(int size, int limit, CancellationToken ct)
     {
-        // The game names a board "2v2" or "3v3 scaled".
-        var boardName = $"{size}v{size}{(scaled ? " scaled" : "")}";
+        // The name the game keeps a board by (ArenaBoard.StoredName); "2v2" without the word is a retired one.
+        var boardName = $"{size}v{size} scaled";
 
         await using var connection = new MySqlConnection(_dbOptions.ShardConnectionString);
         await connection.OpenAsync(ct);

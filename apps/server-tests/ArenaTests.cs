@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using ACE.Entity;
+using ACE.Server.WorldObjects;
 using ACE.Server.Arena;
 using ACE.Server.Entity;
 using ACE.Server.Managers;
@@ -185,12 +186,18 @@ public class ArenaTests
     [TestMethod]
     public void Queue_OnlyPairsPlayersWhoWantTheSameKindOfDuel()
     {
-        var raw = Entry(1);
-        var scaled = new ArenaQueueEntry
+        var unratedToo = new ArenaQueueEntry
+        {
+            Guid = 1,
+            Level = 100,
+            Rated = false,
+            Address = "10.0.0.1",
+            JoinedAt = Start
+        };
+        var rated = new ArenaQueueEntry
         {
             Guid = 2,
             Level = 100,
-            Scaled = true,
             Address = "10.0.0.2",
             JoinedAt = Start
         };
@@ -202,29 +209,26 @@ public class ArenaTests
             Address = "10.0.0.3",
             JoinedAt = Start
         };
-        var scaledToo = new ArenaQueueEntry
+        var ratedToo = new ArenaQueueEntry
         {
             Guid = 4,
             Level = 30,
-            Scaled = true,
             Address = "10.0.0.4",
             JoinedAt = Start
         };
 
-        Assert.IsTrue(raw.Rated, "rated unless asked otherwise");
-        Assert.IsFalse(ArenaQueue.CanMeet(raw, scaled, true));
-        Assert.IsFalse(ArenaQueue.CanMeet(raw, unrated, true));
-        Assert.IsFalse(ArenaQueue.CanMeet(scaled, unrated, true));
-        Assert.IsTrue(ArenaQueue.CanMeet(scaled, scaledToo, true));
+        Assert.IsTrue(rated.Rated, "rated unless asked otherwise");
+        Assert.IsFalse(ArenaQueue.CanMeet(rated, unrated, true));
+        Assert.IsTrue(ArenaQueue.CanMeet(unrated, unratedToo, true));
+        Assert.IsTrue(ArenaQueue.CanMeet(rated, ratedToo, true));
 
         var queue = new ArenaQueue();
-        queue.Add(raw);
-        queue.Add(scaled);
         queue.Add(unrated);
-        queue.Add(scaledToo);
+        queue.Add(rated);
+        queue.Add(ratedToo);
 
         Assert.IsTrue(queue.TryTakePair(true, out var first, out var second));
-        Assert.AreEqual(2u, first.Guid, "the raw and the unrated player have nobody to meet");
+        Assert.AreEqual(2u, first.Guid, "the unrated player has nobody to meet");
         Assert.AreEqual(4u, second.Guid);
         Assert.IsFalse(queue.TryTakePair(true, out _, out _));
     }
@@ -360,13 +364,13 @@ public class ArenaTests
     public void Commands_DuelOptionsAreTakenFromWhatWasTyped()
     {
         var name = ACE.Server.Commands.PlayerCommands.ArenaCommand.TakeDuelOptions(
+            // every duel is scaled, so the word is taken out and changes nothing
             new[] { "Bob", "the", "Brave", "unrated", "Scaled", "fellowship" },
             onlyAtTheEnd: true,
             out var options
         );
 
         Assert.AreEqual("Bob the Brave", string.Join(" ", name));
-        Assert.IsTrue(options.Scaled);
         Assert.IsTrue(options.Unrated);
         Assert.IsTrue(options.Fellowship);
 
@@ -378,7 +382,6 @@ public class ArenaTests
         );
 
         Assert.AreEqual("Unrated Bob", string.Join(" ", name));
-        Assert.IsFalse(options.Scaled);
         Assert.IsFalse(options.Unrated);
         Assert.IsFalse(options.Fellowship);
 
@@ -390,21 +393,20 @@ public class ArenaTests
         );
 
         CollectionAssert.AreEqual(new[] { "10" }, rest);
-        Assert.IsTrue(options.Scaled);
         Assert.IsTrue(options.Unrated);
         Assert.IsTrue(options.Fellowship);
     }
 
     [TestMethod]
-    public void Commands_BoardsAreNamedBySizeAndKind()
+    public void Commands_BoardsAreNamedBySize()
     {
-        Assert.AreEqual(new ArenaBoard(1, false), ACE.Server.Commands.PlayerCommands.ArenaCommand.ParseBoard(""));
-        Assert.AreEqual(new ArenaBoard(3, false), ACE.Server.Commands.PlayerCommands.ArenaCommand.ParseBoard("3v3"));
+        Assert.AreEqual(new ArenaBoard(1), ACE.Server.Commands.PlayerCommands.ArenaCommand.ParseBoard(""));
+        Assert.AreEqual(new ArenaBoard(3), ACE.Server.Commands.PlayerCommands.ArenaCommand.ParseBoard("3v3"));
         Assert.AreEqual(
-            new ArenaBoard(2, true),
+            new ArenaBoard(2),
             ACE.Server.Commands.PlayerCommands.ArenaCommand.ParseBoard("scaled 2v2")
         );
-        Assert.AreEqual(new ArenaBoard(4, false), ACE.Server.Commands.PlayerCommands.ArenaCommand.ParseBoard("4 raw"));
+        Assert.AreEqual(new ArenaBoard(4), ACE.Server.Commands.PlayerCommands.ArenaCommand.ParseBoard("4"));
         Assert.IsNull(
             ACE.Server.Commands.PlayerCommands.ArenaCommand.ParseBoard("2v3"),
             "the sides of a board are the same size"
@@ -413,7 +415,7 @@ public class ArenaTests
         Assert.IsNull(ACE.Server.Commands.PlayerCommands.ArenaCommand.ParseBoard("best"));
 
         Assert.AreEqual("1v1", ArenaBoard.OneOnOne.Name);
-        Assert.AreEqual("3v3 scaled", new ArenaBoard(3, true).Name);
+        Assert.AreEqual("3v3", new ArenaBoard(3).Name);
     }
 
     #endregion
@@ -437,6 +439,16 @@ public class ArenaTests
             (single.Winners[0], single.Losers[0]),
             "one against one is plain Elo"
         );
+    }
+
+    [TestMethod]
+    public void Boards_TheUnscaledOnesAreRetired()
+    {
+        Assert.AreEqual("3v3 scaled", new ArenaBoard(3).StoredName, "ratings from before stay with their characters");
+
+        Assert.IsTrue(ArenaBoards.TryParseStoredName("3v3 scaled", out var board));
+        Assert.AreEqual(new ArenaBoard(3), board);
+        Assert.IsFalse(ArenaBoards.TryParseStoredName("3v3", out _));
     }
 
     [TestMethod]
@@ -484,6 +496,34 @@ public class ArenaTests
         Assert.AreEqual(1.0f, LevelScaling.GetDuelHealthRatio(50, 50), 0.0001f);
     }
 
+    [TestMethod]
+    public void Scaling_BottomRollArmorAndWardAreWorthTheSameAtEveryLevel()
+    {
+        foreach (var higher in new[] { 10, 19, 20, 35, 50, 74, 75, 100, 126 })
+        {
+            foreach (var lower in new[] { 10, 15, 20, 49, 50, 99, 100 }.Where(l => l <= higher))
+            {
+                float ArmorMod(int level) => SkillFormula.CalcArmorMod(TierPower.GetReferenceArmor(TierPower.GetTierStartLevel(level)));
+                float WardMod(int level) => SkillFormula.CalcWardMod(TierPower.GetReferenceWard(TierPower.GetTierStartLevel(level)));
+
+                Assert.AreEqual(ArmorMod(lower), ArmorMod(higher) * LevelScaling.GetDuelArmorWardModRatio(higher, lower), 0.0001f, $"{higher} v {lower}");
+                Assert.AreEqual(WardMod(lower), WardMod(higher) * LevelScaling.GetDuelArmorWardModRatio(higher, lower, ward: true), 0.0001f, $"{higher} v {lower}");
+            }
+        }
+    }
+
+    [TestMethod]
+    public void Trinkets_AsManyWorkAsTheLowestFighterHasSlotsFor()
+    {
+        ArenaMatch Match(params int[] levels) => new ArenaMatch { Fighters = levels.Select(l => new ArenaFighter { Level = l }).ToList() };
+
+        Assert.AreEqual(1, Match(126, 10).TrinketSlots);
+        Assert.AreEqual(1, Match(49, 100).TrinketSlots);
+        Assert.AreEqual(2, Match(50, 126).TrinketSlots);
+        Assert.AreEqual(3, Match(100, 126).TrinketSlots);
+        Assert.AreEqual(2, Match(100, 126, 126, 60).TrinketSlots, "the lowest of either side");
+    }
+
     #endregion
 
     #region Settings
@@ -500,7 +540,7 @@ public class ArenaTests
         Assert.IsTrue(
             DefaultPropertyManager.DefaultLongProperties.TryGetValue("arena_dueling_minimum_level", out var minimum)
         );
-        Assert.AreEqual(1L, minimum.Item, "any level, until an admin sets one");
+        Assert.AreEqual((long)LevelScaling.MinimumScaledLevel, minimum.Item, "nobody can be scaled below it");
     }
 
     #endregion

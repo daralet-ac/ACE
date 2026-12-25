@@ -424,6 +424,12 @@ public enum PropertyBool : ushort
     /// </summary>
     TrophyGear = 195,
 
+    /// <summary>
+    /// The character is in an arena match, with the spells of the gear they wear taken off. Set while they are, so that a
+    /// character saved that way (the server went down during the match) gets them back when they log in.
+    /// </summary>
+    ArenaGear = 196,
+
     /* custom */
     LinkedPortalOneSummon = 9001,
     LinkedPortalTwoSummon = 9002,

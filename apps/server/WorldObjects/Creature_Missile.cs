@@ -126,7 +126,7 @@ partial class Creature
 
         var proj = WorldObjectFactory.CreateNewWorldObject(ammo.WeenieClassId);
 
-        if (ammo.WeenieType == WeenieType.Missile && ammo.MaterialType != null)
+        if ((ammo.WeenieType == WeenieType.Missile && ammo.MaterialType != null) || ammo.HasMatchStats)
         {
             proj.Damage = ammo.Damage;
             proj.DamageVariance = ammo.DamageVariance;

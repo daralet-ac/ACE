@@ -135,7 +135,7 @@ partial class Player
 
     public void EquipItemFromSet(WorldObject item)
     {
-        if (!item.HasItemSet)
+        if (!item.HasItemSet || IsInArenaGear)
         {
             return;
         }
@@ -183,7 +183,7 @@ partial class Player
 
     public void DequipItemFromSet(WorldObject item)
     {
-        if (!item.HasItemSet)
+        if (!item.HasItemSet || IsInArenaGear)
         {
             return;
         }
@@ -219,7 +219,7 @@ partial class Player
 
     public void OnItemLevelUp(WorldObject item, int prevItemLevel)
     {
-        if (!item.HasItemSet)
+        if (!item.HasItemSet || IsInArenaGear)
         {
             return;
         }

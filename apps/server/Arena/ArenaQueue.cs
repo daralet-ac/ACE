@@ -44,11 +44,6 @@ public sealed class ArenaQueueEntry
     public int LevelBand { get; init; }
 
     /// <summary>
-    /// A scaled duel: the higher-level fighter fights at their opponent's level (LevelScaling)
-    /// </summary>
-    public bool Scaled { get; init; }
-
-    /// <summary>
     /// A rated duel changes ratings and records. Players who asked for an unrated duel are only paired with each other.
     /// </summary>
     public bool Rated { get; init; } = true;
@@ -185,12 +180,12 @@ public sealed class ArenaQueue
 
     /// <summary>
     /// Whether two entries can be matched: they are the same size (one against one, or fellowships with as many in each), they asked for
-    /// the same kind of duel (scaled or not, rated or not), each is within the level band the other asked for (measured from their highest
+    /// the same kind of duel (rated or not), each is within the level band the other asked for (measured from their highest
     /// levels), nobody is in both, and nobody on one side is connected from the same address as anybody on the other, if that is not allowed
     /// </summary>
     public static bool CanMeet(ArenaQueueEntry a, ArenaQueueEntry b, bool blockSameAddress)
     {
-        if (a.Guid == b.Guid || a.Size != b.Size || a.Scaled != b.Scaled || a.Rated != b.Rated)
+        if (a.Guid == b.Guid || a.Size != b.Size || a.Rated != b.Rated)
         {
             return false;
         }

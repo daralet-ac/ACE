@@ -18,7 +18,7 @@ public static partial class ArenaManager
     {
         var boards = ArenaBoards
             .All(player)
-            .Select(b => new PlayerUiArenaBoard(b.Board.Name, b.Board.Size, b.Board.Scaled, b.Standing.Rating, b.Standing.Wins, b.Standing.Losses, b.Standing.Draws))
+            .Select(b => new PlayerUiArenaBoard(b.Board.Name, b.Board.Size, true, b.Standing.Rating, b.Standing.Wins, b.Standing.Losses, b.Standing.Draws))
             .ToList();
 
         var maps = ArenaMaps.Enabled.Select(m => m.Description).ToList();
@@ -33,7 +33,7 @@ public static partial class ArenaManager
             var duels = matches
                 .Where(IsWatchable)
                 .OrderBy(m => m.Id)
-                .Select(m => new PlayerUiArenaDuel(m.Id, DescribeSides(m), m.SideSize, m.Scaled, m.Rated, m.Map?.Name, m.State.ToString()))
+                .Select(m => new PlayerUiArenaDuel(m.Id, DescribeSides(m), m.SideSize, true, m.Rated, m.Map?.Name, m.State.ToString()))
                 .ToList();
 
             var recent = recentResults
@@ -42,7 +42,7 @@ public static partial class ArenaManager
                     r.Id,
                     string.Join(" vs ", r.Sides.Select(side => string.Join(", ", side))),
                     r.SideSize,
-                    r.Scaled,
+                    true,
                     r.Rated,
                     r.Map,
                     !r.CalledOff && r.WinningSide is int side && side >= 0 && side < r.Sides.Count ? string.Join(", ", r.Sides[side]) : null,

@@ -19,16 +19,17 @@ partial class Player
 {
     /// <summary>
     /// They have arrived in the arena. Until the countdown ends they are a non-player killer, so nothing can harm them however it is done.
-    /// Their harmful enchantments are taken away and their vitals filled; their beneficial ones stay.
+    /// Their enchantments are taken away, the gear they wear gets the match's stats (BeginArenaGear), and their vitals are filled.
     /// </summary>
-    public void PrepareForArenaDuel()
+    /// <param name="trinketSlots">How many Sigil Trinket slots the match uses</param>
+    public void PrepareForArenaDuel(int trinketSlots)
     {
         if (PlayerKillerStatus != PlayerKillerStatus.NPK)
         {
             UpdateProperty(this, PropertyInt.PlayerKillerStatus, (int)PlayerKillerStatus.NPK, true);
         }
 
-        EnchantmentManager.RemoveAllBadEnchantments();
+        BeginArenaGear(trinketSlots);
         SetMaxVitals();
     }
 
@@ -47,7 +48,7 @@ partial class Player
 
     /// <summary>
     /// Puts back what the duel changed: their player killer status, when they were last in a player killer battle
-    /// (so the duel doesn't hold up their recalls and logging out), and no harmful enchantments from it carry on outside
+    /// (so the duel doesn't hold up their recalls and logging out), and their gear. No harmful enchantments from it carry on outside.
     /// </summary>
     public void RestoreAfterArena(PlayerKillerStatus status, double lastPkAttack)
     {
@@ -61,6 +62,7 @@ partial class Player
         LastPkAttackTimestamp = lastPkAttack;
 
         EnchantmentManager.RemoveAllBadEnchantments();
+        EndArenaGear();
     }
 
     /// <summary>

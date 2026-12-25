@@ -652,6 +652,11 @@ public class SigilTrinket : WorldObject
 
     public void OnEquip(Player player)
     {
+        ReserveVitals(player);
+    }
+
+    private static void ReserveVitals(Player player)
+    {
         var equippedTrinkets = player.GetEquippedSigilTrinkets();
 
         if (equippedTrinkets == null)
@@ -677,14 +682,22 @@ public class SigilTrinket : WorldObject
 
     public void OnDequip(Player player)
     {
+        UpdateReservedVitals(player);
+    }
+
+    /// <summary>
+    /// Works out again what the trinkets a player wears reserve of their vitals
+    /// </summary>
+    public static void UpdateReservedVitals(Player player)
+    {
         DispelAllSpellRegistriesOfId(player, SpellId.HealthReservationPenalty);
         DispelAllSpellRegistriesOfId(player, SpellId.StaminaReservationPenalty);
         DispelAllSpellRegistriesOfId(player, SpellId.ManaReservationPenalty);
 
-        OnEquip(player);
+        ReserveVitals(player);
     }
 
-    private void ActivateReservedVital(Player player, float reservedVital, Vital vital)
+    private static void ActivateReservedVital(Player player, float reservedVital, Vital vital)
     {
         if (reservedVital >= 1.0f)
         {

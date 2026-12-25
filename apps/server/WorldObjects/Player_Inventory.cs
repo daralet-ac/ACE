@@ -500,12 +500,7 @@ partial class Player
         TryShuffleStance(wieldedLocation);
 
         // handle item spells
-        if (
-            item.ItemCurMana > 0
-            || item is SigilTrinket
-            || item.ValidLocations == EquipMask.TrinketOne
-            || item.ArmorWeightClass == 1
-        )
+        if (ActivatesSpellsWhenEquipped(item))
         {
             TryActivateSpells(item);
         }
@@ -527,19 +522,18 @@ partial class Player
         if (manaScarab != null)
         {
             manaScarab.OnEquip(this);
+
+            if (IsInArenaGear)
+            {
+                // the client times a trinket's cooldown from its own copy of it
+                Session.Network.EnqueueSend(new GameMessageUpdateObject(item));
+            }
         }
 
         // handle special cases
         OnEquipNoCompsForPortalSpellsItem(item);
 
-        HandleGearAttributeRatings(item, SpellId.RatingStrength, PropertyInt.GearStrength, SpellCategory.GearRatingStrength);
-        HandleGearAttributeRatings(item, SpellId.RatingEndurance, PropertyInt.GearEndurance, SpellCategory.GearRatingEndurance);
-        HandleGearAttributeRatings(item, SpellId.RatingCoordination, PropertyInt.GearCoordination, SpellCategory.GearRatingCoordination);
-        HandleGearAttributeRatings(item, SpellId.RatingQuickness, PropertyInt.GearQuickness, SpellCategory.GearRatingQuickness);
-        HandleGearAttributeRatings(item, SpellId.RatingFocus, PropertyInt.GearFocus, SpellCategory.GearRatingFocus);
-        HandleGearAttributeRatings(item, SpellId.RatingSelf, PropertyInt.GearSelf, SpellCategory.GearRatingSelf);
-        HandleGearSkillRatings(item, SpellId.RatingPhysicalDefense, PropertyInt.GearToughness, SpellCategory.RatingPhysicalDefense, 20);
-        HandleGearSkillRatings(item, SpellId.RatingMagicDefense, PropertyInt.GearResistance, SpellCategory.RatingMagicDefense, 20);
+        UpdateGearRatingBuffs(item);
 
         // attune-on-equip for imbued items
         if (item.GetProperty(PropertyBool.AttuneOnEquip) ?? false)
@@ -570,6 +564,29 @@ partial class Player
                 Session.Player.SpellComponentsRequired
             )
         );
+    }
+
+    /// <summary>
+    /// Adds, updates or removes the enchantments for the attribute and defense ratings this item gives
+    /// </summary>
+    private void UpdateGearRatingBuffs(WorldObject item)
+    {
+        HandleGearAttributeRatings(item, SpellId.RatingStrength, PropertyInt.GearStrength, SpellCategory.GearRatingStrength);
+        HandleGearAttributeRatings(item, SpellId.RatingEndurance, PropertyInt.GearEndurance, SpellCategory.GearRatingEndurance);
+        HandleGearAttributeRatings(item, SpellId.RatingCoordination, PropertyInt.GearCoordination, SpellCategory.GearRatingCoordination);
+        HandleGearAttributeRatings(item, SpellId.RatingQuickness, PropertyInt.GearQuickness, SpellCategory.GearRatingQuickness);
+        HandleGearAttributeRatings(item, SpellId.RatingFocus, PropertyInt.GearFocus, SpellCategory.GearRatingFocus);
+        HandleGearAttributeRatings(item, SpellId.RatingSelf, PropertyInt.GearSelf, SpellCategory.GearRatingSelf);
+        HandleGearSkillRatings(item, SpellId.RatingPhysicalDefense, PropertyInt.GearToughness, SpellCategory.RatingPhysicalDefense, 20);
+        HandleGearSkillRatings(item, SpellId.RatingMagicDefense, PropertyInt.GearResistance, SpellCategory.RatingMagicDefense, 20);
+    }
+
+    private static bool ActivatesSpellsWhenEquipped(WorldObject item)
+    {
+        return item.ItemCurMana > 0
+            || item is SigilTrinket
+            || item.ValidLocations == EquipMask.TrinketOne
+            || item.ArmorWeightClass == 1;
     }
 
     private void HandleGearAttributeRatings(WorldObject item, SpellId spellId, PropertyInt propertyInt, SpellCategory spellCategory)
@@ -654,6 +671,11 @@ partial class Player
 
     public bool TryActivateSpells(WorldObject item)
     {
+        if (IsInArenaGear)
+        {
+            return false;
+        }
+
         // check activation requirements
         var result = item.CheckUseRequirements(this);
 
@@ -767,6 +789,11 @@ partial class Player
             DequipItemFromSet(item);
         }
 
+        if (IsInArenaGear && item is SigilTrinket && dequipObjectAction == DequipObjectAction.DequipToPack)
+        {
+            SendTrinketOnceInPack(item);
+        }
+
         if (item.GearMaxHealth != null || item.ArmorHealthRegenMod != null)
         {
             HandleMaxHealthUpdate();
@@ -826,14 +853,7 @@ partial class Player
 
         OnDequipNoCompsForPortalSpellsItem(item);
 
-        HandleGearAttributeRatings(item, SpellId.RatingStrength, PropertyInt.GearStrength, SpellCategory.GearRatingStrength);
-        HandleGearAttributeRatings(item, SpellId.RatingEndurance, PropertyInt.GearEndurance, SpellCategory.GearRatingEndurance);
-        HandleGearAttributeRatings(item, SpellId.RatingCoordination, PropertyInt.GearCoordination, SpellCategory.GearRatingCoordination);
-        HandleGearAttributeRatings(item, SpellId.RatingQuickness, PropertyInt.GearQuickness, SpellCategory.GearRatingQuickness);
-        HandleGearAttributeRatings(item, SpellId.RatingFocus, PropertyInt.GearFocus, SpellCategory.GearRatingFocus);
-        HandleGearAttributeRatings(item, SpellId.RatingSelf, PropertyInt.GearSelf, SpellCategory.GearRatingSelf);
-        HandleGearSkillRatings(item, SpellId.RatingPhysicalDefense, PropertyInt.GearToughness, SpellCategory.RatingPhysicalDefense, 20);
-        HandleGearSkillRatings(item, SpellId.RatingMagicDefense, PropertyInt.GearResistance, SpellCategory.RatingMagicDefense, 20);
+        UpdateGearRatingBuffs(item);
 
         return true;
     }

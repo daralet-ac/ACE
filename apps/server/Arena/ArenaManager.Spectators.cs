@@ -90,7 +90,7 @@ public static partial class ArenaManager
 
                     var watching = m.Spectators.Count(s => !s.Returned);
 
-                    return $"#{m.Id}: {sides} ({DescribeDuel(m.Scaled, m.Rated, m.SideSize)}) in {m.Map.Description}, {when}{(watching > 0 ? $", {watching} watching" : "")}";
+                    return $"#{m.Id}: {sides} ({DescribeDuel(m.Rated, m.SideSize)}) in {m.Map.Description}, {when}{(watching > 0 ? $", {watching} watching" : "")}";
                 })
                 .ToList();
         }

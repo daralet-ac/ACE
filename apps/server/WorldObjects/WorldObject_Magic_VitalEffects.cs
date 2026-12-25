@@ -229,7 +229,7 @@ partial class WorldObject
 
         // level scaling scales the mitigation, not the ward level -- see LevelScaling.GetPlayerArmorWardModScalar().
         // A player caster only scales it in a scaled arena duel, where the higher fighter's ward counts as at the other's level
-        if (target is Player && (caster is not Player || LevelScaling.IsScaledDuel(target, caster)))
+        if (target is Player && (caster is not Player || LevelScaling.IsArenaDuel(target, caster)))
         {
             wardMod *= LevelScaling.GetPlayerArmorWardModScalar(target, caster, ward: true);
         }

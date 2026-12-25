@@ -9,19 +9,22 @@ using ACE.Server.Entity;
 namespace ACE.Server.Arena;
 
 /// <summary>
-/// A kind of rated duel, which has a rating and a record of its own: how many fight on each side (1v1, 2v2, ...),
-/// and whether it was scaled
+/// A kind of rated duel, which has a rating and a record of its own: how many fight on each side (1v1, 2v2, ...)
 /// </summary>
-public readonly record struct ArenaBoard(int Size, bool Scaled)
+public readonly record struct ArenaBoard(int Size)
 {
-    public static readonly ArenaBoard OneOnOne = new ArenaBoard(1, false);
-
-    public static readonly ArenaBoard OneOnOneScaled = new ArenaBoard(1, true);
+    public static readonly ArenaBoard OneOnOne = new ArenaBoard(1);
 
     /// <summary>
-    /// "1v1", "3v3 scaled"
+    /// "1v1", "3v3"
     /// </summary>
-    public string Name => $"{Size}v{Size}{(Scaled ? " scaled" : "")}";
+    public string Name => $"{Size}v{Size}";
+
+    /// <summary>
+    /// The name the board is kept by: "3v3 scaled". From when scaling was optional and the unscaled duels had boards of their
+    /// own ("3v3"), which are retired. Characters still have those, but nothing reads them.
+    /// </summary>
+    public string StoredName => $"{Name} scaled";
 
     /// <summary>
     /// The size of a board as it is typed: "2v2". Just a number ("2") is taken too.
@@ -66,41 +69,27 @@ public sealed class ArenaStanding
 }
 
 /// <summary>
-/// Where a character's boards are kept. The 1v1 boards have properties of their own (ArenaRating, ArenaWins, ...,
-/// ArenaScaledRating, ...), which they had before there were teams. Every team board is kept in ArenaTeamBoards,
-/// as JSON keyed by the board's name, so that a new size needs nothing new on the character.
+/// Where a character's boards are kept. The 1v1 board has properties of its own (ArenaScaledRating, ArenaScaledWins, ...),
+/// which it had before there were teams. Every team board is kept in ArenaTeamBoards, as JSON keyed by the board's
+/// StoredName, so that a new size needs nothing new on the character. ArenaRating, ArenaWins, ... are the retired unscaled 1v1 board.
 /// </summary>
 public static class ArenaBoards
 {
-    private static (PropertyInt Rating, PropertyInt Wins, PropertyInt Losses, PropertyInt Draws) OneOnOneProperties(
-        bool scaled
-    ) =>
-        scaled
-            ? (
-                PropertyInt.ArenaScaledRating,
-                PropertyInt.ArenaScaledWins,
-                PropertyInt.ArenaScaledLosses,
-                PropertyInt.ArenaScaledDraws
-            )
-            : (PropertyInt.ArenaRating, PropertyInt.ArenaWins, PropertyInt.ArenaLosses, PropertyInt.ArenaDraws);
-
     public static ArenaStanding Get(IPlayer player, ArenaBoard board)
     {
         if (board.Size == 1)
         {
-            var properties = OneOnOneProperties(board.Scaled);
-
             return new ArenaStanding
             {
-                Rating = player.GetProperty(properties.Rating) ?? ArenaElo.StartingRating,
-                Wins = player.GetProperty(properties.Wins) ?? 0,
-                Losses = player.GetProperty(properties.Losses) ?? 0,
-                Draws = player.GetProperty(properties.Draws) ?? 0
+                Rating = player.GetProperty(PropertyInt.ArenaScaledRating) ?? ArenaElo.StartingRating,
+                Wins = player.GetProperty(PropertyInt.ArenaScaledWins) ?? 0,
+                Losses = player.GetProperty(PropertyInt.ArenaScaledLosses) ?? 0,
+                Draws = player.GetProperty(PropertyInt.ArenaScaledDraws) ?? 0
             };
         }
 
         return ParseTeamBoards(player.GetProperty(PropertyString.ArenaTeamBoards))
-            .TryGetValue(board.Name, out var standing)
+            .TryGetValue(board.StoredName, out var standing)
             ? standing
             : new ArenaStanding();
     }
@@ -109,17 +98,15 @@ public static class ArenaBoards
     {
         if (board.Size == 1)
         {
-            var properties = OneOnOneProperties(board.Scaled);
-
-            player.SetProperty(properties.Rating, standing.Rating);
-            player.SetProperty(properties.Wins, standing.Wins);
-            player.SetProperty(properties.Losses, standing.Losses);
-            player.SetProperty(properties.Draws, standing.Draws);
+            player.SetProperty(PropertyInt.ArenaScaledRating, standing.Rating);
+            player.SetProperty(PropertyInt.ArenaScaledWins, standing.Wins);
+            player.SetProperty(PropertyInt.ArenaScaledLosses, standing.Losses);
+            player.SetProperty(PropertyInt.ArenaScaledDraws, standing.Draws);
             return;
         }
 
         var boards = ParseTeamBoards(player.GetProperty(PropertyString.ArenaTeamBoards));
-        boards[board.Name] = standing;
+        boards[board.StoredName] = standing;
 
         player.SetProperty(PropertyString.ArenaTeamBoards, WriteTeamBoards(boards));
     }
@@ -138,7 +125,7 @@ public static class ArenaBoards
         }
 
         var backup = ParseTeamBoards(player.GetProperty(PropertyString.ArenaResetBackup));
-        backup[board.Name] = standing;
+        backup[board.StoredName] = standing;
         player.SetProperty(PropertyString.ArenaResetBackup, WriteTeamBoards(backup));
 
         Set(player, board, new ArenaStanding());
@@ -154,7 +141,7 @@ public static class ArenaBoards
 
         foreach (var (name, standing) in ParseTeamBoards(player.GetProperty(PropertyString.ArenaResetBackup)))
         {
-            if (TryParseName(name, out var board))
+            if (TryParseStoredName(name, out var board))
             {
                 Set(player, board, standing);
                 restored.Add(board);
@@ -163,7 +150,7 @@ public static class ArenaBoards
 
         player.RemoveProperty(PropertyString.ArenaResetBackup);
 
-        return restored.OrderBy(b => b.Size).ThenBy(b => b.Scaled).ToList();
+        return restored.OrderBy(b => b.Size).ToList();
     }
 
     /// <summary>
@@ -184,40 +171,40 @@ public static class ArenaBoards
     }
 
     /// <summary>
-    /// Every board a character has fought a rated duel on, smallest first and raw before scaled
+    /// Every board a character has fought a rated duel on, smallest first
     /// </summary>
     public static List<(ArenaBoard Board, ArenaStanding Standing)> All(IPlayer player)
     {
         var all = new List<(ArenaBoard, ArenaStanding)>();
 
-        foreach (var board in new[] { ArenaBoard.OneOnOne, ArenaBoard.OneOnOneScaled })
-        {
-            var standing = Get(player, board);
+        var oneOnOne = Get(player, ArenaBoard.OneOnOne);
 
-            if (standing.Duels > 0)
-            {
-                all.Add((board, standing));
-            }
+        if (oneOnOne.Duels > 0)
+        {
+            all.Add((ArenaBoard.OneOnOne, oneOnOne));
         }
 
         foreach (var (name, standing) in ParseTeamBoards(player.GetProperty(PropertyString.ArenaTeamBoards)))
         {
-            if (TryParseName(name, out var board) && standing.Duels > 0)
+            if (TryParseStoredName(name, out var board) && standing.Duels > 0)
             {
                 all.Add((board, standing));
             }
         }
 
-        return all.OrderBy(b => b.Item1.Size).ThenBy(b => b.Item1.Scaled).ToList();
+        return all.OrderBy(b => b.Item1.Size).ToList();
     }
 
-    private static bool TryParseName(string name, out ArenaBoard board)
+    /// <summary>
+    /// The board kept by this name, unless it's a retired one
+    /// </summary>
+    internal static bool TryParseStoredName(string name, out ArenaBoard board)
     {
         board = default;
 
         var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
-        if (words.Length is < 1 or > 2 || (words.Length == 2 && words[1] != "scaled"))
+        if (words.Length != 2 || words[1] != "scaled")
         {
             return false;
         }
@@ -227,7 +214,7 @@ public static class ArenaBoards
             return false;
         }
 
-        board = new ArenaBoard(size, words.Length == 2);
+        board = new ArenaBoard(size);
         return true;
     }
 
