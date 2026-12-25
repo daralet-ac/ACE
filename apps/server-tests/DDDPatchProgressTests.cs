@@ -68,6 +68,22 @@ public class DDDPatchProgressTests
     }
 
     [TestMethod]
+    public void IsCellOnlyWhenNoOtherDatHasFiles()
+    {
+        var cellOnly = new Dictionary<DatDatabaseType, Dictionary<uint, List<uint>>>
+        {
+            [DatDatabaseType.Cell] = new()
+            {
+                [7] = new() { 0x0101FFFE, 0x0101FFFF },
+            },
+        };
+
+        Assert.IsTrue(new DDDPatchProgress(1, 100, cellOnly).IsCellOnly);
+        Assert.IsFalse(new DDDPatchProgress(4, 400, MissingIterations()).IsCellOnly);
+        Assert.IsFalse(new DDDPatchProgress(0, 0, new()).IsCellOnly);
+    }
+
+    [TestMethod]
     public void DescribeMissingIterationsCollapsesRanges()
     {
         var description = DDDManager.DescribeMissingIterations(MissingIterations());

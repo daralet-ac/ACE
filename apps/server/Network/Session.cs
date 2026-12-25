@@ -572,8 +572,34 @@ public class Session
                 }
             }
 
+            if (patch is { IsCellOnly: true } && !BeginDDDSent && DDDQueueCount == 0)
+            {
+                EndCellOnlyPatch(patch);
+            }
+
             dddDataQueueRateLimiter.RegisterEvent();
         }
+    }
+
+    /// <summary>
+    /// The client ends a cell only patch before its files are sent, so it is only done once the last of them has gone out
+    /// </summary>
+    private void EndCellOnlyPatch(DDDPatchProgress patch)
+    {
+        patch.EndTime = DateTime.UtcNow;
+
+        var summary = patch.Summary();
+
+        if (patch.FailedFiles > 0)
+        {
+            _log.Warning("[DDD] client {Account} was sent an incomplete cell only patch: {Summary}", Account, summary);
+        }
+        else
+        {
+            _log.Information("[DDD] client {Account} was sent all files of a cell only patch: {Summary}", Account, summary);
+        }
+
+        DDDManager.RecordPatchOutcome(Account, $"cell only patch sent: {summary}");
     }
 
     private void LogDDDPatchProgress(DDDPatchProgress patch)
