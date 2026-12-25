@@ -63,6 +63,12 @@ public class DDDPatchProgress
 
     public int TotalSentFiles => SentFiles.Values.Sum();
 
+    /// <summary>
+    /// True if the patch only has cell.dat files. BeginDDD lists those as purges, not downloads, so the client has nothing to wait for
+    /// and ends patching right away, before any of them are sent.
+    /// </summary>
+    public bool IsCellOnly => ExpectedFiles.Count > 0 && ExpectedFiles.Keys.All(dat => dat == DatDatabaseType.Cell);
+
     public bool IsComplete => EndTime != null;
 
     public void RecordSent(uint datFileId, DatDatabaseType datDatabaseType, int bytes)

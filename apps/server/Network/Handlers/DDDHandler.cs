@@ -407,6 +407,10 @@ public static class DDDHandler
         {
             session.BeginDDDSent = false;
 
+            // The client has clearly received BeginDDD, so files still queued don't need to wait for it any longer.
+            // Otherwise the client can enter the world and load the old landblocks before the new ones are sent.
+            session.BeginDDDSentTime = DateTime.MinValue;
+
             session.Network.EnqueueSend(new GameMessageDDDEndDDD());
 
             session.DatWarnPortal = false;
@@ -417,6 +421,16 @@ public static class DDDHandler
             var remainingFiles = session.DDDQueueCount;
             var patch = session.DDDPatch;
             var summary = "no patch progress recorded";
+
+            if (patch is { IsCellOnly: true, UnqueuedFiles: 0 } && remainingFiles > 0)
+            {
+                // expected for a cell only patch. ProcessDDDQueue marks it as ended once the queue is empty
+                _log.Information(
+                    $"[DDD] client {session.Account} ended a cell only patch, sending its {remainingFiles:N0} queued files now"
+                );
+
+                return;
+            }
 
             if (patch != null)
             {
