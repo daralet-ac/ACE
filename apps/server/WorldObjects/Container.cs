@@ -323,6 +323,23 @@ public partial class Container : WorldObject
         return freeSlots;
     }
 
+    /// <summary>
+    /// This container if it has a free item slot, or else its first side pack that has one and can hold the item.
+    /// Null if there's no room anywhere.
+    /// </summary>
+    public Container FindPackWithRoom(WorldObject item)
+    {
+        if (GetFreeInventorySlots(false) > 0)
+        {
+            return this;
+        }
+
+        return Inventory
+            .Values.OfType<Container>()
+            .OrderBy(pack => pack.PlacementPosition)
+            .FirstOrDefault(pack => pack.CanHoldItemType(item) && pack.GetFreeInventorySlots(false) > 0);
+    }
+
     public int GetFreeContainerSlots()
     {
         return (ContainerCapacity ?? 0) - CountContainers();
