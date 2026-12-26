@@ -627,6 +627,19 @@ public static class LevelScaling
     }
 
     // --- Get At-Level Helpers ---
+    /// <summary>
+    /// The highest level the frigid air's damage is meant for
+    /// </summary>
+    private const int FrigidDamageLevel = 50;
+
+    /// <summary>
+    /// How much harder the frigid air bites a Shrouded player, so it takes the same share of health as at level 50
+    /// </summary>
+    public static float GetFrigidDamageScalar(int level) =>
+        level <= FrigidDamageLevel
+            ? 1.0f
+            : (float)GetPlayerHealthAtLevel(level) / GetPlayerHealthAtLevel(FrigidDamageLevel);
+
     internal static int GetPlayerHealthAtLevel(int level)
     {
         GetRangeAndStatWeight(level, out var range, out var statweight, 0.5f);

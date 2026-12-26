@@ -103,5 +103,6 @@ public enum WeenieType : uint
     SalvageRefinery,
     WeaponTreatment,
     ArmorTreatment,
-    FoundRecipe
+    FoundRecipe,
+    Infusion
 }

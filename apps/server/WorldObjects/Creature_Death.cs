@@ -324,8 +324,10 @@ partial class Creature
             // the player. The player must be <= the monster level OR shrouded.
             else if (ShroudKillXpReward == true)
             {
-                if (topDamager.Player != null && topDamager.Player.Guid == kvp.Key)
+                // Shared: each damager brings their fellowship the XP for their own damage, which adds up to the group's share
+                if (ShroudKillXpShared || (topDamager.Player != null && topDamager.Player.Guid == kvp.Key))
                 {
+                    var shroudXpMod = ShroudKillXpShared ? killXpMod * damagePercent : killXpMod;
                     var monsterLevel = Level ?? 1;
 
                     if (playerDamager.Fellowship != null)
@@ -336,7 +338,7 @@ partial class Creature
 
                             if (memberLevel <= monsterLevel || member.IsShrouded())
                             {
-                                member.EarnShroudKillXp(playerDamager, killXpMod);
+                                member.EarnShroudKillXp(playerDamager, shroudXpMod, WeenieClassId);
                             }
                         }
                     }
@@ -346,7 +348,7 @@ partial class Creature
 
                         if (playerLevel <= monsterLevel || playerDamager.IsShrouded())
                         {
-                            playerDamager.EarnShroudKillXp(playerDamager, killXpMod);
+                            playerDamager.EarnShroudKillXp(playerDamager, shroudXpMod, WeenieClassId);
                         }
                     }
                 }
@@ -1377,51 +1379,34 @@ partial class Creature
 
     private float GetSpellStackBonus(DamageHistoryInfo killer)
     {
-        if (killer is not { IsPlayer: true })
+        if (
+            StackableSpellType != StackableSpellTables.StackableSpellType.OlthoiNorth
+            || killer is not { IsPlayer: true }
+        )
         {
             return 1.0f;
         }
 
-        var olthoiNorthDebuffStacks = killer.Player.GetOlthoiNorthSpellStacks(false);
+        var player = killer.Player;
+        var fellows = player.Fellowship?.GetFellowshipMembers();
 
-        var fellowshipCount = 0;
+        // everyone in the killer's fellowship who hurt it, pets counting for their owners
+        var damagers = DamageHistory
+            .TotalDamage.Values.Select(info => (Player: info.TryGetPlayerOrOwner(), info.TotalDamage))
+            .Where(d =>
+                d.Player != null
+                && d.TotalDamage > 0
+                && (d.Player.Guid == player.Guid || (fellows?.ContainsKey(d.Player.Guid.Full) ?? false))
+            )
+            .Select(d => ((double)d.TotalDamage, d.Player.GetOlthoiNorthSpellStacks()))
+            .ToList();
 
-        // If killer is in a fellowship, use average spell stack bonus of each fellow that contributed to the kill
-        if (killer.Player.Fellowship != null)
-        {
-            fellowshipCount = killer.Player.Fellowship.FellowshipMembers.Count;
+        var stacks =
+            damagers.Count > 0
+                ? StackableSpellTables.WeightedStacks(damagers)
+                : player.GetOlthoiNorthSpellStacks();
 
-            if (fellowshipCount > 1)
-            {
-                var fellowshipMembers = killer.Player.Fellowship.GetFellowshipMembers().Values;
-
-                foreach (var fellow in fellowshipMembers)
-                {
-                    if (!DamageHistory.HasDamager(fellow))
-                    {
-                        fellowshipCount--;
-                        continue;
-                    }
-
-                    if (fellow != killer.Player)
-                    {
-                        olthoiNorthDebuffStacks += fellow.GetOlthoiNorthSpellStacks();
-                    }
-                }
-
-                if (fellowshipCount > 1)
-                {
-                    olthoiNorthDebuffStacks = (uint)(olthoiNorthDebuffStacks / fellowshipCount);
-                }
-            }
-        }
-
-        if (olthoiNorthDebuffStacks > 0 && StackableSpellType == StackableSpellTables.StackableSpellType.OlthoiNorth)
-        {
-            return 1.0f + ((float)olthoiNorthDebuffStacks / 100);
-        }
-
-        return 1.0f;
+        return 1.0f + (float)(stacks * PropertyManager.GetDouble("olthoi_debuff_discovery_per_stack").Item);
     }
 
     private void OnDeath_HandleTownAttunement(DamageHistoryInfo lastDamager)

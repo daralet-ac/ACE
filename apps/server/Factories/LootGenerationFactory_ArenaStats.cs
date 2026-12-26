@@ -33,6 +33,7 @@ public static partial class LootGenerationFactory
         PropertyInt.SigilTrinketImbue,
         PropertyInt.SlayerCreatureType,
         PropertyInt.ArmorTreatmentKind,
+        PropertyInt.InfusionKind,
         PropertyInt.WeaponTreatmentActiveKind,
         PropertyInt.WeaponModificationKind,
         PropertyInt.AmmoEffect,

@@ -14,6 +14,7 @@ using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
 using ACE.Server.Entity;
 using ACE.Server.Entity.Actions;
+using ACE.Server.Entity.AdminUi;
 using ACE.Server.Factories;
 using ACE.Server.Factories.Enum;
 using ACE.Server.Managers;
@@ -2793,6 +2794,19 @@ public class EmoteManager
 
                 if (adjustPropertyString != null)
                 {
+                    var supplyCamp = OlthoiSupplyDonations.GetCamp(adjustPropertyString);
+
+                    // the hourly reduction is negative, a donation is not
+                    if (supplyCamp != null && adjustmentAmount > 0)
+                    {
+                        adjustmentAmount = OlthoiSupplyDonations.Donate(
+                            supplyCamp,
+                            adjustmentAmount,
+                            WorldObject,
+                            targetObject as Player
+                        );
+                    }
+
                     var newValue = currentValue + adjustmentAmount;
 
                     if (newValue >= 0)
@@ -3782,6 +3796,20 @@ public class EmoteManager
         var olthoiNorthCampWestSupplyPercentile = $"{Math.Round(olthoiNorthCampWestSupplyLevel / 10.0f, 1)}";
 
         result = result.Replace("%onws", olthoiNorthCampWestSupplyPercentile);
+
+        // %onsn / %onnn / %onwn: short, steady or well-stocked. %onsw / %onnw / %onww: what a donation is worth, in percent
+        foreach (var camp in AdminUiRegions.OlthoiNorthCamps)
+        {
+            var token = $"%on{char.ToLowerInvariant(camp[0])}";
+
+            if (result.Contains(token + "n") || result.Contains(token + "w"))
+            {
+                var worth = OlthoiSupplyDonations.GetWorth(camp);
+
+                result = result.Replace(token + "n", OlthoiSupplyDonations.Need(worth));
+                result = result.Replace(token + "w", $"{Math.Round(worth * 100)}");
+            }
+        }
 
         var fragmentStabilityPhaseOneLevel = PropertyManager.GetLong("fragment_stability_phase_one").Item;
         var fragmentStabilityPhaseOnePercentile = $"{Math.Floor(fragmentStabilityPhaseOneLevel / 150.0f * 10) / 10}";

@@ -207,6 +207,23 @@ public class LevelScalingTests
     }
 
     [TestMethod]
+    public void FrigidAir_TakesTheSameShareOfHealthAsAtFifty()
+    {
+        Assert.AreEqual(1f, LevelScaling.GetFrigidDamageScalar(1));
+        Assert.AreEqual(1f, LevelScaling.GetFrigidDamageScalar(50));
+
+        for (var level = 51; level <= 125; level++)
+        {
+            Assert.AreEqual(
+                50.0 / LevelScaling.GetPlayerHealthAtLevel(50),
+                50.0 * LevelScaling.GetFrigidDamageScalar(level) / LevelScaling.GetPlayerHealthAtLevel(level),
+                1e-6,
+                $"level {level}"
+            );
+        }
+    }
+
+    [TestMethod]
     public void Tables_PlayerAttackAndDefenseMatchTheArchetypeSystem()
     {
         // monsters' attack and defense are a flat gap above these, so a Shrouded player scaled to a monster's level
