@@ -46,7 +46,7 @@ public class WorldDatabaseWithEntityCache : WorldDatabase
         // If the weenie doesn't exist in the cache, we'll add it.
         if (weenie != null)
         {
-            weenieCache[weenieClassId] = WeenieConverter.ConvertToEntityWeenie(weenie);
+            weenieCache[weenieClassId] = ToCachedWeenie(weenie, standIn => base.GetWeenie(context, standIn));
             weenieClassNameToClassIdCache[weenie.ClassName.ToLower()] = weenie.ClassId;
         }
         else
@@ -68,11 +68,38 @@ public class WorldDatabaseWithEntityCache : WorldDatabase
         // Add the weenies to the cache
         foreach (var weenie in weenies)
         {
-            weenieCache[weenie.ClassId] = WeenieConverter.ConvertToEntityWeenie(weenie);
+            weenieCache[weenie.ClassId] = ToCachedWeenie(weenie, standIn => weenies.Find(w => w.ClassId == standIn));
             weenieClassNameToClassIdCache[weenie.ClassName.ToLower()] = weenie.ClassId;
         }
 
         return weenies;
+    }
+
+    private IReadOnlyDictionary<uint, uint> weenieStandIns = new Dictionary<uint, uint>();
+
+    /// <summary>
+    /// Weenies that are read from another weenie: the key keeps its own class id and name, and takes everything else from the value.
+    /// This is how a content switch that is off keeps the version of a weenie from before the content. Clears the weenie cache.
+    /// </summary>
+    public void SetWeenieStandIns(IReadOnlyDictionary<uint, uint> standIns)
+    {
+        weenieStandIns = standIns;
+
+        ClearWeenieCache();
+    }
+
+    private ACE.Entity.Models.Weenie ToCachedWeenie(Weenie weenie, Func<uint, Weenie> getWeenie)
+    {
+        if (!weenieStandIns.TryGetValue(weenie.ClassId, out var standInId) || getWeenie(standInId) is not { } standIn)
+        {
+            return WeenieConverter.ConvertToEntityWeenie(weenie);
+        }
+
+        var result = WeenieConverter.ConvertToEntityWeenie(standIn);
+        result.WeenieClassId = weenie.ClassId;
+        result.ClassName = weenie.ClassName;
+
+        return result;
     }
 
     /// <summary>

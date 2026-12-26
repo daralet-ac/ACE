@@ -13,6 +13,8 @@ public partial class WorldDbContext : DbContext
 
     public virtual DbSet<Encounter> Encounter { get; set; }
 
+    public virtual DbSet<ContentSwitch> ContentSwitch { get; set; }
+
     public virtual DbSet<Event> Event { get; set; }
 
     public virtual DbSet<HousePortal> HousePortal { get; set; }
@@ -189,6 +191,28 @@ public partial class WorldDbContext : DbContext
                 .WithMany(p => p.CookBook)
                 .HasForeignKey(d => d.RecipeId)
                 .HasConstraintName("cookbook_recipe");
+        });
+
+        modelBuilder.Entity<ContentSwitch>(entity =>
+        {
+            entity
+                .HasKey(e => new
+                {
+                    e.Switch,
+                    e.Kind,
+                    e.Landblock,
+                    e.Target
+                })
+                .HasName("PRIMARY");
+
+            entity.ToTable("content_switch");
+
+            entity.Property(e => e.Switch).HasMaxLength(64).HasColumnName("switch");
+            entity.Property(e => e.Kind).HasMaxLength(16).HasColumnName("kind");
+            entity.Property(e => e.Landblock).HasColumnName("landblock");
+            entity.Property(e => e.Target).HasColumnName("target");
+            entity.Property(e => e.OffWeenie).HasColumnName("off_Weenie");
+            entity.Property(e => e.OnWeenie).HasColumnName("on_Weenie");
         });
 
         modelBuilder.Entity<Encounter>(entity =>

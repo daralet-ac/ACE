@@ -798,6 +798,7 @@ public static class DefaultPropertyManager
         ("suicide_instant_death", new Property<bool>(false, "if enabled, @die command kills player instantly. defaults to disabled, as in retail")),
         ("taboo_table", new Property<bool>(true, "if enabled, taboo table restricts player names during character creation")),
         ("tailoring_intermediate_uieffects", new Property<bool>(false, "If true, tailoring intermediate icons retain the magical/elemental highlight of the original item")),
+        ("direlands_enabled", new Property<bool>(false, "(non-retail function) If enabled, the Direlands expansion is open: the Prismatic Guardians on the landbridges are gone, and what came with it in Osteth is there (key dungeons, menhir ring guards and bonuses, the red sigil slot quest). If disabled, players see the world as it was before. Read when the server starts, so a change needs a restart.")),
         ("town_events_enabled", new Property<bool>(false, "(non-retail function) If enabled, players questing and hunting around a town stir up unrest there, and once a town's unrest passes its threshold the town may come under attack (TownEventManager). Turning it off starts no new attacks; @townevent start still does, for testing")),
         ("trajectory_alt_solver", new Property<bool>(false, "use the alternate trajectory solver for missiles and spell projectiles")),
         ("universal_masteries", new Property<bool>(true, "if TRUE, matches end of retail masteries - players wielding almost any weapon get +5 DR, except if the weapon \"seems tough to master\". " +

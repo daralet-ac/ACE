@@ -8,6 +8,7 @@ using ACE.Entity.Enum.Properties;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage;
+using MySqlConnector;
 using Serilog;
 
 namespace ACE.Database;
@@ -569,6 +570,29 @@ public class WorldDatabase
             context.ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;
 
             return GetAllEvents(context);
+        }
+    }
+
+    // =====================================
+    // ContentSwitch
+    // =====================================
+
+    /// <summary>
+    /// Every content switch rule. Empty for a world database from before the content_switch table.
+    /// </summary>
+    public List<ContentSwitch> GetAllContentSwitches()
+    {
+        using (var context = new WorldDbContext())
+        {
+            try
+            {
+                return context.ContentSwitch.AsNoTracking().ToList();
+            }
+            catch (MySqlException ex) when (ex.ErrorCode == MySqlErrorCode.NoSuchTable)
+            {
+                _log.Information("[DATABASE] The world database has no content_switch table, so nothing in it depends on a content switch.");
+                return new List<ContentSwitch>();
+            }
         }
     }
 

@@ -274,7 +274,7 @@ public class Landblock : IActor
     /// </summary>
     private void CreateWorldObjects()
     {
-        var objects = DatabaseManager.World.GetCachedInstancesByLandblock(Id.Landblock);
+        var objects = ContentSwitches.Apply(DatabaseManager.World.GetCachedInstancesByLandblock(Id.Landblock));
 
         // Nothing in an instance is restored from the shard. Its objects are made from the world db, and only exist for as long as the instance does.
         var shardObjects =
@@ -440,7 +440,7 @@ public class Landblock : IActor
 
         foreach (var encounter in encounters)
         {
-            var wo = WorldObjectFactory.CreateNewWorldObject(encounter.WeenieClassId);
+            var wo = WorldObjectFactory.CreateNewWorldObject(ContentSwitches.EncounterWeenie(encounter));
 
             if (wo == null)
             {
@@ -2785,7 +2785,7 @@ public class Landblock : IActor
                         var newEncounterCell = availableCells[ThreadSafeRandom.Next(0, availableCells.Count - 1)];
 
                         var newEncounter = new Encounter();
-                        newEncounter.WeenieClassId = sourceEncounter.Encounter.WeenieClassId;
+                        newEncounter.WeenieClassId = ContentSwitches.EncounterWeenie(sourceEncounter.Encounter);
                         newEncounter.Landblock = sourceEncounter.Encounter.Landblock;
                         newEncounter.LastModified = sourceEncounter.Encounter.LastModified;
                         newEncounter.CellX = newEncounterCell.CellX;
