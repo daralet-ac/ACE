@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
@@ -51,6 +52,11 @@ partial class Creature
 
         var playerThreshold = NearbyPlayerScalingThreshold ?? 0;
         var extraPlayers = numberOfNearbyPlayers - playerThreshold;
+
+        if (GetProperty(PropertyInt.NearbyPlayerScalingMaxExtra) is { } maxExtra)
+        {
+            extraPlayers = Math.Min(extraPlayers, maxExtra);
+        }
 
         if (extraPlayers < 1)
         {

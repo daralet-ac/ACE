@@ -447,7 +447,9 @@ partial class SpellProjectile
             ),
 
             // Possible 2x + damage bonus for the slayer property
-            Slayer = GetWeaponCreatureSlayerModifier(hit.Weapon, hit.SourceCreature, hit.Target),
+            Slayer =
+                GetWeaponCreatureSlayerModifier(hit.Weapon, hit.SourceCreature, hit.Target)
+                * OlthoiBuffs.GetDamageMod(hit.SourceCreature, hit.Target),
 
             Overload = CheckForCombatAbilityOverloadDamageMod(hit.SourcePlayer),
             Battery = CheckForCombatAbilityBatteryDamageMod(hit.SourcePlayer),

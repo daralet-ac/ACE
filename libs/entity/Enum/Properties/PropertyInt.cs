@@ -1437,6 +1437,16 @@ public enum PropertyInt : ushort
     Tier = 560,
 
     /// <summary>
+    /// On a creature of the Olthoi North Assault: the front it fights on (1 North, 2 South, 3 West), or 4 for a Matron Guard
+    /// </summary>
+    AssaultSide = 562,
+
+    /// <summary>
+    /// The most extra players nearby player scaling counts. No limit without it.
+    /// </summary>
+    NearbyPlayerScalingMaxExtra = 563,
+
+    /// <summary>
     /// On a creature: how many harmless hits, like snowballs, knock it out. See SnowballHit.
     /// </summary>
     HitsToKnockDown = 564,
