@@ -2817,6 +2817,16 @@ public class EmoteManager
 
                 break;
 
+            case EmoteType.SetServerPropertyLong:
+
+                if (emote.Message != null && emote.Amount is >= 0)
+                {
+                    PropertyManager.ModifyLong(emote.Message, emote.Amount.Value);
+                    EsperMountains.OnPropertySet(emote.Message);
+                }
+
+                break;
+
             // -----------------------------------------------------------------------------
             // EmoteType.InqServerPropertyLong  (content author guide)
             //

@@ -4,6 +4,7 @@ using System.Linq;
 using ACE.Entity.Enum;
 using ACE.Entity.Models;
 using ACE.Server.Factories.Tables;
+using ACE.Server.Managers;
 using ACE.Server.WorldObjects;
 using ACE.Server.WorldObjects.Managers;
 
@@ -276,6 +277,8 @@ public class AddEnchantmentResult
 
     private bool IsStackableEnchantment(SpellId spellId)
     {
-        return StackableSpellEnchantments.Contains(spellId);
+        return StackableSpellEnchantments.Contains(spellId)
+            // the Esper Mountains' own Frostbite
+            || (uint)spellId == PropertyManager.GetLong("esper_frostbite_spell").Item;
     }
 }

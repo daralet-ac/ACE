@@ -266,5 +266,11 @@ public enum EmoteType
     /// 0% kills a non-Player creature through the normal death sequence (a Health percent above 0 never
     /// takes it below 1 HP). Death runs inline, so put a Health-to-0 SetVitalPercent last in its emote set.
     /// </summary>
-    SetVitalPercent = 10028
+    SetVitalPercent = 10028,
+
+    /// <summary>
+    /// Sets a server property (long) to Amount. Message is its exact key. For a value that starts over, like a brazier's
+    /// minutes, where AdjustServerPropertyLong adds to it.
+    /// </summary>
+    SetServerPropertyLong = 10029
 }
