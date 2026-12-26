@@ -31,6 +31,15 @@ internal static class MagicFormulas
     }
 
     /// <summary>
+    /// The share of a fellowship heal, Revitalize or Mana Boost that each fellow in range gets: the total grows by 25%
+    /// for each fellow after the first, split evenly. 100% for one fellow, 50% each for three, 34% each for eight.
+    /// </summary>
+    public static double GetFellowshipBoostShare(int numFellows)
+    {
+        return numFellows <= 1 ? 1.0 : (1.0 + 0.25 * (numFellows - 1)) / numFellows;
+    }
+
+    /// <summary>
     /// The maximum distance a caster with this magic skill can cast a spell, up to maxRange
     /// </summary>
     public static float GetMaxCastRange(float baseRangeConstant, float baseRangeMod, uint magicSkill, float maxRange)

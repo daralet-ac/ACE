@@ -301,6 +301,12 @@ partial class WorldObject
             damageRatingMod = Creature.GetPositiveRatingMod(damageRating);
         }
 
+        // Mends scale only with the caster's restoration mod, like direct heals (see EnchantmentManager.BuildEntry)
+        if (spell.Category is SpellCategory.VitalityMend or SpellCategory.VigorMend or SpellCategory.ClarityMend)
+        {
+            return enchantment_statModVal;
+        }
+
         if (spell.Category is SpellCategory.DFBleedDamage)
         {
             return enchantment_statModVal * damageRatingMod;
@@ -314,9 +320,6 @@ partial class WorldObject
             && spell.Category != SpellCategory.HealKitRegen
             && spell.Category != SpellCategory.StaminaKitRegen
             && spell.Category != SpellCategory.ManaKitRegen
-            && spell.Category != SpellCategory.VitalityMend
-            && spell.Category != SpellCategory.VigorMend
-            && spell.Category != SpellCategory.ClarityMend
         )
         {
             _log.Error(

@@ -547,7 +547,7 @@ partial class WorldObject
 
         var threatAmount = 2 * spell.Level;
 
-        if (spell.MetaSpellType == SpellType.Boost)
+        if (spell.MetaSpellType is SpellType.Boost or SpellType.FellowBoost)
         {
             threatAmount = (uint)(amount / 2);
         }

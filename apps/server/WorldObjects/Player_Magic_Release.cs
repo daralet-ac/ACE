@@ -322,29 +322,25 @@ partial class Player
     }
 
     /// <summary>
-    /// Casts a fellowship spell on the caster's fellows in range
+    /// Casts a fellowship spell on the caster's fellows in range.
+    /// A fellowship heal, Revitalize or Mana Boost is split between them (MagicFormulas.GetFellowshipBoostShare).
     /// </summary>
     internal void CastOnFellows(Spell spell, bool isWeaponSpell, bool sigilTrinketSpell = false)
     {
-        var fellows = GetFellowshipTargets();
+        // Fellowship spells only affect targets in range, and do not affect the caster
+        var magicSkill = GetCreatureSkill(spell.School).Current;
+        var maxRange = spell.GetMaxCastRange(magicSkill);
+        var fellows = GetFellowshipTargets().Where(f => f != this && GetDistance(f) <= maxRange).ToList();
+
+        // injured or not, every living fellow in range takes a share
+        var boostShare =
+            spell.MetaSpellType is SpellType.Boost or SpellType.FellowBoost
+                ? MagicFormulas.GetFellowshipBoostShare(fellows.Count(f => !f.IsDead))
+                : 1.0;
+
         foreach (var fellow in fellows)
         {
-            // Fellowship spells do not affect the caster
-            if (fellow == this)
-            {
-                continue;
-            }
-
-            // Fellowship spells only affect targets in range
-            var magicSkill = GetCreatureSkill(spell.School).Current;
-            var maxRange = spell.GetMaxCastRange(magicSkill);
-
-            if (GetDistance(fellow) > maxRange)
-            {
-                continue;
-            }
-
-            CastPlayerSpellOn(fellow, spell, isWeaponSpell, sigilTrinketSpell);
+            CastPlayerSpellOn(fellow, spell, isWeaponSpell, sigilTrinketSpell, boostShare);
         }
     }
 
@@ -526,7 +522,14 @@ partial class Player
     /// <summary>
     /// Casts a released spell on one target
     /// </summary>
-    private void CastPlayerSpellOn(WorldObject target, Spell spell, bool isWeaponSpell, bool sigilTrinketSpell = false)
+    /// <param name="damageMultiplier">Multiplies what the spell restores or damages</param>
+    private void CastPlayerSpellOn(
+        WorldObject target,
+        Spell spell,
+        bool isWeaponSpell,
+        bool sigilTrinketSpell = false,
+        double damageMultiplier = 1.0
+    )
     {
         LastSuccessCast_Time = Time.GetUnixTime();
 
@@ -565,6 +568,7 @@ partial class Player
             equip: false,
             showMsg: true,
             sigilTrinketSpell,
+            damageMultiplier: damageMultiplier,
             partialEvasion: partialEvasion
         );
 
