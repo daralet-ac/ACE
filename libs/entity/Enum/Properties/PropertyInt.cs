@@ -1447,6 +1447,11 @@ public enum PropertyInt : ushort
     NearbyPlayerScalingMaxExtra = 563,
 
     /// <summary>
+    /// On a creature: how many harmless hits, like snowballs, knock it out. See SnowballHit.
+    /// </summary>
+    HitsToKnockDown = 564,
+
+    /// <summary>
     /// On a swarm venom, Frigid Shard or Rime Core, and on an item infused with one: which one (InfusionKind). One per item, for good.
     /// </summary>
     InfusionKind = 561,

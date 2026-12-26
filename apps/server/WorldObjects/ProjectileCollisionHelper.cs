@@ -34,7 +34,14 @@ public static class ProjectileCollisionHelper
 
         DamageEvent damageEvent = null;
 
-        if (targetCreature != null && targetCreature.IsAlive)
+        if (SnowballHit.IsHarmless(worldObject))
+        {
+            if (targetCreature != null && targetCreature.IsAlive)
+            {
+                SnowballHit.OnHit(sourceCreature, targetCreature);
+            }
+        }
+        else if (targetCreature != null && targetCreature.IsAlive)
         {
             if (sourcePlayer != null)
             {

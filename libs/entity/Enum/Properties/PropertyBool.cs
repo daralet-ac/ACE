@@ -437,6 +437,11 @@ public enum PropertyBool : ushort
     DropsCreaturePart = 198,
 
     /// <summary>
+    /// On something thrown: a hit does no damage but counts, like a snowball. See SnowballHit.
+    /// </summary>
+    HarmlessHit = 199,
+
+    /// <summary>
     /// With ShroudKillXpReward: every group that hurt the creature gets the XP for its share of the damage, not only the group
     /// of whoever dealt the most. For creatures outdoors, where several groups can be on one.
     /// </summary>
