@@ -118,7 +118,7 @@ public static class AnimalPartsWcids
         [AnimalPartFamily.BeastSinew] =
         [
             CreatureType.Tusker, CreatureType.Auroch, CreatureType.Mattekar, CreatureType.Shreth,
-            CreatureType.Monouga, CreatureType.Ursuin, CreatureType.Burun,
+            CreatureType.Monouga, CreatureType.Ursuin, CreatureType.Burun, CreatureType.Knathtead,
         ],
         // Birds (Chicken, Penguin, Fiun) get a Feather family with the expansion
         [AnimalPartFamily.Wing] = [CreatureType.Zefir, CreatureType.PhyntosWasp],
@@ -263,6 +263,22 @@ public static class AnimalPartsWcids
         return creatureType != null && CreatureFamilies.ContainsKey(creatureType.Value)
             && !Humanoids.Contains(creatureType.Value) && !IsPartsOnly(creatureType);
     }
+
+    /// <summary>
+    /// The loot tier a creature's level is in, for creatures that have no tier of their own
+    /// </summary>
+    public static int GetTierFromLevel(int level) =>
+        level switch
+        {
+            >= 100 => 7,
+            >= 75 => 6,
+            >= 50 => 5,
+            >= 40 => 4,
+            >= 30 => 3,
+            >= 20 => 2,
+            >= 10 => 1,
+            _ => 0,
+        };
 
     public static bool Contains(WeenieClassName wcid)
     {

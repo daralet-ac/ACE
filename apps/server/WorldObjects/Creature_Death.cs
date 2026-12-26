@@ -1120,6 +1120,23 @@ partial class Creature
             }
         }
 
+        else if (GetProperty(PropertyBool.DropsCreaturePart) ?? false)
+        {
+            var part = RollCreaturePart();
+
+            if (part != null)
+            {
+                if (corpse != null)
+                {
+                    corpse.TryAddToInventory(part);
+                }
+                else
+                {
+                    droppedItems.Add(part);
+                }
+            }
+        }
+
         // move wielded treasure over, which also should include Wielded objects not marked for destroy on death.
         // allow server operators to configure this behavior due to errors in createlist post 16py data
         var dropFlags = PropertyManager.GetBool("creatures_drop_createlist_wield").Item
@@ -1376,6 +1393,24 @@ partial class Creature
         0x5965, // Gauntlet Arena Two (Radiant Blood)
         0x596B, // Gauntlet Staging Area (All Societies)
     };
+
+    /// <summary>
+    /// One crafting material for a creature without a death treasure (DropsCreaturePart), or null
+    /// </summary>
+    private WorldObject RollCreaturePart()
+    {
+        if (
+            !AnimalPartsWcids.GetsBonusPart(CreatureType)
+            || ThreadSafeRandom.Next(0.0f, 1.0f) >= PropertyManager.GetDouble("creature_part_bonus_chance").Item
+        )
+        {
+            return null;
+        }
+
+        var part = AnimalPartsWcids.Roll(Tier ?? AnimalPartsWcids.GetTierFromLevel(Level ?? 1), CreatureType);
+
+        return WorldObjectFactory.CreateNewWorldObject((uint)part);
+    }
 
     private float GetSpellStackBonus(DamageHistoryInfo killer)
     {
