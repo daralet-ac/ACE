@@ -549,9 +549,11 @@ public static class CharacterHandler
         player.TotalSkillCredits += player.GetSkillCreditsAtLevel((int)playtestLevel);
         player.AvailableSkillCredits += player.GetSkillCreditsAtLevel((int)playtestLevel);
 
+        var redSlotLevel = ContentSwitches.DirelandsEnabled ? 100 : 75;
+
         switch (playtestLevel)
         {
-            case >= 100:
+            case var level when level >= redSlotLevel:
                 player.SetProperty(PropertyInt.AetheriaBitfield, 7);
                 break;
             case >= 50:

@@ -263,6 +263,8 @@ partial class Program
         _log.Information("Starting PropertyManager...");
         PropertyManager.Initialize();
 
+        ContentSwitches.Initialize();
+
         _log.Information("Initializing PlayerMarket...");
         var marketListingLifetimeSeconds = PropertyManager.GetDouble("market_listing_lifetime_seconds").Item;
         if (marketListingLifetimeSeconds < 0)

@@ -293,10 +293,22 @@ partial class Creature
     }
 
     /// <summary>
-    /// Every sigil trinket of this color in the main pack and side packs, whatever its shape (scarab, compass, top...)
+    /// Every sigil trinket of this color in the main pack and side packs, whatever its shape (scarab, compass, top...).
+    /// Until the Direlands expansion is on, only the empowered scarabs.
     /// </summary>
     private List<SigilTrinket> GetHeldSigilTrinketsOfColor(SigilTrinketColor color)
     {
+        if (!ContentSwitches.DirelandsEnabled)
+        {
+            // two empowered scarabs per color: blue 1050250 and 1050251, yellow 1050252 and 1050253, red 1050254 and 1050255
+            var firstWcid = 1050250 + 2 * (uint)color;
+
+            return GetInventoryItemsOfWCID(firstWcid)
+                .Concat(GetInventoryItemsOfWCID(firstWcid + 1))
+                .OfType<SigilTrinket>()
+                .ToList();
+        }
+
         return GetInventoryItemsOfTypeWeenieType(WeenieType.SigilTrinket)
             .OfType<SigilTrinket>()
             .Where(trinket => trinket.SigilTrinketColor == (int)color)

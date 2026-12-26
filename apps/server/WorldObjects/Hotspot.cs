@@ -9,6 +9,7 @@ using ACE.Entity.Models;
 using ACE.Server.Entity;
 using ACE.Server.Entity.Actions;
 using ACE.Server.Factories;
+using ACE.Server.Managers;
 using ACE.Server.Network.GameMessages.Messages;
 
 namespace ACE.Server.WorldObjects;
@@ -494,8 +495,9 @@ public class Hotspot : WorldObject
         var tier = Tier ?? 0;
 
         // the Lyceum never changes a bonus, so there it only matters whether anything can be recharged
+        var onlyRecharges = ContentSwitches.DirelandsEnabled && (MenhirManaHotspot)tier == WorldObjects.MenhirManaHotspot.Lyceum;
         var canAlterBonus =
-            (MenhirManaHotspot)tier != WorldObjects.MenhirManaHotspot.Lyceum
+            !onlyRecharges
             && !player.HasMatchingMenhirBonusStat(SigilTrinketBonusStat ?? 0, SigilTrinketBonusStatAmount ?? 0);
 
         if (!player.HasRechargeableSigilTrinkets(tier) && !canAlterBonus)
@@ -512,7 +514,11 @@ public class Hotspot : WorldObject
                     player.SendTransientError("You don't have any red sigil trinkets equipped (or blue/yellow sigil trinkets held) that can be recharged or altered at this menhir ring.");
                     break;
                 case WorldObjects.MenhirManaHotspot.Lyceum:
-                    player.SendTransientError("You don't have any sigil trinkets equipped or held that can be recharged at this menhir ring.");
+                    player.SendTransientError(
+                        ContentSwitches.DirelandsEnabled
+                            ? "You don't have any sigil trinkets equipped or held that can be recharged at this menhir ring."
+                            : "You don't have any blue/yellow/red sigil trinkets held that can be recharged at this menhir ring."
+                    );
                     break;
             }
 

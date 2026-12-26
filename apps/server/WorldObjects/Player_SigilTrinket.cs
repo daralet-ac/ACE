@@ -4,6 +4,7 @@ using System.Linq;
 using ACE.Common;
 using ACE.Entity.Enum;
 using ACE.Server.Entity;
+using ACE.Server.Managers;
 
 namespace ACE.Server.WorldObjects;
 
@@ -108,9 +109,12 @@ partial class Player
 
         if (manaField.Tier == 3) // Lyceum: recharges everything, and leaves the menhir bonuses alone
         {
-            foreach (var sigilTrinket in equippedSigilTrinkets)
+            if (ContentSwitches.DirelandsEnabled)
             {
-                sigilTrinket.RechargeSigilTrinket(manaField, this);
+                foreach (var sigilTrinket in equippedSigilTrinkets)
+                {
+                    sigilTrinket.RechargeSigilTrinket(manaField, this);
+                }
             }
 
             foreach (var sigilTrinket in heldSigilTrinketsBlue)
@@ -198,7 +202,7 @@ partial class Player
                 || SigilTrinketInListCanBeRecharged(heldSigilTrinketsYellow)
                 || SigilTrinketInListCanBeRecharged(heldSigilTrinketsBlue),
             3 => // Lyceum
-                SigilTrinketInListCanBeRecharged(GetEquippedSigilTrinkets())
+                (ContentSwitches.DirelandsEnabled && SigilTrinketInListCanBeRecharged(GetEquippedSigilTrinkets()))
                 || SigilTrinketInListCanBeRecharged(heldSigilTrinketsRed)
                 || SigilTrinketInListCanBeRecharged(heldSigilTrinketsYellow)
                 || SigilTrinketInListCanBeRecharged(heldSigilTrinketsBlue),
