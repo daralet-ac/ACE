@@ -6,6 +6,7 @@ using ACE.Database;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
 using ACE.Entity.Models;
+using ACE.Server.Entity.PlayerUi;
 using ACE.Server.Managers;
 
 namespace ACE.Server.WorldObjects;
@@ -45,12 +46,17 @@ public static class RecipeBookService
 
     private const int MaxEffectLength = 200;
 
+    /// <summary>
+    /// Jewel carving, whose difficulty is the gem's workmanship rather than the recipe's (RecipeManager.GetRecipeChance)
+    /// </summary>
+    private const uint JewelCarvingRecipe = 10000;
+
     private const string NoSkill = "No skill needed";
 
     /// <summary>
     /// Tier names, from a recipe result's name prefix (the craft grades, see CraftGrades).
     /// </summary>
-    private static readonly string[] TierNames = { "Plain", "Refined", "Superior", "Superb", "Exquisite", "Grand", "Masterwork" };
+    internal static readonly string[] TierNames = { "Plain", "Refined", "Superior", "Superb", "Exquisite", "Grand", "Masterwork" };
 
     private const string EntryGap = "\n\n";
 
@@ -71,8 +77,15 @@ public static class RecipeBookService
         string SuccessMessage,
         List<RecipeRow> Rows,
         uint SourceAmount = 1,
-        uint TargetAmount = 1
+        uint TargetAmount = 1,
+        bool ChanceVaries = false
     );
+
+    /// <summary>
+    /// One entry of a book: a recipe on its own, or the tiers of one item (Members, each with the tier its name says).
+    /// The books' pages and the plugin's Recipes window (PlayerUiRecipeData) are both made from these.
+    /// </summary>
+    internal sealed record RecipeGroup(string Title, bool IsTiers, bool IsApply, uint RequiredSkill, uint Id, List<TierMember> Members);
 
     /// <summary>
     /// Formatted recipe entries per book setup (skill + include + exclude), built on first use. Cleared with the
@@ -91,6 +104,8 @@ public static class RecipeBookService
         {
             EntryCache.Clear();
         }
+
+        PlayerUiRecipeData.ClearCache();
     }
 
     /// <summary>
@@ -251,9 +266,25 @@ public static class RecipeBookService
         var includeIds = ParseRecipeIds(include);
         var excludeIds = ParseRecipeIds(exclude);
 
+        var recipes = LoadRecipes(skill, includeIds);
+        var entries = BuildEntries(recipes, skill, includeIds, excludeIds, GetWeenieName, GetSalvageInfo);
+
+        lock (EntryCache)
+        {
+            EntryCache[key] = entries;
+        }
+
+        return entries;
+    }
+
+    /// <summary>
+    /// Every recipe that uses this skill, and the ones a book includes regardless, from the recipe and cook_book tables.
+    /// </summary>
+    internal static List<RecipeInfo> LoadRecipes(Skill skill, HashSet<uint> includeIds)
+    {
         var rows = DatabaseManager.World.GetCookbooksForRecipeBook((uint)skill, includeIds.ToList());
 
-        var recipes = rows.Where(r => r.Recipe != null)
+        return rows.Where(r => r.Recipe != null)
             .GroupBy(r => r.RecipeId)
             .Select(g =>
             {
@@ -267,29 +298,22 @@ public static class RecipeBookService
                     recipe.SuccessMessage,
                     g.Select(r => new RecipeRow(r.SourceWCID, r.TargetWCID)).ToList(),
                     recipe.SuccessDestroySourceChance > 0 ? recipe.SuccessDestroySourceAmount : 1,
-                    recipe.SuccessDestroyTargetChance > 0 ? recipe.SuccessDestroyTargetAmount : 1
+                    recipe.SuccessDestroyTargetChance > 0 ? recipe.SuccessDestroyTargetAmount : 1,
+                    // tinkering, and jewel carving (RecipeManager.GetRecipeChance), go by the item's workmanship too
+                    recipe.IsTinkering() || recipe.Id == JewelCarvingRecipe
                 );
             })
             .ToList();
-
-        var entries = BuildEntries(recipes, skill, includeIds, excludeIds, GetWeenieName, GetSalvageInfo);
-
-        lock (EntryCache)
-        {
-            EntryCache[key] = entries;
-        }
-
-        return entries;
     }
 
-    private static string GetWeenieName(uint wcid)
+    internal static string GetWeenieName(uint wcid)
     {
         var weenie = DatabaseManager.World.GetCachedWeenie(wcid);
 
         return weenie?.GetName() ?? $"Unknown Item ({wcid})";
     }
 
-    private static SalvageInfo GetSalvageInfo(uint wcid)
+    internal static SalvageInfo GetSalvageInfo(uint wcid)
     {
         var weenie = DatabaseManager.World.GetCachedWeenie(wcid);
         if (weenie == null)
@@ -324,9 +348,29 @@ public static class RecipeBookService
     {
         getSalvage ??= _ => null;
 
+        return GroupRecipes(recipes, skill, includeIds, excludeIds, getName)
+            .Select(g =>
+                g.IsTiers
+                    ? FormatTierGroup(g.Members, g.Title, g.IsApply, skill, getName, getSalvage)
+                    : FormatEntry(g.Members[0].Recipe, g.Title, skill, getName, getSalvage)
+            )
+            .ToList();
+    }
+
+    /// <summary>
+    /// The book's recipes as entries, easiest first: the tiers of one item together, the rest on their own.
+    /// </summary>
+    internal static List<RecipeGroup> GroupRecipes(
+        List<RecipeInfo> recipes,
+        Skill skill,
+        HashSet<uint> includeIds,
+        HashSet<uint> excludeIds,
+        Func<uint, string> getName
+    )
+    {
         var listed = recipes.Where(r => IsListed(r, skill, includeIds, excludeIds)).ToList();
 
-        var blocks = new List<(uint Skill, string SortName, uint Id, string Text)>();
+        var groups = new List<RecipeGroup>();
         var grouped = new HashSet<RecipeInfo>();
 
         var tierGroups = listed
@@ -343,34 +387,42 @@ public static class RecipeBookService
         foreach (var group in tierGroups)
         {
             var members = group.Select(x => new TierMember(x.Recipe, x.Tier, x.TierName)).ToList();
-            var baseName = group.First().BaseName;
 
             foreach (var member in members)
             {
                 grouped.Add(member.Recipe);
             }
 
-            blocks.Add(
-                (
+            groups.Add(
+                new RecipeGroup(
+                    group.First().BaseName,
+                    true,
+                    group.Key.IsApply,
                     members.Min(m => GetRequiredSkill(m.Recipe)),
-                    baseName,
                     members.Min(m => m.Recipe.Id),
-                    FormatTierGroup(members, baseName, group.Key.IsApply, skill, getName, getSalvage)
+                    members
                 )
             );
         }
 
         foreach (var recipe in listed.Where(r => !grouped.Contains(r)))
         {
-            var title = GetTitle(recipe, getName);
-            blocks.Add((GetRequiredSkill(recipe), title, recipe.Id, FormatEntry(recipe, title, skill, getName, getSalvage)));
+            groups.Add(
+                new RecipeGroup(
+                    GetTitle(recipe, getName),
+                    false,
+                    recipe.SuccessWcid == 0,
+                    GetRequiredSkill(recipe),
+                    recipe.Id,
+                    [new TierMember(recipe, 0, null)]
+                )
+            );
         }
 
-        return blocks
-            .OrderBy(b => b.Skill)
-            .ThenBy(b => b.SortName, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(b => b.Id)
-            .Select(b => b.Text)
+        return groups
+            .OrderBy(g => g.RequiredSkill)
+            .ThenBy(g => g.Title, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(g => g.Id)
             .ToList();
     }
 
@@ -398,7 +450,7 @@ public static class RecipeBookService
     /// <summary>
     /// The skill a recipe checks, or 0 when there's no skill check.
     /// </summary>
-    private static uint GetRequiredSkill(RecipeInfo recipe)
+    internal static uint GetRequiredSkill(RecipeInfo recipe)
     {
         return recipe.Skill > 0 && recipe.Difficulty > 0 ? recipe.Difficulty : 0;
     }
@@ -685,7 +737,7 @@ public static class RecipeBookService
     /// The recipe's message, for recipes with no result item (it explains what the recipe does). In a tier group the
     /// tier's item name is replaced by the plain name, so the tiers can share one line.
     /// </summary>
-    private static string GetEffect(RecipeInfo recipe, string tierName, string baseName)
+    internal static string GetEffect(RecipeInfo recipe, string tierName, string baseName)
     {
         // some messages are just "." placeholders
         if (recipe.SuccessWcid != 0 || recipe.SuccessMessage == null || !recipe.SuccessMessage.Any(char.IsLetter))

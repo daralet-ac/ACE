@@ -153,6 +153,9 @@ public partial class MarketRepository
         "Might", "Aggression",
         "Assailment", "Swift Killer",
         "Treachery", "Evasion", "Absorption", "Exposure", "Avoidance",
+        "Rallying", "Bastion", "Reaping", "Pursuit", "Flurry", "Longshot",
+        "Bracing", "Grit", "Reflexes", "Negation", "Attunement", "Retribution",
+        "Precision", "Scrutiny", "Guidance", "Misdirection", "Shadows",
     };
 
     // The trophy types, in WCID order (TrophyWcids and RetailTrophyFamilies in ACE.Server). Each has ten WCIDs, one per

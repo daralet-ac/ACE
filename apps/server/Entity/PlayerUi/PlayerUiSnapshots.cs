@@ -338,7 +338,9 @@ public record PlayerUiCorpse(uint Guid, string Status, string Name, List<PlayerU
 /// Broker would list it (MarketBroker.IsSellable: not attuned, bound or unstable, and of a kind it takes). RollQuality:
 /// where each rolled stat landed in its range, 0 to 1, by the stat's name in appraisal's Roll Quality section
 /// (LootGenerationFactory.GetItemRollRanges); null when nothing on it rolled. Use: the item's own Use text, as the world
-/// database has it ("" for none), without what appraisal adds to it.
+/// database has it ("" for none), without what appraisal adds to it. FoundRecipe: what a found recipe teaches, null for
+/// anything else. Crafted: what players' crafts have put on it (treatments, modifications, jewelry and trinket imbues) and a
+/// trinket's pace, a line each (PlayerUiCraftedLines), null for none.
 /// </summary>
 public record PlayerUiCorpseItem(
     uint Guid,
@@ -352,8 +354,17 @@ public record PlayerUiCorpseItem(
     double? Workmanship,
     ACE.MarketApi.MarketListing Item,
     Dictionary<string, double> RollQuality,
-    string Use = null
+    string Use = null,
+    PlayerUiFoundRecipeCopy FoundRecipe = null,
+    List<string> Crafted = null
 );
+
+/// <summary>
+/// One copy of a found recipe: which it is (its WCID, as PlayerUiFoundRecipe has it), its quality (1-100), the trait it
+/// teaches (FoundRecipeTrait) and the skill it needs trained. Not whether the player knows it: descriptions are shared
+/// (chat links), and the plugin has that from @playerui recipes.
+/// </summary>
+public record PlayerUiFoundRecipeCopy(uint Wcid, int Quality, string Trait, int Skill);
 
 /// <summary>
 /// One of the creatures the plugin asked about. Status says how much there is:
@@ -431,3 +442,77 @@ public record PlayerUiItemStyle(string Name, bool Showing, bool Earned);
 /// brackets), so the plugin can tell those from a request that got no answer.
 /// </summary>
 public record PlayerUiSharedLookup(List<PlayerUiSharedItem> Items, List<string> Missing);
+
+/// <summary>
+/// The player's own side of the trade recipes (@playerui recipes), for the plugin's Recipes window: each trade skill, and
+/// the found recipes they've learned. Small, since the plugin asks for it every few seconds; the recipes themselves are
+/// PlayerUiRecipeBook, asked for once. Version changes when the server's recipes do (a content import), and the plugin then
+/// asks for the books again.
+/// </summary>
+public record PlayerUiRecipes(long Version, List<PlayerUiRecipeSkill> Skills, List<PlayerUiLearnedRecipe> Learned);
+
+/// <summary>
+/// A trade skill: Level is what a recipe's difficulty is checked against (the current skill and its luminance
+/// augmentation), Training its SkillAdvancementClass (Untrained, Trained, Specialized).
+/// </summary>
+public record PlayerUiRecipeSkill(int Skill, string Name, int Level, string Training);
+
+/// <summary>A found recipe the player knows, with the best quality they've learned in each trait (0 for none).</summary>
+public record PlayerUiLearnedRecipe(uint Wcid, int Bountiful, int Thrifty, int Deft);
+
+/// <summary>
+/// A trade skill's Recipe Book as data (@playerui recipebook), the same for everyone: its recipes, easiest first, the items
+/// they name (each item once; the recipes point at them by their place in Items), the found recipes that teach them, and
+/// the tinkering guide's blocks. Problem says why there's none.
+/// </summary>
+public record PlayerUiRecipeBook(
+    long Version,
+    int Skill,
+    string Problem,
+    List<PlayerUiRecipe> Recipes,
+    List<PlayerUiRecipeItem> Items,
+    List<PlayerUiFoundRecipe> Found,
+    List<string> Tinkering
+);
+
+/// <summary>
+/// An entry: one recipe, or every tier of one item. Apply: it has no result, but does something to its target (a bandage
+/// bound into a kit), which Effect describes.
+/// </summary>
+public record PlayerUiRecipe(string Name, bool Apply, string Effect, List<PlayerUiRecipeStep> Steps);
+
+/// <summary>
+/// One way to make an entry: Tier its place in RecipeBookService.TierNames (null when the entry has no tiers), Skill the
+/// skill checked when it isn't the book's, Difficulty what it's checked against (null for no check), Varies when the
+/// chance goes by the item's workmanship too (tinkering). Source is used on Target, both and Result places in the book's
+/// Items (Result null for none); the amounts are null for 1. Found is the found recipes that teach it, by WCID.
+/// </summary>
+public record PlayerUiRecipeStep(
+    uint Id,
+    int? Tier,
+    int? Skill,
+    uint? Difficulty,
+    bool? Varies,
+    int Source,
+    uint? SourceAmount,
+    int Target,
+    uint? TargetAmount,
+    int? Result,
+    uint? Makes,
+    List<uint> Found
+);
+
+/// <summary>
+/// An item a recipe names, or several any of which will do ("Linen or Wool salvage, Wk 1-3"): Wcids is all of them, for
+/// counting what the player carries, or null when there are too many. The icon is the first one's.
+/// </summary>
+public record PlayerUiRecipeItem(string Name, uint Icon, uint? Underlay, uint? Overlay, List<uint> Wcids);
+
+/// <summary>
+/// A found recipe: Skill the one it needs trained, when it isn't the book's. TraitOnly: its recipes need no found recipe,
+/// and learning it only improves them. Drops: whether it can be found at all at the moment.
+/// </summary>
+public record PlayerUiFoundRecipe(uint Wcid, string Name, uint Icon, int? Skill, bool TraitOnly, bool Drops);
+
+/// <summary>A long reply's JSON, gzipped, in base64 (PlayerUiProtocol.BuildPackedMessages).</summary>
+public record PlayerUiPacked(string Gz);
