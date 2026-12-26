@@ -211,6 +211,7 @@ public static class WeenieExtensions
             case WeenieType.WeaponTreatment:
             case WeenieType.ArmorTreatment:
             case WeenieType.Infusion:
+            case WeenieType.StasisShard:
             case WeenieType.UpgradeKit:
             case WeenieType.TrophySolvent:
             case WeenieType.BezelTool:
