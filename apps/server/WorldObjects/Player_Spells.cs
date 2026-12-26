@@ -784,59 +784,53 @@ partial class Player
         GetOlthoiNorthSpellStacks(true);
     }
 
+    /// <summary>
+    /// How many Olthoi North debuff stacks the player carries. A Worker's acid lowers stamina and mana with a spell each, and
+    /// counts once.
+    /// </summary>
     public uint GetOlthoiNorthSpellStacks(bool withMessage = false)
     {
-        uint totalStacks = 0;
+        var stamina = EnchantmentManager.GetEnchantment((uint)SpellId.OlthoiStaminaDebuff);
+        var mana = EnchantmentManager.GetEnchantment((uint)SpellId.OlthoiManaDebuff);
+        var health = EnchantmentManager.GetEnchantment((uint)SpellId.OlthoiHealthDebuff);
+        var soldier = EnchantmentManager.GetEnchantment((uint)SpellId.OlthoiDefenseDebuff);
+        var acid = EnchantmentManager.GetEnchantment((uint)SpellId.OlthoiAcidVulnerability);
 
-        var msg = "Olthoi North Modifiers - ";
-
-        var olthoiStaminaDebuff = EnchantmentManager.GetEnchantment((uint)SpellId.OlthoiStaminaDebuff);
-        if (olthoiStaminaDebuff != null)
-        {
-            var staminaDebuff = olthoiStaminaDebuff.SpellStacks + 1;
-            totalStacks += staminaDebuff;
-            msg += $" Stamina: -{staminaDebuff}%";
-        }
-
-        var olthoiManaDebuff = EnchantmentManager.GetEnchantment((uint)SpellId.OlthoiManaDebuff);
-        if (olthoiManaDebuff != null)
-        {
-            var manaDebuff = olthoiManaDebuff.SpellStacks + 1;
-            totalStacks += manaDebuff;
-            msg += $" Mana: -{manaDebuff}%";
-        }
-
-        var olthoiHealthDebuff = EnchantmentManager.GetEnchantment((uint)SpellId.OlthoiHealthDebuff);
-        if (olthoiHealthDebuff != null)
-        {
-            var healthDebuff = olthoiHealthDebuff.SpellStacks + 1;
-            totalStacks += healthDebuff;
-            msg += $" Health: -{healthDebuff}%";
-        }
-
-        var olthoiDefenseDebuff = EnchantmentManager.GetEnchantment((uint)SpellId.OlthoiDefenseDebuff);
-        if (olthoiDefenseDebuff != null)
-        {
-            var physicalDefenseDebuff = olthoiDefenseDebuff.SpellStacks + 1;
-            totalStacks += physicalDefenseDebuff;
-            msg += $" Physical Defense: -{physicalDefenseDebuff}%";
-        }
-
-        var olthoiAcidDebuff = EnchantmentManager.GetEnchantment((uint)SpellId.OlthoiAcidVulnerability);
-        if (olthoiAcidDebuff != null)
-        {
-            var acidResistanceDebuff = olthoiAcidDebuff.SpellStacks + 1;
-            totalStacks += acidResistanceDebuff;
-            msg += $" Acid Vulnerability: +{acidResistanceDebuff}%.";
-        }
-
-        msg += $"\nTotal discovery bonus: +{totalStacks}% ";
+        var totalStacks = Math.Max(Stacks(stamina), Stacks(mana)) + Stacks(health) + Stacks(soldier) + Stacks(acid);
 
         if (withMessage)
         {
-            Session.Network.EnqueueSend(new GameMessageSystemChat(msg, ChatMessageType.Broadcast));
+            var modifiers = new List<string>();
+
+            AddModifier("Stamina", stamina);
+            AddModifier("Mana", mana);
+            AddModifier("Health", health);
+            // the Soldier's acid is a piercing vulnerability in the newer spell data
+            AddModifier(soldier?.StatModValue > 1 ? "Piercing Vulnerability" : "Physical Defense", soldier);
+            AddModifier("Acid Vulnerability", acid);
+
+            var discovery = totalStacks * PropertyManager.GetDouble("olthoi_debuff_discovery_per_stack").Item;
+
+            Session.Network.EnqueueSend(
+                new GameMessageSystemChat(
+                    $"Olthoi North Modifiers - {string.Join(", ", modifiers)}\nTotal discovery bonus: +{Math.Round(discovery * 100)}%",
+                    ChatMessageType.Broadcast
+                )
+            );
+
+            void AddModifier(string name, PropertiesEnchantmentRegistry enchantment)
+            {
+                if (enchantment != null)
+                {
+                    modifiers.Add($"{name}: {Math.Round((enchantment.StatModValue - 1) * 100):+0;-0;0}%");
+                }
+            }
         }
+
         return totalStacks;
+
+        static uint Stacks(PropertiesEnchantmentRegistry enchantment) =>
+            enchantment == null ? 0 : enchantment.SpellStacks + 1;
     }
 
     public bool IsShrouded()

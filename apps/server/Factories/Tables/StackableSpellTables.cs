@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using ACE.Entity.Enum;
 
 namespace ACE.Server.Factories.Tables;
@@ -18,6 +21,27 @@ public static class StackableSpellTables
         SpellId.OlthoiDefenseDebuff,
         SpellId.OlthoiAcidVulnerability
     };
+
+    /// <summary>
+    /// The debuffs that lower a maximum. Each stack takes its share of what is left, so the penalty never reaches 100%.
+    /// </summary>
+    public static bool IsCompounding(SpellId spellId) =>
+        spellId is SpellId.OlthoiStaminaDebuff or SpellId.OlthoiManaDebuff or SpellId.OlthoiHealthDebuff;
+
+    /// <param name="addedStacks">The enchantment's SpellStacks, which is 0 with one stack</param>
+    public static float CompoundedStatMod(float statModVal, uint addedStacks) =>
+        (float)Math.Pow(statModVal, addedStacks + 1);
+
+    /// <summary>
+    /// The stacks a kill counts, when several players with different stacks shared it: the average, weighted by damage dealt
+    /// </summary>
+    public static double WeightedStacks(IEnumerable<(double Damage, uint Stacks)> damagers)
+    {
+        var list = damagers.Where(d => d.Damage > 0).ToList();
+        var total = list.Sum(d => d.Damage);
+
+        return total <= 0 ? 0 : list.Sum(d => d.Damage * d.Stacks) / total;
+    }
 
     public static uint[] OlthoiNorthCreatureWcids =
     {

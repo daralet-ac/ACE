@@ -7541,6 +7541,22 @@ partial class WorldObject
         }
     }
 
+    public bool ShroudKillXpShared
+    {
+        get => GetProperty(PropertyBool.ShroudKillXpShared) ?? false;
+        set
+        {
+            if (!value)
+            {
+                RemoveProperty(PropertyBool.ShroudKillXpShared);
+            }
+            else
+            {
+                SetProperty(PropertyBool.ShroudKillXpShared, value);
+            }
+        }
+    }
+
     public bool IsPlayerTierChest
     {
         get => GetProperty(PropertyBool.IsPlayerTierChest) ?? false;
