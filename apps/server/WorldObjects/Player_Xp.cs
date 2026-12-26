@@ -1154,7 +1154,11 @@ partial class Player
 
         if (StackableSpellTables.OlthoiNorthCreatureWcids.Contains(enemyWcid.Value))
         {
-            xpBonusMod = (float)GetOlthoiNorthSpellStacks() / 100 + 1;
+            xpBonusMod = 1.0f
+                + (float)(
+                    GetOlthoiNorthSpellStacks()
+                    * PropertyManager.GetDouble("olthoi_debuff_discovery_per_stack").Item
+                );
         }
 
         //Console.WriteLine($"RegionalDebuffBonus: {xpBonusMod}");
