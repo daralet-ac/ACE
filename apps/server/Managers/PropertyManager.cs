@@ -820,6 +820,7 @@ public static class DefaultPropertyManager
         ("frigid_damage", new Property<bool>(true, "if TRUE, players standing on snow terrain above elevation 200 take Frigid damage each heartbeat")),
 
         ("ps_global", new Property<bool>(true, "(non-retail function) if TRUE, portal storms happen in resonance zones that have them. FALSE stops every one")),
+        ("frigid_shrouded_scaling", new Property<bool>(false, "(non-retail function) if TRUE, the frigid air takes the same share of health from a Shrouded player as it would at level 50. See frigid_damage")),
         ("olthoi_supply_adaptive", new Property<bool>(false, "(non-retail function) if TRUE, donations to an Olthoi North camp are worth more when it gets few and less when it gets many. The averages are kept either way")),
         ("sz_global", new Property<bool>(true, "(non-retail function) if TRUE, shroud zones are active in resonance zones that have them. FALSE turns every one off")),
         ("use_cloak_proc_custom_scale", new Property<bool>(false, "if TRUE, cloaks proc at the rates cloak_cooldown_seconds, cloak_max_proc_base, cloak_min_proc_base and cloak_max_proc_damage_percentage set, instead of ACE's own formula (5 second cooldown, 25% top chance, 15% for -200 cloaks). This affects cloaks with any proc, including -200")),
@@ -879,6 +880,7 @@ public static class DefaultPropertyManager
         ("rested_xp_end_level", new Property<long>(50, "(non-retail function) the level a character stops building up rested experience at: from it on nothing more builds up, though what they have still spends. 0 for no end. See rested_xp")),
         ("rested_xp_min_level", new Property<long>(10, "(non-retail function) the level a character starts building up rested experience at: below it nothing builds up, in town or logged out, so new characters bank none. See rested_xp")),
         ("max_level", new Property<long>(275, "Set the max character level.")),
+        ("shrouded_region_free_level", new Property<long>(50, "(non-retail function) the highest level that may enter a Shrouded region without the Shroud. See shrouded_regions")),
         ("soft_level_cap", new Property<long>(50, "Set the 'soft' level cap (current highest possible level of monsters)")),
         ("playtest_starting_level", new Property<long>(0, "Set the starting level for newly created characters. If above 1, also spawns new characters in Hotel Swank.")),
         ("monster_visual_awareness_range", new Property<long>(30, "Set outdoors monster visual range.")),
@@ -982,6 +984,7 @@ public static class DefaultPropertyManager
         ("popup_motd", new Property<string>("", "Popup message of the day")),
         ("proxycheck_api_key", new Property<string>("", "optional proxycheck.io API key used when block_vpn_connections is enabled. Without a key, proxycheck.io allows a limited number of lookups per day")),
         ("server_motd", new Property<string>("", "Server message of the day")),
+        ("shrouded_regions", new Property<string>("", "(non-retail function) the outdoor regions that ask for the Shroud above shrouded_region_free_level, separated by commas: esper, olthoi. Empty for none")),
         ("town_events_unrest", new Property<string>("", "(non-retail function) Every town's unrest for town events, its threshold roll and its cooldown, as JSON, kept by the server (TownEventManager) so a restart doesn't reset them. Set a town's with @townevent unrest rather than editing this")),
         ("town_events_supply", new Property<string>("","(non-retail function) Every town's guard supply for town events, as JSON, kept by the server (TownSupply). Set a town's with @townevent supply rather than editing this")),
         ("log_spell_damage_players", new Property<string>("", "(non-retail function) with log_spell_damage on, only log spell hits cast by or landing on these characters: a comma separated list of character names. Empty logs every spell hit that involves a player")),

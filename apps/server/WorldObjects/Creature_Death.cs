@@ -324,8 +324,10 @@ partial class Creature
             // the player. The player must be <= the monster level OR shrouded.
             else if (ShroudKillXpReward == true)
             {
-                if (topDamager.Player != null && topDamager.Player.Guid == kvp.Key)
+                // Shared: each damager brings their fellowship the XP for their own damage, which adds up to the group's share
+                if (ShroudKillXpShared || (topDamager.Player != null && topDamager.Player.Guid == kvp.Key))
                 {
+                    var shroudXpMod = ShroudKillXpShared ? killXpMod * damagePercent : killXpMod;
                     var monsterLevel = Level ?? 1;
 
                     if (playerDamager.Fellowship != null)
@@ -336,7 +338,7 @@ partial class Creature
 
                             if (memberLevel <= monsterLevel || member.IsShrouded())
                             {
-                                member.EarnShroudKillXp(playerDamager, killXpMod);
+                                member.EarnShroudKillXp(playerDamager, shroudXpMod, WeenieClassId);
                             }
                         }
                     }
@@ -346,7 +348,7 @@ partial class Creature
 
                         if (playerLevel <= monsterLevel || playerDamager.IsShrouded())
                         {
-                            playerDamager.EarnShroudKillXp(playerDamager, killXpMod);
+                            playerDamager.EarnShroudKillXp(playerDamager, shroudXpMod, WeenieClassId);
                         }
                     }
                 }
