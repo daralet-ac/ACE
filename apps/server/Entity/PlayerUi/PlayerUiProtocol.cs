@@ -1,4 +1,7 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
@@ -47,6 +50,22 @@ public static class PlayerUiProtocol
             JsonSerializer.Serialize(payload, omitNulls ? CompactJsonOptions : JsonOptions),
             Interlocked.Increment(ref lastReplyId)
         );
+    }
+
+    /// <summary>
+    /// A long reply (a whole recipe book) with its JSON gzipped, as {"gz":"..."} in base64: a fifth of the chat lines.
+    /// Nulls are left out of it.
+    /// </summary>
+    public static List<string> BuildPackedMessages(string kind, object payload)
+    {
+        using var packed = new MemoryStream();
+
+        using (var gzip = new GZipStream(packed, CompressionLevel.Optimal))
+        {
+            JsonSerializer.Serialize(gzip, payload, CompactJsonOptions);
+        }
+
+        return BuildMessages(kind, new PlayerUiPacked(Convert.ToBase64String(packed.ToArray())));
     }
 
     public static List<string> BuildMessages(string kind, string json, int replyId)

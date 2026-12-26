@@ -147,8 +147,18 @@ public static class PlayerUiCorpseData
             RollQuality(item),
             // the item's own Use text (the world database's), without what appraisal adds after it (AppraiseInfo's
             // _extraPropertiesText), which the plugin's item lines show already
-            item.Use ?? ""
+            item.Use ?? "",
+            FoundRecipeCopy(item),
+            PlayerUiCraftedLines.Of(item)
         );
+    }
+
+    /// <summary>What a found recipe teaches; null for any other item.</summary>
+    private static PlayerUiFoundRecipeCopy FoundRecipeCopy(WorldObject item)
+    {
+        return item is FoundRecipe { Quality: { } quality } recipe
+            ? new PlayerUiFoundRecipeCopy(recipe.WeenieClassId, quality, recipe.Trait.ToString(), (int)recipe.TeachesSkill)
+            : null;
     }
 
     /// <summary>

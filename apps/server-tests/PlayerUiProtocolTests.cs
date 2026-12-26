@@ -327,7 +327,9 @@ public class PlayerUiProtocolTests
         var listing = new ACE.MarketApi.MarketListing { WeaponTime = 40, AttacksPerSecond = 0.8 };
         var item = new PlayerUiCorpseItem(
             5, "Axe", 1, 100, 50, true, false, "Iron", 6.5, listing,
-            new() { ["Bonus to Attack Skill"] = 0.75 }
+            new() { ["Bonus to Attack Skill"] = 0.75 },
+            FoundRecipe: new PlayerUiFoundRecipeCopy(7, 60, "Thrifty", 26),
+            Crafted: ["Honed Edge: +2% critical chance"]
         );
 
         var json = PlayerUiProtocol.BuildMessages("describe", new[] { item }, omitNulls: true).JoinedJson();
@@ -335,6 +337,8 @@ public class PlayerUiProtocolTests
         // the plugin finds each quality by the stat's name, so the names must not be camelCased like the fields
         StringAssert.Contains(json, "\"rollQuality\":{\"Bonus to Attack Skill\":0.75}");
         StringAssert.Contains(json, "\"weaponTime\":40");
+        StringAssert.Contains(json, "\"foundRecipe\":{\"wcid\":7,\"quality\":60,\"trait\":\"Thrifty\",\"skill\":26}");
+        StringAssert.Contains(json, "\"crafted\":[\"Honed Edge: \\u002B2% critical chance\"]");
         StringAssert.Contains(json, "\"attacksPerSecond\":0.8");
 
         // false isn't a null, so it's sent: the plugin reads a missing one as an older server's

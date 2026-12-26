@@ -1112,6 +1112,11 @@ public class EmoteManager
 
                 if (questTarget != null)
                 {
+                    if (questTarget is Player tradeStudent && TradeSkillLimit.IsTradeSkillQuest(emote.Message))
+                    {
+                        tradeStudent.SyncTradeSkillQuest();
+                    }
+
                     // Do normal Emote Checks for the quest and solves
                     var hasQuest = questTarget.QuestManager.HasQuest(emote.Message);
                     var canSolve = questTarget.QuestManager.CanSolve(emote.Message);
@@ -1173,6 +1178,11 @@ public class EmoteManager
 
                 if (questTarget != null)
                 {
+                    if (questTarget is Player tradePlayer && TradeSkillLimit.IsTradeSkillQuest(emote.Message))
+                    {
+                        tradePlayer.SyncTradeSkillQuest();
+                    }
+
                     var questSolves = questTarget.QuestManager.HasQuestSolves(emote.Message, emote.Min, emote.Max);
 
                     ExecuteEmoteSet(
@@ -2567,7 +2577,10 @@ public class EmoteManager
 
                 if (player != null)
                 {
-                    var trainedSuccessfully = player.TrainSkill((Skill)emote.Stat, 0);
+                    var withinLimit =
+                        !player.IsTradeSkill((Skill)emote.Stat)
+                        || TradeSkillLimit.CanTrainAnother(player.GetTrainedTradeSkillCount());
+                    var trainedSuccessfully = withinLimit && player.TrainSkill((Skill)emote.Stat, 0);
 
                     if (trainedSuccessfully)
                     {

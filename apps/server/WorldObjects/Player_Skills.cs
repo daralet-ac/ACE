@@ -269,6 +269,18 @@ partial class Player
     /// </summary>
     public bool HandleActionTrainSkill(Skill skill, int creditsSpent)
     {
+        // trade skills are taught by the trainers, who keep to the limit; the skill panel would go round it
+        if (IsTradeSkill(skill))
+        {
+            Session.Network.EnqueueSend(
+                new GameMessageSystemChat(
+                    $"{((NewSkillNames)skill).ToSentence()} is a trade skill, and can only be learned from its trainer.",
+                    ChatMessageType.Advancement
+                )
+            );
+            return false;
+        }
+
         if (creditsSpent > AvailableSkillCredits)
         {
             _log.Error(
@@ -474,18 +486,7 @@ partial class Player
             // CUSTOM - Trade Skills - Handle Quest Stamps on Untrain
             if (IsTradeSkill(skill))
             {
-                if (QuestManager.HasQuest("TradeSkill"))
-                {
-                    var solves = QuestManager.GetCurrentSolves("TradeSkill");
-                    if (solves == 1)
-                    {
-                        QuestManager.Erase("TradeSkill");
-                    }
-                    else
-                    {
-                        QuestManager.Decrement("TradeSkill");
-                    }
-                }
+                SyncTradeSkillQuest();
             }
         }
 
@@ -1353,7 +1354,12 @@ partial class Player
         {
             creatureSkill.AdvancementClass = SkillAdvancementClass.Untrained;
             creatureSkill.InitLevel = 0;
-            AvailableSkillCredits += skillBase.TrainedCost;
+
+            // the trainers teach trade skills for no credits, so there are none to give back
+            if (!IsTradeSkill(skill))
+            {
+                AvailableSkillCredits += skillBase.TrainedCost;
+            }
         }
 
         if (refund)

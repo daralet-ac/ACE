@@ -71,6 +71,23 @@ public class WorldDatabase
     }
 
     /// <summary>
+    /// Returns the classId and value of every weenie with the given int property.
+    /// Used to find the Recipe Books (RecipeBookSkill) without hardcoding their WCIDs.
+    /// </summary>
+    public virtual List<(uint ClassId, int Value)> GetWeenieClassIdsByInt(PropertyInt property)
+    {
+        using (var context = new WorldDbContext())
+        {
+            return context
+                .WeeniePropertiesInt.Where(p => p.Type == (ushort)property)
+                .Select(p => new { p.ObjectId, p.Value })
+                .ToList()
+                .Select(p => (p.ObjectId, p.Value))
+                .ToList();
+        }
+    }
+
+    /// <summary>
     /// This will populate all sub collections except the following: LandblockInstances, PointsOfInterest
     /// </summary>
     public virtual Weenie GetWeenie(WorldDbContext context, uint weenieClassId)
