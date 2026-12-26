@@ -496,7 +496,7 @@ partial class Creature
 
     public int GetGearMaxHealth()
     {
-        return GetEquippedAndActivatedItemRatingSum(PropertyInt.GearMaxHealth);
+        return GetEquippedAndActivatedItemRatingSum(PropertyInt.GearMaxHealth) + Infusion.GetMaxHealth(this);
     }
 
     public int GetPKDamageRating()

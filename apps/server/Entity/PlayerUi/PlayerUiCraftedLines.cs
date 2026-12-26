@@ -16,7 +16,8 @@ internal static class PlayerUiCraftedLines
     /// <summary>A line each, "name: what it does", or null when there's nothing, so the reply leaves it out.</summary>
     public static List<string> Of(WorldObject item)
     {
-        var text = WeaponTreatment.GetAppraisalText(item) + ArmorTreatment.GetAppraisalProperty(item)?.Description;
+        var text = WeaponTreatment.GetAppraisalText(item) + ArmorTreatment.GetAppraisalProperty(item)?.Description
+            + Infusion.GetAppraisalProperty(item)?.Description;
 
         var imbue = JewelryImbues.GetImbue(item);
         if (imbue != JewelryImbue.None)

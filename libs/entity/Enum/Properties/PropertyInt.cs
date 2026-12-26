@@ -1436,6 +1436,11 @@ public enum PropertyInt : ushort
     [AssessmentProperty]
     Tier = 560,
 
+    /// <summary>
+    /// On a swarm venom, Frigid Shard or Rime Core, and on an item infused with one: which one (InfusionKind). One per item, for good.
+    /// </summary>
+    InfusionKind = 561,
+
     PCAPRecordedAutonomousMovement = 8007,
     PCAPRecordedMaxVelocityEstimated = 8030,
     PCAPRecordedPlacement = 8041,
