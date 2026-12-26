@@ -84,9 +84,11 @@ partial class Player
     /// </summary>
     /// <param name="playerEarner">The player who killed the creature. Only nearby fellows receive xp.</param>
     /// <param name="killXpMod">The xpModBonus generated from the creature's archetype stats.</param>
+    /// <param name="creatureWcid">The creature, for the bonus of regional debuffs (Olthoi North)</param>
     public void EarnShroudKillXp(
         Player playerEarner,
-        double killXpMod
+        double killXpMod,
+        uint? creatureWcid = null
     )
     {
         var softLevelCap = PropertyManager.GetLong("soft_level_cap").Item;
@@ -104,7 +106,7 @@ partial class Player
 
         var overSoftCapPenalty = GetOverlevelPenalty(effectivePlayerLevel);
 
-        var xp = (long)(baseXp * killXpMod * distanceScalar * fellowSharePercent * overSoftCapPenalty);
+        var xp = (long)(baseXp * killXpMod * distanceScalar * fellowSharePercent * overSoftCapPenalty * GetRegionalDebuffBonus(creatureWcid));
 
         GrantXP(xp, XpType.Quest, ShareType.None);
     }
@@ -1152,7 +1154,11 @@ partial class Player
 
         if (StackableSpellTables.OlthoiNorthCreatureWcids.Contains(enemyWcid.Value))
         {
-            xpBonusMod = (float)GetOlthoiNorthSpellStacks() / 100 + 1;
+            xpBonusMod = 1.0f
+                + (float)(
+                    GetOlthoiNorthSpellStacks()
+                    * PropertyManager.GetDouble("olthoi_debuff_discovery_per_stack").Item
+                );
         }
 
         //Console.WriteLine($"RegionalDebuffBonus: {xpBonusMod}");
