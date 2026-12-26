@@ -4716,22 +4716,39 @@ partial class Player
             (sourceStack.Spell2 != targetStack.Spell2) ||
             (sourceStack.BoostValue != targetStack.BoostValue))
         {
-            Session.Network.EnqueueSend(
-                new GameEventInventoryServerSaveFailed(
-                    Session,
-                    mergeFromGuid,
-                    WeenieError.YouCannotMergeDifferentStacks
-                )
-            );
-            // Redirect to a regular move so the source lands at the target's slot.
+            // Different stacks: move the source next to the target instead of merging. No refusal is sent first, as the
+            // move answers the client itself, and looting plugins take a refusal as a failed pickup and send it again.
+            var targetContainer = targetFoundInContainer ?? targetStackRootOwner as Container;
+            if (targetContainer == null)
+            {
+                Session.Network.EnqueueSend(
+                    new GameEventInventoryServerSaveFailed(
+                        Session,
+                        mergeFromGuid,
+                        WeenieError.YouCannotMergeDifferentStacks
+                    )
+                );
+                return;
+            }
+
             // Passing targetStack.PlacementPosition is safe: TryAddToInventory increments every
             // existing item whose PlacementPosition >= that value before inserting the new item,
             // so the target stack naturally shifts one slot higher rather than conflicting.
-            var targetContainer = targetFoundInContainer ?? targetStackRootOwner as Container;
-            if (targetContainer != null)
+            var placement = targetStack.PlacementPosition ?? 0;
+
+            // The client chose this pack for a merge, which needs no free slot, but a move does
+            if (
+                targetStackRootOwner == this
+                && sourceStack.Container != targetContainer
+                && targetContainer.GetFreeInventorySlots(false) <= 0
+                && FindPackWithRoom(sourceStack) is { } packWithRoom
+            )
             {
-                HandleActionPutItemInContainer(mergeFromGuid, targetContainer.Guid.Full, targetStack.PlacementPosition ?? 0);
+                targetContainer = packWithRoom;
+                placement = 0;
             }
+
+            HandleActionPutItemInContainer(mergeFromGuid, targetContainer.Guid.Full, placement);
             return;
         }
 
