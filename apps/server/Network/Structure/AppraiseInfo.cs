@@ -902,6 +902,7 @@ public class AppraiseInfo
         SetArmorTemperingUseLongText(wo);
         SetWardTemperingUseLongText(wo);
         SetArmorTreatmentUseLongText(wo);
+        SetInfusionUseLongText(wo);
         SetCriticalResistanceUseLongText(wo);
         SetCriticalDamageResistanceUseLongText(wo);
         SetAttuneOnEquipUseLongText(wo);
@@ -2044,6 +2045,23 @@ public class AppraiseInfo
     private void SetArmorTreatmentUseLongText(WorldObject wo)
     {
         var property = ArmorTreatment.GetAppraisalProperty(wo);
+
+        if (property == null)
+        {
+            return;
+        }
+
+        _additionalPropertiesList.Add(property.Value.Name);
+        _hasAdditionalProperties = true;
+        _additionalPropertiesLongDescriptionsText += property.Value.Description;
+    }
+
+    /// <summary>
+    /// A swarm venom, Frigid Shard or Rime Core the item is infused with, listed like an imbue
+    /// </summary>
+    private void SetInfusionUseLongText(WorldObject wo)
+    {
+        var property = Infusion.GetAppraisalProperty(wo);
 
         if (property == null)
         {
