@@ -633,6 +633,12 @@ public enum PropertyFloat : ushort
     /// On a player: when the Deep Well jewelry imbue can restore mana again (unix time). Saved.
     /// </summary>
     DeepWellReadyAt = 20061,
+
+    /// <summary>
+    /// On something warm, like a lit brazier: how close a player has to be for the frigid air not to hurt. Damage dealt from
+    /// there earns no height bonus. See EsperMountains.
+    /// </summary>
+    WarmthRadius = 20062,
 }
 
 public static class PropertyFloatExtensions

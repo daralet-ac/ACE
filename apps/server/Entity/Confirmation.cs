@@ -204,6 +204,9 @@ public class Confirmation_CraftInteration : Confirmation
             case WeenieType.Infusion:
                 Infusion.UseObjectOnTarget(player, source, target, true);
                 break;
+            case WeenieType.StasisShard:
+                StasisShard.UseObjectOnTarget(player, source, target, true);
+                break;
             case WeenieType.TailoringKit:
                 TailoringKit.UseObjectOnTarget(player, source, target, true);
                 break;

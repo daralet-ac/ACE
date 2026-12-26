@@ -653,6 +653,8 @@ public static class WorldManager
 
         TownEventManager.Tick();
 
+        EsperMountains.Tick();
+
         HouseManager.Tick();
         ResonanceManager.Tick(Timers.PortalYearTicks);
         ServerPerformanceMonitor.RegisterEventEnd(ServerPerformanceMonitor.MonitorType.UpdateGameWorld_Entire);

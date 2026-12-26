@@ -1163,7 +1163,7 @@ partial class Player
 
         //Console.WriteLine($"RegionalDebuffBonus: {xpBonusMod}");
 
-        return xpBonusMod;
+        return xpBonusMod * GetFrostbiteXpBonus();
     }
 
     /// <summary>

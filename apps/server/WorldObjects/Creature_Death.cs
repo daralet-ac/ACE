@@ -48,6 +48,11 @@ partial class Creature
     private double FrigidBonus = 1.0;
 
     /// <summary>
+    /// The height FrigidBonus comes from: where the creature spawned
+    /// </summary>
+    private float FrigidHeight = EsperMountains.ColdHeight;
+
+    /// <summary>
     /// Called when a monster or player dies, in conjunction with Die()
     /// </summary>
     /// <param name="lastDamager">The last damager that landed the death blow</param>
@@ -292,6 +297,8 @@ partial class Creature
             {
                 continue;
             }
+
+            playerDamager.OnMountainKill(kvp.Value.ColdShare > 0);
 
             var totalDamage = kvp.Value.TotalDamage;
 
@@ -1044,9 +1051,11 @@ partial class Creature
 
             // FrigidBonus increases lootqualitymod.
             // Strong diminishing returns, cap of 0.5 at FrigidBonus = 5.0
-            if (FrigidBonus > 1.0f)
+            var paidFrigidBonus = GetPaidFrigidBonus();
+
+            if (paidFrigidBonus > 1.0f)
             {
-                var fullFrigidBonus = (float)Math.Sqrt((FrigidBonus - 1.0f) / 4.0f) * 0.5f;
+                var fullFrigidBonus = (float)Math.Sqrt((paidFrigidBonus - 1.0f) / 4.0f) * 0.5f;
                 var frigidQualityBonus = (1.0f - deathTreasure.LootQualityMod) * fullFrigidBonus;
                 deathTreasure.LootQualityMod = Math.Min(1.0f, deathTreasure.LootQualityMod + frigidQualityBonus);
             }
@@ -1120,6 +1129,23 @@ partial class Creature
             }
         }
 
+        else if (GetProperty(PropertyBool.DropsCreaturePart) ?? false)
+        {
+            var part = RollCreaturePart();
+
+            if (part != null)
+            {
+                if (corpse != null)
+                {
+                    corpse.TryAddToInventory(part);
+                }
+                else
+                {
+                    droppedItems.Add(part);
+                }
+            }
+        }
+
         // move wielded treasure over, which also should include Wielded objects not marked for destroy on death.
         // allow server operators to configure this behavior due to errors in createlist post 16py data
         var dropFlags = PropertyManager.GetBool("creatures_drop_createlist_wield").Item
@@ -1173,9 +1199,20 @@ partial class Creature
                 SpellStackBonus = GetSpellStackBonus(killer);
             }
 
-            var frigidDropBonus =  (float)(1.0f + (FrigidBonus - 1) * 2.0f);
+            var frigidDropBonus = (float)(1.0f + (GetPaidFrigidBonus() - 1) * 2.0f);
 
-            var dropRateBonus = 1.0f + (SpellStackBonus - 1.0f) + (frigidDropBonus - 1.0f);
+            var dropRateBonus =
+                1.0f + (SpellStackBonus - 1.0f) + (frigidDropBonus - 1.0f) + GetFrostbiteDropBonus(killer);
+
+            // players who should have the Shroud here earn no relics, also below the line
+            if (
+                killer?.Player != null
+                && ShroudedRegions.IsOn(ShroudedRegions.Esper)
+                && killer.Player.NeedsShroudInRegions()
+            )
+            {
+                createList.RemoveAll(i => i.WeenieClassId == EsperMountains.GeliditeRelicWcid);
+            }
 
             var selected = new List<PropertiesCreateList>();
             selected = CreateListSelect(createList, dropRateBonus);
@@ -1377,6 +1414,24 @@ partial class Creature
         0x596B, // Gauntlet Staging Area (All Societies)
     };
 
+    /// <summary>
+    /// One crafting material for a creature without a death treasure (DropsCreaturePart), or null
+    /// </summary>
+    private WorldObject RollCreaturePart()
+    {
+        if (
+            !AnimalPartsWcids.GetsBonusPart(CreatureType)
+            || ThreadSafeRandom.Next(0.0f, 1.0f) >= PropertyManager.GetDouble("creature_part_bonus_chance").Item
+        )
+        {
+            return null;
+        }
+
+        var part = AnimalPartsWcids.Roll(Tier ?? AnimalPartsWcids.GetTierFromLevel(Level ?? 1), CreatureType);
+
+        return WorldObjectFactory.CreateNewWorldObject((uint)part);
+    }
+
     private float GetSpellStackBonus(DamageHistoryInfo killer)
     {
         if (
@@ -1388,17 +1443,8 @@ partial class Creature
         }
 
         var player = killer.Player;
-        var fellows = player.Fellowship?.GetFellowshipMembers();
-
-        // everyone in the killer's fellowship who hurt it, pets counting for their owners
-        var damagers = DamageHistory
-            .TotalDamage.Values.Select(info => (Player: info.TryGetPlayerOrOwner(), info.TotalDamage))
-            .Where(d =>
-                d.Player != null
-                && d.TotalDamage > 0
-                && (d.Player.Guid == player.Guid || (fellows?.ContainsKey(d.Player.Guid.Full) ?? false))
-            )
-            .Select(d => ((double)d.TotalDamage, d.Player.GetOlthoiNorthSpellStacks()))
+        var damagers = GetFellowDamagers(player)
+            .Select(d => ((double)d.Info.TotalDamage, d.Player.GetOlthoiNorthSpellStacks()))
             .ToList();
 
         var stacks =
@@ -1407,6 +1453,89 @@ partial class Creature
                 : player.GetOlthoiNorthSpellStacks();
 
         return 1.0f + (float)(stacks * PropertyManager.GetDouble("olthoi_debuff_discovery_per_stack").Item);
+    }
+
+    /// <summary>
+    /// Everyone in the killer's fellowship who hurt this creature, pets counting for their owners
+    /// </summary>
+    private IEnumerable<(Player Player, DamageHistoryInfo Info)> GetFellowDamagers(Player killer)
+    {
+        var fellows = killer.Fellowship?.GetFellowshipMembers();
+
+        return DamageHistory
+            .TotalDamage.Values.Select(info => (Player: info.TryGetPlayerOrOwner(), Info: info))
+            .Where(d =>
+                d.Player != null
+                && d.Info.TotalDamage > 0
+                && (d.Player.Guid == killer.Guid || (fellows?.ContainsKey(d.Player.Guid.Full) ?? false))
+            );
+    }
+
+    /// <summary>
+    /// Keeps how high the player stood when they hurt this creature. A pet's damage counts for where its owner stands.
+    /// </summary>
+    public void OnDamagePlaced(DamageHistoryInfo info, uint amount)
+    {
+        // nothing is asked of a player's place where there is no cold
+        if (this is Player || (FrigidBonus <= 1.0 && !IsOnEsperMountain))
+        {
+            return;
+        }
+
+        var player = info.TryGetPlayerOrOwner();
+
+        if (player == null)
+        {
+            return;
+        }
+
+        var barred = ShroudedRegions.IsOn(ShroudedRegions.Esper) && player.NeedsShroudInRegions();
+        var height = barred ? EsperMountains.ColdHeight : player.GetPaidHeight();
+
+        info.AddPlace(amount, EsperMountains.GetPaidShare(height, FrigidHeight), height > EsperMountains.ColdHeight);
+    }
+
+    private bool IsOnEsperMountain =>
+        InstanceId == Landblock.PersistentInstance
+        && Location != null
+        && ShroudedRegions.Esper.Contains(Location.LandblockId.Landblock);
+
+    /// <summary>
+    /// The height bonus this kill pays. With frigid_pay_by_place on, each hit pays for the lower of where the creature spawned
+    /// and where the player stood. The creature is as tough as at its own height either way.
+    /// </summary>
+    private double GetPaidFrigidBonus()
+    {
+        if (FrigidBonus <= 1.0 || !PropertyManager.GetBool("frigid_pay_by_place").Item)
+        {
+            return FrigidBonus;
+        }
+
+        var share = EsperMountains.GetWeightedShare(
+            DamageHistory
+                .TotalDamage.Values.Where(info => info.TryGetPlayerOrOwner() != null)
+                .Select(info => ((double)info.TotalDamage, info.PaidShare))
+        );
+
+        return 1.0 + (FrigidBonus - 1.0) * share;
+    }
+
+    /// <summary>
+    /// What the fellowship's Frostbite adds to this creature's drops: only for damage dealt from the cold
+    /// </summary>
+    private float GetFrostbiteDropBonus(DamageHistoryInfo killer)
+    {
+        if (killer is not { IsPlayer: true } || !IsOnEsperMountain)
+        {
+            return 0.0f;
+        }
+
+        var stacks = EsperMountains.GetWeightedShare(
+            GetFellowDamagers(killer.Player)
+                .Select(d => ((double)d.Info.TotalDamage, d.Info.ColdShare * d.Player.GetFrostbiteStacks()))
+        );
+
+        return (float)(stacks * PropertyManager.GetDouble("esper_frostbite_discovery_per_stack").Item);
     }
 
     private void OnDeath_HandleTownAttunement(DamageHistoryInfo lastDamager)

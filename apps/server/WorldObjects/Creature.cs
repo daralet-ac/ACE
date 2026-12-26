@@ -325,6 +325,7 @@ public partial class Creature : Container
                 const double frigidScalingFactor = 0.001;
 
                 FrigidBonus = 1.0 + (Location.PositionZ - frigidElevationBase) * frigidScalingFactor * esperMountainsMultiplier;
+                FrigidHeight = Location.PositionZ;
                 toughness *= FrigidBonus;
                 lethality *= FrigidBonus;
 

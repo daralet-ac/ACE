@@ -126,6 +126,25 @@ public class AnimalPartsWcidsTests
     }
 
     [TestMethod]
+    public void Knath_DropSinew()
+    {
+        CollectionAssert.AreEqual(
+            new[] { AnimalPartFamily.BeastSinew },
+            System.Linq.Enumerable.ToArray(AnimalPartsWcids.GetFamilies(CreatureType.Knathtead))
+        );
+        Assert.IsTrue(AnimalPartsWcids.GetsBonusPart(CreatureType.Knathtead));
+    }
+
+    [TestMethod]
+    public void TierFollowsLevel()
+    {
+        Assert.AreEqual(0, AnimalPartsWcids.GetTierFromLevel(9));
+        Assert.AreEqual(4, AnimalPartsWcids.GetTierFromLevel(48));
+        Assert.AreEqual(5, AnimalPartsWcids.GetTierFromLevel(50));
+        Assert.AreEqual(7, AnimalPartsWcids.GetTierFromLevel(126));
+    }
+
+    [TestMethod]
     public void Contains_KnowsEveryPart()
     {
         Assert.IsTrue(AnimalPartsWcids.Contains(WeenieClassName.wing_gossamer));

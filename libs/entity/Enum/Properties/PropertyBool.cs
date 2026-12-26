@@ -431,6 +431,12 @@ public enum PropertyBool : ushort
     ArenaGear = 196,
 
     /// <summary>
+    /// On a creature with no death treasure: it can still drop one crafting material of its kind, at creature_part_bonus_chance
+    /// and its own tier
+    /// </summary>
+    DropsCreaturePart = 198,
+
+    /// <summary>
     /// On something thrown: a hit does no damage but counts, like a snowball. See SnowballHit.
     /// </summary>
     HarmlessHit = 199,
