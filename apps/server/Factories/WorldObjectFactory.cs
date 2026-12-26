@@ -197,6 +197,8 @@ public static class WorldObjectFactory
                 return new ArmorTreatment(weenie, guid);
             case WeenieType.Infusion:
                 return new Infusion(weenie, guid);
+            case WeenieType.StasisShard:
+                return new StasisShard(weenie, guid);
             case WeenieType.FoundRecipe:
                 return new FoundRecipe(weenie, guid);
             case WeenieType.WeaponRelic:
@@ -370,6 +372,8 @@ public static class WorldObjectFactory
                 return new ArmorTreatment(biota);
             case WeenieType.Infusion:
                 return new Infusion(biota);
+            case WeenieType.StasisShard:
+                return new StasisShard(biota);
             case WeenieType.FoundRecipe:
                 return new FoundRecipe(biota);
             case WeenieType.WeaponRelic:

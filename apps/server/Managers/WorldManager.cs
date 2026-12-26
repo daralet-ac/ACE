@@ -653,6 +653,7 @@ public static class WorldManager
 
         TownEventManager.Tick();
 
+        EsperMountains.Tick();
         OlthoiAssaultManager.Tick();
 
         HouseManager.Tick();

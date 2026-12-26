@@ -127,8 +127,10 @@ public static partial class ShroudedRegions
     {
         var region = position == null ? null : Find(position.LandblockId);
 
-        return region != null && IsOn(region, PropertyManager.GetString("shrouded_regions").Item) ? region : null;
+        return region != null && IsOn(region) ? region : null;
     }
+
+    public static bool IsOn(ShroudedRegion region) => IsOn(region, PropertyManager.GetString("shrouded_regions").Item);
 
     /// <param name="setting">The keys of the regions that are on, with commas between them</param>
     public static bool IsOn(ShroudedRegion region, string setting) =>

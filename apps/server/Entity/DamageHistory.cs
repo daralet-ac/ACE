@@ -115,6 +115,11 @@ public class DamageHistory
 
         AddInternal(attacker, amount);
 
+        if (TotalDamage.TryGetValue(attacker.Guid, out var info))
+        {
+            Creature.OnDamagePlaced(info, amount);
+        }
+
         Creature.OnHealthUpdate();
 
         TownEventManager.OnDamage(Creature, attacker, amount);

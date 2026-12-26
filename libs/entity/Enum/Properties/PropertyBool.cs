@@ -431,6 +431,12 @@ public enum PropertyBool : ushort
     ArenaGear = 196,
 
     /// <summary>
+    /// On a creature with no death treasure: it can still drop one crafting material of its kind, at creature_part_bonus_chance
+    /// and its own tier
+    /// </summary>
+    DropsCreaturePart = 198,
+
+    /// <summary>
     /// With ShroudKillXpReward: every group that hurt the creature gets the XP for its share of the damage, not only the group
     /// of whoever dealt the most. For creatures outdoors, where several groups can be on one.
     /// </summary>

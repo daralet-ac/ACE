@@ -13,6 +13,28 @@ public class DamageHistoryInfo
 
     public float TotalDamage;
 
+    // damage as it was dealt, which healing doesn't shrink, to know what share of it was dealt how high (EsperMountains)
+    private double _dealt;
+    private double _dealtPaid;
+    private double _dealtInCold;
+
+    /// <summary>
+    /// The share of the creature's height bonus this damage earned, 0 to 1
+    /// </summary>
+    public double PaidShare => _dealt > 0 ? _dealtPaid / _dealt : 0;
+
+    /// <summary>
+    /// The share of this damage that was dealt from the cold, 0 to 1
+    /// </summary>
+    public double ColdShare => _dealt > 0 ? _dealtInCold / _dealt : 0;
+
+    public void AddPlace(double amount, double paidShare, bool inCold)
+    {
+        _dealt += amount;
+        _dealtPaid += amount * paidShare;
+        _dealtInCold += inCold ? amount : 0;
+    }
+
     public readonly WeakReference<Player> PetOwner;
 
     public readonly WeakReference<Player> HotspotOwner;

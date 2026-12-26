@@ -577,6 +577,18 @@ public class SigilTrinket : WorldObject
         }
     }
 
+    /// <summary>
+    /// Fills it up, away from a menhir ring. Its ring bonus stays as it is.
+    /// </summary>
+    public void RechargeFully(Player player)
+    {
+        Structure = MaxStructure;
+
+        player?.Session.Network.EnqueueSend(
+            new GameMessagePublicUpdatePropertyInt(this, PropertyInt.Structure, Structure ?? 0)
+        );
+    }
+
     private void ResetSigilTrinketBonusStat()
     {
         GearCrit = 0;

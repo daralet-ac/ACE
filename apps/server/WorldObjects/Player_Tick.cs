@@ -258,6 +258,11 @@ partial class Player
             return;
         }
 
+        if (IsWarm)
+        {
+            return;
+        }
+
         // _log.Information(
         //     "[FRIGID] {Name} is near snow/ice terrain (within 50 units) at cell {CellID:X8}, elevation {Elevation:F1}",
         //     Name,
@@ -290,6 +295,10 @@ partial class Player
             //    Name,
             //    rawDamage
             //);
+        }
+        else
+        {
+            rawDamage *= EsperMountains.GetColdMod();
         }
 
         // Apply percentage reduction from equipped gear
@@ -435,6 +444,7 @@ partial class Player
 
         HandleBuildUpEffects();
 
+        UpdateColdHeight(currentUnixTime);
         CheckFrigidDamage();
 
         LifestoneProtectionTick();
