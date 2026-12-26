@@ -91,7 +91,9 @@ public partial class DamageEvent
     {
         _damageModifiers.Power = powerMod ?? _attacker.GetPowerMod(Weapon);
         _damageModifiers.Attribute = _attacker.GetAttributeMod(Weapon, false);
-        _damageModifiers.Slayer = WorldObject.GetWeaponCreatureSlayerModifier(Weapon, _attacker, _defender);
+        _damageModifiers.Slayer =
+            WorldObject.GetWeaponCreatureSlayerModifier(Weapon, _attacker, _defender)
+            * OlthoiBuffs.GetDamageMod(_attacker, _defender);
         _damageModifiers.DamageRating = Creature.GetPositiveRatingMod(_attacker.GetDamageRating());
         _damageModifiers.DualWield = GetDualWieldDamageBonus(_playerAttacker, _defender);
         _damageModifiers.TwoHandedCombat = GetTwohandedCombatDamageBonus(_playerAttacker, _defender);

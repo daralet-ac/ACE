@@ -521,7 +521,7 @@ public class EnchantmentManager
         var toRemove = WorldObject
             .Biota.PropertiesEnchantmentRegistry.Clone(WorldObject.BiotaDatabaseLock)
             .Where(i =>
-                i.Duration != -1 && i.SpellId <= short.MaxValue && !DeathPersistentSpellCategory(i.SpellCategory)
+                i.Duration != -1 && i.SpellId <= short.MaxValue && !IsDeathPersistent(i)
             )
             .ToList();
 
@@ -542,7 +542,7 @@ public class EnchantmentManager
                 !i.StatModType.HasFlag(EnchantmentTypeFlags.Beneficial)
                 && i.Duration != -1
                 && i.SpellId <= short.MaxValue
-                && !DeathPersistentSpellCategory(i.SpellCategory)
+                && !IsDeathPersistent(i)
             )
             .ToList();
 
@@ -2170,6 +2170,9 @@ public class EnchantmentManager
 
         return totalDamage / numTicks;
     }
+
+    private bool IsDeathPersistent(PropertiesEnchantmentRegistry entry) =>
+        DeathPersistentSpellCategory(entry.SpellCategory) || OlthoiBuffs.IsDeathPersistent(entry.SpellId);
 
     public bool DeathPersistentSpellCategory(SpellCategory spellCategory)
     {
