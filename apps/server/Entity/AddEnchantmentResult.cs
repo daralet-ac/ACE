@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using ACE.Entity.Enum;
 using ACE.Entity.Models;
+using ACE.Server.Factories.Tables;
 using ACE.Server.WorldObjects;
 using ACE.Server.WorldObjects.Managers;
 
@@ -93,12 +94,24 @@ public class AddEnchantmentResult
                     {
                         if (!stackAdded)
                         {
-                            // Increase buff effect additively by +100%, before refreshing
-                            var statIncrement = Math.Round(1 - spell.StatModVal, 2);
-                            entry.StatModValue = (float)Math.Round(entry.StatModValue - statIncrement, 2);
-                            entryStatModValue = entry.StatModValue;
-
                             entry.SpellStacks++;
+
+                            if (StackableSpellTables.IsCompounding((SpellId)spell.Id))
+                            {
+                                // each stack takes its share of what the last one left
+                                entry.StatModValue = StackableSpellTables.CompoundedStatMod(
+                                    spell.StatModVal,
+                                    entry.SpellStacks
+                                );
+                            }
+                            else
+                            {
+                                // Increase buff effect additively by +100%, before refreshing
+                                var statIncrement = Math.Round(1 - spell.StatModVal, 2);
+                                entry.StatModValue = (float)Math.Round(entry.StatModValue - statIncrement, 2);
+                            }
+
+                            entryStatModValue = entry.StatModValue;
                             spellStacks = entry.SpellStacks;
 
                             stackAdded = true;

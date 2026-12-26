@@ -386,7 +386,9 @@ partial class Creature
             case ResistanceType.Cold:
                 return (ResistCold ?? 1.0) * GetResistanceMod(DamageType.Cold, attacker, weapon, weaponResistanceMod);
             case ResistanceType.Acid:
-                return (ResistAcid ?? 1.0) * GetResistanceMod(DamageType.Acid, attacker, weapon, weaponResistanceMod);
+                return (ResistAcid ?? 1.0)
+                    * GetResistanceMod(DamageType.Acid, attacker, weapon, weaponResistanceMod)
+                    * Infusion.GetAcidDamageMod(this);
             case ResistanceType.Electric:
                 return (ResistElectric ?? 1.0) * GetResistanceMod(DamageType.Electric, attacker, weapon, weaponResistanceMod);
             case ResistanceType.Nether:

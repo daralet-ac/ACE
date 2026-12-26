@@ -309,6 +309,12 @@ partial class Player
             return;
         }
 
+        // last, so protection is worth as much as it is at level 50
+        if (PropertyManager.GetBool("frigid_shrouded_scaling").Item && IsShrouded())
+        {
+            rawDamage *= LevelScaling.GetFrigidDamageScalar(Level ?? 1);
+        }
+
         var damage = (int)Math.Ceiling(rawDamage);
 
         //_log.Information(
@@ -476,6 +482,7 @@ partial class Player
 
         base.Heartbeat(currentUnixTime);
         ResonanceManager.Zones?.TryHandlePlayer(this, currentUnixTime);
+        ShroudedRegionTick(currentUnixTime);
     }
 
     public static float MaxSpeed = 50;

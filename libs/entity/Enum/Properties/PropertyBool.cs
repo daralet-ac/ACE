@@ -436,6 +436,12 @@ public enum PropertyBool : ushort
     /// </summary>
     DropsCreaturePart = 198,
 
+    /// <summary>
+    /// With ShroudKillXpReward: every group that hurt the creature gets the XP for its share of the damage, not only the group
+    /// of whoever dealt the most. For creatures outdoors, where several groups can be on one.
+    /// </summary>
+    ShroudKillXpShared = 197,
+
     /* custom */
     LinkedPortalOneSummon = 9001,
     LinkedPortalTwoSummon = 9002,
