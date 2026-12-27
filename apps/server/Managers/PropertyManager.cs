@@ -904,6 +904,7 @@ public static class DefaultPropertyManager
         ("esper_fire_13_minutes", new Property<long>(0, "(non-retail function) minutes until fire 13 of the Esper Mountains goes out. Its event, EsperFire13Lit, follows it. Kept by the server")),
         ("esper_fire_14_minutes", new Property<long>(0, "(non-retail function) minutes until fire 14 of the Esper Mountains goes out. Its event, EsperFire14Lit, follows it. Kept by the server")),
         ("esper_frostbite_spell", new Property<long>(0, "(non-retail function) the spell of the Esper Mountains' Frostbite, which builds up in the cold. 0 for no Frostbite")),
+        ("esper_thawed_minutes", new Property<long>(0, "(non-retail function) minutes the Esper Mountains stay warm: half the cold, and every fire burns. Content sets it, and the EsperThawed event follows it. Kept by the server")),
         ("esper_whiteout_every_hours", new Property<long>(0, "(non-retail function) hours between Whiteout storms in the Esper Mountains. 0 for none. Needs the EsperWhiteout event")),
         ("esper_whiteout_minutes", new Property<long>(20, "(non-retail function) how long a Whiteout blows, in minutes")),
         ("soft_level_cap", new Property<long>(50, "Set the 'soft' level cap (current highest possible level of monsters)")),
