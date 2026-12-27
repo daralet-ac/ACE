@@ -63,5 +63,26 @@ public static class StackableSpellTables
         2036054, // soldier (wanderer)
         2036055, // noble (wanderer)
         2036056, // lancer (wanderer)
+        2044204, // lancer (Hold the Standard)
+        2044205, // the Hill-Breaker
+        2044238, // soldier (The Broken Chain)
+        2044239, // worker (The Broken Chain)
+        2044240, // the Overseer
+        2044241, // the Overseer, alarmed
+        2044242, // the Overseer, enraged
+        2044266, // soldier hatchling (Cull the Brood)
+        2044267, // noble hatchling
+        2044268, // nurse
+        2044269, // soldier, molted
+        2044270, // noble, molted
+        2044272, // the Brood Tender
+        2044273, // the Brood Tender, fed
+        2044274, // the Brood Tender, glutted
+        2044339, // worker (The False Queen)
+        2044340, // soldier (The False Queen)
+        2044341, // worker, maddened
+        2044342, // soldier, maddened
+        2044346, // the Undeceived
+        2044347, // the Undeceived, greater
     };
 }
