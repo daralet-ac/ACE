@@ -264,7 +264,11 @@ public class Landblock : IActor
                 continue;
             }
 
-            adjacent.EnqueueAction(new ActionEventDelegate(() => adjacent.EmitSignalCrossLB(emitter, message, ex, ey, ez)));
+            // each landblock counts its coordinates from its own corner, so the emitter's are turned into the neighbor's
+            var ax = ex + (Id.LandblockX - adjacent.Id.LandblockX) * Position.BlockLength;
+            var ay = ey + (Id.LandblockY - adjacent.Id.LandblockY) * Position.BlockLength;
+
+            adjacent.EnqueueAction(new ActionEventDelegate(() => adjacent.EmitSignalCrossLB(emitter, message, ax, ay, ez)));
         }
     }
 
