@@ -195,6 +195,12 @@ public enum PropertyString : ushort
     /// so that /arena restore can give it back.
     /// </summary>
     ArenaResetBackup = 9016,
+
+    /// <summary>
+    /// A quest stamped on everyone who hurt this creature, when it dies. For open events, where the killer's fellowship isn't
+    /// everyone who fought.
+    /// </summary>
+    DamagerQuest = 9017,
     
 
 

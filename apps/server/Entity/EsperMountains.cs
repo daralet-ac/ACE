@@ -40,12 +40,23 @@ public static class EsperMountains
     public const string ThawedProperty = "esper_thawed_minutes";
 
     /// <summary>
-    /// The Thaw is going on: no fire burns down
+    /// The Thaw is going on: no fire burns down, and the Gelidites come for them
     /// </summary>
     public const string ThawEvent = "EsperThaw";
 
+    /// <summary>
+    /// The first part of the Thaw, while the fires can be held
+    /// </summary>
+    public const string ThawDefenceEvent = "EsperThawDefence";
+
+    /// <summary>
+    /// How many fires were held in this Thaw. Each brazier adds one.
+    /// </summary>
+    public const string ThawHeldProperty = "esper_thaw_held";
+
     private const double FireTickSeconds = 60;
     private const double WhiteoutTickSeconds = 5;
+    private const double ThawTickSeconds = 5;
     private const double WhiteoutWarningSeconds = 5 * 60;
 
     private static readonly string[] _fireProperties = Enumerable.Range(1, FireCount).Select(FireProperty).ToArray();
@@ -55,10 +66,17 @@ public static class EsperMountains
     private static bool _firesRestored;
     private static bool _thawedByMinutes;
     private static long _warnedWhiteout;
+    private static double _nextThawTick;
+    private static EsperThaw _thaw;
 
     public static string FireProperty(int fire) => $"esper_fire_{fire:00}_minutes";
 
     public static string FireEvent(int fire) => $"EsperFire{fire:00}Lit";
+
+    /// <summary>
+    /// On while the Firestorm stands, 1 for the weakest to 3
+    /// </summary>
+    public static string FirestormEvent(int strength) => $"EsperFirestorm{strength}";
 
     /// <summary>
     /// The share of a creature's height bonus a hit earns: 0 at the bottom of the cold, 1 at the creature's own height
@@ -104,6 +122,12 @@ public static class EsperMountains
         {
             _nextFireTick = now + FireTickSeconds;
             TickFires();
+        }
+
+        if (_firesRestored && now >= _nextThawTick)
+        {
+            _nextThawTick = now + ThawTickSeconds;
+            TickThaw(now);
         }
 
         if (now >= _nextWhiteoutTick)
@@ -155,6 +179,82 @@ public static class EsperMountains
     /// </summary>
     public static bool IsFireLit(long minutes, bool thawed) => minutes > 0 || thawed;
 
+    /// <summary>
+    /// The Thaw: starts when all the fires burn at once, holds until the Firestorm is dead or its time is up. One that is
+    /// running when the server goes down is lost, and the mountain rests as if it had ended.
+    /// </summary>
+    private static void TickThaw(double now)
+    {
+        if (_thaw == null)
+        {
+            // left on by a restart
+            if (IsOn(ThawEvent))
+            {
+                EndThaw();
+            }
+
+            if (!PropertyManager.GetBool("esper_thaw").Item || !EventManager.IsEventAvailable(ThawEvent))
+            {
+                return;
+            }
+
+            var fires = _fireProperties.Count(property => PropertyManager.GetLong(property).Item > 0);
+            var warm = IsOn(ThawedEvent) || PropertyManager.GetLong(ThawedProperty).Item > 0;
+
+            if (!EsperThaw.CanStart(fires, warm, (long)now, PropertyManager.GetLong("esper_thaw_rests_until").Item))
+            {
+                return;
+            }
+
+            _thaw = new EsperThaw(
+                now,
+                PropertyManager.GetLong("esper_thaw_defence_minutes").Item * 60,
+                PropertyManager.GetLong("esper_thaw_firestorm_minutes").Item * 60
+            );
+            PropertyManager.ModifyLong(ThawHeldProperty, 0);
+            PropertyManager.ModifyLong("esper_thaw_rests_until", (long)now + PropertyManager.GetLong("esper_thaw_rest_hours").Item * 3600);
+            SetEvent(ThawEvent, true);
+            SetEvent(ThawDefenceEvent, true);
+            Tell(
+                "All fourteen fires burn, and Mount Esper stirs under the ice! The Gelidites are coming for the heat. Hold what fires you can."
+            );
+            return;
+        }
+
+        var held = PropertyManager.GetLong(ThawHeldProperty).Item;
+
+        if (!_thaw.Tick(now, held))
+        {
+            return;
+        }
+
+        if (_thaw.Phase == EsperThawPhase.Firestorm)
+        {
+            SetEvent(ThawDefenceEvent, false);
+            SetEvent(FirestormEvent(_thaw.Strength), true);
+            Tell(
+                $"{(held == 1 ? "One fire was" : $"{held} fires were")} held. The mountain opens, and a Firestorm rises on the highest peak of Esper, at 73.7N, 3.2W!"
+            );
+        }
+        else
+        {
+            EndThaw();
+            Tell("The Firestorm sinks back into the mountain, and the ice closes over it.");
+        }
+    }
+
+    private static void EndThaw()
+    {
+        _thaw = null;
+        SetEvent(ThawEvent, false);
+        SetEvent(ThawDefenceEvent, false);
+
+        for (var strength = 1; strength <= 3; strength++)
+        {
+            SetEvent(FirestormEvent(strength), false);
+        }
+    }
+
     private static void SetThawed(bool on)
     {
         _thawedByMinutes = on;
@@ -183,6 +283,12 @@ public static class EsperMountains
     {
         if (property == ThawedProperty)
         {
+            // the Firestorm's death warms the mountain, which ends the Thaw
+            if (_thaw?.Phase == EsperThawPhase.Firestorm && PropertyManager.GetLong(property).Item > 0)
+            {
+                EndThaw();
+            }
+
             SetThawed(PropertyManager.GetLong(property).Item > 0);
 
             for (var each = 1; each <= FireCount; each++)

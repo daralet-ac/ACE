@@ -15,8 +15,8 @@ namespace ACE.Server.Managers;
 /// <summary>
 /// The Muster and the Assault of Olthoi North. The Muster is on while all three camps are Well-supplied. The Assault starts at
 /// the top of the hour if all three are Greatly supplied, whoever is online, and costs no supply. Content follows the events:
-/// OlthoiMuster, OlthoiAssault, OlthoiAssaultFront + camp, OlthoiAssaultGuards1 to 3, and OlthoiRout. Off until
-/// olthoi_muster and olthoi_assault are set. An Assault that is running when the server goes down is lost.
+/// OlthoiMuster, OlthoiAssault, OlthoiAssaultFront + camp, OlthoiAssaultGuards1 to 3, and OlthoiRout. Without
+/// the events in the world data, or with olthoi_muster and olthoi_assault turned off, nothing happens. An Assault that is running when the server goes down is lost.
 /// </summary>
 public static class OlthoiAssaultManager
 {
@@ -98,7 +98,7 @@ public static class OlthoiAssaultManager
         var onTheHour = _lastHour >= 0 && hour != _lastHour;
         _lastHour = hour;
 
-        if (_assault != null || !PropertyManager.GetBool("olthoi_assault").Item)
+        if (_assault != null || !PropertyManager.GetBool("olthoi_assault").Item || !EventManager.IsEventAvailable(AssaultEvent))
         {
             return;
         }
