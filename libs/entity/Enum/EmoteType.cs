@@ -272,5 +272,11 @@ public enum EmoteType
     /// Sets a server property (long) to Amount. Message is its exact key. For a value that starts over, like a brazier's
     /// minutes, where AdjustServerPropertyLong adds to it.
     /// </summary>
-    SetServerPropertyLong = 10029
+    SetServerPropertyLong = 10029,
+
+    /// <summary>
+    /// Checks how many stacks of a stacking spell (spell_Id) the player has: 0 without it, 1 for the first. Between Min and Max
+    /// (inclusive, either can be left out) runs the TestSuccess set named by Message, otherwise the TestFailure set.
+    /// </summary>
+    InqSpellStacks = 10030
 }

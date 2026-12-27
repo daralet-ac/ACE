@@ -2617,6 +2617,23 @@ public class EmoteManager
                 }
                 break;
 
+            case EmoteType.InqSpellStacks:
+
+                if (player != null)
+                {
+                    var stackingSpell = player.EnchantmentManager.GetEnchantment(Convert.ToUInt32(emote.SpellId));
+                    var stacks = stackingSpell == null ? 0 : stackingSpell.SpellStacks + 1;
+
+                    success = stacks >= (emote.Min ?? int.MinValue) && stacks <= (emote.Max ?? int.MaxValue);
+                    ExecuteEmoteSet(
+                        success ? EmoteCategory.TestSuccess : EmoteCategory.TestFailure,
+                        emote.Message,
+                        targetObject,
+                        true
+                    );
+                }
+                break;
+
             case EmoteType.RemoveEnchantment:
 
                 if (player != null)
@@ -3598,6 +3615,7 @@ public class EmoteManager
             case EmoteType.InqQuestSolves:
             case EmoteType.InqBoolStat:
             case EmoteType.InqIntStat:
+            case EmoteType.InqSpellStacks:
             case EmoteType.InqFloatStat:
             case EmoteType.InqStringStat:
             case EmoteType.InqAttributeStat:
