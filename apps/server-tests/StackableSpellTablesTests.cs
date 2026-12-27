@@ -20,6 +20,18 @@ public class StackableSpellTablesTests
     }
 
     [TestMethod]
+    public void OnlyTheAcidsIgnoreFellowships()
+    {
+        foreach (var debuff in StackableSpellTables.OlthoiNorthDebuffs)
+        {
+            Assert.IsTrue(StackableSpellTables.IgnoresFellowship(debuff));
+        }
+
+        Assert.IsFalse(StackableSpellTables.IgnoresFellowship(SpellId.Frostbite));
+        Assert.IsFalse(StackableSpellTables.IgnoresFellowship(SpellId.OlthoiQueenAcidVulnerability));
+    }
+
+    [TestMethod]
     public void EachStackTakesItsShareOfWhatIsLeft()
     {
         // SpellStacks is one less than the stacks a player sees
