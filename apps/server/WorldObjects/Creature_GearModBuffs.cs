@@ -17,6 +17,11 @@ partial class Creature
     private const double GearModBuffThreshold = 0.01;
 
     /// <summary>
+    /// The same for the vitals, which only have the enchantment: one piece of olthoi gear is worth half a percent
+    /// </summary>
+    private const double GearVitalModBuffThreshold = 0.0049;
+
+    /// <summary>
     /// The enchantment that carries each skill's gear mod bonus on a player,
     /// so the character window shows the bonused skill
     /// </summary>
@@ -170,9 +175,13 @@ partial class Creature
             UpdateGearModBuff(player, enchantments, spellId, trained ? attackMod : 0);
         }
 
-        UpdateGearModBuff(player, enchantments, SpellId.Ardence, GetArmorHealthMod() ?? 0);
-        UpdateGearModBuff(player, enchantments, SpellId.Vim, GetArmorStaminaMod() ?? 0);
-        UpdateGearModBuff(player, enchantments, SpellId.Volition, GetArmorManaMod() ?? 0);
+        var healthMod = (GetArmorHealthMod() ?? 0) + OlthoiGear.GetHealthMod(this);
+        var staminaMod = (GetArmorStaminaMod() ?? 0) + OlthoiGear.GetStaminaAndManaMod(this);
+        var manaMod = (GetArmorManaMod() ?? 0) + OlthoiGear.GetStaminaAndManaMod(this);
+
+        UpdateGearModBuff(player, enchantments, SpellId.Ardence, healthMod, GearVitalModBuffThreshold);
+        UpdateGearModBuff(player, enchantments, SpellId.Vim, staminaMod, GearVitalModBuffThreshold);
+        UpdateGearModBuff(player, enchantments, SpellId.Volition, manaMod, GearVitalModBuffThreshold);
 
         foreach (var spellId in RetiredGearModBuffs)
         {
@@ -187,12 +196,13 @@ partial class Creature
         Player player,
         List<PropertiesEnchantmentRegistry> enchantments,
         SpellId spellId,
-        double mod
+        double mod,
+        double threshold = GearModBuffThreshold
     )
     {
         var existing = enchantments.Where(e => e.SpellId == (int)spellId).ToList();
 
-        if (mod < GearModBuffThreshold && existing.Count == 0)
+        if (mod < threshold && existing.Count == 0)
         {
             return;
         }
@@ -200,7 +210,7 @@ partial class Creature
         var spell = new Spell(spellId);
 
         // until the spell is in both the dat and the world db, the mod is applied without an enchantment
-        if (mod < GearModBuffThreshold || spell.NotFound)
+        if (mod < threshold || spell.NotFound)
         {
             foreach (var entry in existing)
             {

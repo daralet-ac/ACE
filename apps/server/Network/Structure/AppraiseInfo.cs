@@ -903,6 +903,7 @@ public class AppraiseInfo
         SetWardTemperingUseLongText(wo);
         SetArmorTreatmentUseLongText(wo);
         SetInfusionUseLongText(wo);
+        SetOlthoiGearUseLongText(wo);
         SetCriticalResistanceUseLongText(wo);
         SetCriticalDamageResistanceUseLongText(wo);
         SetAttuneOnEquipUseLongText(wo);
@@ -2062,6 +2063,23 @@ public class AppraiseInfo
     private void SetInfusionUseLongText(WorldObject wo)
     {
         var property = Infusion.GetAppraisalProperty(wo);
+
+        if (property == null)
+        {
+            return;
+        }
+
+        _additionalPropertiesList.Add(property.Value.Name);
+        _hasAdditionalProperties = true;
+        _additionalPropertiesLongDescriptionsText += property.Value.Description;
+    }
+
+    /// <summary>
+    /// What a piece made from olthoi body parts does for its wearer
+    /// </summary>
+    private void SetOlthoiGearUseLongText(WorldObject wo)
+    {
+        var property = OlthoiGear.GetAppraisalProperty(wo);
 
         if (property == null)
         {

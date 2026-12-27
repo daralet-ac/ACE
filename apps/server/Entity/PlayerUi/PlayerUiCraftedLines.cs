@@ -17,7 +17,7 @@ internal static class PlayerUiCraftedLines
     public static List<string> Of(WorldObject item)
     {
         var text = WeaponTreatment.GetAppraisalText(item) + ArmorTreatment.GetAppraisalProperty(item)?.Description
-            + Infusion.GetAppraisalProperty(item)?.Description;
+            + Infusion.GetAppraisalProperty(item)?.Description + OlthoiGear.GetAppraisalProperty(item)?.Description;
 
         var imbue = JewelryImbues.GetImbue(item);
         if (imbue != JewelryImbue.None)

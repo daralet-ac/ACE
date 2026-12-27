@@ -378,7 +378,9 @@ partial class Creature
             case ResistanceType.Slash:
                 return (ResistSlash ?? 1.0) * GetResistanceMod(DamageType.Slash, attacker, weapon, weaponResistanceMod);
             case ResistanceType.Pierce:
-                return (ResistPierce ?? 1.0) * GetResistanceMod(DamageType.Pierce, attacker, weapon, weaponResistanceMod);
+                return (ResistPierce ?? 1.0)
+                    * GetResistanceMod(DamageType.Pierce, attacker, weapon, weaponResistanceMod)
+                    * OlthoiGear.GetDamageMod(this, DamageType.Pierce);
             case ResistanceType.Bludgeon:
                 return (ResistBludgeon ?? 1.0) * GetResistanceMod(DamageType.Bludgeon, attacker, weapon, weaponResistanceMod);
             case ResistanceType.Fire:
@@ -388,7 +390,8 @@ partial class Creature
             case ResistanceType.Acid:
                 return (ResistAcid ?? 1.0)
                     * GetResistanceMod(DamageType.Acid, attacker, weapon, weaponResistanceMod)
-                    * Infusion.GetAcidDamageMod(this);
+                    * Infusion.GetAcidDamageMod(this)
+                    * OlthoiGear.GetDamageMod(this, DamageType.Acid);
             case ResistanceType.Electric:
                 return (ResistElectric ?? 1.0) * GetResistanceMod(DamageType.Electric, attacker, weapon, weaponResistanceMod);
             case ResistanceType.Nether:

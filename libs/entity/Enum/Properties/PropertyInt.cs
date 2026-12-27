@@ -1456,6 +1456,11 @@ public enum PropertyInt : ushort
     /// </summary>
     InfusionKind = 561,
 
+    /// <summary>
+    /// On gear made from olthoi body parts: which olthoi, and with it the piece's buff (OlthoiGearKind)
+    /// </summary>
+    OlthoiGearKind = 565,
+
     PCAPRecordedAutonomousMovement = 8007,
     PCAPRecordedMaxVelocityEstimated = 8030,
     PCAPRecordedPlacement = 8041,
