@@ -56,6 +56,21 @@ public class InfusionTests
     }
 
     [TestMethod]
+    public void OnlyNobleVenomChangesMaximumHealth()
+    {
+        var shirt = CreateItem(ItemType.Clothing, new() { [PropertyInt.ValidLocations] = (int)EquipMask.ChestWear });
+        var armor = CreateArmor();
+
+        Assert.IsFalse(Infusion.ChangesMaxHealth(shirt));
+
+        Infusion.Apply(shirt, InfusionKind.NobleVenom);
+        Infusion.Apply(armor, InfusionKind.WorkerVenom);
+
+        Assert.IsTrue(Infusion.ChangesMaxHealth(shirt));
+        Assert.IsFalse(Infusion.ChangesMaxHealth(armor));
+    }
+
+    [TestMethod]
     public void EachKindHasItsOwnItems()
     {
         var armor = CreateArmor();

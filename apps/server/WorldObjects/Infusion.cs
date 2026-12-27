@@ -248,6 +248,11 @@ public class Infusion : Stackable
 
     public static int GetMaxHealth(Creature wearer) => NobleHealthPerPiece * CountWorn(wearer, InfusionKind.NobleVenom);
 
+    /// <summary>
+    /// Whether putting the item on or taking it off changes the wearer's maximum health, which the client then has to be told
+    /// </summary>
+    public static bool ChangesMaxHealth(WorldObject item) => GetKind(item) == InfusionKind.NobleVenom;
+
     public static int CountWorn(Creature wearer, InfusionKind kind) =>
         wearer is Player player
             ? player.EquippedObjects.Values.Count(item => item.GetProperty(PropertyInt.InfusionKind) == (int)kind)

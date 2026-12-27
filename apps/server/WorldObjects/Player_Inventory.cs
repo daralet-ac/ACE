@@ -492,7 +492,7 @@ partial class Player
             new GameMessagePrivateUpdatePropertyInt(this, PropertyInt.EncumbranceVal, EncumbranceVal ?? 0)
         );
 
-        if (item.GearMaxHealth != null || item.ArmorHealthRegenMod != null)
+        if (item.GearMaxHealth != null || item.ArmorHealthRegenMod != null || Infusion.ChangesMaxHealth(item))
         {
             HandleMaxHealthUpdate();
         }
@@ -794,7 +794,7 @@ partial class Player
             SendTrinketOnceInPack(item);
         }
 
-        if (item.GearMaxHealth != null || item.ArmorHealthRegenMod != null)
+        if (item.GearMaxHealth != null || item.ArmorHealthRegenMod != null || Infusion.ChangesMaxHealth(item))
         {
             HandleMaxHealthUpdate();
         }
