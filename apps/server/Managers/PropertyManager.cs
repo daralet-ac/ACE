@@ -974,7 +974,7 @@ public static class DefaultPropertyManager
         ("void_pvp_modifier", new Property<double>(0.5, "Scales the amount of damage players take from Void Magic. Defaults to 0.5, as per retail. For earlier content where DRR isn't as readily available, this can be adjusted for balance.")),
         ("olthoi_assault_guard_credit", new Property<double>(10, "(non-retail function) how many front kills a Matron Guard counts for in the credit of the Olthoi North Assault")),
         ("olthoi_assault_min_credit", new Property<double>(3, "(non-retail function) the credit, in whole kills, that earns the reward of the Olthoi North Assault")),
-        ("olthoi_debuff_discovery_per_stack", new Property<double>(0.01, "(non-retail function) how much each stack of an Olthoi North debuff adds to an olthoi's own drops and XP: 0.01 is 1%. Raise it together with the debuff spells")),
+        ("olthoi_debuff_discovery_per_stack", new Property<double>(0.03, "(non-retail function) how much each stack of an Olthoi North debuff adds to an olthoi's own drops and XP: 0.03 is 3%, as the acids say. Change it together with the debuff spells")),
         ("esper_frostbite_seconds", new Property<double>(180, "(non-retail function) seconds in the cold for each stack of Frostbite, if the player killed something in that time. See esper_frostbite_spell")),
         ("esper_frostbite_discovery_per_stack", new Property<double>(0.03, "(non-retail function) how much each stack of Frostbite adds to drops and XP in the Esper Mountains: 0.03 is 3%")),
         ("olthoi_north_camp_south_supply_average", new Property<double>(0, "(non-retail function) the Olthoi North Southern Camp's recent donations per hour, in supply points. Kept by the server")),
