@@ -30,9 +30,14 @@ public static class EsperMountains
     public const string WhiteoutEvent = "EsperWhiteout";
 
     /// <summary>
-    /// The Firestorm fell: the mountain is warmer for a while
+    /// The mountain is warm for a while: half the cold, and every fire burns by itself. On while esper_thawed_minutes lasts
     /// </summary>
     public const string ThawedEvent = "EsperThawed";
+
+    /// <summary>
+    /// The minutes the mountain stays warm. Content sets it, such as the end of the Frore raid
+    /// </summary>
+    public const string ThawedProperty = "esper_thawed_minutes";
 
     /// <summary>
     /// The Thaw is going on: no fire burns down
@@ -48,6 +53,7 @@ public static class EsperMountains
     private static double _nextFireTick;
     private static double _nextWhiteoutTick;
     private static bool _firesRestored;
+    private static bool _thawedByMinutes;
     private static long _warnedWhiteout;
 
     public static string FireProperty(int fire) => $"esper_fire_{fire:00}_minutes";
@@ -109,11 +115,25 @@ public static class EsperMountains
 
     /// <summary>
     /// Takes a minute off every burning fire. The minutes are saved server properties, so the first tick after a restart only
-    /// lights the fires that were burning again. Time the server is down doesn't count.
+    /// lights the fires that were burning again. Time the server is down doesn't count. While the mountain is warm every fire
+    /// burns, and none uses up its own minutes.
     /// </summary>
     private static void TickFires()
     {
-        var burnsDown = _firesRestored && !IsOn(ThawEvent);
+        var thawed = PropertyManager.GetLong(ThawedProperty).Item;
+
+        if (thawed > 0 && _firesRestored)
+        {
+            PropertyManager.ModifyLong(ThawedProperty, --thawed);
+        }
+
+        // content or an admin may run the event by hand, so only the end of the minutes stops it
+        if (thawed > 0 || _thawedByMinutes)
+        {
+            SetThawed(thawed > 0);
+        }
+
+        var burnsDown = _firesRestored && !IsOn(ThawEvent) && !IsOn(ThawedEvent);
         _firesRestored = true;
 
         for (var fire = 1; fire <= FireCount; fire++)
@@ -126,20 +146,59 @@ public static class EsperMountains
                 PropertyManager.ModifyLong(_fireProperties[fire - 1], minutes);
             }
 
-            SetEvent(FireEvent(fire), minutes > 0);
+            SetEvent(FireEvent(fire), IsFireLit(minutes, IsOn(ThawedEvent)));
         }
     }
 
     /// <summary>
-    /// A server property was set by content: a brazier was lit or put out, so its event follows at once
+    /// A fire burns while it has minutes of its own, or while the whole mountain is warm
+    /// </summary>
+    public static bool IsFireLit(long minutes, bool thawed) => minutes > 0 || thawed;
+
+    private static void SetThawed(bool on)
+    {
+        _thawedByMinutes = on;
+
+        if (IsOn(ThawedEvent) == on)
+        {
+            return;
+        }
+
+        SetEvent(ThawedEvent, on);
+
+        if (IsOn(ThawedEvent) == on)
+        {
+            Tell(
+                on
+                    ? "Heat rolls up out of the mountain. Every fire on Mount Esper is burning."
+                    : "The stolen heat is spent. The fires of Mount Esper burn low, and the cold comes back."
+            );
+        }
+    }
+
+    /// <summary>
+    /// A server property was set by content: a brazier was lit or put out, or the mountain warmed, so the events follow at once
     /// </summary>
     public static void OnPropertySet(string property)
     {
+        if (property == ThawedProperty)
+        {
+            SetThawed(PropertyManager.GetLong(property).Item > 0);
+
+            for (var each = 1; each <= FireCount; each++)
+            {
+                var minutes = PropertyManager.GetLong(_fireProperties[each - 1]).Item;
+                SetEvent(FireEvent(each), IsFireLit(minutes, IsOn(ThawedEvent)));
+            }
+
+            return;
+        }
+
         var fire = Array.IndexOf(_fireProperties, property) + 1;
 
         if (fire > 0)
         {
-            SetEvent(FireEvent(fire), PropertyManager.GetLong(property).Item > 0);
+            SetEvent(FireEvent(fire), IsFireLit(PropertyManager.GetLong(property).Item, IsOn(ThawedEvent)));
         }
     }
 

@@ -48,6 +48,14 @@ public class EsperMountainsTests
     }
 
     [TestMethod]
+    public void AFireBurnsOnItsOwnMinutesOrWhileTheMountainIsWarm()
+    {
+        Assert.IsTrue(EsperMountains.IsFireLit(1, false));
+        Assert.IsTrue(EsperMountains.IsFireLit(0, true));
+        Assert.IsFalse(EsperMountains.IsFireLit(0, false));
+    }
+
+    [TestMethod]
     public void FireNamesHaveTwoDigits()
     {
         Assert.AreEqual("esper_fire_03_minutes", EsperMountains.FireProperty(3));
