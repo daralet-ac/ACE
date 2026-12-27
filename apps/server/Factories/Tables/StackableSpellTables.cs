@@ -28,6 +28,11 @@ public static class StackableSpellTables
     public static bool IsCompounding(SpellId spellId) =>
         spellId is SpellId.OlthoiStaminaDebuff or SpellId.OlthoiManaDebuff or SpellId.OlthoiHealthDebuff;
 
+    /// <summary>
+    /// The pure olthoi acids are fellowship spells in the client's data, but only the player who drinks one is affected
+    /// </summary>
+    public static bool IgnoresFellowship(SpellId spellId) => OlthoiNorthDebuffs.Contains(spellId);
+
     /// <param name="addedStacks">The enchantment's SpellStacks, which is 0 with one stack</param>
     public static float CompoundedStatMod(float statModVal, uint addedStacks) =>
         (float)Math.Pow(statModVal, addedStacks + 1);

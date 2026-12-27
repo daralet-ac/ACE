@@ -5,6 +5,7 @@ using ACE.Entity.Enum;
 using ACE.Entity.Models;
 using ACE.Server.Entity;
 using ACE.Server.Factories;
+using ACE.Server.Factories.Tables;
 using ACE.Server.Network.GameMessages.Messages;
 
 namespace ACE.Server.WorldObjects;
@@ -42,7 +43,7 @@ partial class WorldObject
             return;
         }
 
-        if (spell.IsFellowshipSpell)
+        if (spell.IsFellowshipSpell && !StackableSpellTables.IgnoresFellowship((SpellId)spell.Id))
         {
             if (target is not Player targetPlayer || targetPlayer.Fellowship == null)
             {
