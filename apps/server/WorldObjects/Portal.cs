@@ -145,6 +145,25 @@ public partial class Portal : WorldObject
         return null;
     }
 
+    /// <summary>
+    /// Shrouds a player who is above this portal's MaxLevel, or anyone if it RequiresShrouded, as they go through it
+    /// </summary>
+    public void ShroudForEntry(Player player)
+    {
+        if (player.IgnorePortalRestrictions || Destination == null)
+        {
+            return;
+        }
+
+        // a summoned portal has the MaxLevel of the original, but not RequiresShrouded
+        var requiresShrouded = RequiresShrouded || IsGateway && OriginalPortal is { } original && GetPortal(original)?.RequiresShrouded == true;
+
+        if (requiresShrouded || MaxLevel > 0 && player.Level > MaxLevel)
+        {
+            player.ShroudForDungeon(Destination.LandblockId.Landblock);
+        }
+    }
+
     //public override void OnActivate(WorldObject activator)
     //{
     //    if (activator is Creature creature)
@@ -245,24 +264,7 @@ public partial class Portal : WorldObject
                 );
             }
 
-            if (player.Level > MaxLevel && MaxLevel != 0 && !player.EnchantmentManager.HasSpell((int)SpellId.Shrouded))
-            {
-                // You are too powerful to interact with that portal!
-                return new ActivationResult(
-                    new GameEventWeenieError(player.Session, WeenieError.YouAreTooPowerfulToUsePortal)
-                );
-            }
-
-            if (RequiresShrouded && !player.EnchantmentManager.HasSpell((int)SpellId.Shrouded))
-            {
-                player.Session.Network.EnqueueSend(
-                    new GameMessageSystemChat(
-                        "You must be Shrouded to enter this dungeon.",
-                        ChatMessageType.System
-                    )
-                );
-                return new ActivationResult(false);
-            }
+            // players above MaxLevel are Shrouded instead (ShroudForEntry)
 
             //var playerPkLevel = player.PkLevel;
 
@@ -401,6 +403,8 @@ public partial class Portal : WorldObject
 #if DEBUG
         // player.Session.Network.EnqueueSend(new GameMessageSystemChat("Portal sending player to destination", ChatMessageType.System));
 #endif
+        ShroudForEntry(player);
+
         // a capstone dungeon's entrance leaves it to its Portal emote to send the player anywhere (IsCapstoneEntrance)
         var capstoneEntrance = GetCapstoneEntrance();
 

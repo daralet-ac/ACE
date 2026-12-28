@@ -866,7 +866,6 @@ public static class PlayerFactory
         player.TryAddToInventory(pearlOfSpellTransference);
 
         player.TryAddToInventory(WorldObjectFactory.CreateNewWorldObject(1000030)); // Hotel Swank Portal Gem
-        player.TryAddToInventory(WorldObjectFactory.CreateNewWorldObject(1051111)); // Shard of Shrouding
 
         player.Location = new Position(
             0x018A0273,

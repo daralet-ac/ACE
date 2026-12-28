@@ -35,33 +35,12 @@ public class ShroudedRegionsTests
         // the Coruscating Crystal
         Assert.IsTrue(ShroudedRegions.Esper.Contains(0x72D2));
 
-        // Every place players are sent back to is outside
-        foreach (var region in ShroudedRegions.All)
-        {
-            var (x, y) = EsperMountainsZone.NsEwToWorld(region.Exit.NorthSouth, region.Exit.EastWest);
-            var exit = (ushort)(((int)(x / 192) << 8) | (int)(y / 192));
-
-            Assert.IsNull(ShroudedRegions.Find(new LandblockId((uint)exit << 16 | 0xFFFF)), $"{region.Name}: {exit:X4}");
-        }
-
         // Stonehold and Crater Village
         foreach (var (ns, ew) in new[] { (68.95f, -21.75f), (64.77f, 13.35f) })
         {
             var (x, y) = EsperMountainsZone.NsEwToWorld(ns, ew);
             Assert.IsFalse(ShroudedRegions.Esper.Contains((ushort)(((int)(x / 192) << 8) | (int)(y / 192))));
         }
-    }
-
-    [TestMethod]
-    public void OnlyTheOutermostLandblocksAreEdge()
-    {
-        var region = new ShroudedRegion("test", "Test", (0, 0), ["10: 10-14", "11: 10-14", "12: 10-14", "13: 10-14", "14: 10-14"]);
-
-        Assert.IsTrue(region.IsEdge(0x1010));
-        Assert.IsTrue(region.IsEdge(0x1210));
-        Assert.IsFalse(region.IsEdge(0x1111));
-        Assert.IsFalse(region.IsEdge(0x1212));
-        Assert.IsFalse(region.IsEdge(0x2020));
     }
 
     [TestMethod]

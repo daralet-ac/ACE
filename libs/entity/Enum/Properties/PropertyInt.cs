@@ -1452,7 +1452,7 @@ public enum PropertyInt : ushort
     HitsToKnockDown = 564,
 
     /// <summary>
-    /// On a swarm venom, Frigid Shard or Rime Core, and on an item infused with one: which one (InfusionKind). One per item, for good.
+    /// On a swarm venom, Frigid Shard, Rime Core or White Fire, and on an item infused with one: which one (InfusionKind). One per item, for good.
     /// </summary>
     InfusionKind = 561,
 
@@ -1460,6 +1460,11 @@ public enum PropertyInt : ushort
     /// On gear made from olthoi body parts: which olthoi, and with it the piece's buff (OlthoiGearKind)
     /// </summary>
     OlthoiGearKind = 565,
+
+    /// <summary>
+    /// On a player: the landblock of the dungeon they were Shrouded to enter. See Player_Shroud.
+    /// </summary>
+    ShroudedDungeon = 566,
 
     PCAPRecordedAutonomousMovement = 8007,
     PCAPRecordedMaxVelocityEstimated = 8030,

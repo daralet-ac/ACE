@@ -60,12 +60,6 @@ public class DungeonModder : Stackable
             return;
         }
 
-        if (!player.IsShrouded())
-        {
-            player.SendTransientError($"You must be shrouded to use the {Name}.");
-            return;
-        }
-
         var fellowship = player.Fellowship;
         if (fellowship is null || fellowship.FellowshipLeaderGuid != player.Guid.Full)
         {

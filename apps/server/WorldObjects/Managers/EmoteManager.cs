@@ -2805,6 +2805,12 @@ public class EmoteManager
 
             case EmoteType.AdjustServerPropertyLong:
 
+                if (emote.Message == EsperFirestorm.PointsProperty)
+                {
+                    EsperFirestorm.AddPoints(emote.Amount ?? 0);
+                    break;
+                }
+
                 var adjustPropertyString = emote.Message;
                 var adjustmentAmount = Convert.ToInt64(emote.Amount);
                 var currentValue = PropertyManager.GetLong(adjustPropertyString).Item;
@@ -3691,6 +3697,11 @@ public class EmoteManager
                 $"[EMOTE] {WorldObject.Name}.EmoteManager.Replace(message, {source.Name}:0x{source.Guid}:{source.WeenieClassId}, {target.Name}:0x{target.Guid}:{target.WeenieClassId}, {quest}): message was null!"
             );
             return "";
+        }
+
+        if (result.Contains(EsperFirestorm.StateToken))
+        {
+            result = result.Replace(EsperFirestorm.StateToken, EsperFirestorm.GetState());
         }
 
         var sourceName = source != null ? source.Name : "";
