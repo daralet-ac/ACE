@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 namespace ACE.Server.Entity.AdminUi;
@@ -17,8 +18,9 @@ namespace ACE.Server.Entity.AdminUi;
 /// Base64, because other chat plugins act on readable text before the plugin can hide it: Virindi Chat System posts its own
 /// copy of any line with coordinates in it ("Hebian-to (39.0S, 83.0E)" in the player list), and that copy showed in chat.
 /// DAA1 was the same lines with the JSON as it is.
+/// Base64 can read as coordinates by chance too ("2s0W"), so a line ends early rather than hold any (SplitBase64).
 /// </summary>
-public static class AdminUiProtocol
+public static partial class AdminUiProtocol
 {
     public const string Prefix = "DAA2";
 
@@ -50,17 +52,53 @@ public static class AdminUiProtocol
     internal static List<string> BuildMessages(string prefix, string kind, string json, int replyId, int chunkSize = ChunkSize)
     {
         var base64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
-        var count = Math.Max(1, (base64.Length + chunkSize - 1) / chunkSize);
-        var messages = new List<string>(count);
+        var chunks = SplitBase64(base64, chunkSize);
+        var messages = new List<string>(chunks.Count);
 
-        for (var i = 0; i < count; i++)
+        for (var i = 0; i < chunks.Count; i++)
         {
-            var start = i * chunkSize;
-            var chunk = base64.Substring(start, Math.Min(chunkSize, base64.Length - start));
-
-            messages.Add($"{prefix}|{kind}|{replyId}|{i + 1}|{count}|{chunk}");
+            messages.Add($"{prefix}|{kind}|{replyId}|{i + 1}|{chunks.Count}|{chunks[i]}");
         }
 
         return messages;
     }
+
+    /// <summary>
+    /// Splits base64 into chunks of up to chunkSize, ending one early, after the N or S, where it would read as map
+    /// coordinates: Virindi Chat System posted its own copy of recipe book lines with "2s0W" and "0N3W" in them. The
+    /// plugins only join the chunks, so their lengths don't matter.
+    /// </summary>
+    internal static List<string> SplitBase64(string base64, int chunkSize)
+    {
+        var chunks = new List<string>((base64.Length / chunkSize) + 1);
+        var start = 0;
+
+        foreach (Match match in CoordinatesRegex().Matches(base64))
+        {
+            AddChunks(match.Index + match.Length);
+        }
+
+        AddChunks(base64.Length);
+
+        if (chunks.Count == 0)
+        {
+            chunks.Add("");
+        }
+
+        return chunks;
+
+        void AddChunks(int end)
+        {
+            while (start < end)
+            {
+                var length = Math.Min(chunkSize, end - start);
+                chunks.Add(base64.Substring(start, length));
+                start += length;
+            }
+        }
+    }
+
+    /// <summary>The first half of anything like "2s0W": a digit and N or S, with digits and E or W after them.</summary>
+    [GeneratedRegex("[0-9][NSns](?=[0-9]+[EWew])", RegexOptions.CultureInvariant)]
+    private static partial Regex CoordinatesRegex();
 }
