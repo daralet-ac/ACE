@@ -2591,7 +2591,7 @@ partial class Player
         if (item.IsShield)
         {
             var mainHandWeapon = GetEquippedMainHand();
-            if (mainHandWeapon != null && mainHandWeapon.WeaponSkill == Skill.ThrownWeapon)
+            if (mainHandWeapon != null && mainHandWeapon.WeaponSkill == Skill.ThrownWeapon && !SnowballHit.IsHarmless(mainHandWeapon))
             {
                 // prevent non-small shields from ever being equipped with thrown weapons
                 if (item is not {ArmorStyle: (int)ACE.Entity.Enum.ArmorStyle.Buckler} and not {ArmorStyle: (int)ACE.Entity.Enum.ArmorStyle.SmallShield})
@@ -2621,8 +2621,9 @@ partial class Player
             }
         }
 
-        // SPEC BONUS - Thrown Weapons: Allow a thrown weapon to be equipped while wielding a shield
-        if (item.WeaponSkill == Skill.ThrownWeapon)
+        // SPEC BONUS - Thrown Weapons: Allow a thrown weapon to be equipped while wielding a shield. Anyone may throw a
+        // harmless one (a snowball) past any shield
+        if (item.WeaponSkill == Skill.ThrownWeapon && !SnowballHit.IsHarmless(item))
         {
             var shield = GetEquippedShield();
             if (shield != null)
