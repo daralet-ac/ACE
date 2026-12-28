@@ -18,20 +18,25 @@ public enum OlthoiGearKind
 }
 
 /// <summary>
-/// Gear made from the body parts of Olthoi North. Each worn piece, armor or weapon, carries the opposite of its olthoi's
-/// debuff, everywhere and for every tier. Pieces of different kinds are worth mixing, so there is no set bonus.
+/// Gear made from the body parts of Olthoi North. Each worn piece carries the opposite of its olthoi's debuff, everywhere
+/// and for every tier, once for each armor slot it counts for, so a full set is worth about the same in every weight class. Pieces of different kinds are worth mixing, so there is no set bonus.
 /// </summary>
 public static class OlthoiGear
 {
     /// <summary>
-    /// Worker: maximum stamina and mana. Noble: maximum health.
+    /// Worker: maximum stamina and mana
     /// </summary>
-    public const double VitalModPerPiece = 0.005;
+    public const double StaminaAndManaModPerSlot = 0.005;
+
+    /// <summary>
+    /// Noble: maximum health
+    /// </summary>
+    public const double HealthModPerSlot = 0.01;
 
     /// <summary>
     /// Soldier: piercing damage taken. Lancer: acid damage taken.
     /// </summary>
-    public const double DamageReductionPerPiece = 0.01;
+    public const double DamageReductionPerSlot = 0.01;
 
     public static OlthoiGearKind? GetKind(WorldObject item)
     {
@@ -40,14 +45,20 @@ public static class OlthoiGear
         return kind != null && Enum.IsDefined((OlthoiGearKind)kind.Value) ? (OlthoiGearKind)kind.Value : null;
     }
 
-    public static int Count(IEnumerable<WorldObject> items, OlthoiGearKind kind) => items.Count(item => GetKind(item) == kind);
+    private static int GetSlots(WorldObject item) => item.ArmorSlots ?? 1;
 
-    private static int CountWorn(Creature wearer, OlthoiGearKind kind) =>
-        wearer is Player player ? Count(player.EquippedObjects.Values, kind) : 0;
+    /// <summary>
+    /// The armor slots that pieces of this kind count for
+    /// </summary>
+    public static int CountSlots(IEnumerable<WorldObject> items, OlthoiGearKind kind) =>
+        items.Where(item => GetKind(item) == kind).Sum(GetSlots);
 
-    public static double GetHealthMod(Creature wearer) => VitalModPerPiece * CountWorn(wearer, OlthoiGearKind.Noble);
+    private static int CountWornSlots(Creature wearer, OlthoiGearKind kind) =>
+        wearer is Player player ? CountSlots(player.EquippedObjects.Values, kind) : 0;
 
-    public static double GetStaminaAndManaMod(Creature wearer) => VitalModPerPiece * CountWorn(wearer, OlthoiGearKind.Worker);
+    public static double GetHealthMod(Creature wearer) => HealthModPerSlot * CountWornSlots(wearer, OlthoiGearKind.Noble);
+
+    public static double GetStaminaAndManaMod(Creature wearer) => StaminaAndManaModPerSlot * CountWornSlots(wearer, OlthoiGearKind.Worker);
 
     /// <summary>
     /// The share of a damage type's damage the wearer takes, with the pieces they wear
@@ -55,20 +66,20 @@ public static class OlthoiGear
     public static double GetDamageMod(Creature wearer, DamageType damageType) =>
         damageType switch
         {
-            DamageType.Pierce => GetDamageMod(CountWorn(wearer, OlthoiGearKind.Soldier)),
-            DamageType.Acid => GetDamageMod(CountWorn(wearer, OlthoiGearKind.Lancer)),
+            DamageType.Pierce => GetDamageMod(CountWornSlots(wearer, OlthoiGearKind.Soldier)),
+            DamageType.Acid => GetDamageMod(CountWornSlots(wearer, OlthoiGearKind.Lancer)),
             _ => 1.0,
         };
 
-    public static double GetDamageMod(int pieces) => 1.0 - DamageReductionPerPiece * pieces;
+    public static double GetDamageMod(int slots) => 1.0 - DamageReductionPerSlot * slots;
 
-    private static string GetEffectText(OlthoiGearKind kind) =>
+    private static string GetEffectText(OlthoiGearKind kind, int slots) =>
         kind switch
         {
-            OlthoiGearKind.Worker => "0.5% more maximum stamina and mana",
-            OlthoiGearKind.Soldier => "1% less piercing damage taken",
-            OlthoiGearKind.Lancer => "1% less acid damage taken",
-            _ => "0.5% more maximum health",
+            OlthoiGearKind.Worker => $"{StaminaAndManaModPerSlot * slots * 100:0.#}% more maximum stamina and mana",
+            OlthoiGearKind.Soldier => $"{DamageReductionPerSlot * slots * 100:0.#}% less piercing damage taken",
+            OlthoiGearKind.Lancer => $"{DamageReductionPerSlot * slots * 100:0.#}% less acid damage taken",
+            _ => $"{HealthModPerSlot * slots * 100:0.#}% more maximum health",
         };
 
     /// <summary>
@@ -80,6 +91,6 @@ public static class OlthoiGear
 
         return kind == null
             ? null
-            : ($"Olthoi {kind}", $"~ Olthoi {kind}: {GetEffectText(kind.Value)}, for each piece worn.\n");
+            : ($"Olthoi {kind}", $"~ Olthoi {kind}: {GetEffectText(kind.Value, GetSlots(item))}. Pieces add up.\n");
     }
 }
