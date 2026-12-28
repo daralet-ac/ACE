@@ -130,6 +130,7 @@ public static class PlayerUiCorpseData
 
             described.Spells = spellIds.Select(id => new Spell(id).Name ?? $"Spell {id}").ToList();
             described.WeaponType = described.ItemCategory == "Weapon" ? PlayerUiWeaponType.Of(item) : null;
+            described.Properties = PlayerUiProperties.Complete(described.Properties, item);
             listing = described;
         }
 

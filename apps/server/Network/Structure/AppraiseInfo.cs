@@ -2632,17 +2632,17 @@ public class AppraiseInfo
             case (int)MagicSchool.WarMagic:
                 _additionalPropertiesList.Add("War Primacy");
                 _additionalPropertiesLongDescriptionsText +=
-                    $"~ War Primacy: War Magic spells cast do not require or consume components. Spells from other schools cannot be cast.";
+                    $"~ War Primacy: War Magic spells cast do not require or consume components. Spells from other schools cannot be cast.\n";
                 break;
             case (int)MagicSchool.LifeMagic:
                 _additionalPropertiesList.Add("Life Primacy");
                 _additionalPropertiesLongDescriptionsText +=
-                    $"~ Life Primacy: Life Magic spells cast do not require or consume components. Spells from other schools cannot be cast.";
+                    $"~ Life Primacy: Life Magic spells cast do not require or consume components. Spells from other schools cannot be cast.\n";
                 break;
             case (int)MagicSchool.PortalMagic:
                 _additionalPropertiesList.Add("Portal Primacy");
                 _additionalPropertiesLongDescriptionsText +=
-                    $"~ Portal Primacy: Portal Magic spells cast do not require or consume components. Spells from other schools cannot be cast.";
+                    $"~ Portal Primacy: Portal Magic spells cast do not require or consume components. Spells from other schools cannot be cast.\n";
                 break;
         }
 

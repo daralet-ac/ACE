@@ -337,13 +337,13 @@ public partial class MarketRepository
     // Shown as "{Name} {RomanNumeral}" once the rating reaches 1. The real client also factors in
     // jewel-socket and other-equipped-item contributions to the total; here we only have this one
     // item's own value (no wielder/other-gear context), so the numeral reflects just this item.
-    private static readonly (string Property, string Name)[] GearRatingProperties =
+    internal static readonly (string Property, string Name)[] GearRatingProperties =
     {
         ("GearStrength", "Mighty Thews"), ("GearEndurance", "Perseverance"), ("GearCoordination", "Dexterous Hand"),
         ("GearQuickness", "Swift-footed"), ("GearFocus", "Focused Mind"), ("GearSelf", "Erudite Mind"),
         ("GearSelfHarm", "Blood Frenzy"), ("GearThreatGain", "Provocation"), ("GearThreatReduction", "Clouded Vision"),
         ("GearElementalWard", "Prismatic Ward"), ("GearPhysicalWard", "Black Bulwark"), ("GearMagicFind", "Seeker"),
-        ("GearBlock", "Stalwart Defense"), ("GearItemManaUsage", "Thrifty Scholar"), ("GearThorns", "Swift Retribution"),
+        ("GearBlock", "Stalwart Defense"), ("GearItemManaUsage", "Meticulous Magus"), ("GearThorns", "Swift Retribution"),
         ("GearVitalsTransfer", "Tilted Scales"), ("GearRedFury", "Red Fury"), ("GearYellowFury", "Yellow Fury"),
         ("GearBlueFury", "Blue Fury"), ("GearSelflessness", "Selfless Spirit"), ("GearFamiliarity", "Familiar Foe"),
         ("GearBravado", "Bravado"), ("GearHealthToStamina", "Masochist"), ("GearHealthToMana", "Austere Anchorite"),
@@ -351,7 +351,7 @@ public partial class MarketRepository
         ("GearManasteal", "Ophidian"), ("GearBludgeon", "Skull-cracker"), ("GearPierce", "Precision Strikes"),
         ("GearSlash", "Falcon's Gyre"), ("GearFire", "Blazing Brand"), ("GearFrost", "Bone-chiller"),
         ("GearAcid", "Devouring Mist"), ("GearLightning", "Astyrrian's Rage"), ("GearHealBubble", "Purified Soul"),
-        ("GearCompBurn", "Meticulous Magus"), ("GearPyrealFind", "Prosperity"), ("GearNullification", "Nullification"),
+        ("GearCompBurn", "Thrifty Scholar"), ("GearPyrealFind", "Prosperity"), ("GearNullification", "Nullification"),
         ("GearWardPen", "Ruthless Discernment"), ("GearHardenedDefense", "Hardened Fortification"), ("GearReprisal", "Vicious Reprisal"),
         ("GearElementalist", "Elementalist"), ("GearToughness", "Toughness"), ("GearResistance", "Resistance"),
         ("GearSlashBane", "Swordsman's Bane"), ("GearBludgeonBane", "Tusker's Bane"), ("GearPierceBane", "Archer's Bane"),
@@ -462,7 +462,7 @@ public partial class MarketRepository
         (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I"),
     };
 
-    private static string ToRoman(int n)
+    internal static string ToRoman(int n)
     {
         if (n <= 0)
         {
