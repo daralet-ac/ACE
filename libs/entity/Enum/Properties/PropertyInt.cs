@@ -1452,7 +1452,7 @@ public enum PropertyInt : ushort
     HitsToKnockDown = 564,
 
     /// <summary>
-    /// On a swarm venom, Frigid Shard or Rime Core, and on an item infused with one: which one (InfusionKind). One per item, for good.
+    /// On a swarm venom, Frigid Shard, Rime Core or White Fire, and on an item infused with one: which one (InfusionKind). One per item, for good.
     /// </summary>
     InfusionKind = 561,
 

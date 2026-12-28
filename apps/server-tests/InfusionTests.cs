@@ -114,6 +114,23 @@ public class InfusionTests
     }
 
     [TestMethod]
+    public void WhiteFireAddsToWhatACloakAlreadyKeepsOut()
+    {
+        var cloak = CreateItem(ItemType.Clothing, new() { [PropertyInt.ValidLocations] = (int)EquipMask.Cloak });
+        var plain = CreateItem(ItemType.Clothing, new() { [PropertyInt.ValidLocations] = (int)EquipMask.Cloak });
+        cloak.GearFrigidProtectionMod = 0.5;
+
+        AssertTakes(InfusionKind.WhiteFire, [cloak, plain], [CreateArmor(), CreateItem(ItemType.Jewelry)]);
+
+        Infusion.Apply(cloak, InfusionKind.WhiteFire);
+        Infusion.Apply(plain, InfusionKind.WhiteFire);
+
+        Assert.AreEqual(0.6, cloak.GearFrigidProtectionMod.Value, 1e-9);
+        Assert.AreEqual(0.1, plain.GearFrigidProtectionMod.Value, 1e-9);
+        Assert.IsNotNull(Infusion.GetTargetError(InfusionKind.WhiteFire, cloak), "once for each cloak");
+    }
+
+    [TestMethod]
     public void OnlySoldierVenomPenetrates()
     {
         var sword = CreateWeapon(DamageType.Acid);

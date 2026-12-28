@@ -47,12 +47,17 @@ public enum InfusionKind
     /// Esper Mountains, on weapons: their damage becomes cold
     /// </summary>
     RimeCore = 6,
+
+    /// <summary>
+    /// Esper Mountains, on cloaks: less frigid damage taken
+    /// </summary>
+    WhiteFire = 7,
 }
 
 /// <summary>
 /// The swarm venoms of Olthoi North and the infusions of the Esper Mountains. An item holds one, for good, apart from its
 /// tinkers, its permanent modification and its hourly treatment. They need no skill and never fail. Better gear takes more.
-/// The effects are read from the kind while the item is worn, except for Rime Core, which changes the weapon.
+/// The effects are read from the kind while the item is worn, except for Rime Core and White Fire, which change the item.
 /// </summary>
 public class Infusion : Stackable
 {
@@ -87,6 +92,11 @@ public class Infusion : Stackable
 
     public const int NobleHealthPerPiece = 10;
 
+    /// <summary>
+    /// White Fire: added to the share of frigid damage the cloak keeps out
+    /// </summary>
+    public const double WhiteFireProtection = 0.1;
+
     private const EquipMask ShirtOrPants = EquipMask.ChestWear | EquipMask.UpperLegWear;
 
     private const ImbuedEffectType OtherElementsRending =
@@ -113,6 +123,7 @@ public class Infusion : Stackable
             InfusionKind.LancerVenom => "Lancer Venom",
             InfusionKind.NobleVenom => "Noble Venom",
             InfusionKind.FrigidShard => "Frigid Shard",
+            InfusionKind.WhiteFire => "White Fire",
             _ => "Rime Core",
         };
 
@@ -124,6 +135,7 @@ public class Infusion : Stackable
             InfusionKind.LancerVenom => $"{Math.Round(LancerAcidReductionPerPiece * 100)}% less acid damage taken",
             InfusionKind.NobleVenom => $"+{NobleHealthPerPiece} maximum health",
             InfusionKind.FrigidShard => $"+{ProtectionBonus} cold protection, up to {ProtectionCap}",
+            InfusionKind.WhiteFire => $"{Math.Round(WhiteFireProtection * 100)}% more frigid resistance",
             _ => "Its damage is cold",
         };
 
@@ -175,6 +187,14 @@ public class Infusion : Stackable
                 )
                 {
                     return $"{name} can only be used on shirts and pants.";
+                }
+
+                break;
+
+            case InfusionKind.WhiteFire:
+                if (((target.ValidLocations ?? 0) & EquipMask.Cloak) == 0)
+                {
+                    return $"{name} can only be used on cloaks.";
                 }
 
                 break;
@@ -266,6 +286,10 @@ public class Infusion : Stackable
         {
             target.W_DamageType = DamageType.Cold;
             target.UiEffects = ACE.Entity.Enum.UiEffects.Frost;
+        }
+        else if (kind == InfusionKind.WhiteFire)
+        {
+            target.GearFrigidProtectionMod = (target.GearFrigidProtectionMod ?? 0) + WhiteFireProtection;
         }
     }
 
@@ -424,13 +448,14 @@ public class Infusion : Stackable
             return error;
         }
 
-        // the client learns a new maximum health or weapon damage type when the item is put on
-        if (kind is InfusionKind.NobleVenom or InfusionKind.RimeCore && player.EquippedObjects.ContainsKey(target.Guid))
+        // the client learns a new maximum health or weapon damage type when the item is put on, and the server a new resistance
+        if (kind is InfusionKind.NobleVenom or InfusionKind.RimeCore or InfusionKind.WhiteFire && player.EquippedObjects.ContainsKey(target.Guid))
         {
             return $"Take the {target.NameWithMaterial} off before you infuse it.";
         }
 
-        cost = GetCost(target);
+        // too rare to ask for more than one
+        cost = kind == InfusionKind.WhiteFire ? 1 : GetCost(target);
 
         return (source.StackSize ?? 1) < cost
             ? $"The {target.NameWithMaterial} takes {cost} {source.PluralName ?? source.Name + "s"}, in one stack."
