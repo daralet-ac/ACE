@@ -6,6 +6,7 @@ namespace ACE.Server.Factories.Tables;
 
 public static class ArmorTypeChance
 {
+    // Olthoi Celdon, Koujia and Amuli are left out on purpose: they are made from olthoi parts by Leofric in Arwic
     private static ChanceTable<TreasureArmorType> T0_Chances = new ChanceTable<TreasureArmorType>(
         ChanceTableType.Weight
     )
@@ -92,7 +93,6 @@ public static class ArmorTypeChance
         (TreasureArmorType.Covenant, 1.0f),
         (TreasureArmorType.HeritageHigh, 1.0f),
         (TreasureArmorType.Olthoi, 1.0f),
-        (TreasureArmorType.OlthoiHeritage, 1.0f),
     };
 
     private static ChanceTable<TreasureArmorType> T7_Chances = new ChanceTable<TreasureArmorType>(
@@ -109,7 +109,6 @@ public static class ArmorTypeChance
         (TreasureArmorType.Covenant, 1.0f),
         (TreasureArmorType.HeritageHigh, 1.0f),
         (TreasureArmorType.Olthoi, 1.0f),
-        (TreasureArmorType.OlthoiHeritage, 1.0f),
     };
 
     private static readonly List<ChanceTable<TreasureArmorType>> armorTiers = new List<ChanceTable<TreasureArmorType>>()
@@ -173,7 +172,6 @@ public static class ArmorTypeChance
         (TreasureArmorType.Celdon, 1.0f),
         (TreasureArmorType.Covenant, 1.0f),
         (TreasureArmorType.Nariyid, 1.0f),
-        (TreasureArmorType.OlthoiCeldon, 1.0f),
         (TreasureArmorType.Olthoi, 1.0f),
     };
 
@@ -238,7 +236,6 @@ public static class ArmorTypeChance
         (TreasureArmorType.Yoroi, 1.0f),
         (TreasureArmorType.Koujia, 1.0f),
         (TreasureArmorType.Lorica, 1.0f),
-        (TreasureArmorType.OlthoiKoujia, 1.0f),
     };
 
     private static readonly List<ChanceTable<TreasureArmorType>> armorRogueTiers = new List<
@@ -293,7 +290,6 @@ public static class ArmorTypeChance
         (TreasureArmorType.Cloth, 1.0f),
         (TreasureArmorType.Amuli, 1.0f),
         (TreasureArmorType.Chiran, 1.0f),
-        (TreasureArmorType.OlthoiAmuli, 1.0f),
     };
 
     private static readonly List<ChanceTable<TreasureArmorType>> armorCasterTiers = new List<
