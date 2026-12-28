@@ -1,4 +1,7 @@
+using System;
 using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
 using ACE.Server.Entity.AdminUi;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -63,6 +66,42 @@ public class AdminUiProtocolTests
 
         Assert.IsFalse(messages.Any(m => m.Contains("39.0S") || m.Contains("Hebian") || m.Contains("location")));
         Assert.AreEqual(6, messages[0].Split('|').Length);
+        Assert.AreEqual(json, messages.JoinedJson());
+    }
+
+    [TestMethod]
+    [DataRow("2s0W")]
+    [DataRow("0N3W")]
+    [DataRow("9S12e")]
+    public void SplitBase64_NoChunkReadsAsCoordinates(string coordinates)
+    {
+        // at every place in a line, across the end of one included
+        for (var before = 0; before <= AdminUiProtocol.ChunkSize + 5; before++)
+        {
+            var base64 = new string('A', before) + coordinates + new string('A', 300);
+
+            var chunks = AdminUiProtocol.SplitBase64(base64, AdminUiProtocol.ChunkSize);
+
+            Assert.IsFalse(chunks.Any(c => Regex.IsMatch(c, "[0-9][NS][0-9]+[EW]", RegexOptions.IgnoreCase)));
+            Assert.IsTrue(chunks.All(c => c.Length is > 0 and <= AdminUiProtocol.ChunkSize));
+            Assert.AreEqual(base64, string.Concat(chunks));
+        }
+    }
+
+    [TestMethod]
+    public void BuildMessages_LongRandomReplyHasNoCoordinatesAndJoinsBackTogether()
+    {
+        // as mixed as a gzipped recipe book, and long enough to hold some by chance
+        var bytes = new byte[100_000];
+        new Random(1).NextBytes(bytes);
+        var json = Convert.ToBase64String(bytes);
+        var coordinates = new Regex("[0-9][NS][0-9]+[EW]", RegexOptions.IgnoreCase);
+
+        Assert.IsTrue(coordinates.IsMatch(Convert.ToBase64String(Encoding.UTF8.GetBytes(json))));
+
+        var messages = AdminUiProtocol.BuildMessages("players", json, 1);
+
+        Assert.IsFalse(messages.Any(m => coordinates.IsMatch(m)));
         Assert.AreEqual(json, messages.JoinedJson());
     }
 
