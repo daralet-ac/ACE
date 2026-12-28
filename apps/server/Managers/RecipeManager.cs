@@ -950,7 +950,7 @@ public partial class RecipeManager
                 Ammunition.HandleAmmoSharpening(player, source, target);
                 break;
 
-            case 0x39000005: // Frigid Shard - GearFrigidProtection
+            case FrigidProtectionMutation: // Insulated Armor Lining - GearFrigidProtection
                 target.SetProperty(PropertyInt.GearFrigidProtection, (target.GetProperty(PropertyInt.GearFrigidProtection) ?? 0) + 1);
                 break;
 
@@ -2553,6 +2553,8 @@ public partial class RecipeManager
     /// </summary>
     private static readonly bool useMutateNative = true;
 
+    private const uint FrigidProtectionMutation = 0x39000005;
+
     public static bool TryMutate(
         Player player,
         WorldObject source,
@@ -2566,7 +2568,16 @@ public partial class RecipeManager
     {
         if (useMutateNative)
         {
-            return TryMutateNative(player, source, target, recipe, dataId, success, confirmed);
+            var mutated = TryMutateNative(player, source, target, recipe, dataId, success, confirmed);
+
+            // the other native mutations send the item themselves, or come with typed mods that mark it; without this the
+            // client never heard that a lining had changed the armor
+            if (mutated && dataId == FrigidProtectionMutation)
+            {
+                modified.Add(target.Guid.Full);
+            }
+
+            return mutated;
         }
 
         var numTimesTinkered = target.NumTimesTinkered;

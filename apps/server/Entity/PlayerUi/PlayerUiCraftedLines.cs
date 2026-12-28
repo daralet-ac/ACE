@@ -25,6 +25,17 @@ internal static class PlayerUiCraftedLines
             text += $"{JewelryImbues.GetName(imbue)}: {JewelryImbues.GetDescription(imbue)}\n";
         }
 
+        // as appraisal has it, for ammo that has shots of its craft left
+        if (item is Ammunition { AmmoEffect: { } ammoEffect, AmmoEffectUsesRemaining: > 0 and var uses })
+        {
+            text += $"{(AmmoEffect)ammoEffect}: {uses:N0} uses left\n";
+        }
+
+        if (item.GadgetManaCost is { } gadgetManaCost)
+        {
+            text += $"Mana cost: {gadgetManaCost:N0} per use\n";
+        }
+
         if (item is SigilTrinket)
         {
             if (item.GetProperty(PropertyInt.SigilTrinketPace) is { } pace)
