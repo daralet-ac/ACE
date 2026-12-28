@@ -56,6 +56,41 @@ public class EsperMountainsTests
     }
 
     [TestMethod]
+    public void TheMountainWakesWhenEveryFireBurnsAndItHasRested()
+    {
+        Assert.IsTrue(EsperThaw.CanStart(14, false, 100, 100));
+        Assert.IsFalse(EsperThaw.CanStart(13, false, 100, 100));
+        Assert.IsFalse(EsperThaw.CanStart(14, true, 100, 100));
+        Assert.IsFalse(EsperThaw.CanStart(14, false, 99, 100));
+    }
+
+    [TestMethod]
+    public void TheFirestormRisesAfterTheDefenceAndIsWeakerForEachFireHeld()
+    {
+        var thaw = new EsperThaw(0, 900, 1800);
+
+        Assert.IsFalse(thaw.Tick(899, 5));
+        Assert.IsTrue(thaw.Tick(900, 5));
+        Assert.AreEqual(EsperThawPhase.Firestorm, thaw.Phase);
+        Assert.AreEqual(2, thaw.Strength);
+        Assert.IsFalse(thaw.Tick(2699, 5));
+        Assert.IsTrue(thaw.Tick(2700, 5));
+        Assert.AreEqual(EsperThawPhase.None, thaw.Phase);
+
+        Assert.AreEqual(3, EsperThaw.GetStrength(3));
+        Assert.AreEqual(1, EsperThaw.GetStrength(8));
+    }
+
+    [TestMethod]
+    public void HoldingEveryFireBringsTheFirestormAtOnce()
+    {
+        var thaw = new EsperThaw(0, 900, 1800);
+
+        Assert.IsTrue(thaw.Tick(60, 14));
+        Assert.AreEqual(1, thaw.Strength);
+    }
+
+    [TestMethod]
     public void FireNamesHaveTwoDigits()
     {
         Assert.AreEqual("esper_fire_03_minutes", EsperMountains.FireProperty(3));

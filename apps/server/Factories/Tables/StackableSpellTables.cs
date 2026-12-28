@@ -84,5 +84,12 @@ public static class StackableSpellTables
         2044342, // soldier, maddened
         2044346, // the Undeceived
         2044347, // the Undeceived, greater
+        2044400, // worker (the Assault, north)
+        2044401, // soldier (the Assault, north)
+        2044402, // worker (the Assault, south)
+        2044403, // soldier (the Assault, south)
+        2044404, // worker (the Assault, west)
+        2044405, // soldier (the Assault, west)
+        2044410, // Matron Guard
     };
 }

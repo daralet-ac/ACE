@@ -93,6 +93,7 @@ partial class Creature
         }
 
         OlthoiAssaultManager.OnKill(this);
+        StampDamagers();
 
         if (!IsOnNoDeathXPLandblock)
         {
@@ -1608,6 +1609,32 @@ partial class Creature
         {
             //var creatureName = Name.Replace(" ", "");
             lastDamager.Player.QuestManager.Stamp($"KilledTracking-{Name}");
+        }
+    }
+
+    /// <summary>
+    /// Stamps PropertyString.DamagerQuest on every player who hurt this creature
+    /// </summary>
+    private void StampDamagers()
+    {
+        var quest = GetProperty(PropertyString.DamagerQuest);
+
+        if (string.IsNullOrEmpty(quest))
+        {
+            return;
+        }
+
+        var players = DamageHistory
+            .TotalDamage.Values.Where(info => info.TotalDamage > 0)
+            .Select(info => info.TryGetPlayerOrOwner())
+            .Where(player => player != null)
+            .Distinct()
+            .ToList();
+
+        foreach (var player in players)
+        {
+            // on the player's own landblock
+            player.EnqueueAction(new ActionEventDelegate(() => player.QuestManager.Stamp(quest)));
         }
     }
 }
