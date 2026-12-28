@@ -239,7 +239,7 @@ public static class EsperMountains
             SetEvent(ThawDefenceEvent, false);
             SetEvent(FirestormEvent(_thaw.Strength), true);
             Tell(
-                $"{(held == 1 ? "One fire was" : $"{held} fires were")} held. The mountain opens, and a Firestorm rises on the highest peak of Esper, at 73.7N, 3.2W!"
+                $"{(held == 1 ? "One fire was" : $"{held} fires were")} held. The mountain opens, and a Firestorm rises on the highest peak of Esper, at 73.5N, 3.2W!"
             );
         }
         else
