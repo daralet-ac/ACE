@@ -68,38 +68,37 @@ public class EsperMountainsTests
     }
 
     [TestMethod]
-    public void TheMountainWakesWhenEveryFireBurnsAndItHasRested()
+    public void AStormThatWaitsForTheThawStillWarns()
     {
-        Assert.IsTrue(EsperThaw.CanStart(14, false, 100, 100));
-        Assert.IsFalse(EsperThaw.CanStart(13, false, 100, 100));
-        Assert.IsFalse(EsperThaw.CanStart(14, true, 100, 100));
-        Assert.IsFalse(EsperThaw.CanStart(14, false, 99, 100));
+        Assert.AreEqual(9000, EsperMountains.HoldWhiteout(9000, 1000), "not due yet");
+        Assert.IsTrue(EsperMountains.HoldWhiteout(1000, 1000) > 1300, "due now");
+        Assert.IsTrue(EsperMountains.HoldWhiteout(500, 1000) > 1300, "overdue");
     }
 
     [TestMethod]
-    public void TheFirestormRisesAfterTheDefenceAndIsWeakerForEachFireHeld()
+    public void TheFirestormIsGreaterForEachFireHeld()
     {
-        var thaw = new EsperThaw(0, 900, 1800);
+        Assert.AreEqual(1, EsperFirestorm.GetStrength(0));
+        Assert.AreEqual(1, EsperFirestorm.GetStrength(3));
+        Assert.AreEqual(2, EsperFirestorm.GetStrength(4));
+        Assert.AreEqual(3, EsperFirestorm.GetStrength(8));
 
-        Assert.IsFalse(thaw.Tick(899, 5));
-        Assert.IsTrue(thaw.Tick(900, 5));
-        Assert.AreEqual(EsperThawPhase.Firestorm, thaw.Phase);
-        Assert.AreEqual(2, thaw.Strength);
-        Assert.IsFalse(thaw.Tick(2699, 5));
-        Assert.IsTrue(thaw.Tick(2700, 5));
-        Assert.AreEqual(EsperThawPhase.None, thaw.Phase);
-
-        Assert.AreEqual(3, EsperThaw.GetStrength(3));
-        Assert.AreEqual(1, EsperThaw.GetStrength(8));
+        StringAssert.StartsWith(EsperFirestorm.DescribeRise(0), "No fire was held");
+        StringAssert.StartsWith(EsperFirestorm.DescribeRise(1), "One fire was held");
+        StringAssert.Contains(EsperFirestorm.DescribeRise(9), "great Firestorm");
     }
 
     [TestMethod]
-    public void HoldingEveryFireBringsTheFirestormAtOnce()
+    public void PlayersHearHowNearTheFirestormIs()
     {
-        var thaw = new EsperThaw(0, 900, 1800);
-
-        Assert.IsTrue(thaw.Tick(60, 14));
-        Assert.AreEqual(1, thaw.Strength);
+        StringAssert.Contains(EsperFirestorm.Describe(true, 9999, 0), "awake");
+        StringAssert.Contains(EsperFirestorm.Describe(false, 3 * 3600, 0), "less than 3 hours");
+        StringAssert.Contains(EsperFirestorm.Describe(false, 3601, 0), "less than 2 hours");
+        StringAssert.Contains(EsperFirestorm.Describe(false, 3600, 0), "less than 60 minutes");
+        StringAssert.Contains(EsperFirestorm.Describe(false, 30, 2), "less than 10 minutes");
+        StringAssert.Contains(EsperFirestorm.Describe(false, 0, 0.49), "quiet");
+        StringAssert.Contains(EsperFirestorm.Describe(false, 0, 0.5), "stirring");
+        StringAssert.Contains(EsperFirestorm.Describe(false, 0, 1), "close to waking");
     }
 
     [TestMethod]

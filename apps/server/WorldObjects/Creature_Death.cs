@@ -119,6 +119,12 @@ partial class Creature
         if (this is not Player)
         {
             TownEventManager.OnCreatureDeath(this, lastDamager?.TryGetPetOwnerOrAttacker());
+
+            // only creatures of the Esper Mountains' cold have a height
+            if (FrigidHeight > EsperMountains.ColdHeight && lastDamager?.TryGetPetOwnerOrAttacker() is Player)
+            {
+                EsperFirestorm.OnKill();
+            }
         }
 
         return GetDeathMessage(lastDamager, damageType, criticalHit);
