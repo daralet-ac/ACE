@@ -51,7 +51,7 @@ public static partial class LootGenerationFactory
                     break;
                 case 6:
                 case 7:
-                    maxType = (int)LootTables.ArmorTypeWarrior.OlthoiCeldonArmor;
+                    maxType = (int)LootTables.ArmorTypeWarrior.OlthoiArmor;
                     break;
             }
             LootTables.ArmorTypeWarrior armorType;
@@ -83,7 +83,7 @@ public static partial class LootGenerationFactory
                     break;
                 case 6:
                 case 7:
-                    maxType = (int)LootTables.ArmorTypeRogue.OlthoiKoujiaArmor;
+                    maxType = (int)LootTables.ArmorTypeRogue.LoricaArmor;
                     break;
             }
 
@@ -114,7 +114,7 @@ public static partial class LootGenerationFactory
                     break;
                 case 6:
                 case 7:
-                    maxType = (int)LootTables.ArmorTypeCaster.OlthoiAmuliArmor;
+                    maxType = (int)LootTables.ArmorTypeCaster.ChiranArmor;
                     break;
             }
 
