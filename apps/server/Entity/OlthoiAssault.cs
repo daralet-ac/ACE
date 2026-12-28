@@ -19,7 +19,16 @@ public enum OlthoiAssaultPhase
     Guards,
 }
 
-public record OlthoiAssaultRules(int FrontKills, double FrontSeconds, double GuardSeconds, double RoutSeconds, double GuardCredit);
+/// <param name="FrontKills">The most kills a front ever needs</param>
+/// <param name="KillsPerPlayer">The kills a front needs for each player who fights on it, up to FrontKills</param>
+public record OlthoiAssaultRules(
+    int FrontKills,
+    int KillsPerPlayer,
+    double FrontSeconds,
+    double GuardSeconds,
+    double RoutSeconds,
+    double GuardCredit
+);
 
 /// <summary>
 /// One run of the Fists' Assault on the olthoi of Olthoi North, from the call to the rout. Holds no game objects:
@@ -31,6 +40,8 @@ public class OlthoiAssault
 
     private readonly OlthoiAssaultRules _rules;
     private readonly int[] _kills = new int[Fronts];
+    private readonly bool[] _won = new bool[Fronts];
+    private readonly Dictionary<uint, double>[] _fighters = [new(), new(), new()];
     private readonly Dictionary<uint, double> _credit = new();
     private double _phaseEnds;
 
@@ -48,7 +59,7 @@ public class OlthoiAssault
 
     public int GuardsLeft { get; private set; }
 
-    public int FrontsWon => _kills.Count(kills => kills >= _rules.FrontKills);
+    public int FrontsWon => _won.Count(won => won);
 
     public OlthoiAssault(OlthoiAssaultRules rules, double now)
     {
@@ -56,21 +67,34 @@ public class OlthoiAssault
         _phaseEnds = now + rules.FrontSeconds;
     }
 
-    public bool IsFrontWon(int front) => _kills[front] >= _rules.FrontKills;
+    public bool IsFrontWon(int front) => _won[front];
 
     /// <summary>
-    /// An olthoi of a front died
+    /// More for every player with at least one whole kill on the front, so one player can win it and a crowd still has a fight
+    /// </summary>
+    public int KillsNeeded(int front) =>
+        Math.Min(
+            _rules.FrontKills,
+            _rules.KillsPerPlayer * Math.Max(1, _fighters[front].Values.Count(kills => kills >= 0.999))
+        );
+
+    /// <summary>
+    /// An olthoi of a front died. It only counts if a player helped: the camp's soldiers can't win a front by themselves
     /// </summary>
     /// <param name="shares">Each player's share of the damage, 0 to 1</param>
-    public void OnFrontKill(int front, IEnumerable<(uint Player, double Share)> shares)
+    public void OnFrontKill(int front, IReadOnlyCollection<(uint Player, double Share)> shares)
     {
-        if (Phase != OlthoiAssaultPhase.Fronts || front is < 0 or >= Fronts || IsFrontWon(front))
+        if (Phase != OlthoiAssaultPhase.Fronts || front is < 0 or >= Fronts || IsFrontWon(front) || shares.Count == 0)
         {
             return;
         }
 
         _kills[front]++;
-        AddCredit(shares, 1);
+        AddCredit(_credit, shares, 1);
+        AddCredit(_fighters[front], shares, 1);
+
+        // once won it stays won, however many join
+        _won[front] = _kills[front] >= KillsNeeded(front);
     }
 
     public void OnGuardKill(IEnumerable<(uint Player, double Share)> shares)
@@ -81,14 +105,18 @@ public class OlthoiAssault
         }
 
         GuardsLeft--;
-        AddCredit(shares, _rules.GuardCredit);
+        AddCredit(_credit, shares, _rules.GuardCredit);
     }
 
-    private void AddCredit(IEnumerable<(uint Player, double Share)> shares, double worth)
+    private static void AddCredit(
+        Dictionary<uint, double> credit,
+        IEnumerable<(uint Player, double Share)> shares,
+        double worth
+    )
     {
         foreach (var (player, share) in shares)
         {
-            _credit[player] = _credit.GetValueOrDefault(player) + share * worth;
+            credit[player] = credit.GetValueOrDefault(player) + share * worth;
         }
     }
 
