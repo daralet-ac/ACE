@@ -125,6 +125,7 @@ public static class OlthoiAssaultManager
         _assault = new OlthoiAssault(
             new OlthoiAssaultRules(
                 (int)Math.Max(1, PropertyManager.GetLong("olthoi_assault_front_kills").Item),
+                (int)Math.Max(1, PropertyManager.GetLong("olthoi_assault_kills_per_player").Item),
                 PropertyManager.GetLong("olthoi_assault_front_minutes").Item * 60,
                 PropertyManager.GetLong("olthoi_assault_guard_minutes").Item * 60,
                 PropertyManager.GetLong("olthoi_assault_rout_minutes").Item * 60,
@@ -140,7 +141,9 @@ public static class OlthoiAssaultManager
             SetEvent(FrontEvent(camp), true);
         }
 
-        Announce("Cragstone's Fists march on Olthoi North! Help the North, South or West camp win its front.");
+        Announce(
+            "Cragstone's Fists march on Olthoi North! The fronts lie south of Merewin's camp, north of Jabir's and east of Lai Lin's. Help win them!"
+        );
         _log.Information("[OLTHOI ASSAULT] started");
     }
 

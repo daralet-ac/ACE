@@ -6,7 +6,7 @@ namespace ACE.Server.Tests;
 [TestClass]
 public class OlthoiAssaultTests
 {
-    private static readonly OlthoiAssaultRules Rules = new(3, 900, 900, 1800, 10);
+    private static readonly OlthoiAssaultRules Rules = new(3, 3, 900, 900, 1800, 10);
 
     [TestMethod]
     public void NoFrontWonFails()
@@ -82,9 +82,47 @@ public class OlthoiAssaultTests
     }
 
     [TestMethod]
+    [DataRow(1, 15)]
+    [DataRow(2, 30)]
+    [DataRow(4, 60)]
+    [DataRow(6, 60)]
+    public void MoreFightersNeedMoreKills(int fighters, int needed)
+    {
+        var assault = new OlthoiAssault(new OlthoiAssaultRules(60, 15, 900, 900, 1800, 10), 0);
+        var kills = 0;
+
+        while (!assault.IsFrontWon(0))
+        {
+            assault.OnFrontKill(0, [((uint)(kills++ % fighters + 1), 1)]);
+        }
+
+        Assert.AreEqual(needed, kills);
+
+        // the front is won, so one more fighter changes nothing
+        assault.OnFrontKill(0, [(99, 1)]);
+        Assert.IsTrue(assault.IsFrontWon(0));
+    }
+
+    [TestMethod]
+    public void SoldiersAloneWinNothing()
+    {
+        var assault = new OlthoiAssault(Rules, 0);
+
+        for (var i = 0; i < 100; i++)
+        {
+            assault.OnFrontKill(0, []);
+        }
+
+        Assert.IsFalse(assault.IsFrontWon(0));
+    }
+
+    [TestMethod]
     public void BuffSettingsAreReadAndMistakesLeftOut()
     {
-        CollectionAssert.AreEquivalent(new[] { 6900, 6901 }, System.Linq.Enumerable.ToArray(OlthoiBuffs.ParseSpells("6900, 6901, x,")));
+        CollectionAssert.AreEquivalent(
+            new[] { 6900, 6901 },
+            System.Linq.Enumerable.ToArray(OlthoiBuffs.ParseSpells("6900, 6901, x,"))
+        );
 
         var damage = OlthoiBuffs.ParseDamageSpells("6900:0.05, 6901:0.075, 6902, x:1");
         Assert.AreEqual(2, damage.Count);
