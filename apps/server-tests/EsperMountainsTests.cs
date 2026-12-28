@@ -17,6 +17,16 @@ public class EsperMountainsTests
     }
 
     [TestMethod]
+    public void FrostbiteBuildsFasterHigherUp()
+    {
+        Assert.AreEqual(0, EsperMountains.GetFrostbiteRate(200), "warm, indoors or below the cold");
+        Assert.AreEqual(1, EsperMountains.GetFrostbiteRate(201));
+        Assert.AreEqual(1, EsperMountains.GetFrostbiteRate(300));
+        Assert.AreEqual(2, EsperMountains.GetFrostbiteRate(301));
+        Assert.AreEqual(3, EsperMountains.GetFrostbiteRate(432));
+    }
+
+    [TestMethod]
     public void HitsCountByTheirDamage()
     {
         Assert.AreEqual(0.75, EsperMountains.GetWeightedShare([(75, 1), (25, 0)]), 1e-9);

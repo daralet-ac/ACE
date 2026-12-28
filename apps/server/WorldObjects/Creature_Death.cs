@@ -301,8 +301,6 @@ partial class Creature
                 continue;
             }
 
-            playerDamager.OnMountainKill(kvp.Value.ColdShare > 0);
-
             var totalDamage = kvp.Value.TotalDamage;
 
             var damagePercent = totalDamage / totalHealth;
@@ -1538,7 +1536,7 @@ partial class Creature
                 .Select(d => ((double)d.Info.TotalDamage, d.Info.ColdShare * d.Player.GetFrostbiteStacks()))
         );
 
-        return (float)(stacks * PropertyManager.GetDouble("esper_frostbite_discovery_per_stack").Item);
+        return (float)(stacks * PropertyManager.GetDouble("esper_frostbite_discovery").Item);
     }
 
     private void OnDeath_HandleTownAttunement(DamageHistoryInfo lastDamager)
