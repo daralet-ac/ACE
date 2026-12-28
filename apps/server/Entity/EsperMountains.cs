@@ -54,6 +54,11 @@ public static class EsperMountains
     /// </summary>
     public const string ThawHeldProperty = "esper_thaw_held";
 
+    /// <summary>
+    /// When the storm that blows began, or when the next one will, in unix time
+    /// </summary>
+    private const string WhiteoutAtProperty = "esper_whiteout_at";
+
     private const double FireTickSeconds = 60;
     private const double WhiteoutTickSeconds = 5;
     private const double ThawTickSeconds = 5;
@@ -331,32 +336,41 @@ public static class EsperMountains
     }
 
     /// <summary>
-    /// Whether a storm blows, and which one is next: one starts every so many hours, counted from midnight UTC on 1 January 1970
+    /// The start of the storm that blows now or comes next. Once one is over, the next starts a gap after it began. If that is
+    /// past too, as after a long time down, the gap counts from now.
     /// </summary>
-    public static (bool Blowing, long NextStart) GetWhiteout(long now, long everyHours, long minutes)
+    public static long GetWhiteoutStart(long start, long now, long lengthSeconds, long gapSeconds)
     {
-        if (everyHours <= 0 || minutes <= 0)
+        if (start > 0 && now < start + lengthSeconds)
         {
-            return (false, long.MaxValue);
+            return start;
         }
 
-        var period = everyHours * 3600;
-        var start = now - now % period;
-
-        return (now - start < minutes * 60, start + period);
+        return start > 0 && start + gapSeconds > now ? start + gapSeconds : now + gapSeconds;
     }
 
     private static void TickWhiteout(long now)
     {
-        var every = PropertyManager.GetLong("esper_whiteout_every_hours").Item;
+        var minHours = PropertyManager.GetDouble("esper_whiteout_min_hours").Item;
+        var maxHours = PropertyManager.GetDouble("esper_whiteout_max_hours").Item;
+        var length = PropertyManager.GetLong("esper_whiteout_minutes").Item * 60;
 
         // content or an admin may run the event by hand while the schedule is off
-        if (every <= 0 || !EventManager.IsEventAvailable(WhiteoutEvent))
+        if (maxHours <= 0 || length <= 0 || !EventManager.IsEventAvailable(WhiteoutEvent))
         {
             return;
         }
 
-        var (blowing, nextStart) = GetWhiteout(now, every, PropertyManager.GetLong("esper_whiteout_minutes").Item);
+        var gap = (long)(ThreadSafeRandom.Next((float)Math.Clamp(minHours, 0, maxHours), (float)maxHours) * 3600);
+        var saved = PropertyManager.GetLong(WhiteoutAtProperty).Item;
+        var start = GetWhiteoutStart(saved, now, length, gap);
+
+        if (start != saved)
+        {
+            PropertyManager.ModifyLong(WhiteoutAtProperty, start);
+        }
+
+        var blowing = now >= start;
 
         if (blowing != IsWhiteout)
         {
@@ -364,9 +378,9 @@ public static class EsperMountains
             Tell(blowing ? "The Whiteout is here. The mountain disappears." : "The Whiteout blows itself out.");
         }
 
-        if (!blowing && nextStart - now <= WhiteoutWarningSeconds && _warnedWhiteout != nextStart)
+        if (!blowing && start - now <= WhiteoutWarningSeconds && _warnedWhiteout != start)
         {
-            _warnedWhiteout = nextStart;
+            _warnedWhiteout = start;
             Tell("The wind turns, and the sky goes white in the north. A Whiteout is coming. Find a fire, or go down.");
         }
     }

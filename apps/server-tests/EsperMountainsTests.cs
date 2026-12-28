@@ -48,13 +48,15 @@ public class EsperMountainsTests
     }
 
     [TestMethod]
-    public void AWhiteoutStartsEveryPeriod()
+    public void TheNextWhiteoutStartsAGapAfterTheLastOneBegan()
     {
-        const long hour = 3600;
-        Assert.AreEqual((true, 6 * hour), EsperMountains.GetWhiteout(3 * hour, 3, 20));
-        Assert.AreEqual((true, 6 * hour), EsperMountains.GetWhiteout(3 * hour + 20 * 60 - 1, 3, 20));
-        Assert.AreEqual((false, 6 * hour), EsperMountains.GetWhiteout(3 * hour + 20 * 60, 3, 20));
-        Assert.IsFalse(EsperMountains.GetWhiteout(3 * hour, 0, 20).Blowing);
+        const long length = 1800;
+        const long gap = 9000;
+        Assert.AreEqual(5000, EsperMountains.GetWhiteoutStart(5000, 1000, length, gap), "still to come");
+        Assert.AreEqual(5000, EsperMountains.GetWhiteoutStart(5000, 6799, length, gap), "blowing");
+        Assert.AreEqual(14000, EsperMountains.GetWhiteoutStart(5000, 6800, length, gap), "over");
+        Assert.AreEqual(59000, EsperMountains.GetWhiteoutStart(5000, 50000, length, gap), "the server was down for long");
+        Assert.AreEqual(10000, EsperMountains.GetWhiteoutStart(0, 1000, length, gap), "the first ever");
     }
 
     [TestMethod]
