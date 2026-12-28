@@ -23,6 +23,10 @@ partial class Player
     private double _frostbiteSeconds;
     private double _frostbiteBuilt;
     private double _frostbiteNextRefresh;
+    private double _lastWarm;
+
+    // out of the warmth for this long before coming back to it is worth a message again
+    private const double WarmthMessageSeconds = 30;
 
     /// <summary>
     /// Something warm is close enough to keep the air from hurting
@@ -58,6 +62,21 @@ partial class Player
         var inCold = IsInFrigidAir();
         IsWarm = inCold && IsNearWarmth();
         _coldHeight = inCold && !IsWarm ? Location.PositionZ : EsperMountains.ColdHeight;
+
+        if (IsWarm)
+        {
+            if (currentUnixTime - _lastWarm > WarmthMessageSeconds)
+            {
+                Session.Network.EnqueueSend(
+                    new GameMessageSystemChat(
+                        "Warmth reaches you, and the cold lets go. It can't hurt you while you stay close.",
+                        ChatMessageType.Broadcast
+                    )
+                );
+            }
+
+            _lastWarm = currentUnixTime;
+        }
 
         TickFrostbite(currentUnixTime);
     }
