@@ -102,6 +102,12 @@ public static class EsperMountains
         return total <= 0 ? 0 : list.Sum(d => d.Damage * d.Share) / total;
     }
 
+    /// <summary>
+    /// The stacks of Frostbite each tick adds: one above height 200, two above 300, three above 400 and so on
+    /// </summary>
+    public static int GetFrostbiteRate(float height) =>
+        height <= ColdHeight ? 0 : (int)Math.Ceiling((height - ColdHeight) / 100);
+
     public static bool IsWhiteout => IsOn(WhiteoutEvent);
 
     /// <summary>

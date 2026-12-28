@@ -2,6 +2,7 @@ using System;
 using ACE.Common;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
+using ACE.Entity.Models;
 using ACE.Server.Entity;
 using ACE.Server.Managers;
 using ACE.Server.Network.GameEvent.Events;
@@ -20,8 +21,8 @@ partial class Player
 
     private double _lastColdCheck;
     private double _frostbiteSeconds;
+    private double _frostbiteBuilt;
     private double _frostbiteNextRefresh;
-    private bool _killedInTheCold;
 
     /// <summary>
     /// Something warm is close enough to keep the air from hurting
@@ -109,19 +110,8 @@ partial class Player
     }
 
     /// <summary>
-    /// The player hurt a creature that died. Frostbite only builds for those who hunt.
-    /// </summary>
-    public void OnMountainKill(bool inTheCold)
-    {
-        if (inTheCold && IsOnEsper())
-        {
-            _killedInTheCold = true;
-        }
-    }
-
-    /// <summary>
-    /// A stack of Frostbite for every few minutes in the cold with a kill in them. It holds on the mountain, and fades by its
-    /// own time once the player leaves. Using a brazier takes it off (a RemoveEnchantment emote).
+    /// Frostbite builds with time in the cold, faster the higher the player stands, up to a cap. It holds on the mountain, and
+    /// fades by its own time once the player leaves. Using a brazier takes it off (a RemoveEnchantment emote).
     /// </summary>
     private void TickFrostbite(double currentUnixTime)
     {
@@ -134,7 +124,7 @@ partial class Player
         if (spellId == 0 || !IsOnEsper())
         {
             _frostbiteSeconds = 0;
-            _killedInTheCold = false;
+            _frostbiteBuilt = 0;
             return;
         }
 
@@ -156,45 +146,75 @@ partial class Player
             return;
         }
 
-        _frostbiteSeconds += elapsed * (EsperMountains.IsWhiteout ? 2 : 1);
+        var tickSeconds = Math.Max(1, PropertyManager.GetDouble("esper_frostbite_tick_seconds").Item);
 
-        if (_frostbiteSeconds < PropertyManager.GetDouble("esper_frostbite_seconds").Item)
+        // what each part of the tick was worth, so climbing or coming down counts from the moment it happens
+        elapsed *= EsperMountains.IsWhiteout ? 2 : 1;
+        _frostbiteSeconds += elapsed;
+        _frostbiteBuilt += elapsed / tickSeconds * EsperMountains.GetFrostbiteRate(_coldHeight);
+
+        if (_frostbiteSeconds < tickSeconds)
         {
             return;
         }
 
-        _frostbiteSeconds = 0;
+        _frostbiteSeconds -= tickSeconds;
 
-        if (!_killedInTheCold)
+        // the small amount keeps sums like 0.1 + 0.2 from falling just short of a whole stack
+        var built = (uint)(_frostbiteBuilt + 1e-6);
+        _frostbiteBuilt = Math.Max(0, _frostbiteBuilt - built);
+
+        AddFrostbite(built);
+    }
+
+    private void AddFrostbite(uint count)
+    {
+        var max = (uint)Math.Max(0, PropertyManager.GetLong("esper_frostbite_max_stacks").Item);
+        var before = GetFrostbiteStacks();
+
+        if (count == 0 || before >= max)
         {
             return;
         }
 
-        _killedInTheCold = false;
-
-        var spell = new Spell(spellId);
+        var spell = new Spell(FrostbiteSpellId);
 
         if (spell.NotFound)
         {
             return;
         }
 
-        var result = EnchantmentManager.Add(spell, this, null);
+        PropertiesEnchantmentRegistry enchantment = null;
 
-        if (result.Enchantment == null)
+        for (var i = before; i < Math.Min(max, before + count); i++)
+        {
+            enchantment = EnchantmentManager.Add(spell, this, null).Enchantment;
+
+            if (enchantment == null)
+            {
+                return;
+            }
+        }
+
+        Session.Network.EnqueueSend(new GameEventMagicUpdateEnchantment(Session, new Enchantment(this, enchantment)));
+
+        var stacks = GetFrostbiteStacks();
+
+        // a word at the first stack, at every fifth and at the cap, not at every tick
+        if (before > 0 && stacks / 5 == before / 5 && stacks < max)
         {
             return;
         }
 
-        Session.Network.EnqueueSend(new GameEventMagicUpdateEnchantment(Session, new Enchantment(this, result.Enchantment)));
         HandleSpellHooks(spell);
 
-        var stacks = GetFrostbiteStacks();
-        var discovery = Math.Round(stacks * PropertyManager.GetDouble("esper_frostbite_discovery_per_stack").Item * 100);
+        var discovery = Math.Round(stacks * PropertyManager.GetDouble("esper_frostbite_discovery").Item * 100);
+        var cold = Math.Round(stacks * (spell.StatModVal - 1) * 100);
+        var end = stacks >= max ? " It can go no deeper." : "";
 
         Session.Network.EnqueueSend(
             new GameMessageSystemChat(
-                $"Frostbite sets deeper: {stacks} stack{(stacks == 1 ? "" : "s")}, +{discovery}% discovery.",
+                $"Frostbite sets deeper: +{discovery}% discovery, +{cold}% cold damage taken.{end}",
                 ChatMessageType.Magic
             )
         );
@@ -205,6 +225,6 @@ partial class Player
     /// </summary>
     private float GetFrostbiteXpBonus() =>
         IsOnEsper() && GetPaidHeight() > EsperMountains.ColdHeight
-            ? 1.0f + (float)(GetFrostbiteStacks() * PropertyManager.GetDouble("esper_frostbite_discovery_per_stack").Item)
+            ? 1.0f + (float)(GetFrostbiteStacks() * PropertyManager.GetDouble("esper_frostbite_discovery").Item)
             : 1.0f;
 }
