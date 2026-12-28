@@ -1461,6 +1461,11 @@ public enum PropertyInt : ushort
     /// </summary>
     OlthoiGearKind = 565,
 
+    /// <summary>
+    /// On a player: the landblock of the dungeon they were Shrouded to enter. See Player_Shroud.
+    /// </summary>
+    ShroudedDungeon = 566,
+
     PCAPRecordedAutonomousMovement = 8007,
     PCAPRecordedMaxVelocityEstimated = 8030,
     PCAPRecordedPlacement = 8041,

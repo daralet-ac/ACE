@@ -317,7 +317,14 @@ public class Gem : Stackable
                     break;
                 // Other
                 case CombatAbility.Shroud:
-                    player.TryUseShroud();
+                    // the Shard of Shrouding, from when players put on the Shroud themselves (Player_Shroud)
+                    player.Session.Network.EnqueueSend(
+                        new GameMessageSystemChat(
+                            $"The {Name} crumbles to dust. The Shroud now comes to you where you need it, and lifts by itself when you leave.",
+                            ChatMessageType.Broadcast
+                        )
+                    );
+                    player.TryConsumeFromInventoryWithNetworking(this, 1);
                     break;
                 case CombatAbility.PerceiveThreats:
                     if (player.TogglePerceiveThreatsSetting())

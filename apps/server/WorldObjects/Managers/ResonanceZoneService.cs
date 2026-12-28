@@ -16,17 +16,12 @@ public class ResonanceZoneService
     private static readonly ILogger _log = Log.ForContext(typeof(ResonanceZoneService));
     private static readonly Random _random = new();
     // Shroud Zone tuning (live-updated from server properties)
-    private double _outerWarnMessageIntervalSeconds;
     private double _shroudedMessageIntervalSeconds;
-    private double _outerWarnSwirlIntervalSeconds;
     // PortalStorm tuning (live-updated from server properties)
     private readonly ResonanceZoneConfig _config;
     private readonly Dictionary<uint, List<ResonanceZoneEntry>> _zonesByLandblock;
     private readonly Dictionary<uint, double> _shroudedNextSwirl = new();
-    private readonly Dictionary<uint, double> _nextTeleportAllowed = new();
-    private readonly Dictionary<uint, double> _outerWarnNextSwirl = new();
     private readonly Dictionary<uint, double> _shroudedNextMessage = new();
-    private readonly Dictionary<uint, double> _outerWarnNextMessage = new();
     private readonly Dictionary<uint, double> _psNextTeleportForLandblock = new();
     private readonly Dictionary<uint, double> _psPlayerNextEligible = new();
     private readonly Dictionary<uint, double> _psPendingTeleportAtForLandblock = new();
@@ -113,14 +108,8 @@ public class ResonanceZoneService
     {
         _config = config;
         _zonesByLandblock = BuildZonesByLandblock(config.Zones);
-        _outerWarnMessageIntervalSeconds =
-            PropertyManager.GetDouble("sz_warnmsg", 10).Item;
-
         _shroudedMessageIntervalSeconds =
             PropertyManager.GetDouble("sz_shroudmsg", 60).Item;
-
-        _outerWarnSwirlIntervalSeconds =
-            PropertyManager.GetDouble("sz_warnswirl", 2.5).Item;
 
         // Summarize what was actually loaded (NOTE: config.Zones are ENABLED rows only right now)
         var totalZones = config.Zones.Count;
@@ -149,15 +138,12 @@ public class ResonanceZoneService
 
         _log.Information(
             "ResonanceZones loaded: zones={Zones}, shroudKey={ShroudKey}, stormKey={StormKey}, ungated={Ungated} " +
-            "(WarnMsg={Warn}s, ShroudMsg={Shroud}s, WarnSwirl={Swirl}s, TeleportCooldown={TpCd}s, ShroudedSwirl={SwirlMin}-{SwirlMax}s)",
+            "(ShroudMsg={Shroud}s, ShroudedSwirl={SwirlMin}-{SwirlMax}s)",
             totalZones,
             shroudKeyZones,
             stormKeyZones,
             ungatedZones,
-            _outerWarnMessageIntervalSeconds,
             _shroudedMessageIntervalSeconds,
-            _outerWarnSwirlIntervalSeconds,
-            _config.TeleportCooldown.TotalSeconds,
             _config.ShroudedSwirlMin.TotalSeconds,
             _config.ShroudedSwirlMax.TotalSeconds
         );
@@ -438,11 +424,8 @@ public class ResonanceZoneService
         PrunePlayerDict(_psImmuneNextMessageForPlayer);
 
         // ── Shroud (per-player)
-        PrunePlayerDict(_nextTeleportAllowed);
         PrunePlayerDict(_shroudedNextSwirl);
         PrunePlayerDict(_shroudedNextMessage);
-        PrunePlayerDict(_outerWarnNextSwirl);
-        PrunePlayerDict(_outerWarnNextMessage);
         PrunePlayerDict(_shroudImmuneNextMessageForPlayer);
 
         // ── PortalStorm (per-landblock)
@@ -775,70 +758,18 @@ public class ResonanceZoneService
             return;
         }
        
-        // Existing behavior, applied to chosen zone only
-        var chosenInnerSq = chosenZone.Radius * chosenZone.Radius;
-        var insideInner = chosenDistSq <= chosenInnerSq;
-
-        var shroudActive = IsShroudZoneActive(chosenZone);
-        var isShrouded = player.IsShrouded();
-        
-        if (isShrouded)
+        if (IsShroudZoneActive(chosenZone))
         {
-            if (shroudActive)
-            {
-                    HandleShroudedPlayer(player, currentUnixTime);
-            }        
+            player.OnInShroudZone(currentUnixTime);
+            HandleShroudedPlayer(player, currentUnixTime);
         }
-        else
-        {
-            if (shroudActive)
-            {
-                HandleOuterWarning(player, currentUnixTime);
-
-                if (insideInner)
-                {   
-                     HandleTeleport(player, chosenZone, currentUnixTime);
-                }
-            }
-        }
-    }
-
-    private void HandleTeleport(Player player, ResonanceZoneEntry zone, double currentUnixTime)
-    {
-        var guid = player.Guid.Full;
-
-        if (_nextTeleportAllowed.TryGetValue(guid, out var nextTeleport) &&
-            currentUnixTime < nextTeleport)
-        {
-            return;
-        }
-
-        // final warning swirl + message
-        player.PlayParticleEffect(PlayScript.PortalStorm, player.Guid);
-        player.Session.Network.EnqueueSend(
-            new GameMessageSystemChat(
-                "The pull snaps tight. A cold surge seizes your balance, dragging at your core as the resonance rejects you. There is nothing shielding you from it. You are swept away before you can steady yourself.",
-                ChatMessageType.System
-            )
-        );
-
-        var destination = BuildDestination(zone, player);
-        WorldManager.ThreadSafeTeleport(player, destination);
-
-        _nextTeleportAllowed[guid] = currentUnixTime + _config.TeleportCooldown.TotalSeconds;
-
-        _shroudedNextSwirl.Remove(guid);
-        _outerWarnNextSwirl.Remove(guid);
     }
 
     private void ClearAllStateFor(Player player)
     {
         var guid = player.Guid.Full;
         _shroudedNextSwirl.Remove(guid);
-        _nextTeleportAllowed.Remove(guid);
-        _outerWarnNextSwirl.Remove(guid);
         _shroudedNextMessage.Remove(guid);
-        _outerWarnNextMessage.Remove(guid);
     }
 
     private void HandleShroudedPlayer(Player player, double currentUnixTime)
@@ -892,54 +823,6 @@ public class ResonanceZoneService
         _shroudedNextSwirl[guid] = currentUnixTime + NextSwirlDelay();
     }
     
-    private void HandleOuterWarning(Player player, double currentUnixTime)
-    {
-        var guid = player.Guid.Full;
-
-        if (!_outerWarnNextSwirl.TryGetValue(guid, out var nextSwirl))
-        {
-            // First time inside outer radius: swirl + warning immediately
-            player.PlayParticleEffect(PlayScript.PortalStorm, player.Guid);
-            player.Session.Network.EnqueueSend(
-                new GameMessageSystemChat(
-                    "A rising pull gathers around you, tugging at your center as if trying to draw you into a drifting current. The pressure sharpens, and you feel moments away from being pulled away.",
-                    ChatMessageType.System
-                )
-            );
-
-            _outerWarnNextSwirl[guid]   = currentUnixTime + NextOuterWarnDelay();
-            _outerWarnNextMessage[guid] = currentUnixTime + GetOuterWarnMessageInterval();
-            return;
-        }
-
-        if (currentUnixTime < nextSwirl)
-        {
-            return;
-        }
-
-        // Time for next outer warning swirl
-        player.PlayParticleEffect(PlayScript.PortalStorm, player.Guid);
-
-        // Only repeat the chat line if the message cooldown has expired
-        if (!_outerWarnNextMessage.TryGetValue(guid, out var nextMsg) ||
-            currentUnixTime >= nextMsg)
-        {
-            player.Session.Network.EnqueueSend(
-                new GameMessageSystemChat(
-                    "A rising pull gathers around you, tugging at your center as if trying to draw you into a drifting current. The pressure sharpens, and you feel moments away from being pulled away.",
-                    ChatMessageType.System
-                )
-            );
-
-            _outerWarnNextMessage[guid] = currentUnixTime + GetOuterWarnMessageInterval();
-        }
-
-        _outerWarnNextSwirl[guid] = currentUnixTime + NextOuterWarnDelay();
-    }
-    private double NextOuterWarnDelay()
-    {
-        return GetOuterWarnSwirlInterval();
-    }
     private Position BuildDestination(ResonanceZoneEntry zone, Player player)
     {
         // Outer radius for this zone (storm/shroud): MaxDistance if set, else Radius
@@ -1018,24 +901,10 @@ public class ResonanceZoneService
         var offset = _random.NextDouble() * Math.Max(rangeSeconds, 0);
         return _config.ShroudedSwirlMin.TotalSeconds + offset;
     }
-    private double GetOuterWarnMessageInterval()
-    {
-        _outerWarnMessageIntervalSeconds =
-            PropertyManager.GetDouble("sz_warnmsg", _outerWarnMessageIntervalSeconds).Item;
-        return _outerWarnMessageIntervalSeconds;
-    }
-
     private double GetShroudedMessageInterval()
     {
         _shroudedMessageIntervalSeconds =
             PropertyManager.GetDouble("sz_shroudmsg", _shroudedMessageIntervalSeconds).Item;
         return _shroudedMessageIntervalSeconds;
-    }
-
-    private double GetOuterWarnSwirlInterval()
-    {
-        _outerWarnSwirlIntervalSeconds =
-            PropertyManager.GetDouble("sz_warnswirl", _outerWarnSwirlIntervalSeconds).Item;
-        return _outerWarnSwirlIntervalSeconds;
     }
 }

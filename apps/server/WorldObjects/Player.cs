@@ -683,6 +683,8 @@ public partial class Player : Creature, IPlayer
             fellowship.OnMemberLoggedOut(this);
         }
 
+        RemoveShroud();
+
         if (IsTrading && TradePartner != ObjectGuid.Invalid)
         {
             var tradePartner = PlayerManager.GetOnlinePlayer(TradePartner);

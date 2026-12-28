@@ -109,6 +109,8 @@ partial class Player
 
         CheckRoadSpeedBuff(currentUnixTime);
 
+        AutomaticShroudTick(currentUnixTime);
+
         UpdateStealthDetectionLevel(currentUnixTime);
 
         if (House != null && PropertyManager.GetBool("house_rent_enabled").Item)
@@ -492,7 +494,6 @@ partial class Player
 
         base.Heartbeat(currentUnixTime);
         ResonanceManager.Zones?.TryHandlePlayer(this, currentUnixTime);
-        ShroudedRegionTick(currentUnixTime);
     }
 
     public static float MaxSpeed = 50;

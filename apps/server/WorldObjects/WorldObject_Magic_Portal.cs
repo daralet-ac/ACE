@@ -326,6 +326,8 @@ partial class WorldObject
             targetPlayer,
             () =>
             {
+                portal.ShroudForEntry(targetPlayer);
+
                 // a capstone dungeon's entrance leaves it to its Portal emote to send the player anywhere
                 if (!portal.IsCapstoneEntrance)
                 {

@@ -11,7 +11,6 @@ namespace ACE.Server.WorldObjects.Managers;
 
 public class ResonanceZoneConfig
 {
-    public const string TeleportCooldownKey = "shroud_zone_teleport_cooldown_seconds";
     public const string ShroudedSwirlMinKey = "shroud_zone_shrouded_swirl_min_seconds";
     public const string ShroudedSwirlMaxKey = "shroud_zone_shrouded_swirl_max_seconds";
 
@@ -20,12 +19,10 @@ public class ResonanceZoneConfig
 
  public ResonanceZoneConfig(
     IReadOnlyList<ResonanceZoneEntry> zones,
-    TimeSpan teleportCooldown,
     TimeSpan shroudedSwirlMin,
     TimeSpan shroudedSwirlMax)
     {
     Zones = zones ?? Array.Empty<ResonanceZoneEntry>();
-    TeleportCooldown = teleportCooldown;
     ShroudedSwirlMin = shroudedSwirlMin;
     ShroudedSwirlMax = shroudedSwirlMax;
     }
@@ -36,17 +33,10 @@ public class ResonanceZoneConfig
 
     public IReadOnlyList<ResonanceZoneEntry> Zones { get; }
 
-    public TimeSpan TeleportCooldown { get; }
 
 
     public static ResonanceZoneConfig FromProperties()
     {
-        var cooldownSeconds =
-            PropertyManager.GetDouble(TeleportCooldownKey, 30).Item;
-
-        var teleportCooldown =
-            TimeSpan.FromSeconds(cooldownSeconds);
-
         var swirlMin =
             TimeSpan.FromSeconds(
                 PropertyManager.GetDouble(ShroudedSwirlMinKey, 10).Item);
@@ -75,7 +65,6 @@ public class ResonanceZoneConfig
 
         return new ResonanceZoneConfig(
             zones,
-            teleportCooldown,
             swirlMin,
             swirlMax
         );

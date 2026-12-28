@@ -11,7 +11,7 @@ namespace ACE.Server.Entity;
 public static class LevelScaling
 {
     /* Level scaling is active when two main conditions are met:
-     *  -A player has Shrouded active from using a Stone of Shrouding.
+     *  -A player is Shrouded (Player_Shroud).
      *  -The player is in combat with an enemy that is lower level than them.
      *
      * When level scaling is active, the following adjustments are made to the player and enemy:
