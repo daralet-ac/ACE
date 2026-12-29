@@ -100,6 +100,29 @@ partial class Creature
     }
 
     /// <summary>
+    /// What flies is a new copy of the ammunition or the thrown weapon, with the stats every such item starts with. A hit
+    /// reads its damage from the copy, so a thrown weapon hands over its own: loot and quest weapons roll theirs, and a
+    /// Rime Core changes the damage type. Arena match stats are handed over for ammunition as well.
+    /// </summary>
+    internal static void CopyStatsToProjectile(WorldObject ammo, WorldObject projectile)
+    {
+        var isThrownWeapon = ammo.WeenieType == WeenieType.Missile;
+
+        if (isThrownWeapon || ammo.HasMatchStats)
+        {
+            projectile.Damage = ammo.Damage;
+            projectile.DamageVariance = ammo.DamageVariance;
+            projectile.WeaponOffense = ammo.WeaponOffense;
+        }
+
+        if (isThrownWeapon)
+        {
+            projectile.W_DamageType = ammo.W_DamageType;
+            projectile.UiEffects = ammo.UiEffects;
+        }
+    }
+
+    /// <summary>
     /// Launches a projectile from player to target
     /// </summary>
     public WorldObject LaunchProjectile(
@@ -126,12 +149,7 @@ partial class Creature
 
         var proj = WorldObjectFactory.CreateNewWorldObject(ammo.WeenieClassId);
 
-        if ((ammo.WeenieType == WeenieType.Missile && ammo.MaterialType != null) || ammo.HasMatchStats)
-        {
-            proj.Damage = ammo.Damage;
-            proj.DamageVariance = ammo.DamageVariance;
-            proj.WeaponOffense = ammo.WeaponOffense;
-        }
+        CopyStatsToProjectile(ammo, proj);
 
         proj.ProjectileSource = this;
         proj.ProjectileTarget = target;
