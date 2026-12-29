@@ -69,6 +69,18 @@ public class OlthoiAssault
 
     public bool IsFrontWon(int front) => _won[front];
 
+    public int Kills(int front) => _kills[front];
+
+    /// <summary>
+    /// How many players have done any damage that counted on the front
+    /// </summary>
+    public int Fighters(int front) => _fighters[front].Count;
+
+    /// <summary>
+    /// Seconds until the phase runs out of time
+    /// </summary>
+    public double SecondsLeft(double now) => Math.Max(0, _phaseEnds - now);
+
     /// <summary>
     /// More for every player with at least one whole kill on the front, so one player can win it and a crowd still has a fight
     /// </summary>

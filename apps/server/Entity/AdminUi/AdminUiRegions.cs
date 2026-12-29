@@ -18,7 +18,18 @@ public record AdminUiCamp(string Camp, long SupplyLevel, AdminUiEvent WellSuppli
 
 public record AdminUiOlthoiPlayer(AdminUiFellow Player, uint DebuffStacks);
 
-public record AdminUiOlthoiNorth(List<AdminUiCamp> Camps, List<AdminUiOlthoiPlayer> Players);
+/// <summary>
+/// One front of the Assault. Needed goes up with the players who fight on it, until it's won.
+/// </summary>
+public record AdminUiAssaultFront(string Camp, int Kills, int Needed, int Fighters, bool Won);
+
+/// <summary>
+/// The Assault on Olthoi North (OlthoiAssaultManager). Phase is None, Fronts, Guards or Rout (the olthoi are routed after a
+/// win), and SecondsLeft what's left of it. Fronts is empty unless an Assault is running.
+/// </summary>
+public record AdminUiAssault(string Phase, int SecondsLeft, List<AdminUiAssaultFront> Fronts, int Guards, int GuardsLeft);
+
+public record AdminUiOlthoiNorth(List<AdminUiCamp> Camps, List<AdminUiOlthoiPlayer> Players, AdminUiAssault Assault);
 
 /// <summary>
 /// Tide Mage's World Stability: the fragment_stability_phase_one counter, which band it's in, and the events the band
@@ -26,7 +37,13 @@ public record AdminUiOlthoiNorth(List<AdminUiCamp> Camps, List<AdminUiOlthoiPlay
 /// </summary>
 public record AdminUiTideMage(long Stability, string Band, bool MageHouseLoaded, List<AdminUiEvent> Events);
 
-public record AdminUiEsper(List<AdminUiFellow> Players);
+/// <summary>
+/// Mount Esper awake (EsperFirestorm). Phase is None, Defence (the fires are being held) or Firestorm (it's up), and
+/// SecondsLeft what's left of it. Strength is 1 to 3: what the held fires make it, or would so far.
+/// </summary>
+public record AdminUiFirestorm(string Phase, int SecondsLeft, long Held, int Fires, int Strength);
+
+public record AdminUiEsper(List<AdminUiFellow> Players, AdminUiFirestorm Firestorm);
 
 /// <summary>
 /// The regional tabs: Olthoi North, Tide Mage and the Esper Mountains
@@ -84,7 +101,7 @@ public static class AdminUiRegions
             .Select(p => new AdminUiOlthoiPlayer(AdminUiSnapshots.GetFellow(p), p.GetOlthoiNorthSpellStacks()))
             .ToList();
 
-        return new AdminUiOlthoiNorth(camps, players);
+        return new AdminUiOlthoiNorth(camps, players, OlthoiAssaultManager.GetAdminUiReport());
     }
 
     public static bool IsInOlthoiNorth(Player player) =>
@@ -128,7 +145,8 @@ public static class AdminUiRegions
         return new AdminUiEsper(
             PlayersWhere(p => p.InstanceId == Landblock.PersistentInstance && EsperMountainsZone.Contains(p.Location))
                 .Select(AdminUiSnapshots.GetFellow)
-                .ToList()
+                .ToList(),
+            EsperFirestorm.GetAdminUiReport()
         );
     }
 

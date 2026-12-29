@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using ACE.Entity.Enum;
+using ACE.Server.Entity;
 using ACE.Server.Entity.AdminUi;
 using ACE.Server.Managers;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -93,6 +94,56 @@ public class AdminUiReportTests
         {
             StringAssert.Contains(json, name);
         }
+    }
+
+    [TestMethod]
+    public void AssaultReportFollowsItsPhases()
+    {
+        var assault = new OlthoiAssault(new OlthoiAssaultRules(60, 1, 900, 600, 1800, 10), 1000);
+        assault.OnFrontKill(1, new[] { (7u, 1.0) });
+
+        var report = OlthoiAssaultManager.DescribeForAdminUi(assault, 0, 1100);
+
+        Assert.AreEqual("Fronts", report.Phase);
+        Assert.AreEqual(800, report.SecondsLeft);
+        Assert.AreEqual(new AdminUiAssaultFront("South", 1, 1, 1, true), report.Fronts[1]);
+        Assert.IsFalse(report.Fronts[0].Won);
+
+        assault.Tick(1900);
+        report = OlthoiAssaultManager.DescribeForAdminUi(assault, 0, 1900);
+        Assert.AreEqual("Guards", report.Phase);
+        Assert.AreEqual(3, report.Guards);
+        Assert.AreEqual(600, report.SecondsLeft);
+
+        Assert.AreEqual("Rout", OlthoiAssaultManager.DescribeForAdminUi(null, 2000, 1900).Phase);
+        Assert.AreEqual("None", OlthoiAssaultManager.DescribeForAdminUi(null, 0, 1900).Phase);
+    }
+
+    [TestMethod]
+    public void FirestormReportFollowsItsPhases()
+    {
+        Assert.AreEqual(new AdminUiFirestorm("Defence", 100, 4, 14, 2), EsperFirestorm.DescribeForAdminUi(1100, 0, 1000, 4));
+        Assert.AreEqual(new AdminUiFirestorm("Firestorm", 200, 9, 14, 3), EsperFirestorm.DescribeForAdminUi(0, 1200, 1000, 9));
+        Assert.AreEqual("None", EsperFirestorm.DescribeForAdminUi(0, 0, 1000, 9).Phase);
+    }
+
+    /// <summary>
+    /// The plugin reads these names (Feed/ReportModels.cs there, and its ReadsLiveZoneStatus test)
+    /// </summary>
+    [TestMethod]
+    public void LiveZoneStatusJsonHasTheNamesThePluginReads()
+    {
+        var olthoi = new AdminUiOlthoiNorth([], [], new AdminUiAssault("Fronts", 600, [new AdminUiAssaultFront("North", 12, 30, 2, false)], 0, 0));
+        StringAssert.Contains(
+            AdminUiProtocol.BuildMessages("olthoinorth", olthoi).JoinedJson(),
+            "\"assault\":{\"phase\":\"Fronts\",\"secondsLeft\":600,\"fronts\":[{\"camp\":\"North\",\"kills\":12,\"needed\":30,\"fighters\":2,\"won\":false}],\"guards\":0,\"guardsLeft\":0}"
+        );
+
+        var esper = new AdminUiEsper([], new AdminUiFirestorm("Defence", 100, 4, 14, 2));
+        StringAssert.Contains(
+            AdminUiProtocol.BuildMessages("esper", esper).JoinedJson(),
+            "\"firestorm\":{\"phase\":\"Defence\",\"secondsLeft\":100,\"held\":4,\"fires\":14,\"strength\":2}"
+        );
     }
 
     [TestMethod]
@@ -218,6 +269,7 @@ public class AdminUiReportTests
     public void SecretSettingsAreNeverSent()
     {
         Assert.IsTrue(AdminUiSettings.IsSecret("proxycheck_api_key"));
+        Assert.IsTrue(AdminUiSettings.IsSecret("turbine_chat_webhook"));
         Assert.IsFalse(AdminUiSettings.IsSecret("offline_xp_passup_limit"));
         Assert.IsFalse(AdminUiSettings.IsSecret("server_motd"));
 

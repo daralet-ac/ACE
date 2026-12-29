@@ -268,6 +268,40 @@ public static class OlthoiAssaultManager
         }
     }
 
+    /// <summary>
+    /// How the Assault is going, for the Daralet Admin plugin
+    /// </summary>
+    public static AdminUiAssault GetAdminUiReport()
+    {
+        var now = Time.GetUnixTime();
+
+        lock (_lock)
+        {
+            return DescribeForAdminUi(_assault, _routEnds, now);
+        }
+    }
+
+    internal static AdminUiAssault DescribeForAdminUi(OlthoiAssault assault, double routEnds, double now)
+    {
+        if (assault == null || assault.Phase == OlthoiAssaultPhase.None)
+        {
+            var rout = Math.Max(0, routEnds - now);
+            return new AdminUiAssault(rout > 0 ? "Rout" : "None", (int)rout, [], 0, 0);
+        }
+
+        var fronts = AdminUiRegions
+            .OlthoiNorthCamps.Select((camp, front) => new AdminUiAssaultFront(
+                camp,
+                assault.Kills(front),
+                assault.KillsNeeded(front),
+                assault.Fighters(front),
+                assault.IsFrontWon(front)
+            ))
+            .ToList();
+
+        return new AdminUiAssault(assault.Phase.ToString(), (int)assault.SecondsLeft(now), fronts, assault.Guards, assault.GuardsLeft);
+    }
+
     private static bool IsOn(string name) => EventManager.GetEventStatus(name) == GameEventState.On;
 
     private static void SetEvent(string name, bool on)
