@@ -250,7 +250,7 @@ public class Town
         {"Xarabydun", 3 },
 
         {"Bandit Castle", 4 },
-        {"Crater", 4 },
+        {"Crater", 5 },
         {"Kara", 4 },
         {"Neydisa", 4 },
         {"Qalaba'r", 4 },

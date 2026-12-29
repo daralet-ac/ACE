@@ -2228,8 +2228,8 @@ public class Vendor : Creature
                     "Danby's Outpost",
                 }
             ),
-            (4, new[] { "Qalaba'r", "Kara", "Stonehold", "Colier", "Crater", "Bandit Castle", "Neydisa Castle", "Beach Fort" }),
-            (5, new[] { "Mountain Retreat", "Linvak Tukal", "Bluespire", "Greenspire", "Ahurenga", "Redspire" }),
+            (4, new[] { "Qalaba'r", "Kara", "Stonehold", "Colier", "Bandit Castle", "Neydisa Castle", "Beach Fort" }),
+            (5, new[] { "Mountain Retreat", "Crater", "Linvak Tukal", "Bluespire", "Greenspire", "Ahurenga", "Redspire" }),
             (6, new[] { "Fort Tethana", "Wai Jhou", "Ayan Baqur", "Candeth Keep", "Timaru" }),
         };
 
