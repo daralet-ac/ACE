@@ -639,6 +639,11 @@ public enum PropertyFloat : ushort
     /// there earns no height bonus. See EsperMountains.
     /// </summary>
     WarmthRadius = 20062,
+
+    /// <summary>
+    /// The cast on strike chance an Atlan weapon rolled, which becomes its ProcSpellRate while it holds a stone.
+    /// </summary>
+    AtlanBoltChance = 20063,
 }
 
 public static class PropertyFloatExtensions

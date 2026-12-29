@@ -265,16 +265,15 @@ partial class WorldObject
     private static bool TryBoostCritical(WorldObject weapon, ref int tryBoost)
     {
         var critChance = 0.1;
-        if (weapon != null && weapon.CriticalFrequency != null)
+        if (GetPoweredProperty(weapon, PropertyFloat.CriticalFrequency) is { } weaponCritFrequency)
         {
-            critChance += (double)weapon.CriticalFrequency;
+            critChance += weaponCritFrequency;
         }
 
         var critMultiplier = 1.5f;
-        if (weapon?.GetProperty(PropertyFloat.CriticalMultiplier) != null)
+        if (GetPoweredProperty(weapon, PropertyFloat.CriticalMultiplier) is { } weaponCritMulti)
         {
-            var weaponCritMulti = (float)weapon.GetProperty(PropertyFloat.CriticalMultiplier);
-            critMultiplier += (weaponCritMulti / 1.5f);
+            critMultiplier += ((float)weaponCritMulti / 1.5f);
         }
 
         var roll = ThreadSafeRandom.Next(0.0f, 1.0f);

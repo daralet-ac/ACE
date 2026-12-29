@@ -161,6 +161,7 @@ public class Destabilizer : Stackable
                 target.MutableQuestItem
                 || target.UpgradeableQuestItem
                 || IsTrophyGear(target)
+                || AtlanWeapon.IsAtlanWeapon(target)
                 || !string.IsNullOrWhiteSpace(target.Quest)
                 || !string.IsNullOrWhiteSpace(target.QuestRestriction)
             );

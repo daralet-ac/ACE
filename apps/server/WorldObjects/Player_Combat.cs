@@ -1444,7 +1444,7 @@ partial class Player
         var staminaCostReductionMod = 1.0f;
 
         // Sword/UA implicit rolled bonuses
-        if (weapon?.StaminaCostReductionMod != null)
+        if (weapon?.StaminaCostReductionMod != null && !AtlanWeapon.IsOutOfMana(weapon))
         {
             staminaCostReductionMod *= (1.0f - (float)weapon.StaminaCostReductionMod);
         }
