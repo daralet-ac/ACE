@@ -315,7 +315,48 @@ public class WeaponTreatment : Stackable
     {
         var error = GetKindError(kind, target);
 
-        return error ?? (IsModification(kind) ? GetTwinSettingRemovalError(target) : null);
+        if (error != null)
+        {
+            return error;
+        }
+
+        // the hourly treatments and the ammunition crafts wear off, so quest items can have those
+        if ((IsModification(kind) || kind == WeaponTreatmentKind.TwinSetting) && Destabilizer.IsQuestItem(target))
+        {
+            return $"{GetName(kind)} can't be used on quest items.";
+        }
+
+        return IsModification(kind) ? GetTwinSettingRemovalError(target) : null;
+    }
+
+    private const DamageType Edged = DamageType.Slash | DamageType.Pierce;
+
+    private const DamageType Physical = Edged | DamageType.Bludgeon;
+
+    /// <summary>
+    /// The physical damage types a stone goes by. An elemental weapon has none of its own, so it goes by what the weapon is:
+    /// a flaming mace takes a weight stone. Unarmed and thrown weapons come both ways, so elemental ones take either stone.
+    /// </summary>
+    public static DamageType GetStoneDamageTypes(WorldObject weapon)
+    {
+        if (weapon.W_DamageType == DamageType.Undef)
+        {
+            return DamageType.Undef;
+        }
+
+        var physical = weapon.W_DamageType & Physical;
+
+        if (physical != 0)
+        {
+            return physical;
+        }
+
+        return weapon.WeaponSkill switch
+        {
+            Skill.Axe or Skill.Sword or Skill.Spear or Skill.Dagger => Edged,
+            Skill.Mace or Skill.Staff => DamageType.Bludgeon,
+            _ => Physical,
+        };
     }
 
     private static string GetKindError(WeaponTreatmentKind kind, WorldObject target)
@@ -328,7 +369,7 @@ public class WeaponTreatment : Stackable
                     return "A sharpening stone can only be used on a melee or thrown weapon.";
                 }
 
-                if ((target.W_DamageType & (DamageType.Slash | DamageType.Pierce)) == 0)
+                if ((GetStoneDamageTypes(target) & Edged) == 0)
                 {
                     return "A sharpening stone can only hone a slashing or piercing weapon. Try a weight stone.";
                 }
@@ -341,7 +382,7 @@ public class WeaponTreatment : Stackable
                     return "A weight stone can only be used on a melee or thrown weapon.";
                 }
 
-                if ((target.W_DamageType & DamageType.Bludgeon) == 0)
+                if ((GetStoneDamageTypes(target) & DamageType.Bludgeon) == 0)
                 {
                     return "A weight stone can only balance a bludgeoning weapon. Try a sharpening stone.";
                 }

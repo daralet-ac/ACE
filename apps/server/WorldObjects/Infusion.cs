@@ -231,6 +231,11 @@ public class Infusion : Stackable
                 break;
         }
 
+        if (Destabilizer.IsQuestItem(target))
+        {
+            return $"{name} can't be used on quest items.";
+        }
+
         var held = GetKind(target);
 
         return held != null ? $"The {target.NameWithMaterial} already holds {GetName(held.Value)}. That can't be undone." : null;

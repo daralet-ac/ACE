@@ -103,6 +103,26 @@ public class InfusionTests
     }
 
     [TestMethod]
+    public void QuestItemsTakeNone()
+    {
+        var armor = CreateArmor();
+        var ring = CreateItem(ItemType.Jewelry);
+        var sword = CreateWeapon(DamageType.Slash);
+        var acidSword = CreateWeapon(DamageType.Acid);
+
+        foreach (var item in new[] { armor, ring, sword, acidSword })
+        {
+            item.Quest = "TestPickup";
+        }
+
+        AssertTakes(InfusionKind.WorkerVenom, [], [armor]);
+        AssertTakes(InfusionKind.FrigidShard, [], [armor]);
+        AssertTakes(InfusionKind.LancerVenom, [], [ring]);
+        AssertTakes(InfusionKind.SoldierVenom, [], [acidSword]);
+        AssertTakes(InfusionKind.RimeCore, [], [sword]);
+    }
+
+    [TestMethod]
     public void RimeCoreMakesTheDamageCold()
     {
         var sword = CreateWeapon(DamageType.Slash);
