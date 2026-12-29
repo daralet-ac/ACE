@@ -141,6 +141,7 @@ public class Salvage : Stackable
             return;
         }
 
+        var foolproof = SalvageStacks.IsFoolproof(source);
         var combineSalvage = false;
         var upgradeCombine = false;
 
@@ -148,6 +149,19 @@ public class Salvage : Stackable
         {
             if (source.Guid == target.Guid)
             {
+                player.SendUseDoneEvent(WeenieError.YouDoNotPassCraftingRequirements);
+                return;
+            }
+
+            // combining would turn one kind into the other
+            if (foolproof != SalvageStacks.IsFoolproof(target))
+            {
+                player.Session.Network.EnqueueSend(
+                    new GameMessageSystemChat(
+                        "Foolproof salvage can't be combined with ordinary salvage.",
+                        ChatMessageType.Broadcast
+                    )
+                );
                 player.SendUseDoneEvent(WeenieError.YouDoNotPassCraftingRequirements);
                 return;
             }
@@ -308,7 +322,7 @@ public class Salvage : Stackable
 
             var skill = player.GetCreatureSkill(tinkeringSkill);
 
-            if (skill.AdvancementClass < SkillAdvancementClass.Trained && PropertyManager.GetBool("bypass_crafting_checks").Item == false)
+            if (!foolproof && skill.AdvancementClass < SkillAdvancementClass.Trained && PropertyManager.GetBool("bypass_crafting_checks").Item == false)
             {
                 player.Session.Network.EnqueueSend(
                     new GameMessageSystemChat(
@@ -391,14 +405,14 @@ public class Salvage : Stackable
         var successChance = SkillCheck.GetSkillChance((int)creatureSkill.Current, difficulty);
 
 
-        if (PropertyManager.GetBool("bypass_crafting_checks").Item || combineSalvage)
+        if (PropertyManager.GetBool("bypass_crafting_checks").Item || combineSalvage || foolproof)
         {
             successChance = 1.0f;
         }
 
         var percent = (int)(successChance * 100);
 
-        var craftingXpString = creatureSkill.Current < craftingXpDifficulty + 50 ? "will" : "will not";
+        var craftingXpString = !foolproof && creatureSkill.Current < craftingXpDifficulty + 50 ? "will" : "will not";
 
         message =
             $"You determine that you have a {percent} percent chance to succeed and will require {salvageCost} {units} of salvage.\n\n" +
@@ -942,7 +956,11 @@ public class Salvage : Stackable
             }
         }
 
-        Player.TryAwardCraftingXp(player, skill, tinkeringSkill, difficulty, armorSlots, CraftingXp.GetTinkerMod(source.MaterialType), fail: !success);
+        if (!SalvageStacks.IsFoolproof(source))
+        {
+            Player.TryAwardCraftingXp(player, skill, tinkeringSkill, difficulty, armorSlots, CraftingXp.GetTinkerMod(source.MaterialType), fail: !success);
+        }
+
         BroadcastTinkering(player, source, target, successChance, success, successAmount);
         TinkeringCleanup(player, source, target);
     }
