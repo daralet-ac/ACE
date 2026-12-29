@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading;
 using ACE.Common;
 using ACE.Entity.Enum;
+using ACE.Server.Entity.AdminUi;
 using ACE.Server.Managers;
 using ACE.Server.Network.GameMessages.Messages;
 using ACE.Server.TownEvents;
@@ -286,6 +287,31 @@ public static class EsperFirestorm
         var warm = PropertyManager.GetLong(EsperMountains.ThawedProperty).Item * 60;
 
         return Math.Max(0, Math.Max(rests, warm));
+    }
+
+    /// <summary>
+    /// Whether the fires are being held or the Firestorm stands, for the Daralet Admin plugin
+    /// </summary>
+    public static AdminUiFirestorm GetAdminUiReport() =>
+        DescribeForAdminUi(
+            _risesAt,
+            EsperMountains.IsOn(ThawEvent) ? _endsAt : 0,
+            Time.GetUnixTime(),
+            PropertyManager.GetLong(HeldProperty).Item
+        );
+
+    /// <param name="risesAt">When the Firestorm rises, 0 if the fires aren't being held</param>
+    /// <param name="endsAt">When it sinks back, 0 if it isn't up</param>
+    internal static AdminUiFirestorm DescribeForAdminUi(double risesAt, double endsAt, double now, long held)
+    {
+        if (risesAt > 0)
+        {
+            return new AdminUiFirestorm("Defence", (int)Math.Max(0, risesAt - now), held, EsperMountains.FireCount, GetStrength(held));
+        }
+
+        return endsAt > 0
+            ? new AdminUiFirestorm("Firestorm", (int)Math.Max(0, endsAt - now), held, EsperMountains.FireCount, GetStrength(held))
+            : new AdminUiFirestorm("None", 0, 0, EsperMountains.FireCount, 0);
     }
 
     /// <summary>

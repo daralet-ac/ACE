@@ -89,7 +89,7 @@ public static class AdminUiSettings
     }
 
     /// <summary>
-    /// Keys like proxycheck_api_key. Admins can still set them from the plugin, but their values aren't sent, since chat
+    /// Keys like proxycheck_api_key, and webhook URLs, which anyone who has one can post with. Admins can still set them from the plugin, but their values aren't sent, since chat
     /// lines can end up in logs and other plugins.
     /// </summary>
     internal static bool IsSecret(string key)
@@ -97,7 +97,8 @@ public static class AdminUiSettings
         return key.EndsWith("_api_key", StringComparison.Ordinal)
             || key.Contains("password", StringComparison.Ordinal)
             || key.Contains("secret", StringComparison.Ordinal)
-            || key.Contains("token", StringComparison.Ordinal);
+            || key.Contains("token", StringComparison.Ordinal)
+            || key.Contains("webhook", StringComparison.Ordinal);
     }
 
     // the same text /modifybool, /modifylong and /modifydouble parse, so a value can go straight back into one of them
