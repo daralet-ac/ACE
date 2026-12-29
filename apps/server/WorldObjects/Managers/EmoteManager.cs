@@ -4022,6 +4022,12 @@ public class EmoteManager
 
     public void OnDamage(Creature attacker)
     {
+        // a watcher runs these itself (Creature.WatcherOnAttacked)
+        if (WorldObject is Creature { IsWatcher: true })
+        {
+            return;
+        }
+
         ExecuteEmoteSet(EmoteCategory.WoundedTaunt, null, attacker);
     }
 
@@ -4038,6 +4044,15 @@ public class EmoteManager
     public void OnDeath(DamageHistoryInfo lastDamagerInfo)
     {
         IsBusy = false;
+
+        // only for a player's own attack, not their pet's or their hotspot's, and not if it already ran for them
+        if (
+            WorldObject is Creature { IsWatcher: true } watcher
+            && (lastDamagerInfo?.TryGetAttacker() is not Player watcherAttacker || !watcher.WatcherNote(watcherAttacker, true))
+        )
+        {
+            return;
+        }
 
         var lastDamager = lastDamagerInfo?.TryGetPetOwnerOrAttacker();
 

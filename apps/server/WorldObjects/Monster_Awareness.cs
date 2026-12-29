@@ -11,7 +11,6 @@ using ACE.Server.Entity.Actions;
 using ACE.Server.Factories;
 using ACE.Server.Managers;
 using ACE.Server.Network.GameMessages.Messages;
-using Position = ACE.Entity.Position;
 
 namespace ACE.Server.WorldObjects;
 
@@ -30,6 +29,12 @@ partial class Creature
     /// </summary>
     public void WakeUp(bool alertNearby = true)
     {
+        if (IsWatcher)
+        {
+            AttackTarget = null;
+            return;
+        }
+
         MonsterState = State.Awake;
         IsAwake = true;
         //LastHeartbeatPosition = Location;
@@ -40,25 +45,7 @@ partial class Creature
         EmoteManager.OnNewEnemy(AttackTarget as Creature);
         //SelectTargetingTactic();
 
-        if (DeathTreasure != null)
-        {
-            var chance = ThreadSafeRandom.Next(1, 10);
-            if (chance == 10)
-            {
-                var wo = WorldObjectFactory.CreateNewWorldObject(1020001);
-                if (wo != null)
-                {
-                    wo.Location = new Position(Location);
-                    wo.InstanceId = InstanceId;
-
-                    // the spot can be unplaceable (e.g. a landblock seam); don't leak the object
-                    if (!wo.EnterWorld())
-                    {
-                        wo.Destroy();
-                    }
-                }
-            }
-        }
+        TrySpawnWatcher();
 
         if (alertNearby)
         {
@@ -978,6 +965,11 @@ partial class Creature
                 continue;
             }
 
+            if (creature.IsWatcher)
+            {
+                continue;
+            }
+
             // a creature in another instance is never a target, however it got into the list
             if (creature.InstanceId != InstanceId)
             {
@@ -1307,6 +1299,7 @@ partial class Creature
             if (
                 nearbyCreature == null
                 || nearbyCreature.IsAwake
+                || nearbyCreature.IsWatcher
                 || !nearbyCreature.Attackable && nearbyCreature.TargetingTactic == TargetingTactic.None
             )
             {

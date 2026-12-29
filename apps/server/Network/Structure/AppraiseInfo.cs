@@ -2906,6 +2906,17 @@ public class AppraiseInfo
     {
         CreatureProfile = new CreatureProfile(creature, Success);
 
+        if (creature.IsWatcher)
+        {
+            PropertiesInt.Remove(PropertyInt.Lifespan);
+            PropertiesInt.Remove(PropertyInt.RemainingLifespan);
+
+            if (creature.WatcherShownProfile != null)
+            {
+                CreatureProfile = creature.WatcherShownProfile.ForAppraisal(Success);
+            }
+        }
+
         // only creatures?
         ResistHighlight = ResistMaskHelper.GetHighlightMask(creature);
         ResistColor = ResistMaskHelper.GetColorMask(creature);

@@ -467,7 +467,11 @@ public partial class Player : Creature, IPlayer
         }
 
         // pooky logic - handle monsters attacking on appraisal
-        if (obj is Creature creature && creature.MonsterState == State.Idle)
+        if (obj is Creature { IsWatcher: true } watcher)
+        {
+            watcher.WatcherOnAppraised(this);
+        }
+        else if (obj is Creature creature && creature.MonsterState == State.Idle)
         {
             if (creature.Tolerance.HasFlag(Tolerance.Appraise))
             {

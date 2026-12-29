@@ -137,7 +137,7 @@ partial class Creature
             return IsAlive;
         }
 
-        if (creature is Player or CombatPet || creature.IsDead || !creature.IsMonster || creature.Teleporting || creature.Visibility)
+        if (creature is Player or CombatPet || creature.IsDead || !creature.IsMonster || creature.Teleporting || creature.Visibility || creature.IsWatcher)
         {
             return false;
         }

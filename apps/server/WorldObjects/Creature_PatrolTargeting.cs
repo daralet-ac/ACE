@@ -20,7 +20,7 @@ partial class Creature
                 continue;
             }
 
-            if (c.IsDead || !c.Attackable || c.Visibility)
+            if (c.IsDead || !c.Attackable || c.Visibility || c.IsWatcher)
             {
                 continue;
             }
