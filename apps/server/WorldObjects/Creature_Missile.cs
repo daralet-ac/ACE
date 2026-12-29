@@ -119,6 +119,7 @@ partial class Creature
         {
             projectile.W_DamageType = ammo.W_DamageType;
             projectile.UiEffects = ammo.UiEffects;
+            AtlanWeapon.CopyLookToProjectile(ammo, projectile);
         }
     }
 

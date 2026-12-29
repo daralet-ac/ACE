@@ -975,6 +975,17 @@ partial class Player
             return false;
         }
 
+        if (AtlanWeapon.IsOutOfMana(equippedMeleeWeapon))
+        {
+            Session.Network.EnqueueSend(
+                new GameMessageSystemChat(
+                    $"Your {equippedMeleeWeapon.Name} is out of mana.",
+                    ChatMessageType.Broadcast
+                )
+            );
+            return false;
+        }
+
         var weaponProcSpell = new Spell(equippedMeleeWeapon.ProcSpell.Value);
         var magicSchool = weaponProcSpell.School;
 

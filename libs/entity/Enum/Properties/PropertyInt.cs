@@ -1466,6 +1466,21 @@ public enum PropertyInt : ushort
     /// </summary>
     ShroudedDungeon = 566,
 
+    /// <summary>
+    /// On an Atlan weapon: how good it came out of the forge (AtlanGrade), which sets what it can roll. See AtlanWeapon.
+    /// </summary>
+    AtlanGrade = 567,
+
+    /// <summary>
+    /// The WCID of the stone whose power an Atlan weapon holds.
+    /// </summary>
+    AtlanStone = 568,
+
+    /// <summary>
+    /// The spellcraft an Atlan weapon rolled, which becomes its ItemSpellcraft while it holds a stone.
+    /// </summary>
+    AtlanSpellcraft = 569,
+
     PCAPRecordedAutonomousMovement = 8007,
     PCAPRecordedMaxVelocityEstimated = 8030,
     PCAPRecordedPlacement = 8041,

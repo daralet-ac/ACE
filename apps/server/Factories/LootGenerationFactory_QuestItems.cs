@@ -40,6 +40,12 @@ public static partial class LootGenerationFactory
                 return;
             }
 
+            if (AtlanWeapon.IsAtlanWeapon(wo))
+            {
+                MutateAtlanWeapon(wo, tier);
+                return;
+            }
+
             if (RollQuestItemWeaponMainStat(wo, (LootTables.WeaponSubtype)wo.WeaponSubtype, tier, lootQuality))
             {
                 SetQuestItemTinks(wo, LootTables.QuestItemWeaponTinksPerTier[tier]);
@@ -545,6 +551,11 @@ public static partial class LootGenerationFactory
         var ranges = new List<QuestItemRollRange>();
         var tier = GetQuestItemTierIndex(wo);
         var rolled = !wo.MutableQuestItem;
+
+        if (AtlanWeapon.IsAtlanWeapon(wo))
+        {
+            return GetAtlanWeaponRollRanges(wo, tier);
+        }
 
         if (IsQuestItemWeapon(wo))
         {

@@ -3,6 +3,7 @@ using ACE.Common;
 using ACE.Entity.Enum;
 using ACE.Entity.Enum.Properties;
 using ACE.Server.Entity;
+using ACE.Server.Factories;
 using ACE.Server.Network.GameMessages.Messages;
 using ACE.Server.WorldObjects.Entity;
 
@@ -372,6 +373,14 @@ partial class WorldObject
     private const float DefaultPhysicalCritFrequency = 0.1f; // 10% base chance
 
     /// <summary>
+    /// A weapon's special property, or null while it is an Atlan weapon without mana
+    /// </summary>
+    private static double? GetPoweredProperty(WorldObject weapon, PropertyFloat property)
+    {
+        return AtlanWeapon.IsOutOfMana(weapon) ? null : weapon?.GetProperty(property);
+    }
+
+    /// <summary>
     /// Returns the critical chance for the attack weapon
     /// </summary>
     public static float GetWeaponCriticalChance(
@@ -381,7 +390,7 @@ partial class WorldObject
         Creature target
     )
     {
-        var critRate = (float)(weapon?.CriticalFrequency ?? DefaultPhysicalCritFrequency);
+        var critRate = (float)(GetPoweredProperty(weapon, PropertyFloat.CriticalFrequency) ?? DefaultPhysicalCritFrequency);
 
         // Critical Strike stacks additively with Biting Strike
         if (
@@ -438,7 +447,7 @@ partial class WorldObject
             return DefaultMagicCritFrequency;
         }
 
-        var critRate = (float)(weapon.GetProperty(PropertyFloat.CriticalFrequency) ?? DefaultMagicCritFrequency);
+        var critRate = (float)(GetPoweredProperty(weapon, PropertyFloat.CriticalFrequency) ?? DefaultMagicCritFrequency);
 
         // Critical Strike stacks additively with Biting Strike
         if (
@@ -495,7 +504,7 @@ partial class WorldObject
         Creature target
     )
     {
-        var criticalMultiplier = weapon?.GetProperty(PropertyFloat.CriticalMultiplier) ?? DefaultCritDamageMultiplier;
+        var criticalMultiplier = GetPoweredProperty(weapon, PropertyFloat.CriticalMultiplier) ?? DefaultCritDamageMultiplier;
         var critDamageMod = DefaultCritDamageMultiplier + (float)GetCrushingBlowBonus(criticalMultiplier);
 
         // Crippling Blow stacks additively with Crushing Blow
@@ -723,7 +732,7 @@ partial class WorldObject
         }
 
         // handle quest weapon fixed resistance cleaving
-        if (weapon.ResistanceModifierType != null && weapon.ResistanceModifierType == damageType)
+        if (weapon.ResistanceModifierType != null && weapon.ResistanceModifierType == damageType && !AtlanWeapon.IsOutOfMana(weapon))
         {
             resistMod = 1.0f + (float)(weapon.ResistanceModifier ?? DefaultModifier); // 1.0 in the data, equivalent to a level 5 vuln
         }
@@ -1322,6 +1331,11 @@ partial class WorldObject
             return;
         }
 
+        if (AtlanWeapon.IsOutOfMana(this))
+        {
+            return;
+        }
+
         var spell = new Spell(ProcSpell.Value);
 
         if (spell.NotFound)
@@ -1350,6 +1364,7 @@ partial class WorldObject
 
         // roll for a chance of casting spell
         var chance = ProcSpellRate ?? 0.0f;
+        var procChanceMultiplier = 1.0;
 
         var creatureAttacker = attacker as Creature;
         var playerAttacker = attacker as Player;
@@ -1373,7 +1388,8 @@ partial class WorldObject
                                       + GetMagicSkillProcChanceBonus(playerAttacker, spell)
                                       + GetSpecMagicSkillProcChanceBonus(playerAttacker, spell);
 
-                chance *= 1.0 + procChanceBonus;
+                procChanceMultiplier = 1.0 + procChanceBonus;
+                chance *= procChanceMultiplier;
             }
 
             // Spell Etching (Spellcrafting)
@@ -1469,6 +1485,12 @@ partial class WorldObject
                 }
                 var procManaCost = (int)(baseCost * (scarabReduction * -1) * loreScaler);
                 playerAttacker.UpdateVitalDelta(playerAttacker.Mana, procManaCost);
+
+                if (AtlanWeapon.IsAtlanWeapon(this))
+                {
+                    // the weapon pays too. ManaConsumersTick burns it, with the fractions carried over
+                    ItemManaRateAccumulator += (float)AtlanGrades.GetBoltManaCost(procChanceMultiplier);
+                }
 
                 if (playerAttacker.DebugSpellcasting)
                 {

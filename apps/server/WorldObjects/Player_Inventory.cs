@@ -5724,7 +5724,7 @@ partial class Player
             }
             else if (emoteResult.Category == EmoteCategory.Refuse)
             {
-                if (target is Creature creatureTarget && (item.TrophyQuality is not null || item.WeenieType is WeenieType.SigilTrinket))
+                if (target is Creature creatureTarget && (item.TrophyQuality is not null || item.WeenieType is WeenieType.SigilTrinket || AtlanWeapon.IsAtlanWeapon(item)))
                 {
                     creatureTarget.RefusalItem = (item, item.Guid.Full);
                 }
@@ -6446,13 +6446,18 @@ partial class Player
         return EquippedObjects.Values.Where(i => i.WeenieClassId == weenieClassId).ToList();
     }
 
-    public bool TryConsumeFromEquippedObjectsWithNetworking(uint wcid, int amount = int.MaxValue)
+    public bool TryConsumeFromEquippedObjectsWithNetworking(uint wcid, int amount = int.MaxValue, uint? guid = null)
     {
         var items = GetEquippedObjectsOfWCID(wcid);
 
         var leftReq = amount;
         foreach (var item in items)
         {
+            if (guid != null && item.Guid.Full != guid)
+            {
+                continue;
+            }
+
             var removeNum = Math.Min(leftReq, item.StackSize ?? 1);
             if (!TryConsumeFromEquippedObjectsWithNetworking(item, removeNum))
             {
@@ -6465,7 +6470,7 @@ partial class Player
                 break;
             }
         }
-        return true;
+        return guid == null || leftReq <= 0;
     }
 
     public bool TryConsumeFromEquippedObjectsWithNetworking(WorldObject item, int amount = int.MaxValue)

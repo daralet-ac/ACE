@@ -128,6 +128,14 @@ public enum PropertyDataId : ushort
     /// On a found recipe: its icon at Masterwork quality (91 to 100).
     /// </summary>
     FoundRecipeMasterworkIcon = 71,
+
+    /// <summary>
+    /// On an Atlan weapon: the WCID of the weapon whose looks it borrows while it holds a stone of each kind.
+    /// </summary>
+    AtlanLookShivering = 72,
+    AtlanLookSmoldering = 73,
+    AtlanLookSparking = 74,
+    AtlanLookStinging = 75,
     PCAPRecordedWeenieHeader = 8001,
     PCAPRecordedWeenieHeader2 = 8002,
     PCAPRecordedObjectDesc = 8003,
