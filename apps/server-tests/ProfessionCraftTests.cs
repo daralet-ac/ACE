@@ -130,6 +130,65 @@ public class ProfessionCraftTests
     }
 
     [TestMethod]
+    [DataRow(Skill.Axe, true, false)]
+    [DataRow(Skill.Sword, true, false)]
+    [DataRow(Skill.Spear, true, false)]
+    [DataRow(Skill.Dagger, true, false)]
+    [DataRow(Skill.Mace, false, true)]
+    [DataRow(Skill.Staff, false, true)]
+    [DataRow(Skill.UnarmedCombat, true, true)]
+    [DataRow(Skill.ThrownWeapon, true, true)]
+    public void Stones_FitElementalWeaponsByWhatTheyAre(Skill skill, bool sharpens, bool weighs)
+    {
+        foreach (var element in new[] { DamageType.Fire, DamageType.Cold, DamageType.Acid, DamageType.Electric })
+        {
+            var weapon = CreateWeapon(skill == Skill.ThrownWeapon ? WeenieType.Missile : WeenieType.MeleeWeapon, element);
+            weapon.WeaponSkill = skill;
+
+            Assert.AreEqual(sharpens, WeaponTreatment.GetTargetError(WeaponTreatmentKind.SharpeningStone, weapon) == null);
+            Assert.AreEqual(weighs, WeaponTreatment.GetTargetError(WeaponTreatmentKind.WeightStone, weapon) == null);
+        }
+    }
+
+    [TestMethod]
+    public void Stones_GoByThePhysicalDamageAWeaponHas()
+    {
+        // a spiked club pierces, whatever its skill
+        var club = CreateWeapon(WeenieType.MeleeWeapon, DamageType.Pierce);
+        club.WeaponSkill = Skill.Mace;
+
+        Assert.IsNull(WeaponTreatment.GetTargetError(WeaponTreatmentKind.SharpeningStone, club));
+        Assert.IsNotNull(WeaponTreatment.GetTargetError(WeaponTreatmentKind.WeightStone, club));
+    }
+
+    [TestMethod]
+    public void AStoneOnAnElementalWeaponAddsItsDamage()
+    {
+        var mace = CreateWeapon(WeenieType.MeleeWeapon, DamageType.Fire);
+        mace.WeaponSkill = Skill.Mace;
+
+        WeaponTreatment.Apply(mace, WeaponTreatmentKind.WeightStone, ACE.Common.Time.GetUnixTime());
+
+        Assert.AreEqual(WeaponTreatmentKind.WeightStone, WeaponTreatment.GetActiveTreatment(mace).Kind);
+        Assert.AreEqual(WeaponTreatment.TreatmentDamageMod, WeaponTreatment.GetPhysicalDamageMod(mace), 1e-6);
+    }
+
+    [TestMethod]
+    public void QuestWeapons_TakeTreatmentsButNoModifications()
+    {
+        var sword = CreateWeapon(WeenieType.MeleeWeapon, DamageType.Slash);
+        sword.Quest = "TestSwordPickup";
+
+        Assert.IsNull(WeaponTreatment.GetTargetError(WeaponTreatmentKind.SharpeningStone, sword));
+        Assert.IsNull(WeaponTreatment.GetTargetError(WeaponTreatmentKind.SerratedEdge, sword));
+
+        foreach (var kind in new[] { WeaponTreatmentKind.BalancedGrip, WeaponTreatmentKind.WeightedGrip, WeaponTreatmentKind.HonedEdge, WeaponTreatmentKind.TwinSetting })
+        {
+            StringAssert.Contains(WeaponTreatment.GetTargetError(kind, sword), "quest items");
+        }
+    }
+
+    [TestMethod]
     public void ArcaneOil_FitsCastersAndProcWeapons()
     {
         var wand = CreateWeapon(WeenieType.Caster, DamageType.Undef);
