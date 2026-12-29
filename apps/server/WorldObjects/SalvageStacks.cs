@@ -13,6 +13,13 @@ namespace ACE.Server.WorldObjects;
 public static class SalvageStacks
 {
     public const uint BaseWcid = 1059000;
+
+    /// <summary>
+    /// Foolproof salvage, sold by the test crafting vendor in Hotel Swank: one weenie per material, at
+    /// FoolproofBaseWcid + material. Its tinkers never fail, need no trained skill and award no crafting xp.
+    /// </summary>
+    public const uint FoolproofBaseWcid = 1059800;
+
     public const int MinTier = 1;
     public const int MaxTier = 10;
 
@@ -60,11 +67,27 @@ public static class SalvageStacks
     }
 
     /// <summary>
+    /// Whether the WCID is in the block set aside for foolproof salvage. Only materials that tinker have a weenie there.
+    /// </summary>
+    public static bool IsFoolproofWcid(uint wcid)
+    {
+        return wcid is > FoolproofBaseWcid and <= FoolproofBaseWcid + HighestMaterial;
+    }
+
+    public static bool IsFoolproof(WorldObject wo)
+    {
+        return wo != null && IsFoolproofWcid(wo.WeenieClassId);
+    }
+
+    /// <summary>
     /// A bag of salvage from before stacking, still to be converted
     /// </summary>
     public static bool IsLegacyBag(WorldObject wo)
     {
-        return wo != null && wo.WeenieType == WeenieType.Salvage && !IsStackWcid(wo.WeenieClassId);
+        return wo != null
+            && wo.WeenieType == WeenieType.Salvage
+            && !IsStackWcid(wo.WeenieClassId)
+            && !IsFoolproofWcid(wo.WeenieClassId);
     }
 
     /// <summary>
