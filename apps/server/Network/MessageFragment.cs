@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using ACE.Server.Network.GameMessages;
 using Serilog;
 
@@ -96,10 +95,9 @@ internal class MessageFragment
             throw new InvalidOperationException("More data to send then data remaining!");
         }
 
-        // Read data starting at position reading dataToSend bytes
-        Message.Data.Seek(position, SeekOrigin.Begin);
-        var data = new byte[dataToSend];
-        Message.Data.Read(data, 0, dataToSend);
+        // Copy dataToSend bytes starting at position. A broadcast sends the same message to many sessions, whose packets are
+        // built in parallel, so this must not move the shared stream's position (Seek / Read).
+        var data = Message.Data.GetBuffer().AsSpan(position, dataToSend).ToArray();
 
         // Build ServerPacketFragment structure
         var fragment = new ServerPacketFragment(data);

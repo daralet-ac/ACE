@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using ACE.Common;
 using ACE.DatLoader;
 using ACE.Entity.Enum;
@@ -84,6 +85,9 @@ partial class Creature
     /// </summary>
     private Spell CurrentSpell { get; set; }
 
+    // the spells in monster spell books already reported as missing, by weenie and spell
+    private static readonly ConcurrentDictionary<(uint Wcid, int SpellId), bool> reportedMissingSpells = new();
+
     private bool TryRollSpell()
     {
         CurrentSpell = null;
@@ -154,7 +158,26 @@ partial class Creature
 
             if (rng < probability)
             {
-                CurrentSpell = new Spell(spell.Key);
+                var newSpell = new Spell(spell.Key);
+
+                // a spell without its server or client data can't be cast, and reading it would throw
+                if (newSpell.NotFound)
+                {
+                    if (reportedMissingSpells.TryAdd((WeenieClassId, spell.Key), true))
+                    {
+                        _log.Error(
+                            "{Monster} ({Wcid}) has spell {SpellId} in its spell book, which is missing from the {Source}",
+                            Name,
+                            WeenieClassId,
+                            spell.Key,
+                            newSpell._spell == null ? "world database" : "client DAT"
+                        );
+                    }
+
+                    continue;
+                }
+
+                CurrentSpell = newSpell;
                 return true;
             }
         }
