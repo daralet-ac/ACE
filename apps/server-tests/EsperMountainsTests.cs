@@ -27,6 +27,16 @@ public class EsperMountainsTests
     }
 
     [TestMethod]
+    public void TheAirBitesForTheHeightOverTheDivisor()
+    {
+        Assert.AreEqual(300, EsperMountains.GetColdDamage(500, 1), 1e-3);
+        Assert.AreEqual(150, EsperMountains.GetColdDamage(500, 2), 1e-3);
+        Assert.AreEqual(200, EsperMountains.GetColdDamage(500, 1.5), 1e-3);
+        Assert.AreEqual(0, EsperMountains.GetColdDamage(150, 2), "below the cold");
+        Assert.AreEqual(300, EsperMountains.GetColdDamage(500, 0), 1e-3, "a bad divisor counts as 1");
+    }
+
+    [TestMethod]
     public void HitsCountByTheirDamage()
     {
         Assert.AreEqual(0.75, EsperMountains.GetWeightedShare([(75, 1), (25, 0)]), 1e-9);
