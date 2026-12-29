@@ -44,6 +44,20 @@ public class CreatureProfile
     public AttributeMask AttributeHighlights; // Highlight enable bitmask: 0=no, 1=yes
     public AttributeMask AttributeColors; // Highlight color bitmask: 0=red, 1=green
 
+    /// <summary>
+    /// This profile as a successful or failed appraisal shows it, at full health
+    /// </summary>
+    public CreatureProfile ForAppraisal(bool success)
+    {
+        var profile = (CreatureProfile)MemberwiseClone();
+        profile.Health = HealthMax;
+        profile.Stamina = StaminaMax;
+        profile.Mana = ManaMax;
+        profile.Flags = success ? CreatureProfileFlags.ShowAttributes : 0;
+
+        return profile;
+    }
+
     public CreatureProfile(Creature creature, bool success = true)
     {
         if (success)

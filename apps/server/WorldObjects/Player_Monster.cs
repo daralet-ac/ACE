@@ -59,6 +59,12 @@ partial class Player
         Console.WriteLine($"Attackable: {monster.Attackable}");
         Console.WriteLine($"Tolerance: {monster.Tolerance}");*/
 
+        if (monster.IsWatcher)
+        {
+            monster.WatcherOnAttacked(this);
+            return;
+        }
+
         // faction mobs will retaliate against players belonging to the same faction
         if (SameFaction(monster))
         {

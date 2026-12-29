@@ -665,7 +665,7 @@ partial class Creature
 
         var homeDistSq = Vector3.DistanceSquared(globalHomePos, globalPos);
 
-        if (homeDistSq > HomeRadiusSq && WeenieClassId is not 1020001)
+        if (homeDistSq > HomeRadiusSq)
         {
             if (!NoHomesickHeal)
             {
@@ -686,12 +686,6 @@ partial class Creature
         if (PhysicsObj is null )
         {
             _log.Error("MonsterNavigation.MoveToHome() - PhysicsObj is null for wcid: {WCID}", WeenieClassId);
-            return;
-        }
-
-        if (WeenieClassId is 1020001)
-        {
-            _log.Warning("Preventing MoveToHome() for {WCID}", WeenieClassId);
             return;
         }
 

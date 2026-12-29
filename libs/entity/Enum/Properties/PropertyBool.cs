@@ -447,6 +447,11 @@ public enum PropertyBool : ushort
     /// </summary>
     ShroudKillXpShared = 197,
 
+    /// <summary>
+    /// On a creature that never wakes, moves or fights: it only runs its emotes. See Creature_Watcher.
+    /// </summary>
+    IsWatcher = 200,
+
     /* custom */
     LinkedPortalOneSummon = 9001,
     LinkedPortalTwoSummon = 9002,

@@ -160,7 +160,7 @@ partial class WorldObject
 
         writer.Write((uint)weenieFlags);
         writer.WriteString16L(GetNameForClient());
-        writer.WritePackedDword(WeenieClassId);
+        writer.WritePackedDword(adminvision ? WeenieClassId : (this as Creature)?.WatcherShownWcid ?? WeenieClassId);
         writer.WritePackedDwordOfKnownType(IconId, 0x6000000);
         writer.Write((uint)ItemType);
         writer.Write((uint)objDescriptionFlags);

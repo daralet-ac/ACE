@@ -228,6 +228,8 @@ public partial class Creature : Container
         // a town guard is dressed for its town's supply level before anyone sees it
         TownEvents.TownGuardUpgrades.DressOnSpawn(this);
 
+        WatcherPrepare();
+
         var result = base.EnterWorld();
 
         if (routeStart != null)
@@ -257,7 +259,7 @@ public partial class Creature : Container
     /// <summary>
     /// True if ApplyArchetypeSystem() sets this creature's stats, which is also where its dungeon mods are applied.
     /// </summary>
-    internal bool ArchetypeSystemApplies => (UseArchetypeSystem ?? false) && WeenieClassId != 1020001;
+    internal bool ArchetypeSystemApplies => (UseArchetypeSystem ?? false) && !IsWatcher;
 
     /// <summary>
     /// Recalculates this creature's archetype-driven stats (skills, vitals, damage/armor/ward, xp).
@@ -736,7 +738,7 @@ public partial class Creature : Container
             if (creature is null
                 || !creature.IsMonster
                 || GetDistance(creature) > distance
-                || creature.WeenieClassId is 1020001
+                || creature.IsWatcher
                 || creature.Visibility)
             {
                 continue;
@@ -768,7 +770,6 @@ public partial class Creature : Container
             if (creature is null
                 || creature.IsMonster
                 || GetDistance(creature) > distance
-                || creature.WeenieClassId is 1020001
                 || creature.Visibility)
             {
                 continue;
