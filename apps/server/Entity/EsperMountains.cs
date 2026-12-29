@@ -90,6 +90,13 @@ public static class EsperMountains
     public static int GetFrostbiteRate(float height) =>
         height <= ColdHeight ? 0 : (int)Math.Ceiling((height - ColdHeight) / 100);
 
+    /// <summary>
+    /// What each bite of the frigid air is worth before protection: the height above 200, over the divisor. A divisor of 0 or
+    /// less counts as 1.
+    /// </summary>
+    public static float GetColdDamage(float height, double divisor) =>
+        (float)(Math.Max(0, height - ColdHeight) / (divisor > 0 ? divisor : 1));
+
     public static bool IsWhiteout => IsOn(WhiteoutEvent);
 
     /// <summary>

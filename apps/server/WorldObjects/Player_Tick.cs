@@ -227,8 +227,8 @@ partial class Player
     }
 
     /// <summary>
-    /// Checks whether the player is on a snow terrain tile above elevation 100 and applies Frigid damage.
-    /// Damage = (PositionZ - 100), reduced by GearFrigidProtectionMod (% reduction) then GearFrigidProtection (flat reduction).
+    /// Checks whether the player is on a snow terrain tile above elevation 200 and applies Frigid damage.
+    /// Damage = (PositionZ - 200) / frigid_damage_divisor, reduced by GearFrigidProtectionMod (% reduction) then GearFrigidProtection (flat reduction).
     /// Called every heartbeat (~5 seconds).
     /// </summary>
     private void CheckFrigidDamage()
@@ -272,7 +272,10 @@ partial class Player
         //     Location.PositionZ
         // );
 
-        var rawDamage = (float)Location.PositionZ - 200f;
+        var rawDamage = EsperMountains.GetColdDamage(
+            Location.PositionZ,
+            PropertyManager.GetDouble("frigid_damage_divisor").Item
+        );
 
         // Outside the Northern Esper Mountains, Frigid damage is only 1/10th strength.
         var inEsperMountains = EsperMountainsZone.Contains(Location);
