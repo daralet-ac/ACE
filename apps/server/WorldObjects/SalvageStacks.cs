@@ -67,13 +67,11 @@ public static class SalvageStacks
     }
 
     /// <summary>
-    /// Whether the WCID is one of the foolproof salvage weenies
+    /// Whether the WCID is in the block set aside for foolproof salvage. Only materials that tinker have a weenie there.
     /// </summary>
     public static bool IsFoolproofWcid(uint wcid)
     {
-        return wcid > FoolproofBaseWcid
-            && wcid <= FoolproofBaseWcid + HighestMaterial
-            && HasSalvage((MaterialType)(wcid - FoolproofBaseWcid));
+        return wcid is > FoolproofBaseWcid and <= FoolproofBaseWcid + HighestMaterial;
     }
 
     public static bool IsFoolproof(WorldObject wo)

@@ -23,7 +23,7 @@ public class FoolproofSalvageTests
 
     [DataTestMethod]
     [DataRow(1059800u)] // no material
-    [DataRow(1059803u)] // Cloth, a heading with no salvage
+    [DataRow(1059779u)] // the last ordinary stack, Teak at workmanship 10
     [DataRow(1059878u)] // past Teak
     [DataRow(1059890u)] // the vendor's test jewels
     [DataRow(20986u)] // a legacy bag of Iron
@@ -39,9 +39,12 @@ public class FoolproofSalvageTests
         {
             Assert.IsFalse(SalvageStacks.IsStackWcid(SalvageStacks.FoolproofBaseWcid + (uint)material));
 
+            // the stack formula, not GetWcid: that reads a table on Player, which needs a database to load
             for (var tier = SalvageStacks.MinTier; tier <= SalvageStacks.MaxTier; tier++)
             {
-                Assert.IsFalse(SalvageStacks.IsFoolproofWcid(SalvageStacks.GetWcid(material, tier)));
+                var stackWcid = SalvageStacks.BaseWcid + (uint)material * 10 + (uint)(tier - 1);
+
+                Assert.IsFalse(SalvageStacks.IsFoolproofWcid(stackWcid));
             }
         }
     }
