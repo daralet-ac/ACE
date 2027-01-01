@@ -47,8 +47,8 @@ public class EndOfBetaCommand
                 : "The Daralet End of Beta Event is not on right now. Points can only be earned while they are; rewards you've unlocked are kept.",
             $"Login: {(EndOfBetaEvent.HasLoginReward(quests) ? "unlocked" : "log in while the event is on")}",
             $"Arena: {Progress(EndOfBetaEvent.ArenaReward)} - 3 for a 3v3 match, 2 for a 2v2, 1 for a 1v1, 1 for watching a match to its end.",
-            $"Capstone: {Progress(EndOfBetaEvent.CapstoneReward)} - 3 for a capstone finished with 3 or more players, 2 with 2, 1 alone.",
-            $"Market: {Progress(EndOfBetaEvent.MarketReward)} - listings sold or expired {Points(EndOfBetaEvent.Track.MarketListings)}/{EndOfBetaEvent.MarketPointsCap} ({EndOfBetaEvent.GetPendingListings(quests)} pending), purchases {Points(EndOfBetaEvent.Track.MarketPurchases)}/{EndOfBetaEvent.MarketPointsCap}. A listing's point is pending until it sells or expires, and cancelling it takes the point away. Each item earns once, only listings of {EndOfBetaEvent.MarketMinimumPrice:N0} pyreals or more count, and buying from yourself doesn't.",
+            $"Capstone: {Progress(EndOfBetaEvent.CapstoneReward)} - 3 for a capstone finished with 3 or more players, 2 with 2, 1 alone, plus {EndOfBetaEvent.UniqueCapstonePoints} the first time you finish each capstone.",
+            $"Market: {Progress(EndOfBetaEvent.MarketReward)} - {EndOfBetaEvent.MarketListingPoints} for each unique item you list for {EndOfBetaEvent.MarketMinimumPrice:N0} pyreals or more ({EndOfBetaEvent.GetPendingListings(quests) * EndOfBetaEvent.MarketListingPoints} pending). The points are pending until the listing sells or expires, and cancelling it takes them away. Another of the same item earns nothing, and neither does buying from yourself.",
         };
 
         return lines;
