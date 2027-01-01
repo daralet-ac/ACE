@@ -22,6 +22,11 @@ public static class AtlanWeapon
     public const uint StoneToolWcid = 6127;
 
     /// <summary>
+    /// Pyreal Ingot, which folds together with another one
+    /// </summary>
+    public const uint PyrealIngotWcid = 6330;
+
+    /// <summary>
     /// What a stone gives a weapon. Look is the property that names the weenie the weapon borrows its looks from.
     /// </summary>
     public sealed record Stone(string Name, DamageType Element, SpellId Bolt, PropertyDataId Look);
@@ -337,5 +342,44 @@ public static class AtlanWeapon
         {
             wo.RemoveProperty(property);
         }
+    }
+
+    /// <summary>
+    /// Brings a player's item made before a change up to date: an Atlan weapon's rolls, and a Pyreal Ingot from before
+    /// ingots could be used on each other. Returns true if it changed.
+    /// </summary>
+    internal static bool BringUpToDate(WorldObject wo)
+    {
+        if (wo.WeenieClassId == PyrealIngotWcid)
+        {
+            return RefreshIngot(wo, DatabaseManager.World.GetCachedWeenie(PyrealIngotWcid));
+        }
+
+        return LootGenerationFactory.UpgradeAtlanWeaponRolls(wo);
+    }
+
+    internal static bool RefreshIngot(WorldObject ingot, Weenie authored)
+    {
+        if (authored?.GetProperty(PropertyInt.TargetType) is not { } targetType || ingot.GetProperty(PropertyInt.TargetType) == targetType)
+        {
+            return false;
+        }
+
+        ingot.SetProperty(PropertyInt.TargetType, targetType);
+
+        if (authored.GetProperty(PropertyInt.ItemUseable) is { } useable)
+        {
+            ingot.SetProperty(PropertyInt.ItemUseable, useable);
+        }
+
+        foreach (var text in new[] { PropertyString.Use, PropertyString.LongDesc })
+        {
+            if (authored.GetProperty(text) is { } value)
+            {
+                ingot.SetProperty(text, value);
+            }
+        }
+
+        return true;
     }
 }
