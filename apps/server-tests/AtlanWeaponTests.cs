@@ -21,8 +21,8 @@ public class AtlanWeaponTests
     private static readonly AtlanGrade[] Grades = [AtlanGrade.Fine, AtlanGrade.Superior, AtlanGrade.Peerless];
 
     [TestMethod]
-    [DataRow(AtlanGrade.Fine, 0.75, 0.85)]
-    [DataRow(AtlanGrade.Superior, 0.85, 0.95)]
+    [DataRow(AtlanGrade.Fine, 0.85, 0.90)]
+    [DataRow(AtlanGrade.Superior, 0.90, 0.95)]
     [DataRow(AtlanGrade.Peerless, 0.95, 1.0)]
     public void Damage_StaysInItsGradesPartOfTheBestRoll(AtlanGrade grade, double low, double high)
     {
@@ -39,23 +39,24 @@ public class AtlanWeaponTests
     }
 
     [TestMethod]
-    [DataRow(AtlanGrade.Fine, 0.5, 0.7)]
-    [DataRow(AtlanGrade.Superior, 0.7, 0.9)]
-    [DataRow(AtlanGrade.Peerless, 0.9, 1.0)]
-    public void WandDamage_StartsInTheMiddleOfLootsRange(AtlanGrade grade, double low, double high)
+    [DataRow(AtlanGrade.Fine, 0.85, 0.90)]
+    [DataRow(AtlanGrade.Superior, 0.90, 0.95)]
+    [DataRow(AtlanGrade.Peerless, 0.95, 1.0)]
+    public void WandDamage_StaysInItsGradesPartOfTheBestRoll(AtlanGrade grade, double low, double high)
     {
         var (minimum, maximum) = QuestItemMutation.GetCasterDamageModRange(5);
+        Assert.IsTrue(maximum * 0.85 > (minimum + maximum) / 2, "no grade starts lower than it used to");
 
         for (var i = 0; i < Rolls; i++)
         {
-            AssertBetween(minimum + (maximum - minimum) * low, minimum + (maximum - minimum) * high, Rolled(CreateWand(grade)).BaseElementalDamageMod);
+            AssertBetween(maximum * low, maximum * high, Rolled(CreateWand(grade)).BaseElementalDamageMod);
         }
     }
 
     [TestMethod]
-    [DataRow(AtlanGrade.Fine, 0.15, 0.20)]
-    [DataRow(AtlanGrade.Superior, 0.20, 0.23)]
-    [DataRow(AtlanGrade.Peerless, 0.23, 0.25)]
+    [DataRow(AtlanGrade.Fine, 0.2125, 0.225)]
+    [DataRow(AtlanGrade.Superior, 0.225, 0.2375)]
+    [DataRow(AtlanGrade.Peerless, 0.2375, 0.25)]
     public void AttackAndDefenses_StayInTheirGrade(AtlanGrade grade, double low, double high)
     {
         for (var i = 0; i < Rolls; i++)
@@ -73,9 +74,9 @@ public class AtlanWeaponTests
     }
 
     [TestMethod]
-    [DataRow(AtlanGrade.Fine, 0.13, 0.15, 0.05, 0.09, 0.10, 0.14, 1.3, 1.5)]
-    [DataRow(AtlanGrade.Superior, 0.15, 0.17, 0.09, 0.13, 0.14, 0.18, 1.5, 1.7)]
-    [DataRow(AtlanGrade.Peerless, 0.17, 0.18, 0.13, 0.15, 0.18, 0.20, 1.7, 1.8)]
+    [DataRow(AtlanGrade.Fine, 0.168, 0.172, 0.1275, 0.135, 0.17, 0.18, 1.68, 1.72)]
+    [DataRow(AtlanGrade.Superior, 0.172, 0.176, 0.135, 0.1425, 0.18, 0.19, 1.72, 1.76)]
+    [DataRow(AtlanGrade.Peerless, 0.176, 0.18, 0.1425, 0.15, 0.19, 0.20, 1.76, 1.8)]
     public void EachType_GetsLootsSpecialPropertyInItsGrade(
         AtlanGrade grade, double critLow, double critHigh, double staminaLow, double staminaHigh, double armorLow, double armorHigh, double multiplierLow, double multiplierHigh)
     {
@@ -124,9 +125,9 @@ public class AtlanWeaponTests
         Assert.IsFalse(sword.Biota.HasKnownSpell(sword.BiotaDatabaseLock));
         Assert.IsFalse(LootGenerationFactory.GetQuestItemRollRanges(sword, null).Any(range => range.Stat is "Spellcraft" or "Cast on Strike Chance"));
 
-        var (chanceLow, chanceHigh) = LootGenerationFactory.GetProcSpellRateRange(sword);
-        AssertBetween(chanceLow + (chanceHigh - chanceLow) * 0.4, chanceLow + (chanceHigh - chanceLow) * 0.8, sword.GetProperty(PropertyFloat.AtlanBoltChance));
-        AssertBetween(380, 460, sword.GetProperty(PropertyInt.AtlanSpellcraft));
+        var chanceHigh = LootGenerationFactory.GetProcSpellRateRange(sword).max;
+        AssertBetween(chanceHigh * 0.90, chanceHigh * 0.95, sword.GetProperty(PropertyFloat.AtlanBoltChance));
+        AssertBetween(450, 475, sword.GetProperty(PropertyInt.AtlanSpellcraft));
     }
 
     [TestMethod]
@@ -142,7 +143,7 @@ public class AtlanWeaponTests
         Assert.AreEqual($"Superior {name} Atlan Sword", sword.Name);
         Assert.AreEqual(element, sword.W_DamageType);
         Assert.AreEqual(element, sword.ResistanceModifierType);
-        Assert.AreEqual(0.22, sword.ResistanceModifier);
+        Assert.AreEqual(0.27, sword.ResistanceModifier);
         Assert.AreEqual((uint)bolt, sword.ProcSpell);
         Assert.AreEqual(sword.GetProperty(PropertyFloat.AtlanBoltChance), sword.ProcSpellRate);
         Assert.AreEqual(sword.GetProperty(PropertyInt.AtlanSpellcraft), sword.ItemSpellcraft);
@@ -280,6 +281,69 @@ public class AtlanWeaponTests
         dagger.SetProperty(PropertyInt.AtlanStone, (int)Shivering);
         AtlanWeapon.CopyLookToProjectile(dagger, projectile);
         Assert.AreEqual(0x02000779u, projectile.GetProperty(PropertyDataId.Setup));
+    }
+
+    /// <summary>
+    /// A weapon rolled in the first ranges, halfway up its grade, lands halfway up the new one, once
+    /// </summary>
+    [TestMethod]
+    [DataRow(AtlanGrade.Fine, 0.80, 0.175, 0.07, 340, 0.875)]
+    [DataRow(AtlanGrade.Superior, 0.90, 0.215, 0.11, 420, 0.925)]
+    [DataRow(AtlanGrade.Peerless, 0.975, 0.24, 0.14, 480, 0.975)]
+    public void AnOldWeaponKeepsItsPlaceInItsGrade(AtlanGrade grade, double damage, double mod, double stamina, int spellcraft, double share)
+    {
+        var sword = Rolled(CreateSword(grade));
+        var best = LootGenerationFactory.GetMeleeDamageRollRange(sword, 5).Maximum;
+        AtlanWeapon.ApplyStone(sword, Shivering, AtlanWeapon.MinorStones[Shivering]);
+
+        sword.RemoveProperty(PropertyInt.AtlanRollVersion);
+        sword.BaseDamage = (int)Math.Round(best * damage);
+        sword.QuestItemRollQuality = 0.5;
+        sword.WeaponOffense = 1 + mod;
+        sword.StaminaCostReductionMod = stamina;
+        sword.SetProperty(PropertyInt.AtlanSpellcraft, spellcraft);
+        sword.ResistanceModifier = 0.01;
+
+        Assert.IsTrue(LootGenerationFactory.UpgradeAtlanWeaponRolls(sword));
+        AssertBetween(best * share - 1, best * share + 1, sword.BaseDamage);
+        Assert.IsTrue(sword.Damage > sword.BaseDamage, "the baked-in tinks are back");
+        Assert.AreEqual(4, sword.QuestItemTinks);
+        AssertBetween(1 + 0.25 * share, 1 + 0.25 * share, sword.WeaponOffense);
+        AssertBetween(0.15 * share, 0.15 * share, sword.StaminaCostReductionMod);
+        Assert.AreEqual((int)Math.Round(500 * share), sword.ItemSpellcraft.Value, 1);
+        Assert.AreEqual(AtlanGrades.GetElementalCleaving(grade), sword.ResistanceModifier.Value, 1e-9);
+
+        var after = Snapshot(sword);
+        Assert.IsFalse(LootGenerationFactory.UpgradeAtlanWeaponRolls(sword));
+        CollectionAssert.AreEqual(after, Snapshot(sword));
+    }
+
+    [TestMethod]
+    public void TheUpgradeNeverLowersAStatAndLeavesOthersAlone()
+    {
+        foreach (var grade in Grades)
+        {
+            foreach (var create in new Func<AtlanGrade, WorldObject>[] { CreateSword, CreateThrownDagger, CreateWand, g => CreateLauncher(g, Skill.Bow, LootTables.WeaponSubtype.BowLarge), g => CreateMelee(g, Skill.Spear, LootTables.WeaponSubtype.SpearMedium) })
+            {
+                for (var i = 0; i < 50; i++)
+                {
+                    var weapon = Rolled(create(grade));
+                    var before = (weapon.Damage, weapon.DamageMod, weapon.ElementalDamageMod, weapon.WeaponOffense, weapon.CriticalFrequency, weapon.IgnoreArmor);
+                    weapon.RemoveProperty(PropertyInt.AtlanRollVersion);
+
+                    Assert.IsTrue(LootGenerationFactory.UpgradeAtlanWeaponRolls(weapon));
+                    Assert.IsTrue((weapon.Damage ?? 0) >= (before.Damage ?? 0));
+                    Assert.IsTrue((weapon.DamageMod ?? 0) >= (before.DamageMod ?? 0) - 1e-9);
+                    Assert.IsTrue((weapon.ElementalDamageMod ?? 0) >= (before.ElementalDamageMod ?? 0) - 1e-9);
+                    Assert.IsTrue((weapon.WeaponOffense ?? 0) >= (before.WeaponOffense ?? 0) - 1e-9);
+                    Assert.IsTrue((weapon.CriticalFrequency ?? 0) >= (before.CriticalFrequency ?? 0) - 1e-9);
+                    Assert.IsTrue((weapon.IgnoreArmor ?? 0) <= (before.IgnoreArmor ?? 0) + 1e-9);
+                }
+            }
+        }
+
+        Assert.IsFalse(LootGenerationFactory.UpgradeAtlanWeaponRolls(CreateSword(AtlanGrade.Fine)), "not rolled yet");
+        Assert.IsFalse(LootGenerationFactory.UpgradeAtlanWeaponRolls(Rolled(CreateSword(AtlanGrade.None))), "not an Atlan weapon");
     }
 
     private static void AssertBetween(double low, double high, double? value)

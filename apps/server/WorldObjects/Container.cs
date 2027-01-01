@@ -801,6 +801,11 @@ public partial class Container : WorldObject
             LootGenerationFactory.MutateQuestItem(worldObject);
             questItemOwner.EnqueueBroadcast(new GameMessageUpdateObject(worldObject));
         }
+        // an Atlan weapon or ingot that sat in storage since it was changed catches up here
+        else if ((this as Player ?? Container as Player) is { } atlanOwner && AtlanWeapon.BringUpToDate(worldObject))
+        {
+            atlanOwner.EnqueueBroadcast(new GameMessageUpdateObject(worldObject));
+        }
 
         // CUSTOM - Automatic Ivorying
         if (this is Player && worldObject.Attuned == AttunedStatus.Attuned)

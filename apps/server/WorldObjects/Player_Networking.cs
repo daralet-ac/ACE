@@ -35,6 +35,11 @@ partial class Player
 
         Sequences.SetSequence(SequenceType.ObjectInstance, new UShortSequence((ushort)Character.TotalLogins));
 
+        foreach (var item in GetAllPossessions())
+        {
+            AtlanWeapon.BringUpToDate(item);
+        }
+
         if (BarberActive)
         {
             BarberActive = false;
