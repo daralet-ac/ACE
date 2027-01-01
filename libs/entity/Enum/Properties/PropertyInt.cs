@@ -1481,6 +1481,11 @@ public enum PropertyInt : ushort
     /// </summary>
     AtlanSpellcraft = 569,
 
+    /// <summary>
+    /// Which set of ranges an Atlan weapon's rolls follow. See AtlanGrades.RollVersion.
+    /// </summary>
+    AtlanRollVersion = 570,
+
     PCAPRecordedAutonomousMovement = 8007,
     PCAPRecordedMaxVelocityEstimated = 8030,
     PCAPRecordedPlacement = 8041,

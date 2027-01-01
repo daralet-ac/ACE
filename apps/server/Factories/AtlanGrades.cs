@@ -21,56 +21,77 @@ public enum AtlanGrade
 public static class AtlanGrades
 {
     /// <summary>
-    /// The attack, defense and magic skill mods an Atlan weapon rolls between, over all grades
+    /// The best attack, defense and magic skill mods an Atlan weapon can roll
     /// </summary>
-    public const double ModMinimum = 0.15;
     public const double ModMaximum = 0.25;
 
-    public const double SpellcraftMinimum = 300;
     public const double SpellcraftMaximum = 500;
 
     /// <summary>
-    /// The part of loot's own range each grade rolls in, for damage, the special property, the bolt's chance and
-    /// spellcraft
+    /// Which ranges a weapon's rolls follow (PropertyInt.AtlanRollVersion). One without it rolled in the first, wider
+    /// ranges, from 75% of the best damage.
+    /// </summary>
+    public const int RollVersion = 2;
+
+    /// <summary>
+    /// The share of the best roll each grade rolls between, for every stat
     /// </summary>
     public static (double Low, double High) GetBand(AtlanGrade grade)
     {
         return grade switch
         {
+            AtlanGrade.Peerless => (0.95, 1.0),
+            AtlanGrade.Superior => (0.90, 0.95),
+            _ => (0.85, 0.90),
+        };
+    }
+
+    /// <summary>
+    /// What a stat rolls between at a grade. neutral is the value that gives no bonus, such as 1 for a critical
+    /// multiplier, so the shares are of the bonus itself.
+    /// </summary>
+    public static (double Low, double High) GetRange(AtlanGrade grade, double best, double neutral = 0)
+    {
+        var band = GetBand(grade);
+
+        return (neutral + (best - neutral) * band.Low, neutral + (best - neutral) * band.High);
+    }
+
+    /// <summary>
+    /// What a stat rolled between in the first ranges. Damage started in the middle of loot's range, the rest at its
+    /// bottom.
+    /// </summary>
+    public static (double Low, double High) GetFirstRange(AtlanGrade grade, double minimum, double maximum)
+    {
+        var (low, high) = grade switch
+        {
             AtlanGrade.Peerless => (0.8, 1.0),
             AtlanGrade.Superior => (0.4, 0.8),
             _ => (0.0, 0.4),
         };
+
+        return (minimum + (maximum - minimum) * low, minimum + (maximum - minimum) * high);
     }
 
     /// <summary>
-    /// The part of ModMinimum to ModMaximum each grade rolls in: 15-20%, 20-23% and 23-25%
+    /// The attack, defense and magic skill mods each grade rolled between in the first ranges
     /// </summary>
-    public static (double Low, double High) GetModBand(AtlanGrade grade)
+    public static (double Low, double High) GetFirstModRange(AtlanGrade grade)
     {
         return grade switch
         {
-            AtlanGrade.Peerless => (0.8, 1.0),
-            AtlanGrade.Superior => (0.5, 0.8),
-            _ => (0.0, 0.5),
+            AtlanGrade.Peerless => (0.23, 0.25),
+            AtlanGrade.Superior => (0.20, 0.23),
+            _ => (0.15, 0.20),
         };
     }
 
     /// <summary>
-    /// The stretch of a stat's full range that a band covers
+    /// Moves a value to the same place in another range. Never lowers it.
     /// </summary>
-    public static (double Low, double High) GetRange((double Low, double High) band, double minimum, double maximum)
+    public static double Move(double value, (double Low, double High) from, (double Low, double High) to)
     {
-        return (minimum + (maximum - minimum) * band.Low, minimum + (maximum - minimum) * band.High);
-    }
-
-    /// <summary>
-    /// The stretch of a damage range that a band covers. Damage starts in the middle of loot's range, as every quest
-    /// weapon's does, so the grades split the better half: 75-85%, 85-95% and 95-100% of the best melee damage.
-    /// </summary>
-    public static (double Low, double High) GetMainStatRange((double Low, double High) band, double minimum, double maximum)
-    {
-        return GetRange(band, (minimum + maximum) / 2, maximum);
+        return Math.Max(value, Roll(to, (value - from.Low) / (from.High - from.Low)));
     }
 
     /// <summary>
@@ -89,8 +110,8 @@ public static class AtlanGrades
         return grade switch
         {
             AtlanGrade.Peerless => 0.30,
-            AtlanGrade.Superior => 0.22,
-            _ => 0.15,
+            AtlanGrade.Superior => 0.27,
+            _ => 0.24,
         };
     }
 
