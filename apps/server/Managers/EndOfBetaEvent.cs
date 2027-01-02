@@ -18,10 +18,10 @@ namespace ACE.Server.Managers;
 /// other quest flag, and an unlock is kept when the event ends. A point's count is its quest's NumTimesCompleted.
 ///
 /// Arena: 3/2/1 for finishing a 3v3/2v2/1v1 match, win, lose or draw, and 1 for watching a match to its end.
-/// Capstone: 3/2/1 for a run finished by 3+/2/1 accounts (the capstone leaderboard's runs, CapstoneRunTracker).
-/// Market: 1 per item listed for 5,000 pyreals or more, pending until it sells or expires and lost if it is cancelled
-/// (seller, up to 50, each item once), and 1 per such listing bought (buyer, up to 50). Buying from your own account
-/// earns neither.
+/// Capstone: 3/2/1 for a run finished by 3+/2/1 accounts (the capstone leaderboard's runs, CapstoneRunTracker), plus 3
+/// the first time the account finishes each capstone dungeon.
+/// Market: 3 for listing an item for 1,000 pyreals or more, earned as it is listed and kept whatever happens to the
+/// listing. Each item earns once, so cancelling and relisting it earns nothing. Buying earns nothing.
 ///
 /// Each account earns once per match or run, however many of its characters were in it.
 /// </summary>
@@ -44,28 +44,32 @@ public static class EndOfBetaEvent
     public static int TopTier => Tiers[^1];
 
     /// <summary>
-    /// The most points each market track (listings, purchases) can hold: together they reach the top tier
+    /// The points a listed item earns
     /// </summary>
-    public const int MarketPointsCap = 50;
+    public const int MarketListingPoints = 3;
+
+    /// <summary>
+    /// The bonus points for the first time an account finishes each capstone dungeon
+    /// </summary>
+    public const int UniqueCapstonePoints = 3;
 
     /// <summary>
     /// The least a listing can be priced at, in pyreals, to count for market points
     /// </summary>
-    public const int MarketMinimumPrice = 5000;
+    public const int MarketMinimumPrice = 1000;
 
     public enum Track
     {
         Arena,
         Capstone,
         MarketListings,
-        MarketPurchases,
     }
 
     public static string PointsQuest(Track track) => $"{QuestPrefix}{track}Points";
 
     /// <summary>
     /// The flag a track's reward tier checks: ACCOUNT_Beta&lt;Arena|Capstone|Market&gt;&lt;10|50|100&gt;, e.g.
-    /// ACCOUNT_BetaArena10. The market's two point tracks share one set of unlocks. Content (/style ItemStyles) already
+    /// ACCOUNT_BetaArena10. Content (/style ItemStyles) already
     /// checks ACCOUNT_BetaArena10 and ACCOUNT_BetaCapstone10.
     /// </summary>
     public static string UnlockQuest(string reward, int tier) => $"{AccountQuestManager.Prefix}Beta{reward}{tier}";
@@ -109,21 +113,12 @@ public static class EndOfBetaEvent
         listing != null && listing.ListedPrice >= MarketMinimumPrice;
 
     /// <summary>
-    /// The points a track has after adding some: never past the track's cap
+    /// The points a track has after adding some
     /// </summary>
-    public static int AddPoints(Track track, int current, int added)
-    {
-        var total = Math.Max(0, current) + Math.Max(0, added);
-        var cap = Cap(track);
-
-        return cap.HasValue ? Math.Min(total, cap.Value) : total;
-    }
-
-    public static int? Cap(Track track) =>
-        track is Track.MarketListings or Track.MarketPurchases ? MarketPointsCap : null;
+    public static int AddPoints(int current, int added) => Math.Max(0, current) + Math.Max(0, added);
 
     /// <summary>
-    /// A track's points toward its reward: the market's reward counts its listing and purchase points together
+    /// A track's points toward its reward
     /// </summary>
     public static int RewardPoints(string reward, Func<Track, int> points)
     {
@@ -131,7 +126,7 @@ public static class EndOfBetaEvent
         {
             ArenaReward => points(Track.Arena),
             CapstoneReward => points(Track.Capstone),
-            MarketReward => points(Track.MarketListings) + points(Track.MarketPurchases),
+            MarketReward => points(Track.MarketListings),
             _ => 0,
         };
     }
@@ -191,7 +186,7 @@ public static class EndOfBetaEvent
         lock (awardLock)
         {
             before = GetPoints(quests, track);
-            after = AddPoints(track, before, points);
+            after = AddPoints(before, points);
 
             if (after == before)
             {
@@ -253,8 +248,7 @@ public static class EndOfBetaEvent
         {
             Track.Arena => "arena",
             Track.Capstone => "capstone",
-            Track.MarketListings => "market listing",
-            _ => "market purchase",
+            _ => "market listing",
         };
 
     private static IEnumerable<Player> OnlineCharacters(uint accountId)
@@ -425,70 +419,105 @@ public static class EndOfBetaEvent
 
         foreach (var accountId in accounts)
         {
-            Award(accountId, Track.Capstone, points, $"Completed {dungeon}");
+            var bonus = ClaimUniqueCapstoneBonus(accountId, dungeon);
+            var reason = bonus > 0 ? $"Completed {dungeon} for the first time" : $"Completed {dungeon}";
+
+            Award(accountId, Track.Capstone, points + bonus, reason);
+        }
+    }
+
+    /// <summary>
+    /// ACCOUNT_EndOfBetaCapstoneCleared&lt;dungeon key&gt;: stamped once the account has had its bonus for the dungeon
+    /// </summary>
+    public static string ClearedCapstoneQuest(string dungeon) =>
+        $"{QuestPrefix}CapstoneCleared{CapstoneRunTracker.DungeonKeys.GetValueOrDefault(dungeon, dungeon.Replace(" ", ""))}";
+
+    /// <summary>
+    /// The bonus for finishing this dungeon, marking it as claimed: 0 if the account already had it
+    /// </summary>
+    public static int ClaimUniqueCapstoneBonus(AccountQuests quests, string dungeon)
+    {
+        lock (awardLock)
+        {
+            var questName = ClearedCapstoneQuest(dungeon);
+
+            if (quests.GetQuest(questName) != null)
+            {
+                return 0;
+            }
+
+            var entry = quests.GetOrCreateQuest(questName, out _);
+            entry.NumTimesCompleted = 1;
+            entry.LastTimeCompleted = (uint)Time.GetUnixTime();
+            quests.Save(entry);
+
+            return UniqueCapstonePoints;
+        }
+    }
+
+    private static int ClaimUniqueCapstoneBonus(uint accountId, string dungeon)
+    {
+        try
+        {
+            return ClaimUniqueCapstoneBonus(AccountQuestManager.Get(accountId), dungeon);
+        }
+        catch (Exception ex)
+        {
+            _log.Error(ex, "[END OF BETA] Couldn't check account {AccountId}'s bonus for {Dungeon}", accountId, dungeon);
+            return 0;
         }
     }
 
     // ---- market listings ----
     //
-    // A listing point is pending from when the item is listed (during the event, at MarketMinimumPrice or more) until the
-    // listing sells or expires, which makes it a point; cancelling it takes the pending point away. Each item (by its
-    // biota) earns a listing point once: the flag ACCOUNT_EndOfBetaListedItem<biota id> is kept once its point is earned, so
-    // relisting an item that expired earns nothing. Pending and earned points together can't pass MarketPointsCap, so a
-    // full track can still be listed into once a pending listing is cancelled.
+    // Listing an item at MarketMinimumPrice or more earns its points at once; it doesn't have to sell. Each item (by its
+    // biota) earns once: the flag ACCOUNT_EndOfBetaListedItem<biota id> is stamped and kept, so cancelling a listing and
+    // relisting the item earns nothing.
 
     public const string ListedItemPrefix = QuestPrefix + "ListedItem";
-
-    public const int ListedItemPending = 1;
-    public const int ListedItemEarned = 2;
 
     public static string ListedItemQuest(uint itemBiotaId) => ListedItemPrefix + itemBiotaId;
 
     /// <summary>
-    /// The account's listed items whose point is still pending
-    /// </summary>
-    public static int GetPendingListings(AccountQuests quests)
-    {
-        return quests?.GetQuests()
-                .Count(q =>
-                    q.QuestName.StartsWith(ListedItemPrefix, StringComparison.OrdinalIgnoreCase)
-                    && q.NumTimesCompleted == ListedItemPending
-                ) ?? 0;
-    }
-
-    /// <summary>
-    /// What listing an item does now: Pending (it earns a pending point), or why it doesn't
+    /// What listing an item does: Counted (it earns points), or why it doesn't
     /// </summary>
     public enum ListingResult
     {
-        Pending,
+        Counted,
         NotCounted,
         AlreadyCounted,
-        TrackFull,
     }
 
-    public static ListingResult CheckListing(int? itemFlag, int earned, int pending, bool counts)
+    /// <summary>
+    /// Checks a new listing, marking its item as counted if it earns points. The caller awards them.
+    /// </summary>
+    public static ListingResult ClaimListing(AccountQuests quests, PlayerMarketListing listing)
     {
-        if (!counts)
+        if (!ListingCounts(listing))
         {
             return ListingResult.NotCounted;
         }
 
-        if (itemFlag.HasValue)
+        lock (awardLock)
         {
-            return ListingResult.AlreadyCounted;
-        }
+            var questName = ListedItemQuest(listing.ItemBiotaId);
 
-        if (earned + pending >= MarketPointsCap)
-        {
-            return ListingResult.TrackFull;
-        }
+            if (quests.GetQuest(questName) != null)
+            {
+                return ListingResult.AlreadyCounted;
+            }
 
-        return ListingResult.Pending;
+            var entry = quests.GetOrCreateQuest(questName, out _);
+            entry.NumTimesCompleted = 1;
+            entry.LastTimeCompleted = (uint)Time.GetUnixTime();
+            quests.Save(entry);
+
+            return ListingResult.Counted;
+        }
     }
 
     /// <summary>
-    /// A market listing was created: its item's listing point is pending, if it counts
+    /// A market listing was created: its item earns listing points, if it counts
     /// </summary>
     public static void OnListingCreated(Player seller, PlayerMarketListing listing)
     {
@@ -499,36 +528,18 @@ public static class EndOfBetaEvent
 
         try
         {
-            var quests = AccountQuestManager.Get(listing.SellerAccountId);
-            ListingResult result;
-            int pending;
+            var result = ClaimListing(AccountQuestManager.Get(listing.SellerAccountId), listing);
 
-            lock (awardLock)
+            if (result == ListingResult.Counted)
             {
-                var flag = quests.GetQuest(ListedItemQuest(listing.ItemBiotaId))?.NumTimesCompleted;
-                pending = GetPendingListings(quests);
-
-                result = CheckListing(flag, GetPoints(quests, Track.MarketListings), pending, ListingCounts(listing));
-
-                if (result == ListingResult.Pending)
-                {
-                    var entry = quests.GetOrCreateQuest(ListedItemQuest(listing.ItemBiotaId), out _);
-                    entry.NumTimesCompleted = ListedItemPending;
-                    entry.LastTimeCompleted = (uint)Time.GetUnixTime();
-                    quests.Save(entry);
-                    pending++;
-                }
+                Award(listing.SellerAccountId, Track.MarketListings, MarketListingPoints, "Market listing");
+                return;
             }
 
-            var message = result switch
-            {
-                ListingResult.Pending =>
-                    $"[End of Beta] Market listing: +1 pending market listing point, earned when it sells or expires ({pending} pending). Cancelling it takes the point away.",
-                ListingResult.NotCounted =>
-                    $"[End of Beta] Only listings of {MarketMinimumPrice:N0} pyreals or more earn market listing points.",
-                ListingResult.AlreadyCounted => "[End of Beta] This item has already earned a market listing point.",
-                _ => $"[End of Beta] You already have {MarketPointsCap} market listing points earned or pending.",
-            };
+            var message =
+                result == ListingResult.NotCounted
+                    ? $"[End of Beta] Only listings of {MarketMinimumPrice:N0} pyreals or more earn market listing points."
+                    : "[End of Beta] This item has already earned market listing points.";
 
             seller.SendMessage(message, ChatMessageType.Broadcast);
         }
@@ -536,111 +547,5 @@ public static class EndOfBetaEvent
         {
             _log.Error(ex, "[END OF BETA] Couldn't track market listing {ListingId}", listing.Id);
         }
-    }
-
-    /// <summary>
-    /// Ends a listing's pending point: earned makes it a point (it sold or expired), otherwise it is taken away (cancelled,
-    /// or bought by its own account). Does nothing for a listing that has no pending point. Works after the event is over,
-    /// for a listing listed while it was on.
-    /// </summary>
-    private static void ResolveListing(PlayerMarketListing listing, bool earned, string reason)
-    {
-        if (listing == null || listing.ItemBiotaId == 0)
-        {
-            return;
-        }
-
-        try
-        {
-            var quests = AccountQuestManager.Get(listing.SellerAccountId);
-            var questName = ListedItemQuest(listing.ItemBiotaId);
-
-            lock (awardLock)
-            {
-                var entry = quests.GetQuest(questName);
-
-                if (entry == null || entry.NumTimesCompleted != ListedItemPending)
-                {
-                    return;
-                }
-
-                if (!earned)
-                {
-                    quests.EraseQuest(questName);
-                }
-                else
-                {
-                    entry.NumTimesCompleted = ListedItemEarned;
-                    entry.LastTimeCompleted = (uint)Time.GetUnixTime();
-                    quests.Save(entry);
-                }
-            }
-
-            if (earned)
-            {
-                AwardNow(listing.SellerAccountId, Track.MarketListings, 1, reason);
-            }
-            else
-            {
-                foreach (var player in OnlineCharacters(listing.SellerAccountId))
-                {
-                    player.SendMessage($"[End of Beta] {reason}: its pending market listing point is gone.", ChatMessageType.Broadcast);
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "[END OF BETA] Couldn't resolve market listing {ListingId}", listing.Id);
-        }
-    }
-
-    /// <summary>
-    /// A market listing sold: its pending listing point is earned, and the buyer gets a purchase point if it counts. A
-    /// listing bought by its own account earns neither, and loses its pending point.
-    /// </summary>
-    public static void OnListingSold(PlayerMarketListing listing, uint buyerAccountId)
-    {
-        if (listing == null)
-        {
-            return;
-        }
-
-        if (listing.SellerAccountId == buyerAccountId)
-        {
-            ResolveListing(listing, earned: false, "You bought your own market listing");
-            return;
-        }
-
-        ResolveListing(listing, earned: true, "Market listing sold");
-
-        if (ListingCounts(listing))
-        {
-            Award(buyerAccountId, Track.MarketPurchases, 1, "Market purchase");
-        }
-    }
-
-    /// <summary>
-    /// An expired market listing's item went back to its seller: its pending point is earned
-    /// </summary>
-    public static void OnListingExpired(PlayerMarketListing listing)
-    {
-        ResolveListing(listing, earned: true, "Market listing expired");
-    }
-
-    /// <summary>
-    /// An expired listing's item couldn't be given back by the claim (it is missing, or already out of escrow): its
-    /// pending point is taken away, so it doesn't stay pending, holding a place under the cap, forever
-    /// </summary>
-    public static void OnListingNotReturned(PlayerMarketListing listing)
-    {
-        ResolveListing(listing, earned: false, "A market listing's item couldn't be returned");
-    }
-
-    /// <summary>
-    /// A market listing was cancelled: its pending point is taken away
-    /// </summary>
-    public static void OnListingCancelled(PlayerMarketListing listing)
-    {
-        ResolveListing(listing, earned: false, "Market listing cancelled");
     }
 }

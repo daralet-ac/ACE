@@ -28,18 +28,21 @@ public class EndOfBetaEventTests
     }
 
     [TestMethod]
-    public void AddPoints_CapsMarketTracksAtFifty()
+    public void AddPoints_HasNoCap()
     {
-        Assert.AreEqual(50, EndOfBetaEvent.AddPoints(EndOfBetaEvent.Track.MarketListings, 49, 3));
-        Assert.AreEqual(50, EndOfBetaEvent.AddPoints(EndOfBetaEvent.Track.MarketPurchases, 50, 1));
-        Assert.AreEqual(102, EndOfBetaEvent.AddPoints(EndOfBetaEvent.Track.Arena, 99, 3));
-        Assert.AreEqual(101, EndOfBetaEvent.AddPoints(EndOfBetaEvent.Track.Capstone, 100, 1));
+        Assert.AreEqual(102, EndOfBetaEvent.AddPoints(99, 3));
+        Assert.AreEqual(3, EndOfBetaEvent.AddPoints(-1, 3));
     }
 
     [TestMethod]
-    public void MarketTracks_CanReachTheTopTierTogether()
+    public void UniqueCapstoneBonus_IsThreeOncePerDungeon()
     {
-        Assert.AreEqual(EndOfBetaEvent.TopTier, EndOfBetaEvent.MarketPointsCap * 2);
+        var quests = new AccountQuests(3, [], persist: false);
+
+        Assert.AreEqual(3, EndOfBetaEvent.ClaimUniqueCapstoneBonus(quests, "Glenden Wood Dungeon"));
+        Assert.AreEqual(0, EndOfBetaEvent.ClaimUniqueCapstoneBonus(quests, "Glenden Wood Dungeon"));
+        Assert.AreEqual(3, EndOfBetaEvent.ClaimUniqueCapstoneBonus(quests, "Colier Mine"));
+        Assert.AreEqual("ACCOUNT_EndOfBetaCapstoneClearedMinesOfColier", EndOfBetaEvent.ClearedCapstoneQuest("Colier Mine"));
     }
 
     [TestMethod]
@@ -56,26 +59,25 @@ public class EndOfBetaEventTests
     }
 
     [TestMethod]
-    public void ListingCounts_NeedsFiveThousandPyreals()
+    public void ListingCounts_NeedsOneThousandPyreals()
     {
-        Assert.IsFalse(EndOfBetaEvent.ListingCounts(new PlayerMarketListing { ListedPrice = 4999 }));
-        Assert.IsTrue(EndOfBetaEvent.ListingCounts(new PlayerMarketListing { ListedPrice = 5000 }));
+        Assert.IsFalse(EndOfBetaEvent.ListingCounts(new PlayerMarketListing { ListedPrice = 999 }));
+        Assert.IsTrue(EndOfBetaEvent.ListingCounts(new PlayerMarketListing { ListedPrice = 1000 }));
         Assert.IsFalse(EndOfBetaEvent.ListingCounts(null));
     }
 
     [TestMethod]
-    public void RewardPoints_MarketAddsListingsAndPurchases()
+    public void RewardPoints_MarketIsListingsOnly()
     {
         int Points(EndOfBetaEvent.Track t) =>
             t switch
             {
                 EndOfBetaEvent.Track.MarketListings => 25,
-                EndOfBetaEvent.Track.MarketPurchases => 20,
                 EndOfBetaEvent.Track.Arena => 7,
                 _ => 0,
             };
 
-        Assert.AreEqual(45, EndOfBetaEvent.RewardPoints(EndOfBetaEvent.MarketReward, Points));
+        Assert.AreEqual(25, EndOfBetaEvent.RewardPoints(EndOfBetaEvent.MarketReward, Points));
         Assert.AreEqual(7, EndOfBetaEvent.RewardPoints(EndOfBetaEvent.ArenaReward, Points));
         Assert.AreEqual(0, EndOfBetaEvent.RewardPoints(EndOfBetaEvent.CapstoneReward, Points));
     }
@@ -117,13 +119,9 @@ public class EndOfBetaEventTests
                 new AccountQuestRegistry { AccountId = 1, QuestName = "ACCOUNT_BetaCapstone10", NumTimesCompleted = 1 },
                 new AccountQuestRegistry { AccountId = 1, QuestName = "ACCOUNT_BetaCapstone50", NumTimesCompleted = 1 },
                 new AccountQuestRegistry { AccountId = 1, QuestName = "ACCOUNT_BetaCapstone100", NumTimesCompleted = 1 },
-                new AccountQuestRegistry { AccountId = 1, QuestName = "ACCOUNT_EndOfBetaMarketListingsPoints", NumTimesCompleted = 50 },
-                new AccountQuestRegistry { AccountId = 1, QuestName = "ACCOUNT_EndOfBetaMarketPurchasesPoints", NumTimesCompleted = 4 },
+                new AccountQuestRegistry { AccountId = 1, QuestName = "ACCOUNT_EndOfBetaMarketListingsPoints", NumTimesCompleted = 54 },
                 new AccountQuestRegistry { AccountId = 1, QuestName = "ACCOUNT_BetaMarket10", NumTimesCompleted = 1 },
                 new AccountQuestRegistry { AccountId = 1, QuestName = "ACCOUNT_BetaMarket50", NumTimesCompleted = 1 },
-                new AccountQuestRegistry { AccountId = 1, QuestName = "ACCOUNT_EndOfBetaListedItem100", NumTimesCompleted = EndOfBetaEvent.ListedItemPending },
-                new AccountQuestRegistry { AccountId = 1, QuestName = "ACCOUNT_EndOfBetaListedItem101", NumTimesCompleted = EndOfBetaEvent.ListedItemPending },
-                new AccountQuestRegistry { AccountId = 1, QuestName = "ACCOUNT_EndOfBetaListedItem102", NumTimesCompleted = EndOfBetaEvent.ListedItemEarned },
             ],
             persist: false
         );
@@ -134,36 +132,22 @@ public class EndOfBetaEventTests
         StringAssert.StartsWith(lines.Single(l => l.StartsWith("Arena")), "Arena: 12/50 (10 unlocked)");
         StringAssert.StartsWith(lines.Single(l => l.StartsWith("Capstone")), "Capstone: 100/100 (10, 50, 100 unlocked)");
         StringAssert.Contains(lines.Single(l => l.StartsWith("Market")), "Market: 54/100 (10, 50 unlocked)");
-        StringAssert.Contains(lines.Single(l => l.StartsWith("Market")), "listings sold or expired 50/50 (2 pending), purchases 4/50");
     }
 
     [TestMethod]
-    public void CheckListing_CountsEachItemOnceAndKeepsPendingUnderTheCap()
+    public void ClaimListing_CountsEachItemOnce()
     {
-        Assert.AreEqual(EndOfBetaEvent.ListingResult.Pending, EndOfBetaEvent.CheckListing(null, 10, 5, counts: true));
-        Assert.AreEqual(EndOfBetaEvent.ListingResult.NotCounted, EndOfBetaEvent.CheckListing(null, 0, 0, counts: false));
-        Assert.AreEqual(
-            EndOfBetaEvent.ListingResult.AlreadyCounted,
-            EndOfBetaEvent.CheckListing(EndOfBetaEvent.ListedItemEarned, 3, 0, counts: true)
-        );
-        Assert.AreEqual(EndOfBetaEvent.ListingResult.TrackFull, EndOfBetaEvent.CheckListing(null, 45, 5, counts: true));
-        Assert.AreEqual(EndOfBetaEvent.ListingResult.Pending, EndOfBetaEvent.CheckListing(null, 45, 4, counts: true));
-    }
+        var quests = new AccountQuests(2, [], persist: false);
+        var listing = new PlayerMarketListing { Id = 1, ItemBiotaId = 500, ListedPrice = 1000 };
+        var relisting = new PlayerMarketListing { Id = 2, ItemBiotaId = 500, ListedPrice = 5000 };
+        var cheap = new PlayerMarketListing { Id = 3, ItemBiotaId = 501, ListedPrice = 999 };
 
-    [TestMethod]
-    public void GetPendingListings_CountsOnlyPendingItems()
-    {
-        var quests = new AccountQuests(
-            2,
-            [
-                new AccountQuestRegistry { AccountId = 2, QuestName = "ACCOUNT_EndOfBetaListedItem7", NumTimesCompleted = EndOfBetaEvent.ListedItemPending },
-                new AccountQuestRegistry { AccountId = 2, QuestName = "ACCOUNT_EndOfBetaListedItem8", NumTimesCompleted = EndOfBetaEvent.ListedItemEarned },
-                new AccountQuestRegistry { AccountId = 2, QuestName = "ACCOUNT_EndOfBetaArenaPoints", NumTimesCompleted = EndOfBetaEvent.ListedItemPending },
-            ],
-            persist: false
-        );
+        Assert.AreEqual(EndOfBetaEvent.ListingResult.Counted, EndOfBetaEvent.ClaimListing(quests, listing));
+        Assert.AreEqual(EndOfBetaEvent.ListingResult.AlreadyCounted, EndOfBetaEvent.ClaimListing(quests, relisting));
+        Assert.AreEqual(EndOfBetaEvent.ListingResult.NotCounted, EndOfBetaEvent.ClaimListing(quests, cheap));
 
-        Assert.AreEqual(1, EndOfBetaEvent.GetPendingListings(quests));
-        Assert.AreEqual("ACCOUNT_EndOfBetaListedItem7", EndOfBetaEvent.ListedItemQuest(7));
+        // a listing too cheap to count doesn't use up the item
+        cheap.ListedPrice = 1000;
+        Assert.AreEqual(EndOfBetaEvent.ListingResult.Counted, EndOfBetaEvent.ClaimListing(quests, cheap));
     }
 }

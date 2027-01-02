@@ -16,7 +16,6 @@ public class EndOfBetaRepository
     private const string ArenaPointsQuest = "ACCOUNT_EndOfBetaArenaPoints";
     private const string CapstonePointsQuest = "ACCOUNT_EndOfBetaCapstonePoints";
     private const string MarketListingsPointsQuest = "ACCOUNT_EndOfBetaMarketListingsPoints";
-    private const string MarketPurchasesPointsQuest = "ACCOUNT_EndOfBetaMarketPurchasesPoints";
     private const string LoginQuest = "ACCOUNT_EndOfBetaEventLogin";
 
     private const int PropertyBoolLeaderboardExcluded = 9019;
@@ -40,7 +39,7 @@ public class EndOfBetaRepository
         // One row per player account that has any event quest, with its most recently played character
         await using var cmd = connection.CreateCommand();
         cmd.CommandText = $"""
-            SELECT p.arena, p.capstone, p.listings, p.purchases, p.login, r.name,
+            SELECT p.arena, p.capstone, p.listings, p.login, r.name,
                    EXISTS (SELECT 1 FROM biota_properties_bool lx
                            WHERE lx.object_Id = r.id AND lx.type = @excludedType AND lx.value = 1) AS excluded
             FROM (
@@ -48,10 +47,9 @@ public class EndOfBetaRepository
                        COALESCE(MAX(CASE WHEN q.quest_name = @arena THEN q.num_times_completed END), 0) AS arena,
                        COALESCE(MAX(CASE WHEN q.quest_name = @capstone THEN q.num_times_completed END), 0) AS capstone,
                        COALESCE(MAX(CASE WHEN q.quest_name = @listings THEN q.num_times_completed END), 0) AS listings,
-                       COALESCE(MAX(CASE WHEN q.quest_name = @purchases THEN q.num_times_completed END), 0) AS purchases,
                        MAX(CASE WHEN q.quest_name = @login AND q.num_times_completed > 0 THEN 1 ELSE 0 END) AS login
                 FROM account_quest_registry q
-                WHERE q.quest_name IN (@arena, @capstone, @listings, @purchases, @login)
+                WHERE q.quest_name IN (@arena, @capstone, @listings, @login)
                 GROUP BY q.account_id
             ) p
             JOIN {_dbOptions.AuthDatabase}.account a ON a.accountId = p.account_id
@@ -66,7 +64,6 @@ public class EndOfBetaRepository
         cmd.Parameters.AddWithValue("@arena", ArenaPointsQuest);
         cmd.Parameters.AddWithValue("@capstone", CapstonePointsQuest);
         cmd.Parameters.AddWithValue("@listings", MarketListingsPointsQuest);
-        cmd.Parameters.AddWithValue("@purchases", MarketPurchasesPointsQuest);
         cmd.Parameters.AddWithValue("@login", LoginQuest);
         cmd.Parameters.AddWithValue("@excludedType", PropertyBoolLeaderboardExcluded);
 
@@ -82,8 +79,7 @@ public class EndOfBetaRepository
                     reader.GetBoolean("login"),
                     reader.GetInt32("arena"),
                     reader.GetInt32("capstone"),
-                    reader.GetInt32("listings"),
-                    reader.GetInt32("purchases")));
+                    reader.GetInt32("listings")));
             }
         }
 
@@ -96,7 +92,7 @@ public class EndOfBetaRepository
             [
                 BuildTrack("arena", "Arena", accounts, a => a.Arena, limit),
                 BuildTrack("capstone", "Capstone", accounts, a => a.Capstone, limit),
-                BuildTrack("market", "Market", accounts, a => a.Listings + a.Purchases, limit),
+                BuildTrack("market", "Market", accounts, a => a.Listings, limit),
             ],
         };
     }
@@ -137,7 +133,7 @@ public class EndOfBetaRepository
         };
     }
 
-    private sealed record AccountPoints(string? CharacterName, bool Excluded, bool Login, int Arena, int Capstone, int Listings, int Purchases);
+    private sealed record AccountPoints(string? CharacterName, bool Excluded, bool Login, int Arena, int Capstone, int Listings);
 }
 
 public class EndOfBetaStandings
