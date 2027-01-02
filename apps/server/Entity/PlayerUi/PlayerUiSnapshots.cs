@@ -298,7 +298,8 @@ public record PlayerUiLfg(
 );
 
 /// <summary>
-/// A fellowship looking for more, as /lfmore list shows it. Fits: /lfgroup join would put the player in it. Yours: the player's own.
+/// A fellowship looking for more, as /lfmore list shows it. MinLevel and MaxLevel: both the capstone's level when Activity names
+/// one, otherwise the members' lowest and highest. Fits: /lfgroup join would put the player in it. Yours: the player's own.
 /// </summary>
 public record PlayerUiLfgListing(
     string Leader,
@@ -314,7 +315,8 @@ public record PlayerUiLfgListing(
 );
 
 /// <summary>
-/// A player looking for a group. Fits: they'd be put in the player's fellowship by its lfm. You: the player themself.
+/// A player looking for a group. Level: the capstone's when Activity names one, otherwise the player's.
+/// Fits: they'd be put in the player's fellowship by its lfm. You: the player themself.
 /// </summary>
 public record PlayerUiLfgSeeker(string Name, int Level, string Activity, double Waited, bool Fits, bool You);
 

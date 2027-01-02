@@ -242,4 +242,14 @@ public class LfgTests
             );
         }
     }
+
+    [TestMethod]
+    public void ListedLevel_IsTheNamedCapstones()
+    {
+        var named = Lfg("gmg d10");
+
+        Assert.AreEqual(named.Dungeon.Level, LfgManager.ListedLevel(named, 126));
+        Assert.AreEqual(126, LfgManager.ListedLevel(Lfg("dungeon 30"), 126));
+        Assert.AreEqual(126, LfgManager.ListedLevel(Lfg("leveling"), 126));
+    }
 }
