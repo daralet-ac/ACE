@@ -16,7 +16,8 @@ public static class SalvageStacks
 
     /// <summary>
     /// Foolproof salvage, sold by the test crafting vendor in Hotel Swank: one weenie per material, at
-    /// FoolproofBaseWcid + material. Its tinkers never fail, need no trained skill and award no crafting xp.
+    /// FoolproofBaseWcid + material. Its tinkers never fail, use up no units, need no trained skill and award no
+    /// crafting xp.
     /// </summary>
     public const uint FoolproofBaseWcid = 1059800;
 

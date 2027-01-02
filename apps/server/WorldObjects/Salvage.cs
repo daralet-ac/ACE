@@ -268,12 +268,7 @@ public class Salvage : Stackable
         }
 
         // check salvage units
-        var salvageCost = (target.ItemWorkmanship ?? 1) * (target.ArmorSlots ?? 1);
-
-        if (PropertyManager.GetBool("bypass_crafting_checks").Item)
-        {
-            salvageCost = 0;
-        }
+        var salvageCost = GetSalvageCost(source, target);
 
         var units = salvageCost == 1 ? "unit" : "units";
         if (!combineSalvage && (source.StackSize ?? 1) < salvageCost)
@@ -414,8 +409,10 @@ public class Salvage : Stackable
 
         var craftingXpString = !foolproof && creatureSkill.Current < craftingXpDifficulty + 50 ? "will" : "will not";
 
+        var costString = foolproof ? "won't use up any salvage" : $"will require {salvageCost} {units} of salvage";
+
         message =
-            $"You determine that you have a {percent} percent chance to succeed and will require {salvageCost} {units} of salvage.\n\n" +
+            $"You determine that you have a {percent} percent chance to succeed and {costString}.\n\n" +
             $"This craft {craftingXpString} award xp towards your {tinkeringSkill}.";
 
 
@@ -965,6 +962,19 @@ public class Salvage : Stackable
         TinkeringCleanup(player, source, target);
     }
 
+    /// <summary>
+    /// The units a tinker uses: the item's workmanship for each armor slot. Foolproof salvage is never used up.
+    /// </summary>
+    private static int GetSalvageCost(WorldObject source, WorldObject target)
+    {
+        if (SalvageStacks.IsFoolproof(source) || PropertyManager.GetBool("bypass_crafting_checks").Item)
+        {
+            return 0;
+        }
+
+        return (target.ItemWorkmanship ?? 1) * (target.ArmorSlots ?? 1);
+    }
+
     public static void TinkeringCleanup(Player player, WorldObject source, WorldObject target)
     {
         // write to tinker log
@@ -977,14 +987,7 @@ public class Salvage : Stackable
         target.NumTimesTinkered++;
 
         // update salvage bag structure
-        var workmanship = target.ItemWorkmanship ?? 1;
-
-        var salvageCost = (ushort)((target.ArmorSlots ?? 1) * workmanship);
-
-        if (PropertyManager.GetBool("bypass_crafting_checks").Item)
-        {
-            salvageCost = 0;
-        }
+        var salvageCost = GetSalvageCost(source, target);
 
         var sourceUnits = source.StackSize ?? 1;
 
@@ -1005,6 +1008,16 @@ public class Salvage : Stackable
             {
                 player.Session.Network.EnqueueSend(new GameMessageSystemChat($"The {source.NameWithMaterial} is consumed.", ChatMessageType.Broadcast));
             }
+        }
+
+        if (SalvageStacks.IsFoolproof(source))
+        {
+            player.Session.Network.EnqueueSend(
+                new GameMessageSystemChat(
+                    $"The {target.Name} has been tinkered {target.NumTimesTinkered} times.",
+                    ChatMessageType.Broadcast
+                )
+            );
         }
 
         UpdateObj(player, target);
