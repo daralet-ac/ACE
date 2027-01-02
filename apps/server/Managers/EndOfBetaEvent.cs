@@ -20,9 +20,8 @@ namespace ACE.Server.Managers;
 /// Arena: 3/2/1 for finishing a 3v3/2v2/1v1 match, win, lose or draw, and 1 for watching a match to its end.
 /// Capstone: 3/2/1 for a run finished by 3+/2/1 accounts (the capstone leaderboard's runs, CapstoneRunTracker), plus 3
 /// the first time the account finishes each capstone dungeon.
-/// Market: 3 per unique item listed for 1,000 pyreals or more, pending until it sells or expires and lost if it is
-/// cancelled. Items are unique by weenie class, so each kind of item earns once. Buying from your own account takes the
-/// pending points away. Buying earns nothing.
+/// Market: 3 for listing an item for 1,000 pyreals or more, earned as it is listed and kept whatever happens to the
+/// listing. Each item earns once, so cancelling and relisting it earns nothing. Buying earns nothing.
 ///
 /// Each account earns once per match or run, however many of its characters were in it.
 /// </summary>
@@ -45,7 +44,7 @@ public static class EndOfBetaEvent
     public static int TopTier => Tiers[^1];
 
     /// <summary>
-    /// The points a listing of a new kind of item earns
+    /// The points a listed item earns
     /// </summary>
     public const int MarketListingPoints = 3;
 
@@ -471,75 +470,76 @@ public static class EndOfBetaEvent
 
     // ---- market listings ----
     //
-    // Listing points are pending from when the item is listed (during the event, at MarketMinimumPrice or more) until the
-    // listing sells or expires, which earns them; cancelling it takes the pending points away. Each kind of item (by its
-    // weenie class) earns once: ACCOUNT_EndOfBetaListedType<weenie class id> is pending or earned, so listing another of
-    // the same kind earns nothing. ACCOUNT_EndOfBetaPendingListing<listing id> holds the weenie class id of a listing
-    // whose points are pending, so only that listing can earn or lose them.
+    // Listing an item at MarketMinimumPrice or more earns its points at once; it doesn't have to sell. Each item (by its
+    // biota) earns once: the flag ACCOUNT_EndOfBetaListedItem<biota id> is stamped and kept, so cancelling a listing and
+    // relisting the item earns nothing.
 
-    public const string ListedTypePrefix = QuestPrefix + "ListedType";
-    public const string PendingListingPrefix = QuestPrefix + "PendingListing";
+    public const string ListedItemPrefix = QuestPrefix + "ListedItem";
 
-    public const int ListedTypePending = 1;
-    public const int ListedTypeEarned = 2;
-
-    public static string ListedTypeQuest(uint weenieClassId) => ListedTypePrefix + weenieClassId;
-
-    public static string PendingListingQuest(int listingId) => PendingListingPrefix + listingId;
+    public static string ListedItemQuest(uint itemBiotaId) => ListedItemPrefix + itemBiotaId;
 
     /// <summary>
-    /// How many of the account's listings have points still pending
-    /// </summary>
-    public static int GetPendingListings(AccountQuests quests)
-    {
-        return quests?.GetQuests()
-                .Count(q => q.QuestName.StartsWith(PendingListingPrefix, StringComparison.OrdinalIgnoreCase)) ?? 0;
-    }
-
-    /// <summary>
-    /// What listing an item does now: Pending (it earns pending points), or why it doesn't
+    /// What listing an item does: Counted (it earns points), or why it doesn't
     /// </summary>
     public enum ListingResult
     {
-        Pending,
+        Counted,
         NotCounted,
         AlreadyCounted,
     }
 
-    public static ListingResult CheckListing(int? typeFlag, bool counts)
+    /// <summary>
+    /// Checks a new listing, marking its item as counted if it earns points. The caller awards them.
+    /// </summary>
+    public static ListingResult ClaimListing(AccountQuests quests, PlayerMarketListing listing)
     {
-        if (!counts)
+        if (!ListingCounts(listing))
         {
             return ListingResult.NotCounted;
         }
 
-        return typeFlag.HasValue ? ListingResult.AlreadyCounted : ListingResult.Pending;
+        lock (awardLock)
+        {
+            var questName = ListedItemQuest(listing.ItemBiotaId);
+
+            if (quests.GetQuest(questName) != null)
+            {
+                return ListingResult.AlreadyCounted;
+            }
+
+            var entry = quests.GetOrCreateQuest(questName, out _);
+            entry.NumTimesCompleted = 1;
+            entry.LastTimeCompleted = (uint)Time.GetUnixTime();
+            quests.Save(entry);
+
+            return ListingResult.Counted;
+        }
     }
 
     /// <summary>
-    /// A market listing was created: its listing points are pending, if it counts
+    /// A market listing was created: its item earns listing points, if it counts
     /// </summary>
     public static void OnListingCreated(Player seller, PlayerMarketListing listing)
     {
-        if (!IsActive || seller == null || listing == null || listing.ItemWeenieClassId == 0)
+        if (!IsActive || seller == null || listing == null || listing.ItemBiotaId == 0)
         {
             return;
         }
 
         try
         {
-            var quests = AccountQuestManager.Get(listing.SellerAccountId);
-            var result = TrackListing(quests, listing);
-            var pending = GetPendingListings(quests) * MarketListingPoints;
+            var result = ClaimListing(AccountQuestManager.Get(listing.SellerAccountId), listing);
 
-            var message = result switch
+            if (result == ListingResult.Counted)
             {
-                ListingResult.Pending =>
-                    $"[End of Beta] Market listing: +{MarketListingPoints} pending market listing points, earned when it sells or expires ({pending} pending). Cancelling it takes them away.",
-                ListingResult.NotCounted =>
-                    $"[End of Beta] Only listings of {MarketMinimumPrice:N0} pyreals or more earn market listing points.",
-                _ => "[End of Beta] You have already listed this kind of item. Only unique items earn market listing points.",
-            };
+                Award(listing.SellerAccountId, Track.MarketListings, MarketListingPoints, "Market listing");
+                return;
+            }
+
+            var message =
+                result == ListingResult.NotCounted
+                    ? $"[End of Beta] Only listings of {MarketMinimumPrice:N0} pyreals or more earn market listing points."
+                    : "[End of Beta] This item has already earned market listing points.";
 
             seller.SendMessage(message, ChatMessageType.Broadcast);
         }
@@ -547,154 +547,5 @@ public static class EndOfBetaEvent
         {
             _log.Error(ex, "[END OF BETA] Couldn't track market listing {ListingId}", listing.Id);
         }
-    }
-
-    /// <summary>
-    /// Marks a new listing's points as pending, if its kind of item hasn't earned or isn't pending already
-    /// </summary>
-    public static ListingResult TrackListing(AccountQuests quests, PlayerMarketListing listing)
-    {
-        lock (awardLock)
-        {
-            var typeQuest = ListedTypeQuest(listing.ItemWeenieClassId);
-            var result = CheckListing(quests.GetQuest(typeQuest)?.NumTimesCompleted, ListingCounts(listing));
-
-            if (result != ListingResult.Pending)
-            {
-                return result;
-            }
-
-            var now = (uint)Time.GetUnixTime();
-
-            var type = quests.GetOrCreateQuest(typeQuest, out _);
-            type.NumTimesCompleted = ListedTypePending;
-            type.LastTimeCompleted = now;
-            quests.Save(type);
-
-            var pending = quests.GetOrCreateQuest(PendingListingQuest(listing.Id), out _);
-            pending.NumTimesCompleted = (int)listing.ItemWeenieClassId;
-            pending.LastTimeCompleted = now;
-            quests.Save(pending);
-
-            return result;
-        }
-    }
-
-    /// <summary>
-    /// Ends a listing's pending state: earned keeps its kind of item as counted, otherwise the kind can be listed again.
-    /// False if this listing had no points pending. The caller awards the points.
-    /// </summary>
-    public static bool EndPendingListing(AccountQuests quests, PlayerMarketListing listing, bool earned)
-    {
-        lock (awardLock)
-        {
-            var pendingQuest = PendingListingQuest(listing.Id);
-
-            if (quests.GetQuest(pendingQuest) == null)
-            {
-                return false;
-            }
-
-            quests.EraseQuest(pendingQuest);
-
-            var typeQuest = ListedTypeQuest(listing.ItemWeenieClassId);
-
-            if (!earned)
-            {
-                quests.EraseQuest(typeQuest);
-            }
-            else
-            {
-                var type = quests.GetOrCreateQuest(typeQuest, out _);
-                type.NumTimesCompleted = ListedTypeEarned;
-                type.LastTimeCompleted = (uint)Time.GetUnixTime();
-                quests.Save(type);
-            }
-
-            return true;
-        }
-    }
-
-    /// <summary>
-    /// Ends a listing's pending points: earned awards them (it sold or expired), otherwise they are taken away (cancelled,
-    /// or bought by its own account). Does nothing for a listing that has none pending. Works after the event is over,
-    /// for a listing listed while it was on.
-    /// </summary>
-    private static void ResolveListing(PlayerMarketListing listing, bool earned, string reason)
-    {
-        if (listing == null)
-        {
-            return;
-        }
-
-        try
-        {
-            var quests = AccountQuestManager.Get(listing.SellerAccountId);
-
-            if (!EndPendingListing(quests, listing, earned))
-            {
-                return;
-            }
-
-            if (earned)
-            {
-                AwardNow(listing.SellerAccountId, Track.MarketListings, MarketListingPoints, reason);
-            }
-            else
-            {
-                foreach (var player in OnlineCharacters(listing.SellerAccountId))
-                {
-                    player.SendMessage($"[End of Beta] {reason}: its pending market listing points are gone.", ChatMessageType.Broadcast);
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "[END OF BETA] Couldn't resolve market listing {ListingId}", listing.Id);
-        }
-    }
-
-    /// <summary>
-    /// A market listing sold: its pending listing points are earned. A listing bought by its own account loses them.
-    /// </summary>
-    public static void OnListingSold(PlayerMarketListing listing, uint buyerAccountId)
-    {
-        if (listing == null)
-        {
-            return;
-        }
-
-        if (listing.SellerAccountId == buyerAccountId)
-        {
-            ResolveListing(listing, earned: false, "You bought your own market listing");
-            return;
-        }
-
-        ResolveListing(listing, earned: true, "Market listing sold");
-    }
-
-    /// <summary>
-    /// An expired market listing's item went back to its seller: its pending points are earned
-    /// </summary>
-    public static void OnListingExpired(PlayerMarketListing listing)
-    {
-        ResolveListing(listing, earned: true, "Market listing expired");
-    }
-
-    /// <summary>
-    /// An expired listing's item couldn't be given back by the claim (it is missing, or already out of escrow): its
-    /// pending points are taken away, so they don't stay pending forever
-    /// </summary>
-    public static void OnListingNotReturned(PlayerMarketListing listing)
-    {
-        ResolveListing(listing, earned: false, "A market listing's item couldn't be returned");
-    }
-
-    /// <summary>
-    /// A market listing was cancelled: its pending points are taken away
-    /// </summary>
-    public static void OnListingCancelled(PlayerMarketListing listing)
-    {
-        ResolveListing(listing, earned: false, "Market listing cancelled");
     }
 }

@@ -122,8 +122,6 @@ public class EndOfBetaEventTests
                 new AccountQuestRegistry { AccountId = 1, QuestName = "ACCOUNT_EndOfBetaMarketListingsPoints", NumTimesCompleted = 54 },
                 new AccountQuestRegistry { AccountId = 1, QuestName = "ACCOUNT_BetaMarket10", NumTimesCompleted = 1 },
                 new AccountQuestRegistry { AccountId = 1, QuestName = "ACCOUNT_BetaMarket50", NumTimesCompleted = 1 },
-                new AccountQuestRegistry { AccountId = 1, QuestName = "ACCOUNT_EndOfBetaPendingListing100", NumTimesCompleted = 500 },
-                new AccountQuestRegistry { AccountId = 1, QuestName = "ACCOUNT_EndOfBetaPendingListing101", NumTimesCompleted = 501 },
             ],
             persist: false
         );
@@ -134,42 +132,22 @@ public class EndOfBetaEventTests
         StringAssert.StartsWith(lines.Single(l => l.StartsWith("Arena")), "Arena: 12/50 (10 unlocked)");
         StringAssert.StartsWith(lines.Single(l => l.StartsWith("Capstone")), "Capstone: 100/100 (10, 50, 100 unlocked)");
         StringAssert.Contains(lines.Single(l => l.StartsWith("Market")), "Market: 54/100 (10, 50 unlocked)");
-        StringAssert.Contains(lines.Single(l => l.StartsWith("Market")), "(6 pending)");
     }
 
     [TestMethod]
-    public void CheckListing_CountsEachKindOfItemOnce()
-    {
-        Assert.AreEqual(EndOfBetaEvent.ListingResult.Pending, EndOfBetaEvent.CheckListing(null, counts: true));
-        Assert.AreEqual(EndOfBetaEvent.ListingResult.NotCounted, EndOfBetaEvent.CheckListing(null, counts: false));
-        Assert.AreEqual(
-            EndOfBetaEvent.ListingResult.AlreadyCounted,
-            EndOfBetaEvent.CheckListing(EndOfBetaEvent.ListedTypeEarned, counts: true)
-        );
-    }
-
-    [TestMethod]
-    public void PendingListing_IsEndedOnlyByTheListingThatHoldsIt()
+    public void ClaimListing_CountsEachItemOnce()
     {
         var quests = new AccountQuests(2, [], persist: false);
-        var first = new PlayerMarketListing { Id = 1, ItemWeenieClassId = 500, ListedPrice = 1000 };
-        var second = new PlayerMarketListing { Id = 2, ItemWeenieClassId = 500, ListedPrice = 1000 };
+        var listing = new PlayerMarketListing { Id = 1, ItemBiotaId = 500, ListedPrice = 1000 };
+        var relisting = new PlayerMarketListing { Id = 2, ItemBiotaId = 500, ListedPrice = 5000 };
+        var cheap = new PlayerMarketListing { Id = 3, ItemBiotaId = 501, ListedPrice = 999 };
 
-        Assert.AreEqual(EndOfBetaEvent.ListingResult.Pending, EndOfBetaEvent.TrackListing(quests, first));
-        Assert.AreEqual(EndOfBetaEvent.ListingResult.AlreadyCounted, EndOfBetaEvent.TrackListing(quests, second));
-        Assert.AreEqual(1, EndOfBetaEvent.GetPendingListings(quests));
+        Assert.AreEqual(EndOfBetaEvent.ListingResult.Counted, EndOfBetaEvent.ClaimListing(quests, listing));
+        Assert.AreEqual(EndOfBetaEvent.ListingResult.AlreadyCounted, EndOfBetaEvent.ClaimListing(quests, relisting));
+        Assert.AreEqual(EndOfBetaEvent.ListingResult.NotCounted, EndOfBetaEvent.ClaimListing(quests, cheap));
 
-        // cancelling the duplicate leaves the first listing's points pending
-        Assert.IsFalse(EndOfBetaEvent.EndPendingListing(quests, second, earned: false));
-        Assert.AreEqual(1, EndOfBetaEvent.GetPendingListings(quests));
-
-        // cancelling the first frees the kind of item to be listed again
-        Assert.IsTrue(EndOfBetaEvent.EndPendingListing(quests, first, earned: false));
-        Assert.AreEqual(EndOfBetaEvent.ListingResult.Pending, EndOfBetaEvent.TrackListing(quests, second));
-
-        // once earned, the kind of item never earns again
-        Assert.IsTrue(EndOfBetaEvent.EndPendingListing(quests, second, earned: true));
-        Assert.AreEqual(0, EndOfBetaEvent.GetPendingListings(quests));
-        Assert.AreEqual(EndOfBetaEvent.ListingResult.AlreadyCounted, EndOfBetaEvent.TrackListing(quests, first));
+        // a listing too cheap to count doesn't use up the item
+        cheap.ListedPrice = 1000;
+        Assert.AreEqual(EndOfBetaEvent.ListingResult.Counted, EndOfBetaEvent.ClaimListing(quests, cheap));
     }
 }

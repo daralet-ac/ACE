@@ -277,8 +277,6 @@ partial class Player
 
                     var payout = MarketServiceLocator.PlayerMarketRepository.CreatePayout(listing, net);
 
-                    EndOfBetaEvent.OnListingSold(listing, Character.AccountId);
-
                     // Track sale/spend history (skip self-purchases).
                     if (listing.SellerAccountId != Character.AccountId)
                     {

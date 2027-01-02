@@ -48,7 +48,7 @@ public class EndOfBetaCommand
             $"Login: {(EndOfBetaEvent.HasLoginReward(quests) ? "unlocked" : "log in while the event is on")}",
             $"Arena: {Progress(EndOfBetaEvent.ArenaReward)} - 3 for a 3v3 match, 2 for a 2v2, 1 for a 1v1, 1 for watching a match to its end.",
             $"Capstone: {Progress(EndOfBetaEvent.CapstoneReward)} - 3 for a capstone finished with 3 or more players, 2 with 2, 1 alone, plus {EndOfBetaEvent.UniqueCapstonePoints} the first time you finish each capstone.",
-            $"Market: {Progress(EndOfBetaEvent.MarketReward)} - {EndOfBetaEvent.MarketListingPoints} for each unique item you list for {EndOfBetaEvent.MarketMinimumPrice:N0} pyreals or more ({EndOfBetaEvent.GetPendingListings(quests) * EndOfBetaEvent.MarketListingPoints} pending). The points are pending until the listing sells or expires, and cancelling it takes them away. Another of the same item earns nothing, and neither does buying from yourself.",
+            $"Market: {Progress(EndOfBetaEvent.MarketReward)} - {EndOfBetaEvent.MarketListingPoints} for each item you list for {EndOfBetaEvent.MarketMinimumPrice:N0} pyreals or more. It doesn't have to sell. Each item earns once, so relisting it earns nothing.",
         };
 
         return lines;
