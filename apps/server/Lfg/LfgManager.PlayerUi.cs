@@ -33,7 +33,7 @@ public static partial class LfgManager
                 .Select(l =>
                 {
                     WhyClosed(l, out var leader);
-                    var (count, low, high) = LevelRange(l.Fellowship);
+                    var (count, low, high) = LevelRange(l.Fellowship, l.Activity);
 
                     return new PlayerUiLfgListing(
                         leader.Name,
@@ -62,7 +62,7 @@ public static partial class LfgManager
 
                     return new PlayerUiLfgSeeker(
                         s.Player.Name,
-                        level,
+                        ListedLevel(s.Seeker.Activity, level),
                         s.Seeker.Activity.Describe(lfm: false),
                         Seconds(now - s.Seeker.Since),
                         fits,

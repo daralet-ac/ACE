@@ -189,7 +189,7 @@ public static partial class LfgManager
                 + "/lfgroup stop to stop."
         );
 
-        Post(player, "lfg " + what, $"LFG {what} (level {level}) - to invite: /lfmore invite {player.Name}");
+        Post(player, "lfg " + what, $"LFG {what} (level {ListedLevel(activity, level)}) - to invite: /lfmore invite {player.Name}");
 
         Match();
     }
@@ -260,7 +260,7 @@ public static partial class LfgManager
                 + " /lfmore stop to stop."
         );
 
-        Post(player, "lfm " + what, $"LFM {what} ({Describe(fellowship)}) - to join: /lfgroup join {player.Name}");
+        Post(player, "lfm " + what, $"LFM {what} ({Describe(fellowship, activity)}) - to join: /lfgroup join {player.Name}");
 
         Match();
     }
@@ -461,11 +461,11 @@ public static partial class LfgManager
     }
 
     /// <summary>
-    /// "3/9, levels 20-24"
+    /// "3/9, levels 20-24", or "3/9, level 30" for a named capstone
     /// </summary>
-    private static string Describe(Fellowship fellowship)
+    private static string Describe(Fellowship fellowship, LfgActivity activity)
     {
-        var (count, low, high) = LevelRange(fellowship);
+        var (count, low, high) = LevelRange(fellowship, activity);
         var size = $"{count}/{Fellowship.MaxFellows}";
 
         if (count == 0)
@@ -477,11 +477,19 @@ public static partial class LfgManager
     }
 
     /// <summary>
-    /// How many are in the fellowship, and the lowest and highest level
+    /// The level a listing shows: the capstone's when it names one, and otherwise the player's
     /// </summary>
-    private static (int Count, int Low, int High) LevelRange(Fellowship fellowship)
+    internal static int ListedLevel(LfgActivity activity, int playerLevel)
     {
-        var levels = fellowship.GetFellowshipMembers().Values.Select(p => p.Level ?? 1).ToList();
+        return activity.Dungeon?.Level ?? playerLevel;
+    }
+
+    /// <summary>
+    /// How many are in the fellowship, and the lowest and highest level its listing shows
+    /// </summary>
+    private static (int Count, int Low, int High) LevelRange(Fellowship fellowship, LfgActivity activity)
+    {
+        var levels = fellowship.GetFellowshipMembers().Values.Select(p => ListedLevel(activity, p.Level ?? 1)).ToList();
 
         return levels.Count == 0 ? (0, 0, 0) : (levels.Count, levels.Min(), levels.Max());
     }
@@ -525,7 +533,7 @@ public static partial class LfgManager
             WhyClosed(listing, out var leader);
 
             text.Append(
-                $"\n{leader.Name} ({Describe(listing.Fellowship)}): {listing.Activity.Describe(lfm: true)}"
+                $"\n{leader.Name} ({Describe(listing.Fellowship, listing.Activity)}): {listing.Activity.Describe(lfm: true)}"
                     + $" - /lfgroup join {leader.Name}"
                     + (listing.AutoJoin ? "" : " (the leader is asked)")
             );
@@ -548,7 +556,7 @@ public static partial class LfgManager
         foreach (var (seeker, player) in online)
         {
             text.Append(
-                $"\n{player.Name} (level {player.Level ?? 1}): {seeker.Activity.Describe(lfm: false)}, {Waited(seeker.Since)}"
+                $"\n{player.Name} (level {ListedLevel(seeker.Activity, player.Level ?? 1)}): {seeker.Activity.Describe(lfm: false)}, {Waited(seeker.Since)}"
                     + $" - /lfmore invite {player.Name}"
             );
         }
